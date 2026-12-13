@@ -3,63 +3,71 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Resume Builder - Contact | Syed Subhani</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<title>Resume Builder | Syed Subhani</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-:root{--primary:#6366f1;--primary-dark:#4f46e5;--bg:#f3f4f6;--text:#1f2937;--muted:#6b7280;--white:#ffffff;--border:#e5e7eb;--radius:12px;--shadow:0 10px 40px rgba(0,0,0,0.08);--success:#10b981}
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+:root{--primary:#6366f1;--primary-dark:#4f46e5;--bg-start:#f0f7ff;--bg-end:#e0c3fc;--text:#1f2937;--muted:#6b7280;--white:#ffffff;--border:#e5e7eb;--radius:16px;--shadow:0 20px 60px rgba(0,0,0,0.1);--success:#10b981}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
 html{scroll-behavior:smooth}
-body{min-height:100vh;color:var(--text);background:linear-gradient(135deg,#e0c3fc 0%,#8ec5fc 100%);padding-bottom:90px}
-.container{max-width:900px;margin:0 auto;padding:20px}
-header{text-align:center;margin-bottom:24px;padding:30px 20px;background:rgba(255,255,255,0.3);backdrop-filter:blur(15px);border-radius:24px;border:1px solid rgba(255,255,255,0.4);box-shadow:var(--shadow)}
-header h1{font-size:2rem;font-weight:700;margin-bottom:6px;background:linear-gradient(135deg,var(--text),var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
-header p{color:var(--muted);font-size:0.95rem}
-.nav-back{display:inline-flex;align-items:center;gap:8px;color:var(--muted);text-decoration:none;font-size:0.9rem;font-weight:500;margin-bottom:16px}
+body{min-height:100vh;color:var(--text);background:linear-gradient(135deg,var(--bg-start) 0%,var(--bg-end) 100%);background-attachment:fixed;padding-bottom:100px}
+.container{max-width:1000px;margin:0 auto;padding:30px 20px}
+header{text-align:center;margin-bottom:30px;padding:40px 20px;background:rgba(255,255,255,0.7);backdrop-filter:blur(20px);border-radius:32px;border:1px solid rgba(255,255,255,0.6);box-shadow:var(--shadow)}
+header h1{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:700;margin-bottom:8px;background:linear-gradient(135deg,var(--text),var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+header p{color:var(--muted);font-size:1rem}
+.nav-back{display:inline-flex;align-items:center;gap:8px;color:var(--muted);text-decoration:none;font-size:0.9rem;font-weight:500;margin-bottom:20px}
 .nav-back:hover{color:var(--primary)}
 /* Progress */
-.progress{display:flex;gap:12px;margin-bottom:26px}
-.step{flex:1;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;position:relative;overflow:hidden}
-.step.done{background:#f0fdf4;border-color:#bbf7d0}
+.progress{display:flex;gap:10px;margin-bottom:30px}
+.step{flex:1;background:var(--white);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center;position:relative;overflow:hidden;transition:all .3s}
+.step.done{background:#f0fdf4;border-color:#86efac}
 .step.done .mark{color:var(--success)}
-.step.current{border-color:var(--primary);background:#f5f3ff}
+.step.current{border-color:var(--primary);background:#f8fafc;box-shadow:0 0 0 4px rgba(99,102,241,0.1)}
 .step.done .bar, .step.current .bar{display:none}
-.mark{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);background:var(--white);color:var(--muted);font-size:0.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;position:relative;z-index:2}
+.mark{width:34px;height:34px;border-radius:50%;border:2px solid var(--border);background:var(--white);color:var(--muted);font-size:0.85rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;position:relative;z-index:2;transition:all .3s}
 .step.done .mark{background:var(--success);border-color:var(--success);color:#fff}
 .step.current .mark{border-color:var(--primary);color:var(--primary)}
-.bar{position:absolute;left:0;right:0;top:14px;height:2px;background:var(--border);z-index:1}
+.bar{position:absolute;left:0;right:0;top:17px;height:2px;background:var(--border);z-index:1}
 .step.done .bar{background:var(--success)}
-.step .lbl{font-size:0.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.step .lbl{font-size:0.68rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.8px;transition:all .3s}
 .step.done .lbl{color:var(--success)}
 .step.current .lbl{color:var(--primary)}
 /* Card */
-.card{background:var(--white);border-radius:20px;padding:30px;box-shadow:var(--shadow);border:1px solid var(--border)}
-.field{margin-bottom:18px}
-.field label{display:block;font-size:0.85rem;font-weight:600;color:var(--muted);margin-bottom:7px}
-.field input,.field select,.field textarea{width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:10px;background:#f9fafb;color:var(--text);font:inherit;font-size:0.95rem}
-.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,0.1)}
-.field textarea{resize:vertical;min-height:70px}
-.photo-row{display:flex;gap:12px;align-items:center;margin-bottom:20px}
-.photo-preview{width:110px;height:110px;border-radius:50%;overflow:hidden;border:2px solid var(--border);background:#f3f4f6;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:0.8rem}
+.card{background:var(--white);border-radius:24px;padding:36px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.field{margin-bottom:22px}
+.field label{display:flex;align-items:center;gap:8px;font-size:0.85rem;font-weight:700;color:var(--muted);margin-bottom:9px}
+.field label i{color:var(--primary)}
+.field input,.field select,.field textarea{width:100%;padding:12px 16px;border:1px solid var(--border);border-radius:12px;background:#fafafa;color:var(--text);font:inherit;font-size:0.95rem;transition:all .2s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 4px rgba(99,102,241,0.1);background:#fff}
+.field textarea{resize:vertical;min-height:90px}
+.photo-row{display:flex;gap:14px;align-items:center;margin-bottom:26px}
+.photo-preview{width:120px;height:120px;border-radius:50%;overflow:hidden;border:3px solid var(--border);background:#f3f4f6;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:0.85rem;flex-shrink:0;position:relative;overflow:hidden}
 .photo-preview img{width:100%;height:100%;object-fit:cover}
-.btns{display:flex;gap:12px;margin-top:30px}
-.btn{padding:12px 24px;border-radius:10px;border:none;font-weight:600;cursor:pointer;font:inherit;font-size:0.95rem;transition:all .2s}
-.btn-pr{background:var(--primary);color:#fff}
-.btn-pr:hover{background:var(--primary-dark)}
-.btn-ob{background:transparent;color:var(--text);border:1px solid var(--border)}
-.btn-ob:hover{background:#f3f4f6}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.toast{visibility:hidden;min-width:220px;background:var(--text);color:#fff;text-align:center;border-radius:10px;padding:11px 18px;position:fixed;z-index:9999;left:50%;bottom:30px;transform:translateX(-50%);box-shadow:0 4px 12px rgba(0,0,0,0.15);font-size:0.88rem}
-.toast.show{visibility:visible}
+.photo-preview .cam{position:absolute;bottom:8px;right:8px;background:var(--primary);color:#fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;box-shadow:0 4px 12px rgba(99,102,241,0.4)}
 /* Template picker */
-.templates{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
-.tpl{ border:2px solid var(--border);border-radius:10px;padding:14px;text-align:center;cursor:pointer;background:#f9fafb;transition:all .2s}
-.tpl:hover{border-color:var(--primary)}
-.tpl.selected{border-color:var(--primary);background:#f5f3ff}
-.tpl i{font-size:1.5rem;margin-bottom:6px;display:block;color:var(--muted)}
-.tpl.selected i{color:var(--primary)}
-.tpl small{display:block;font-size:0.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
-@media(max-width:640px){.container{padding:12px}.btns{flex-direction:column}.templates{grid-template-columns:repeat(2,1fr)}}
+.tpl-label{font-size:0.85rem;font-weight:700;color:var(--muted);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.tpl-label i{color:var(--primary)}
+.templates{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tpl{border:2px solid var(--border);border-radius:16px;padding:18px 14px;text-align:center;cursor:pointer;background:#fafafa;transition:all .3s;position:relative;overflow:hidden}
+.tpl:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:0 8px 24px rgba(99,102,241,0.15)}
+.tpl.selected{border-color:var(--primary);background:linear-gradient(135deg,#f5f3ff 0%,#eef2ff 100%);box-shadow:0 8px 24px rgba(99,102,241,0.2)}
+.tpl .ico{width:52px;height:52px;border-radius:14px;background:var(--white);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;box-shadow:0 4px 12px rgba(0,0,0,0.08);border:1px solid var(--border)}
+.tpl .ico i{font-size:1.25rem;color:var(--mixed,#6b7280)}
+.tpl small{display:block;font-size:0.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.6px}
+.tpl .desc{font-size:0.68rem;color:var(--muted);margin-top:6px;line-height:1.3;display:block}
+.tpl.selected .ico i{color:var(--primary)}
+/* Buttons */
+.btns{display:flex;gap:12px;margin-top:34px}
+.btn{padding:14px 28px;border-radius:12px;border:none;font-weight:700;cursor:pointer;font:inherit;font-size:0.95rem;transition:all .2s;display:flex;align-items:center;gap:8px;justify-content:center}
+.btn-pr{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;box-shadow:0 8px 24px rgba(99,102,241,0.35)}
+.btn-pr:hover{filter:brightness(1.05);transform:translateY(-2px);box-shadow:0 12px 30px rgba(99,102,241,0.45)}
+.btn-ob{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-ob:hover{background:#f3f4f6;transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.toast{visibility:hidden;min-width:240px;background:var(--text);color:#fff;text-align:center;border-radius:12px;padding:12px 20px;position:fixed;z-index:9999;left:50%;bottom:32px;transform:translateX(-50%);box-shadow:0 8px 24px rgba(0,0,0,0.15);font-size:0.9rem;font-weight:500}
+.toast.show{visibility:visible;animation:slideUp .3s ease-out}
+@keyframes slideUp{from{transform:translateX(-50%) translateY(20px);opacity:0}to{transform:translateX(-50%) translateY(0);opacity:1}}
+@media(max-width:768px){.container{padding:16px}.templates{grid-template-columns:repeat(2,1fr)}.card{padding:24px}}
 </style>
 </head>
 <body>
@@ -69,7 +77,7 @@ header p{color:var(--muted);font-size:0.95rem}
 
 <header>
 <h1>Resume Builder</h1>
-<p>Create your professional resume step by step</p>
+<p>Create a stunning, professional resume step by step</p>
 </header>
 
 <div class="progress">
@@ -83,31 +91,31 @@ header p{color:var(--muted);font-size:0.95rem}
 
 <div class="card">
 <div class="photo-row">
-<div class="photo-preview" id="photo-preview"><i class="fa-regular fa-image"></i></div>
-<input type="url" id="photo" placeholder="Photo URL" class="field" style="flex:1; min-width:0;" onchange="previewPhoto()">
+<div class="photo-preview" id="photo-preview"><i class="fa-regular fa-image"></i><div class="cam"><i class="fa-solid fa-camera"></i></div></div>
+<input type="url" id="photo" placeholder="Photo URL (https://...jpg)" class="field" style="flex:1; min-width:0;" onchange="previewPhoto()">
 </div>
-<div class="field"><label>Full Name</label><input type="text" id="name" placeholder="John Doe" oninput="save()"></div>
-<div class="field"><label>Job Title / Role</label><input type="text" id="role" placeholder="Software Engineer" oninput="save()"></div>
-<div class="field"><label>Email</label><input type="email" id="email" placeholder="email@example.com" oninput="save()"></div>
-<div class="field"><label>Phone</label><input type="tel" id="phone" placeholder="+1 234 567 8900" oninput="save()"></div>
-<div class="field"><label>Location</label><input type="text" id="location" placeholder="City, Country" oninput="save()"></div>
-<div class="field"><label>Website / Portfolio</label><input type="url" id="website" placeholder="https://syedsubhani.in" oninput="save()"></div>
-<div class="field"><label>LinkedIn</label><input type="url" id="linkedin" placeholder="https://linkedin.com/in/username" oninput="save()"></div>
 
-<div class="field"><label>Resume Template</label>
+<div class="field"><label><i class="fa-solid fa-user"></i> Full Name</label><input type="text" id="name" placeholder="John Doe" oninput="save()"></div>
+<div class="field"><label><i class="fa-solid fa-briefcase"></i> Job Title / Role</label><input type="text" id="role" placeholder="Software Engineer" oninput="save()"></div>
+<div class="field"><label><i class="fa-solid fa-envelope"></i> Email</label><input type="email" id="email" placeholder="email@example.com" oninput="save()"></div>
+<div class="field"><label><i class="fa-solid fa-phone"></i> Phone</label><input type="tel" id="phone" placeholder="+1 234 567 8900" oninput="save()"></div>
+<div class="field"><label><i class="fa-solid fa-location-dot"></i> Location</label><input type="text" id="location" placeholder="City, Country" oninput="save()"></div>
+<div class="field"><label><i class="fa-solid fa-globe"></i> Website / Portfolio</label><input type="url" id="website" placeholder="https://syedsubhani.in" oninput="save()"></div>
+<div class="field"><label><i class="fa-solid fa-linkedin"></i> LinkedIn</label><input type="url" id="linkedin" placeholder="https://linkedin.com/in/username" oninput="save()"></div>
+
+<div class="tpl-label"><i class="fa-solid fa-paint-brush"></i> Choose Template</div>
 <div class="templates">
-<div class="tpl selected" id="tpl-modern" onclick="selectTpl('theme-indigo','tpl-modern')"><i class="fa-solid fa-layer-group"></i><small>Modern</small></div>
-<div class="tpl" id="tpl-classic" onclick="selectTpl('theme-classic','tpl-classic')"><i class="fa-solid fa-book"></i><small>Classic</small></div>
-<div class="tpl" id="tpl-creative" onclick="selectTpl('theme-creative','tpl-creative')"><i class="fa-solid fa-palette"></i><small>Creative</small></div>
-<div class="tpl" id="tpl-minimal" onclick="selectTpl('theme-minimal','tpl-minimal')"><i class="fa-solid fa-minimize"></i><small>Minimal</small></div>
-<div class="tpl" id="tpl-executive" onclick="selectTpl('theme-executive','tpl-executive')"><i class="fa-solid fa-building"></i><small>Executive</small></div>
-<div class="tpl" id="tpl-violet" onclick="selectTpl('theme-violet','tpl-violet')"><i class="fa-solid fa-star"></i><small>Violet</small></div>
-</div>
+<div class="tpl selected" id="tpl-modern" onclick="selectTpl('modern','tpl-modern','#6366f1')"><div class="ico" style="--mixed:#6366f1"><i class="fa-solid fa-layer-group"></i></div><small>Modern</small><span class="desc">Clean, colorful, centered</span></div>
+<div class="tpl" id="tpl-classic" onclick="selectTpl('classic','tpl-classic','#1e3a8a')"><div class="ico" style="--mixed:#1e3a8a"><i class="fa-solid fa-book"></i></div><small>Classic</small><span class="desc">Formal, left-aligned, serif</span></div>
+<div class="tpl" id="tpl-creative" onclick="selectTpl('creative','tpl-creative','#f43f5e')"><div class="ico" style="--mixed:#f43f5e"><i class="fa-solid fa-palette"></i></div><small>Creative</small><span class="desc">Vibrant, bold header</span></div>
+<div class="tpl" id="tpl-minimal" onclick="selectTpl('minimal','tpl-minimal','#374151')"><div class="ico" style="--mixed:#374151"><i class="fa-solid fa-minimize"></i></div><small>Minimal</small><span class="desc">Elegant, lots of space</span></div>
+<div class="tpl" id="tpl-executive" onclick="selectTpl('executive','tpl-executive','#111827')"><div class="ico" style="--mixed:#111827"><i class="fa-solid fa-building"></i></div><small>Executive</small><span class="desc">Dark, professional, C-level</span></div>
+<div class="tpl" id="tpl-tech" onclick="selectTpl('tech','tpl-tech','#06b6d4')"><div class="ico" style="--mixed:#06b6d4"><i class="fa-solid fa-laptop-code"></i></div><small>Tech</small><span class="desc">Developer, skill bars</span></div>
 </div>
 
 <div class="btns">
-<button class="btn btn-ob" onclick="window.location.href='resume-summary.html'">Skip</button>
-<button class="btn btn-pr" onclick="goNext()">Next <i class="fa-solid fa-arrow-right"></i></button>
+<button class="btn btn-ob" onclick="window.location.href='resume-summary.html'"><i class="fa-solid fa-chevron-left"></i> Skip</button>
+<button class="btn btn-pr" onclick="goNext()"><i class="fa-solid fa-arrow-right"></i> Next</button>
 </div>
 </div>
 </div>
@@ -117,18 +125,18 @@ header p{color:var(--muted);font-size:0.95rem}
 <script>
 const STEP='contact';
 const fields=['name','role','email','phone','location','website','linkedin','photo','template'];
-let currentTpl='theme-indigo';
+let currentTpl='modern';
 function save(){fields.forEach(f=>{const el=document.getElementById(f);if(el)localStorage.setItem('rb_'+f,el.value);});localStorage.setItem('rb_template',currentTpl);localStorage.setItem('rb_step',Math.max(parseInt(localStorage.getItem('rb_step')||'1'),2));showToast('Saved');}
-function load(){fields.forEach(f=>{const v=localStorage.getItem('rb_'+f);if(v&&document.getElementById(f))document.getElementById(f).value=v;});const st=localStorage.getItem('rb_template');if(st){currentTpl=st;selectTpl(st,'tpl-'+st.replace('theme-',''),false);}previewPhoto();}
+function load(){fields.forEach(f=>{const v=localStorage.getItem('rb_'+f);if(v&&document.getElementById(f))document.getElementById(f).value=v;});const st=localStorage.getItem('rb_template');if(st){currentTpl=st;selectTpl(st,'tpl-'+st,false);}previewPhoto();}
 function selectTpl(cls,tplId,saveIt=true){
 document.querySelectorAll('.tpl').forEach(el=>el.classList.remove('selected'));
 const el=document.getElementById(tplId);if(el)el.classList.add('selected');
 currentTpl=cls;
 if(saveIt)save();
 }
-function previewPhoto(){const u=document.getElementById('photo').value;const p=document.getElementById('photo-preview');if(u){p.innerHTML='';const img=document.createElement('img');img.src=u;img.onerror=()=>{p.innerHTML='<i class="fa-regular fa-image"></i>';};p.appendChild(img);}}
+function previewPhoto(){const u=document.getElementById('photo').value;const p=document.getElementById('photo-preview');if(u){p.innerHTML='';const img=document.createElement('img');img.src=u;img.onerror=()=>{p.innerHTML='<i class="fa-regular fa-image"></i><div class="cam"><i class="fa-solid fa-camera"></i></div>';};p.appendChild(img);}}
 function goNext(){save();window.location.href='resume-summary.html';}
-function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.className='show';setTimeout(()=>t.className='',2000);}
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.className='show';setTimeout(()=>t.className='',2200);}
 load();
 </script>
 </body>
