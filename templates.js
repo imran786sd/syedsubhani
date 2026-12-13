@@ -419,37 +419,37 @@ const TEMPLATES = [
     id: 'executive',
     name: 'Executive',
     category: 'Professional',
-    description: 'Dark, sophisticated theme for C-level, management, and senior leadership.',
+    description: 'Left sidebar with contact and skills, dark sophisticated theme for C-level leadership.',
     atsFriendly: true,
     bestFor: ['Executives', 'Directors', 'Senior Leadership'],
-    css: `.theme-executive{--accent:#111827}`
+    css: `.theme-executive{--accent:#111827;--primary-dark:#1f2937}.theme-executive .resume-preview{background:#f3f4f6;color:#111}.theme-executive .resume-head{background:#111827;color:#fff;padding:24px;border-radius:12px;margin-bottom:0;text-align:center;border-bottom:none}.theme-executive .resume-head h1{color:#fff}.theme-executive .resume-head .role{color:#93c5fd}.theme-executive .resume-head .contact{color:#d1d5db;justify-content:center}.theme-executive .resume-head .contact span i{color:#60a5fa}.theme-executive .preview-wrap{display:flex;flex-wrap:nowrap;gap:0}.theme-executive .resume-preview{width:100%;max-width:none;padding:0}.theme-executive .sidebar{width:34%;background:#111827;color:#f3f4f6;padding:24px;border-radius:12px 0 0 12px;box-sizing:border-box}.theme-executive .main{width:66%;padding:24px;box-sizing:border-box}.theme-executive .sidebar h3{color:#93c5fd;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;border-bottom:1px solid #374151;padding-bottom:6px}.theme-executive .sidebar p, .theme-executive .sidebar li{color:#d1d5db;font-size:12px}.theme-executive .main .resume-sec{color:#111;border-bottom:1px solid #e5e7eb;padding-bottom:16px}.theme-executive .main .resume-sec h2{color:#111827;border-bottom-color:#e5e7eb}.theme-executive .main .entry-blk h3{color:#111827}.theme-executive .main .entry-blk p{color:#4b5563}.theme-executive .main ul.skills li{background:#e5e7eb;color:#111827}`
   },
   {
     id: 'tech',
     name: 'Tech',
     category: 'Creative',
-    description: 'Developer-focused layout with skill tags and modern dark header.',
+    description: 'Right sidebar with contact and skills, dark header, developer-focused layout.',
     atsFriendly: true,
     bestFor: ['Engineers', 'Developers', 'IT'],
-    css: `.theme-tech{--accent:#06b6d4}`
+    css: `.theme-tech{--accent:#06b6d4;--primary-dark:#0891b2}.theme-tech .resume-preview{background:#f8fafc}.theme-tech .resume-head{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:30px;border-radius:16px;margin-bottom:24px;text-align:center;border-bottom:none}.theme-tech .resume-head h1{color:#fff}.theme-tech .resume-head .role{color:#22d3ee}.theme-tech .resume-head .contact{color:#cbd5e1}.theme-tech .preview-wrap{display:flex;flex-wrap:nowrap;gap:0}.theme-tech .resume-preview{width:100%;max-width:none;padding:0}.theme-tech .main{width:66%;padding:30px;box-sizing:border-box}.theme-tech .sidebar{width:34%;background:#0f172a;color:#f8fafc;padding:24px;border-radius:0 12px 12px 0;box-sizing:border-box}.theme-tech .main .resume-sec{color:#0f172a;border-bottom:1px solid #e2e8f0;padding-bottom:20px}.theme-tech .main .resume-sec h2{color:#0f172a;border-bottom-color:#cbd5e1}.theme-tech .main .entry-blk h3{color:#0f172a}.theme-tech .main .entry-blk p{color:#475569}.theme-tech .main ul.skills li{background:#e2e8f0;color:#0f172a;border:1px solid #cbd5e1}.theme-tech .sidebar h3{color:#22d3ee;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;border-bottom:1px solid #334155;padding-bottom:6px}.theme-tech .sidebar p, .theme-tech .sidebar li{color:#cbd5e1;font-size:12px}`
   },
   {
     id: 'vintage',
     name: 'Vintage',
     category: 'Creative',
-    description: 'Soft pink tones with classic serif fonts. Nostalgic feel for creative portfolios.',
+    description: 'Left-aligned timeline with dates on the left, soft pink serif typography.',
     atsFriendly: true,
     bestFor: ['Writers', 'Artists', 'Creatives'],
-    css: `.theme-vintage{--accent:#db2777}`
+    css: `.theme-vintage{--accent:#db2777;--primary-dark:#be185d}.theme-vintage .resume-head{text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px}.theme-vintage .resume-head h1{font-family:'Playfair Display',serif;color:#831843}.theme-vintage .resume-head .role{color:#be185d;font-style:italic}.theme-vintage .resume-sec{border-left:3px solid #db2777;padding-left:20px}.theme-vintage .resume-sec h2{color:#831843;border-bottom:none;font-family:'Playfair Display',serif}.theme-vintage .entry-blk{border-left:2px solid #fbcfe8;padding-left:16px}.theme-vintage .entry-blk .meta{display:flex;flex-direction:column;align-items:flex-start}`
   },
   {
     id: 'nature',
     name: 'Nature',
     category: 'Creative',
-    description: 'Green, earthy tones with fresh organic feel. Great for environmental careers.',
+    description: 'Right-aligned timeline with dates on the right, green earthy tones.',
     atsFriendly: true,
     bestFor: ['Environmental', 'Wellness', 'Non-profit'],
-    css: `.theme-nature{--accent:#10b981}`
+    css: `.theme-nature{--accent:#10b981;--primary-dark:#059669}.theme-nature .resume-head{text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px}.theme-nature .resume-head h1{font-family:'Playfair Display',serif;color:#14532d}.theme-nature .resume-head .role{color:#15803d;font-style:italic}.theme-nature .resume-sec{border-right:3px solid #10b981;padding-right:20px}.theme-nature .resume-sec h2{color:#14532d;border-bottom:none;font-family:'Playfair Display',serif}.theme-nature .entry-blk{border-right:2px solid #bbf7d0;padding-right:16px}.theme-nature .entry-blk .meta{display:flex;flex-direction:column;align-items:flex-end}`
   },
   {
     id: 'ocean',
@@ -831,47 +831,40 @@ TEMPLATES.forEach(t => {
         html += skillsHtml(d, false, this.atsFriendly);
         break;
       case 'executive':
-        html = `<div class="resume-head" style="background:#0f172a;color:#fff;padding:24px;border-radius:12px;margin-bottom:22px;text-align:center;border-bottom:none">
+        html = `<div class="resume-head" style="background:#111827;color:#fff;padding:24px;border-radius:12px;margin-bottom:0;text-align:center;border-bottom:none">
           ${photoHtml(d)}
-          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:4px">${esc(d.name)}</h1>` : ''}
+          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:6px">${esc(d.name)}</h1>` : ''}
           ${d.role ? `<div class="role" style="color:#93c5fd;font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
-          ${contactLine(d, true).replace('color:var(--muted)', 'color:#cbd5e1').replace('color:var(--accent,var(--primary))', 'color:#60a5fa')}
+          ${contactLine(d, true, '#d1d5db')}
+        </div>
+        <div class="preview-wrap" style="display:flex;flex-wrap:nowrap;gap:0">
+          <div class="sidebar" style="width:34%;background:#111827;color:#f3f4f6;padding:24px;border-radius:12px 0 0 12px;box-sizing:border-box">
+            ${d.summary ? `<h3 style="color:#93c5fd;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin:0 0 12px 0;border-bottom:1px solid #374151;padding-bottom:6px">Summary</h3><p style="color:#d1d5db;font-size:12px;line-height:1.5;margin:0">${esc(d.summary)}</p>` : ''}
+            ${d.skills && d.skills.length ? `<h3 style="color:#93c5fd;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin:20px 0 12px 0;border-bottom:1px solid #374151;padding-bottom:6px">Skills</h3><ul style="list-style:none;padding:0;margin:0">${d.skills.map(s=>`<li style="color:#d1d5db;font-size:12px;margin-bottom:6px">${esc(s.name||s)}</li>`).join('')}</ul>` : ''}
+          </div>
+          <div class="main" style="width:66%;padding:24px;box-sizing:border-box">
+            ${d.experience && d.experience.length ? `<div class="resume-sec" style="color:#111;border-bottom:1px solid #e5e7eb;padding-bottom:16px"><h2 style="color:#111827;border-bottom-color:#e5e7eb;font-family:'Playfair Display',serif;font-size:14px;text-transform:uppercase;letter-spacing:1.5px">Experience</h2>${d.experience.filter(e=>e.job||e.co).map(e=>`<div class="entry-blk" style="margin-bottom:16px"><h3 style="color:#111827;font-size:14px;margin-bottom:2px;font-weight:600">${esc(e.job||'Position')}</h3><div class="meta" style="font-size:10.5px;color:#4b5563;margin-bottom:4px;display:flex;gap:10px;flex-wrap:wrap"><span>${esc(e.co||'Company')}</span>${e.loc?'<span>·</span><span>'+esc(e.loc)+'</span>':''}${e.start||e.end?'<span>·</span><span>'+esc(e.start||'')+(e.start&&e.end?' – ':'')+(e.end||'Present')+'</span>':''}</div></div>`).join('')}</div>` : ''}
+            ${d.education && d.education.length ? `<div class="resume-sec" style="color:#111;border-bottom:1px solid #e5e7eb;padding-bottom:16px"><h2 style="color:#111827;border-bottom-color:#e5e7eb;font-family:'Playfair Display',serif;font-size:14px;text-transform:uppercase;letter-spacing:1.5px">Education</h2>${d.education.filter(e=>e.deg||e.sch).map(e=>`<div class="entry-blk" style="margin-bottom:16px"><h3 style="color:#111827;font-size:14px;margin-bottom:2px;font-weight:600">${esc(e.deg||'Degree')}</h3><div class="meta" style="font-size:10.5px;color:#4b5563;margin-bottom:4px;display:flex;gap:10px;flex-wrap:wrap"><span>${esc(e.sch||'Institution')}</span>${e.loc?'<span>·</span><span>'+esc(e.loc)+'</span>':''}${e.start||e.end?'<span>·</span><span>'+esc(e.start||'')+(e.start&&e.end?' – ':'')+(e.end||'Present')+'</span>':''}</div></div>`).join('')}</div>` : ''}
+          </div>
         </div>`;
-        // Executive sections on dark background (ATS-friendly: no icons in headings)
-        html += `<div class="resume-sec" style="color:#f3f4f6"><h2 style="color:#fff;border-bottom-color:#374151">Summary</h2><p style="color:#d1d5db">${esc(d.summary || 'Professional summary.')}</p></div>`;
-        if (d.experience && d.experience.length) {
-          html += `<div class="resume-sec" style="color:#f3f4f6"><h2 style="color:#fff;border-bottom-color:#374151">Experience</h2>`;
-          d.experience.filter(e => e.job || e.co).forEach(e => {
-            html += `<div class="entry-blk"><h3 style="color:#fff">${esc(e.job || 'Position')}</h3><div class="meta" style="color:#9ca3af"><span>${esc(e.co || 'Company')}</span><span>·</span><span>${esc(e.date || 'Dates')}</span></div></div>`;
-          });
-          html += `</div>`;
-        }
-        if (d.education && d.education.length) {
-          html += `<div class="resume-sec" style="color:#f3f4f6"><h2 style="color:#fff;border-bottom-color:#374151">Education</h2>`;
-          d.education.filter(e => e.deg || e.sch).forEach(e => {
-            html += `<div class="entry-blk"><h3 style="color:#fff">${esc(e.deg || 'Degree')}</h3><div class="meta" style="color:#9ca3af"><span>${esc(e.sch || 'Institution')}</span><span>·</span><span>${esc(e.yr || 'Year')}</span></div></div>`;
-          });
-          html += `</div>`;
-        }
-        if (d.skills && d.skills.length) {
-          html += `<div class="resume-sec" style="color:#f3f4f6"><h2 style="color:#fff;border-bottom-color:#374151">Skills</h2><ul class="skills" style="list-style:none;display:flex;flex-wrap:wrap;gap:7px">`;
-          d.skills.forEach(s => {
-            html += `<li style="background:rgba(99,102,241,0.2);color:#60a5fa;padding:3px 11px;border-radius:20px;font-size:10px;font-weight:600">${esc(s.name || s)}</li>`;
-          });
-          html += `</ul></div>`;
-        }
         return html;
       case 'tech':
-        html = `<div class="resume-head" style="background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:30px;border-radius:16px;margin-bottom:26px;text-align:center;border-bottom:none">
+        html = `<div class="resume-head" style="background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:30px;border-radius:16px;margin-bottom:24px;text-align:center;border-bottom:none">
           ${photoHtml(d)}
-          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:4px">${esc(d.name)}</h1>` : ''}
+          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:6px">${esc(d.name)}</h1>` : ''}
           ${d.role ? `<div class="role" style="color:#22d3ee;font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
-          ${contactLine(d, true).replace('color:var(--muted)', 'color:#cbd5e1').replace('color:var(--accent,var(--primary))', 'color:#22d3ee')}
+          ${contactLine(d, true, '#cbd5e1')}
+        </div>
+        <div class="preview-wrap" style="display:flex;flex-wrap:nowrap;gap:0">
+          <div class="main" style="width:66%;padding:30px;box-sizing:border-box">
+            ${d.summary ? `<div class="resume-sec" style="color:#0f172a;border-bottom:1px solid #e2e8f0;padding-bottom:20px"><h2 style="color:#0f172a;border-bottom-color:#cbd5e1;font-family:'Playfair Display',serif;font-size:14px;text-transform:uppercase;letter-spacing:1.5px">Summary</h2><p style="color:#475569;font-size:13px;line-height:1.6">${esc(d.summary)}</p></div>` : ''}
+            ${d.experience && d.experience.length ? `<div class="resume-sec" style="color:#0f172a;border-bottom:1px solid #e2e8f0;padding-bottom:20px"><h2 style="color:#0f172a;border-bottom-color:#cbd5e1;font-family:'Playfair Display',serif;font-size:14px;text-transform:uppercase;letter-spacing:1.5px">Experience</h2>${d.experience.filter(e=>e.job||e.co).map(e=>`<div class="entry-blk" style="margin-bottom:16px"><h3 style="color:#0f172a;font-size:14px;margin-bottom:2px;font-weight:600">${esc(e.job||'Position')}</h3><div class="meta" style="font-size:10.5px;color:#475569;margin-bottom:4px;display:flex;gap:10px;flex-wrap:wrap"><span>${esc(e.co||'Company')}</span>${e.loc?'<span>·</span><span>'+esc(e.loc)+'</span>':''}${e.start||e.end?'<span>·</span><span>'+esc(e.start||'')+(e.start&&e.end?' – ':'')+(e.end||'Present')+'</span>':''}</div></div>`).join('')}</div>` : ''}
+            ${d.education && d.education.length ? `<div class="resume-sec" style="color:#0f172a;border-bottom:1px solid #e2e8f0;padding-bottom:20px"><h2 style="color:#0f172a;border-bottom-color:#cbd5e1;font-family:'Playfair Display',serif;font-size:14px;text-transform:uppercase;letter-spacing:1.5px">Education</h2>${d.education.filter(e=>e.deg||e.sch).map(e=>`<div class="entry-blk" style="margin-bottom:16px"><h3 style="color:#0f172a;font-size:14px;margin-bottom:2px;font-weight:600">${esc(e.deg||'Degree')}</h3><div class="meta" style="font-size:10.5px;color:#475569;margin-bottom:4px;display:flex;gap:10px;flex-wrap:wrap"><span>${esc(e.sch||'Institution')}</span>${e.loc?'<span>·</span><span>'+esc(e.loc)+'</span>':''}${e.start||e.end?'<span>·</span><span>'+esc(e.start||'')+(e.start&&e.end?' – ':'')+(e.end||'Present')+'</span>':''}</div></div>`).join('')}</div>` : ''}
+          </div>
+          <div class="sidebar" style="width:34%;background:#0f172a;color:#f8fafc;padding:24px;border-radius:0 12px 12px 0;box-sizing:border-box">
+            ${d.skills && d.skills.length ? `<h3 style="color:#22d3ee;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin:0 0 12px 0;border-bottom:1px solid #334155;padding-bottom:6px">Skills</h3><ul style="list-style:none;padding:0;margin:0">${d.skills.map(s=>`<li style="color:#cbd5e1;font-size:12px;margin-bottom:6px">${esc(s.name||s)}</li>`).join('')}</ul>` : ''}
+          </div>
         </div>`;
-        html += summaryHtml(d, this.atsFriendly).replace(/color:#333/g, 'color:#0f172a');
-        html += experienceHtml(d, this.atsFriendly).replace(/color:#333/g, 'color:#0f172a').replace(/color:#555/g, 'color:#475569');
-        html += educationHtml(d, this.atsFriendly).replace(/color:#333/g, 'color:#0f172a');
-        html += skillsHtml(d, false, this.atsFriendly);
         return html;
       case 'vintage':
       case 'nature':
@@ -892,8 +885,13 @@ TEMPLATES.forEach(t => {
             ${photoHtml(d)}
             ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff">${esc(d.name)}</h1>` : ''}
             ${d.role ? `<div class="role" style="color:rgba(255,255,255,0.9);font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
-            ${contactLine(d, true).replace('color:var(--muted)', 'color:rgba(255,255,255,0.9)').replace('color:var(--accent,var(--primary))', 'color:#fff')}
+            ${contactLine(d, true, '#fff')}
           </div>`;
+          html += summaryHtml(d, this.atsFriendly);
+          html += experienceHtml(d, this.atsFriendly);
+          html += educationHtml(d, this.atsFriendly);
+          html += skillsHtml(d, false, this.atsFriendly);
+          break;
         } else if (this.id === 'two-column') {
           html = `<div class="resume-head" style="text-align:left;border-bottom:none;padding-bottom:0;margin-bottom:20px">
             ${photoHtml(d)}
@@ -901,6 +899,33 @@ TEMPLATES.forEach(t => {
             ${d.role ? `<div class="role" style="color:var(--accent,var(--primary));font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
             ${contactLine(d, false)}
           </div>`;
+          html += summaryHtml(d, this.atsFriendly);
+          html += experienceHtml(d, this.atsFriendly);
+          html += educationHtml(d, this.atsFriendly);
+          html += skillsHtml(d, false, this.atsFriendly);
+          break;
+        } else if (this.id === 'vintage') {
+          html = `<div class="resume-head" style="text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px">
+            ${photoHtml(d)}
+            ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:28px;color:#831843">${esc(d.name)}</h1>` : ''}
+            ${d.role ? `<div class="role" style="color:#be185d;font-style:italic;font-size:14px">${esc(d.role)}</div>` : ''}
+          </div>
+          ${d.summary ? `<div class="resume-sec" style="border-left:3px solid #db2777;padding-left:20px"><h2 style="color:#831843;border-bottom:none;font-family:'Playfair Display',serif">Summary</h2><p style="color:#4a2c3a">${esc(d.summary)}</p></div>` : ''}
+          ${d.experience && d.experience.length ? `<div class="resume-sec" style="border-left:3px solid #db2777;padding-left:20px"><h2 style="color:#831843;border-bottom:none;font-family:'Playfair Display',serif">Experience</h2>${d.experience.filter(e=>e.job||e.co).map(e=>`<div class="entry-blk" style="border-left:2px solid #fbcfe8;padding-left:16px;margin-bottom:16px"><h3 style="color:#831843;font-size:14px;margin-bottom:2px">${esc(e.job||'Position')}</h3><div class="meta" style="font-size:11px;color:#6b2177;display:flex;flex-direction:column;align-items:flex-start"><span>${esc(e.co||'Company')}</span>${e.loc?'<span style="margin-top:2px">· '+esc(e.loc)+'</span>':''}${e.start||e.end?'<span style="margin-top:2px">· '+esc(e.start||'')+(e.start&&e.end?' – ':'')+(e.end||'Present')+'</span>':''}</div></div>`).join('')}</div>` : ''}
+          ${d.education && d.education.length ? `<div class="resume-sec" style="border-left:3px solid #db2777;padding-left:20px"><h2 style="color:#831843;border-bottom:none;font-family:'Playfair Display',serif">Education</h2>${d.education.filter(e=>e.deg||e.sch).map(e=>`<div class="entry-blk" style="border-left:2px solid #fbcfe8;padding-left:16px;margin-bottom:16px"><h3 style="color:#831843;font-size:14px;margin-bottom:2px">${esc(e.deg||'Degree')}</h3><div class="meta" style="font-size:11px;color:#6b2177;display:flex;flex-direction:column;align-items:flex-start"><span>${esc(e.sch||'Institution')}</span>${e.loc?'<span style="margin-top:2px">· '+esc(e.loc)+'</span>':''}${e.start||e.end?'<span style="margin-top:2px">· '+esc(e.start||'')+(e.start&&e.end?' – ':'')+(e.end||'Present')+'</span>':''}</div></div>`).join('')}</div>` : ''}
+          ${d.skills && d.skills.length ? `<div class="resume-sec" style="border-left:3px solid #db2777;padding-left:20px"><h2 style="color:#831843;border-bottom:none;font-family:'Playfair Display',serif">Skills</h2><ul class="skills" style="list-style:none;padding:0;margin:0">${d.skills.map(s=>`<li style="background:rgba(219,39,119,0.1);color:#be185d;padding:3px 11px;border-radius:20px;font-size:10px;font-weight:600;display:inline-block;margin-right:8px;margin-bottom:4px">${esc(s.name||s)}</li>`).join('')}</ul></div>` : ''}
+          break;
+        } else if (this.id === 'nature') {
+          html = `<div class="resume-head" style="text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px">
+            ${photoHtml(d)}
+            ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:28px;color:#14532d">${esc(d.name)}</h1>` : ''}
+            ${d.role ? `<div class="role" style="color:#15803d;font-style:italic;font-size:14px">${esc(d.role)}</div>` : ''}
+          </div>
+          ${d.summary ? `<div class="resume-sec" style="border-right:3px solid #10b981;padding-right:20px"><h2 style="color:#14532d;border-bottom:none;font-family:'Playfair Display',serif">Summary</h2><p style="color:#14532d">${esc(d.summary)}</p></div>` : ''}
+          ${d.experience && d.experience.length ? `<div class="resume-sec" style="border-right:3px solid #10b981;padding-right:20px"><h2 style="color:#14532d;border-bottom:none;font-family:'Playfair Display',serif">Experience</h2>${d.experience.filter(e=>e.job||e.co).map(e=>`<div class="entry-blk" style="border-right:2px solid #bbf7d0;padding-right:16px;margin-bottom:16px"><h3 style="color:#14532d;font-size:14px;margin-bottom:2px">${esc(e.job||'Position')}</h3><div class="meta" style="font-size:11px;color:#14532d;display:flex;flex-direction:column;align-items:flex-end"><span>${esc(e.co||'Company')}</span>${e.loc?'<span style="margin-top:2px">· '+esc(e.loc)+'</span>':''}${e.start||e.end?'<span style="margin-top:2px">· '+esc(e.start||'')+(e.start&&e.end?' – ':'')+(e.end||'Present')+'</span>':''}</div></div>`).join('')}</div>` : ''}
+          ${d.education && d.education.length ? `<div class="resume-sec" style="border-right:3px solid #10b981;padding-right:20px"><h2 style="color:#14532d;border-bottom:none;font-family:'Playfair Display',serif">Education</h2>${d.education.filter(e=>e.deg||e.sch).map(e=>`<div class="entry-blk" style="border-right:2px solid #bbf7d0;padding-right:16px;margin-bottom:16px"><h3 style="color:#14532d;font-size:14px;margin-bottom:2px">${esc(e.deg||'Degree')}</h3><div class="meta" style="font-size:11px;color:#14532d;display:flex;flex-direction:column;align-items:flex-end"><span>${esc(e.sch||'Institution')}</span>${e.loc?'<span style="margin-top:2px">· '+esc(e.loc)+'</span>':''}${e.start||e.end?'<span style="margin-top:2px">· '+esc(e.start||'')+(e.start&&e.end?' – ':'')+(e.end||'Present')+'</span>':''}</div></div>`).join('')}</div>` : ''}
+          ${d.skills && d.skills.length ? `<div class="resume-sec" style="border-right:3px solid #10b981;padding-right:20px"><h2 style="color:#14532d;border-bottom:none;font-family:'Playfair Display',serif">Skills</h2><ul class="skills" style="list-style:none;padding:0;margin:0">${d.skills.map(s=>`<li style="background:rgba(16,185,129,0.1);color:#059669;padding:3px 11px;border-radius:20px;font-size:10px;font-weight:600;display:inline-block;margin-right:8px;margin-bottom:4px">${esc(s.name||s)}</li>`).join('')}</ul></div>` : ''}
+          break;
         } else {
           html = headHtml(d, true);
         }
@@ -908,7 +933,7 @@ TEMPLATES.forEach(t => {
         html += experienceHtml(d, this.atsFriendly);
         html += educationHtml(d, this.atsFriendly);
         html += skillsHtml(d, false, this.atsFriendly);
-        break;
+    }
       default:
         html = headHtml(d, true);
         html += summaryHtml(d, this.atsFriendly);
