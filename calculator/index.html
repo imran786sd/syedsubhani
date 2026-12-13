@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free compound interest and savings calculator. See how your money grows over time with regular contributions. No signup, runs in your browser.">
+    <title>Free Compound Interest & Savings Calculator</title>
+    <link rel="canonical" href="https://syedsubhani.in/calculator/">
+    <meta property="og:title" content="Free Compound Interest & Savings Calculator">
+    <meta property="og:description" content="See how your savings and investments grow over time. Free compound interest calculator, runs in your browser with no signup.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://syedsubhani.in/calculator/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Free Compound Interest & Savings Calculator">
+    <meta name="twitter:description" content="See how your savings and investments grow over time. Free compound interest calculator, runs in your browser with no signup.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%236366f1' rx='20'/%3E%3Ctext x='50' y='60' font-family='Arial' font-size='40' fill='%23fff' text-anchor='middle' font-weight='bold'%3ES%3C/text%3E%3C/svg%3E">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://syedsubhani.in/#person",
+          "name": "Syed Subhani",
+          "jobTitle": "Team Lead",
+          "url": "https://syedsubhani.in/"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://syedsubhani.in/calculator/#app",
+          "name": "Free Compound Interest & Savings Calculator",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Browser",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "author": { "@id": "https://syedsubhani.in/#person" },
+          "url": "https://syedsubhani.in/calculator/",
+          "description": "Calculate compound interest and savings growth over time. Free browser-based calculator with no signup required."
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://syedsubhani.in/" },
+            { "@type": "ListItem", "position": 2, "name": "Compound Interest Calculator", "item": "https://syedsubhani.in/calculator/" }
+          ]
+        }
+      ]
+    }
+    </script>
+    <!-- Privacy-friendly analytics placeholder (enable one option, then uncomment). No third-party scripts are active by default.
+    GoatCounter: <script data-goatcounter="https://syedsubhani.gotc.at/count" async src="//gc.zgo.at/count.js"></script>
+    Cloudflare Web Analytics: <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "YOUR_TOKEN"}'></script>
+    Google Analytics: <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-XXXXXXXXXX");</script>
+    -->
+    <style>
+        :root {
+            --primary: #059669;
+            --primary-hover: #047857;
+            --bg: #f8fafc;
+            --border: #e2e8f0;
+            --sidebar-bg: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --danger: #ef233c;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        html { scroll-behavior: smooth; }
+        body {
+            min-height: 100vh;
+            color: var(--text-main);
+            background: var(--bg);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 18px;
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 0;
+            height: 60px;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; color: var(--primary); text-decoration: none; }
+        .nav-links { display: flex; align-items: center; height: 100%; gap: 20px; }
+        .nav-links > a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 500;
+            transition: 0.2s;
+            padding: 8px 0;
+        }
+        .nav-links > a:hover { color: var(--primary); }
+        .calc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 26px;
+            margin-bottom: 30px;
+        }
+        @media (max-width: 700px) {
+            .calc-grid { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        }
+        .card h2 {
+            font-size: 1.15rem;
+            margin-bottom: 18px;
+            color: var(--text-main);
+        }
+        .input-group { margin-bottom: 16px; }
+        .input-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+        .input-group input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(5,150,105,0.1); }
+        .result-card {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 26px;
+            text-align: center;
+            margin-top: 26px;
+        }
+        .result-card h3 { margin-bottom: 12px; font-size: 1.05rem; opacity: 0.9; }
+        .result-value { font-size: 2.6rem; font-weight: 800; margin-bottom: 6px; }
+        .result-sub { font-size: 0.95rem; opacity: 0.85; margin-bottom: 4px; }
+        .btn-calc {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: 0.2s;
+        }
+        .btn-calc:hover { background: var(--primary-hover); }
+        .breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 18px;
+        }
+        .breakdown-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+        .breakdown-label { font-size: 0.8rem; opacity: 0.8; display: block; margin-bottom: 4px; }
+        .breakdown-value { font-size: 1.25rem; font-weight: 700; }
+        h1 { font-size: 1.7rem; margin-bottom: 8px; color: var(--text-main); }
+        p { color: var(--text-muted); margin-bottom: 16px; }
+        .landing {
+            max-width: 760px;
+            margin: 30px auto 10px;
+            padding: 0 16px;
+            font-size: 14px;
+            color: #374151;
+            line-height: 1.7;
+            border-top: 1px solid #e5e7eb;
+            text-align: left;
+        }
+        .landing h2 { font-size: 1.2rem; margin: 16px 0 8px; color: #111827; }
+        .landing h3 { font-size: 1.05rem; margin: 14px 0 6px; color: #111827; }
+        .landing ol, .landing ul { margin: 4px 0 10px 20px; padding: 0; color: #374151; }
+        .landing li { margin-bottom: 5px; }
+        .ad-slot { margin: 24px 0; text-align: center; }
+        .other-tools {
+            margin-top: 16px;
+            padding: 16px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+        }
+        .other-tools h4 { font-size: 0.9rem; margin-bottom: 8px; color: #1f2937; }
+        .other-tools a { margin: 0 8px 6px 0; display: inline-block; color: #059669; text-decoration: none; font-size: 0.9rem; }
+        .other-tools a:hover { text-decoration: underline; }
+        footer { border-top: 1px solid #e5e7eb; padding: 18px 0; margin-top: 30px; font-size: 0.85rem; color: #6b7280; }
+        footer a { color: #059669; text-decoration: none; font-weight: 600; }
+        footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <a href="https://syedsubhani.in/" class="logo" aria-label="Syed Subhani Home">&#x1F4CA; Syed Subhani</a>
+            <div class="nav-links">
+                <a href="https://syedsubhani.in/">Home</a>
+                <a href="https://syedsubhani.in/guides/">Guides</a>
+            </div>
+        </nav>
+
+        <h1>Free Compound Interest &amp; Savings Calculator</h1>
+        <p>See how your money grows over time. Enter your starting amount, monthly contribution, interest rate, and years to project your savings or investment growth — all in your browser, no signup required.</p>
+
+        <div class="calc-grid">
+            <div class="card">
+                <h2>Enter your details</h2>
+                <div class="input-group">
+                    <label for="principal">Initial investment (₹)</label>
+                    <input type="number" id="principal" value="10000" min="0" step="100">
+                </div>
+                <div class="input-group">
+                    <label for="monthly">Monthly contribution (₹)</label>
+                    <input type="number" id="monthly" value="5000" min="0" step="100">
+                </div>
+                <div class="input-group">
+                    <label for="rate">Annual interest rate (%)</label>
+                    <input type="number" id="rate" value="8" min="0" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label for="years">Time period (years)</label>
+                    <input type="number" id="years" value="10" min="0" step="1">
+                </div>
+                <button class="btn-calc" onclick="calculate()">Calculate Growth</button>
+            </div>
+            <div class="card">
+                <h2>Results</h2>
+                <div class="result-card" id="resultArea" style="display:none;">
+                    <h3>Projected value after <span id="resYears"></span> years</h3>
+                    <div class="result-value">&#x20B9;<span id="resTotal"></span></div>
+                    <div class="breakdown">
+                        <div class="breakdown-item"><span class="breakdown-label">Final value</span><span class="breakdown-value" id="resFinal">&#x20B9;0</span></div>
+                        <div class="breakdown-item"><span class="breakdown-label">Your contributions</span><span class="breakdown-value" id="resContrib">&#x20B9;0</span></div>
+                        <div class="breakdown-item"><span class="breakdown-label">Interest earned</span><span class="breakdown-value" id="resInterest">&#x20B9;0</span></div>
+                    </div>
+                </div>
+                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+            </div>
+        </div>
+
+        <div class="ad-slot" id="ad-slot-top" style="display:none; width:300px; height:250px; margin:16px auto; border:1px dashed #ccc; background:#fafafa;"></div>
+
+        <div class="landing">
+            <h2>How to use the compound interest calculator</h2>
+            <ol>
+                <li><strong>Initial investment:</strong> Enter the lump sum you're starting with (or 0 if starting fresh).</li>
+                <li><strong>Monthly contribution:</strong> How much you plan to add every month.</li>
+                <li><strong>Interest rate:</strong> Expected annual return (e.g., 8% for a balanced portfolio, 6–7% for a savings account).</li>
+                <li><strong>Time period:</strong> Number of years you'll stay invested.</li>
+                <li>Click <strong>Calculate Growth</strong> to see your projected final value and interest earned.</li>
+            </ol>
+
+            <h3>Frequently asked questions</h3>
+            <ul style="list-style:none; margin:4px 0 10px 0; padding:0;">
+                <li style="margin-bottom:6px;"><strong>Is this calculator free?</strong> Yes. It runs entirely in your browser with no signup and no hidden fees.</li>
+                <li style="margin-bottom:6px;"><strong>What is compound interest?</strong> Interest earned on both your original money and the interest it has already earned — your returns generate their own returns over time.</li>
+                <li style="margin-bottom:6px;"><strong>Is the result guaranteed?</strong> No. This is an estimate based on the rate you enter. Actual returns depend on market performance, fees, and taxes.</li>
+                <li style="margin-bottom:6px;"><strong>Can I use this for any currency?</strong> Yes. The math is the same; the symbol shown is rupee (₹), but the calculation works for any currency.</li>
+            </ul>
+
+            <h3>Tips &amp; examples</h3>
+            <ul style="list-style:none; margin:4px 0 10px 0; padding:0;">
+                <li style="margin-bottom:6px;"><strong>Start early:</strong> ₹5,000/month at 8% for 20 years grows to roughly ₹29 lakhs; for 30 years it's about ₹74 lakhs. Time matters more than the amount.</li>
+                <li style="margin-bottom:6px;"><strong>Increase contributions yearly:</strong> Even a 5% annual step-up in your monthly deposit can add years of compounding to your final corpus.</li>
+                <li style="margin-bottom:6px;"><strong>Compare accounts:</strong> Use this to compare a 4% savings account vs a 10% equity fund over the same horizon.</li>
+            </ul>
+            <p style="font-size:0.88rem; color:#6b7280; margin-top:14px;"><strong>Not financial advice:</strong> This tool is for general education only. It is not investment or financial advice. Consult a qualified financial adviser before making investment decisions.</p>
+            <p style="font-size:0.9rem; color:#6b7280; margin-top:8px;">Related: <a href="https://syedsubhani.in/tracker/" style="color:#059669; text-decoration:none;">Budget Tracker</a> • <a href="https://syedsubhani.in/chart.html" style="color:#059669; text-decoration:none;">Sunburst Editor</a> • <a href="https://syedsubhani.in/donut.html" style="color:#059669; text-decoration:none;">Pie &amp; Donut Editor</a></p>
+        </div>
+
+        <div class="other-tools">
+            <h4>Other free tools by Syed Subhani</h4>
+            <a href="https://syedsubhani.in/chart.html">Sunburst Editor</a>
+            <a href="https://syedsubhani.in/donut.html">Pie &amp; Donut Editor</a>
+            <a href="https://syedsubhani.in/pyramid.html">Pyramid &amp; Funnel</a>
+            <a href="https://syedsubhani.in/tracker/">Budget Tracker</a>
+            <a href="https://syedsubhani.in/The_Ultimate_Gym_2.0/">Gym Dashboard</a>
+            <a href="https://syedsubhani.in/bingo/ticket.html">Bingo Ticket</a>
+            <a href="https://syedsubhani.in/Cards/">UNO Game</a>
+        </div>
+
+        <footer>
+            <p><a href="https://syedsubhani.in/privacy.html">Privacy</a> &bull; <a href="https://syedsubhani.in/contact.html">Contact</a> &bull; <a href="https://syedsubhani.in/">Home</a></p>
+        </footer>
+    </div>
+
+    <script>
+        function calculate() {
+            const principal = parseFloat(document.getElementById('principal').value) || 0;
+            const monthly = parseFloat(document.getElementById('monthly').value) || 0;
+            const rate = parseFloat(document.getElementById('rate').value) || 0;
+            const years = parseFloat(document.getElementById('years').value) || 0;
+            const errorEl = document.getElementById('errorMsg');
+            const resArea = document.getElementById('resultArea');
+
+            if (principal < 0 || monthly < 0 || rate < 0 || years < 0) {
+                errorEl.textContent = 'Please enter non-negative values.';
+                errorEl.style.display = 'block';
+                resArea.style.display = 'none';
+                return;
+            }
+            if (years === 0 && principal === 0 && monthly === 0) {
+                errorEl.textContent = 'Enter at least one value to calculate.';
+                errorEl.style.display = 'block';
+                resArea.style.display = 'none';
+                return;
+            }
+
+            errorEl.style.display = 'none';
+
+            const monthlyRate = rate / 100 / 12;
+            const months = years * 12;
+
+            // Future value of lump sum
+            const fvLump = principal * Math.pow(1 + monthlyRate, months);
+
+            // Future value of monthly contributions (ordinary annuity, end of month)
+            let fvMonthly = 0;
+            if (monthlyRate > 0) {
+                fvMonthly = monthly * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
+            } else {
+                fvMonthly = monthly * months;
+            }
+
+            const totalValue = fvLump + fvMonthly;
+            const totalContributions = principal + monthly * months;
+            const interestEarned = totalValue - totalContributions;
+
+            document.getElementById('resYears').textContent = years;
+            document.getElementById('resTotal').textContent = totalValue.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resFinal').textContent = '&#x20B9;' + totalValue.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resContrib').textContent = '&#x20B9;' + totalContributions.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resInterest').textContent = '&#x20B9;' + Math.max(0, interestEarned).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+            resArea.style.display = 'block';
+            resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        // Auto-calculate on input for instant feedback
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', () => {
+                const resArea = document.getElementById('resultArea');
+                if (resArea.style.display === 'block') calculate();
+            });
+        });
+    </script>
+</body>
+</html>
