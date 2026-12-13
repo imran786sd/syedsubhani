@@ -54,6 +54,42 @@ header p{color:var(--muted);font-size:1rem}
 .theme-vintage{--accent:#db2777}
 .theme-nature{--accent:#10b981}
 .theme-ocean{--accent:#0ea5e9}
+.theme-academic{--accent:#4f46e5;--font-serif:'Playfair Display',serif}
+.theme-academic .resume-sec h2{font-family:var(--font-serif)}
+.theme-two-column{--accent:#059669}
+.theme-two-column .resume-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;border-bottom:none;padding-bottom:0;margin-bottom:20px}
+.theme-two-column .resume-head .photo{margin:0}
+.theme-two-column .resume-head .contact{justify-content:flex-start;margin-top:8px}
+.theme-two-column .resume-sec h2{border-bottom:2px solid var(--accent)}
+.theme-two-column .preview-wrap{display:flex;flex-wrap:wrap;gap:30px}
+.theme-two-column .resume-preview{width:70%}
+.theme-onepage{--accent:#dc2626}
+.theme-onepage .resume-preview{font-size:11.5px;line-height:1.4;padding:24px}
+.theme-onepage .resume-head{padding-bottom:14px;margin-bottom:14px}
+.theme-onepage .resume-sec{margin-bottom:14px}
+.theme-onepage .resume-sec h2{font-size:12px;margin-bottom:10px}
+.theme-onepage .entry-blk{margin-bottom:10px}
+.theme-corporate{--accent:#1e40af}
+.theme-fashion{--accent:#111827}
+.theme-fashion .resume-head{border-bottom:none;text-transform:uppercase;letter-spacing:2px}
+.theme-fashion .resume-head h1{letter-spacing:3px}
+.theme-fashion .resume-sec h2{letter-spacing:2px;color:var(--accent)}
+.theme-medical{--accent:#0891b2}
+.theme-legal{--accent:#78350f}
+.theme-legal .resume-head{border-bottom:3px solid var(--accent)}
+.theme-legal .resume-sec h2{color:var(--accent)}
+.theme-student{--accent:#2563eb}
+.theme-freelancer{--accent:#7c3aed}
+.theme-artist{--accent:#ef4444}
+.theme-artist .resume-head{background:linear-gradient(135deg,var(--accent),#f97316);color:#fff;padding:24px;border-radius:14px;margin-bottom:22px;text-align:center}
+.theme-artist .resume-head h1{color:#fff}
+.theme-artist .resume-head .role{color:rgba(255,255,255,0.9)}
+.theme-artist .resume-head .contact{color:rgba(255,255,255,0.9);justify-content:center}
+.theme-artist .resume-head .contact span i{color:#fff}
+.theme-engineer{--accent:#0f172a}
+.theme-engineer .resume-head{border:2px solid var(--accent);border-radius:12px;padding:20px;text-align:center;margin-bottom:22px}
+.theme-engineer .resume-sec h2{color:var(--accent)}
+.theme-engineer ul.skills li{background:#e2e8f0;color:#0f172a;border:1px solid #cbd5e1}
 .resume-head{text-align:center;border-bottom:3px solid var(--accent,var(--primary));padding-bottom:20px;margin-bottom:22px}
 .resume-head .photo{width:70px;height:70px;border-radius:50%;margin:0 auto 12px;object-fit:cover;border:3px solid var(--accent,var(--primary))}
 .resume-head h1{font-family:'Playfair Display',serif;font-size:26px;color:var(--text);margin-bottom:4px}
@@ -213,7 +249,7 @@ edus.forEach(x=>{if(!x.deg&&!x.sch)return;const b=document.createElement('div');
 
 const skills=[];document.querySelectorAll('#skill-list .entry').forEach(en=>{const s=en.querySelector('.skill').value.trim();const l=en.querySelector('.lvl')?parseInt(en.querySelector('.lvl').value)||80:80;if(s)skills.push({name:s,lvl:l})});
 const ds=document.getElementById('d-skill');ds.innerHTML='';
-const isExecOrTech=['executive','tech'].includes(tpl);
+const isExecOrTech=['executive','tech','two-column','corporate','medical','legal','student','freelancer','artist','engineer'].includes(tpl);
 if(isExecOrTech){skills.forEach(s=>{const el=document.createElement('div');el.className='skill-bar';el.innerHTML=`<div class="skill-head"><span>${esc(s.name)}</span><span class="lvl">${s.lvl}%</span></div><div class="skill-track"><div class="skill-fill" style="width:${s.lvl}%"></div></div>`;ds.appendChild(el)})}else{skills.forEach(s=>{const li=document.createElement('li');li.textContent=esc(s.name);ds.appendChild(li)})}
 }
 
