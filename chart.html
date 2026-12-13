@@ -3,7 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sunburst Editor Pro v6.6 (Center Align Fixed)</title>
+    <meta name="description" content="Free Sunburst Chart Maker – create, customize and export hierarchical sunburst charts online. Live preview, CSV import, image export and more.">
+    <meta property="og:title" content="Free Sunburst Chart Maker – Online Hierarchical Chart Editor">
+    <meta property="og:description" content="Create, customize and export sunburst charts online. Free hierarchical chart editor.">
+    <meta property="og:type" content="website">
+    <title>Free Sunburst Chart Maker – Online Hierarchical Chart Editor</title>
     <style>
         :root {
             --primary: #4361ee;
@@ -277,6 +281,13 @@
             transition: opacity 0.15s; margin-top: -10px; transform: translate(-50%, -100%); z-index: 1000;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-family: 'Segoe UI', sans-serif;
         }
+        /* --- RESPONSIVE --- */
+        @media (max-width: 899px) {
+            body { flex-direction: column; overflow: auto; height: auto; }
+            #sidebar { width: 100% !important; min-width: auto !important; height: auto; border-right: none; border-bottom: 1px solid var(--border); box-shadow: none; }
+            #main { height: auto; min-height: 400px; padding: 10px; box-sizing: border-box; }
+            #chart { padding: 20px; box-sizing: border-box; }
+        }
     </style>
     <script src="https://d3js.org/d3.v7.min.js"></script>
 </head>
@@ -396,7 +407,7 @@
             </div>
             <div class="control-grid" style="margin-top:10px;">
                 <div><label class="control-label">Style</label><select id="fontStyle" onchange="renderCurrent()"><option value="normal">Normal</option><option value="italic">Italic</option></select></div>
-                <div><label class="control-label">Color</label><div class="color-btn" style="width:100%"><input type="color" id="labelColor" value="#333333" oninput="renderCurrent()"></div></div>
+                <div><label class="control-label">Color</label><select id="labelColor" onchange="renderCurrent()"><option value="auto" selected>Auto (contrast)</option><option value="#000000">Black</option><option value="#ffffff">White</option></select></div>
             </div>
             <div class="control-row" style="margin-top:10px;"><label class="control-label">Size <span id="val-fs" class="range-val">12px</span></label><input type="range" id="fontSize" min="8" max="40" value="12" oninput="document.getElementById('val-fs').innerText = this.value+'px'; renderCurrent()"></div>
         </div>
@@ -499,6 +510,24 @@
             <span style="font-size:16px;">⟳</span> Update Chart Preview
         </button>
     </div>
+
+    <div class="import-section" style="margin-top:10px;">
+        <div class="import-header" onclick="toggleHowTo()">
+            <span>❓ How to use</span>
+            <span id="howto-arrow">▼</span>
+        </div>
+        <div class="import-body" id="howto-body">
+            <ol style="font-size:12px; line-height:1.7; color:#495057; margin:8px 0 0 20px; padding:0;">
+                <li>Edit Level 1–4 and Value for each row in the grid.</li>
+                <li>Pick a branch colour, or leave it on "auto" to use the theme.</li>
+                <li>The chart updates live as you type (or click "Update Chart Preview").</li>
+                <li>Use Settings to change title, colours, labels, layout and depth shading.</li>
+                <li>Click a slice to zoom into that branch; use the breadcrumb or centre to reset.</li>
+                <li>Drag outside labels or lines to reposition them; positions are saved.</li>
+                <li>Export SVG/PNG/JPEG from the top-right menu.</li>
+            </ol>
+        </div>
+    </div>
 </div>
 
 <div id="main">
@@ -510,7 +539,9 @@
             <input type="file" id="importFile" style="display:none" accept=".json" onchange="importProject(this)">
             <div class="menu-separator"></div>
             <div class="menu-item" onclick="downloadImage('svg')">📷 Export SVG</div>
-            <div class="menu-item" onclick="downloadImage('png')">📷 Export PNG</div>
+            <div class="menu-item" onclick="downloadImage('png',1)">📷 Export PNG 1x</div>
+            <div class="menu-item" onclick="downloadImage('png',2)">📷 Export PNG 2x</div>
+            <div class="menu-item" onclick="downloadImage('png',3)">📷 Export PNG 3x</div>
             <div class="menu-item" onclick="downloadImage('jpeg')">📷 Export JPEG</div>
             <div class="menu-separator"></div>
             <div class="menu-item" onclick="resetLabelPositions()">📍 Reset Label Positions</div>
@@ -518,9 +549,15 @@
         </div>
     </div>
 
+    <div id="breadcrumb"></div>
     <div id="chart"></div>
     <div id="tooltip" class="tooltip"></div>
 </div>
+
+<footer id="page-footer" style="padding:16px; border-top:1px solid var(--border); background:#fff; text-align:center; font-size:12px; color:#6c757d;">
+    <div id="ad-slot-top" style="margin:0 auto 10px; width:300px; height:250px; border:1px dashed #ccc; display:inline-block; background:#fafafa;"></div>
+    <div><a href="https://syedsubhani.in" target="_blank" rel="noopener noreferrer" style="color:var(--primary); text-decoration:none; font-weight:600;">Back to portfolio &rarr;</a> <span style="color:#999;">&bull; syedsubhani.in</span></div>
+</footer>
 
 <script>
     const STORAGE_KEY = 'sunburst_editor_v7';
@@ -532,6 +569,13 @@
         let n = d;
         while(n && n.depth >= 1) { parts.unshift(n.data.name); n = n.parent; }
         return parts.join("/");
+    }
+    // Zoom state: path of names from root to the currently zoomed node (null = full view)
+    let zoomPath = null;
+    let renderTimer = null;
+    function debounceRender() {
+        if(renderTimer) clearTimeout(renderTimer);
+        renderTimer = setTimeout(() => { renderTimer = null; syncAndRender(); }, 250);
     }
     let gridData = [
         { l1: "Marketing", l2: "Social", l3: "FB", l4: "", color: "#29aef6", val: 500 },
@@ -714,6 +758,18 @@
         }
     }
 
+    function toggleHowTo() {
+        const body = document.getElementById('howto-body');
+        const arrow = document.getElementById('howto-arrow');
+        if(body.classList.contains('open')) {
+            body.classList.remove('open');
+            arrow.innerText = '▼';
+        } else {
+            body.classList.add('open');
+            arrow.innerText = '▲';
+        }
+    }
+
     function updateRangeLabel(id, val, suffix) { 
         const el = document.getElementById(`val-${id}`);
         if(el) el.innerText = val + suffix; 
@@ -810,16 +866,16 @@
             const col = r.color || ""; // "" = auto
             const showCol = col || "#000000";
             d.innerHTML = `
-                <input type="text" class="lvl-input" value="${escapeHtml(r.l1)}" onchange="updateGridData(${i}, 'l1', this.value)">
-                <input type="text" class="lvl-input" value="${escapeHtml(r.l2)}" onchange="updateGridData(${i}, 'l2', this.value)">
-                <input type="text" class="lvl-input" value="${escapeHtml(r.l3)}" onchange="updateGridData(${i}, 'l3', this.value)">
-                <input type="text" class="lvl-input" value="${escapeHtml(r.l4)}" onchange="updateGridData(${i}, 'l4', this.value)">
+                <input type="text" class="lvl-input" value="${escapeHtml(r.l1)}" oninput="updateGridData(${i}, 'l1', this.value); debounceRender()">
+                <input type="text" class="lvl-input" value="${escapeHtml(r.l2)}" oninput="updateGridData(${i}, 'l2', this.value); debounceRender()">
+                <input type="text" class="lvl-input" value="${escapeHtml(r.l3)}" oninput="updateGridData(${i}, 'l3', this.value); debounceRender()">
+                <input type="text" class="lvl-input" value="${escapeHtml(r.l4)}" oninput="updateGridData(${i}, 'l4', this.value); debounceRender()">
                 <div class="color-wrapper">
                     <input type="color" value="${showCol}" oninput="handleColorChange(${i}, this.value, 'picker')">
                     <input type="text" class="hex-input" value="${col}" oninput="handleColorChange(${i}, this.value, 'text')">
                     ${col ? `<button class="btn-auto" onclick="resetColorToAuto(${i})">auto</button>` : ''}
                 </div>
-                <input type="number" class="val-input" value="${r.val}" onchange="updateGridData(${i}, 'val', this.value)">
+                <input type="number" class="val-input" value="${r.val}" oninput="updateGridData(${i}, 'val', this.value); debounceRender()">
                 <div class="del-cell" onclick="removeGridRow(${i})">×</div>`;
             c.appendChild(d);
         });
@@ -915,6 +971,17 @@
     }
     function renderCurrent() { syncAndRender(); }
 
+    function resetZoom() { zoomPath = null; syncAndRender(); }
+    function zoomToPath(path) { zoomPath = path.slice(); syncAndRender(); }
+
+    // Return black or white depending on the background colour's luminance
+    function getContrastColor(hex) {
+        const c = d3.color(hex);
+        if(!c) return "#ffffff";
+        const lum = (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255;
+        return lum > 0.55 ? "#000000" : "#ffffff";
+    }
+
     function renderChart(data) {
         d3.select("#chart").html("");
         
@@ -925,10 +992,41 @@
         const fontSize = document.getElementById('fontSize').value + 'px';
         const fontWeight = document.getElementById('fontWeight').value;
         const fontStyle = document.getElementById('fontStyle').value;
-        const labelColor = document.getElementById('labelColor').value || "#ffffff";
+        const labelColorEl = document.getElementById('labelColor');
+        const labelColorMode = labelColorEl ? labelColorEl.value : 'auto';
         const themeVal = document.getElementById('colorTheme').value;
         const visualStyle = document.getElementById('visualStyle').value;
         const shadeDepth = document.getElementById('shadeDepth').value;
+
+        // Resolve the zoom target within the current data tree (by name path)
+        let zoomData = data;
+        if(zoomPath && zoomPath.length) {
+            let node = data;
+            for(let i = 1; i < zoomPath.length; i++) {
+                node = (node.children || []).find(c => c.name === zoomPath[i]);
+                if(!node) break;
+            }
+            if(node) zoomData = node;
+        }
+        // Render breadcrumb trail above the chart
+        (function renderBreadcrumb(){
+            const bc = document.getElementById('breadcrumb');
+            if(!bc) return;
+            if(!zoomPath || zoomPath.length === 0) { bc.style.display = 'none'; bc.innerHTML = ''; return; }
+            bc.style.display = 'block';
+            let html = `<div style="padding:6px 10px; background:#fff; border-bottom:1px solid #e0e0e0; font-size:12px; color:#495057;">`;
+            html += `<span style="cursor:pointer; color:var(--primary);" onclick="resetZoom()">⌂ Reset zoom</span> &nbsp;`;
+            let path = [];
+            zoomPath.forEach((name, i) => {
+                path.push(name);
+                const isLast = i === zoomPath.length - 1;
+                if(i > 0) html += ` <span style="color:#999;">›</span> `;
+                if(isLast) html += `<strong>${escapeHtml(name)}</strong>`;
+                else html += `<span style="cursor:pointer; color:var(--primary);" onclick="zoomToPath(${JSON.stringify(path)})">${escapeHtml(name)}</span>`;
+            });
+            html += `</div>`;
+            bc.innerHTML = html;
+        })();
         
         const textureOverlay = document.getElementById('textureOverlay').value;
         const strokeColor = document.getElementById('strokeColor').value;
@@ -1053,7 +1151,15 @@
         if(THEMES[themeVal]) colorScale = d3.scaleOrdinal(THEMES[themeVal]);
         else colorScale = d3.scaleOrdinal(d3[themeVal]);
 
-        const hierarchy = d3.hierarchy(data).sum(d=>d.value);
+        // Base (unshaded) fill colour for a node, used for contrast
+        const sliceBase = d => {
+            if(d.data.color && d.data.color !== "") return d.data.color;
+            let anc = d.parent; while(anc) { if(anc.data.color && anc.data.color !== "") return anc.data.color; anc = anc.parent; }
+            let l1 = d; while(l1.depth > 1) l1 = l1.parent;
+            return colorScale(l1.data.name);
+        };
+
+        const hierarchy = d3.hierarchy(zoomData).sum(d=>d.value);
         if(sortOrder === 'value') hierarchy.sort((a,b)=>b.value-a.value);
         else hierarchy.sort((a,b)=> d3.ascending(a.data.name, b.data.name));
 
@@ -1067,24 +1173,31 @@
             .innerRadius(d=>d.y0).outerRadius(d => Math.max(d.y0, d.y1 - ringGap))
             .cornerRadius(cornerRadius);
 
+        const sliceOpacity = d => {
+            if (d.depth === 1) return opL1;
+            if (d.depth === 2) return opL2;
+            if (d.depth === 3) return opL3;
+            if (d.depth >= 4) return opL4;
+            return 1;
+        };
+
         const slices = g.selectAll("path").data(root.descendants().filter(d=>d.depth && d.value > 0)).join("g");
         
         slices.append("path")
+            .attr("class", "slice-path")
             .attr("fill", d => {
-                if(d.data.color && d.data.color !== "") return d.data.color;
-                let anc = d.parent; while(anc) { if(anc.data.color && anc.data.color !== "") return anc.data.color; anc = anc.parent; }
-                let l1 = d; while(l1.depth > 1) l1 = l1.parent;
-                return colorScale(l1.data.name);
+                let base;
+                if(d.data.color && d.data.color !== "") base = d.data.color;
+                else { let anc = d.parent; while(anc) { if(anc.data.color && anc.data.color !== "") { base = anc.data.color; break; } anc = anc.parent; } if(base === undefined) { let l1 = d; while(l1.depth > 1) l1 = l1.parent; base = colorScale(l1.data.name); } }
+                if(shadeDepth === 'on' && d.depth > 1) {
+                    const c = d3.color(base);
+                    if(c) return c.brighter((d.depth - 1) * 0.5).toString();
+                }
+                return base;
             })
             .attr("stroke", strokeColor)
             .attr("stroke-width", strokeWidth)
-            .attr("opacity", d => {
-                if (d.depth === 1) return opL1;
-                if (d.depth === 2) return opL2;
-                if (d.depth === 3) return opL3;
-                if (d.depth >= 4) return opL4;
-                return 1;
-            })
+            .attr("opacity", sliceOpacity)
             .attr("d", arc)
             .style("filter", filterUrl)
             .on("mouseover", (e,d)=>{
@@ -1100,7 +1213,25 @@
                 const pPct = root.value>0 ? ((d.value/root.value)*100).toFixed(1) : 0;
                 d3.select("#tooltip").style("opacity",1).html(`<strong>${fullPath}</strong><br>${valPrefix}${pVal}${valSuffix} (${pPct}%)`)
                   .style("left", (e.clientX + 10)+"px").style("top", (e.clientY + 10)+"px");
-            }).on("mouseout", ()=>d3.select("#tooltip").style("opacity",0));
+                // Hover highlight: fade non-ancestor/non-descendant slices
+                d3.selectAll("#chart .slice-path").attr("opacity", function(sd){
+                    let keep=false;
+                    let n=d; while(n){ if(n===sd){keep=true;break;} n=n.parent; }
+                    if(!keep){ n=sd; while(n){ if(n===d){keep=true;break;} n=n.parent; } }
+                    return keep ? sliceOpacity(sd) : 0.3;
+                });
+            }).on("mouseout", ()=>{
+                d3.select("#tooltip").style("opacity",0);
+                d3.selectAll("#chart .slice-path").attr("opacity", sliceOpacity);
+            })
+            .on("click", (e,d)=>{
+                e.stopPropagation();
+                const path = [];
+                let n = d;
+                while(n){ path.unshift(n.data.name); n = n.parent; }
+                zoomPath = path;
+                syncAndRender();
+            });
 
         if(textureOverlay !== 'none') {
             slices.append("path")
@@ -1227,7 +1358,7 @@
                 .style("font-size", fontSize)
                 .style("font-weight", d => (labelPosition === 'outside' && !d.children) ? "bold" : fontWeight)
                 .style("font-style", fontStyle)
-                .style("fill", labelColor)
+                .style("fill", d => labelColorMode === 'auto' ? getContrastColor(sliceBase(d)) : labelColorMode)
                 .style("text-shadow", d => (labelPosition === 'outside' && !d.children) ? "none" : "0 0 3px rgba(0,0,0,0.6)")
                 .text(d => {
                     let valStr = `${valPrefix}${d.value}${valSuffix}`;
@@ -1312,6 +1443,29 @@
                 }
             });
 
+            // LABEL FITTING for inside labels (hide/truncate overflowing text)
+            if(labelPosition === 'inside' && showLabels !== 'all') {
+                labels.each(function(d) {
+                    const textEl = d3.select(this);
+                    if(textEl.style("display") === "none") return;
+                    const textStr = textEl.text();
+                    if(!textStr) return;
+                    const radius = (d.y0 + d.y1) / 2;
+                    const available = Math.max(0, radius * (d.x1 - d.x0) - 6);
+                    if(available <= 0) { textEl.style("display", "none"); return; }
+                    const measured = textEl.node().getComputedTextLength();
+                    if(measured > available) {
+                        let t = textStr;
+                        while(t.length > 0) {
+                            t = t.slice(0, -1);
+                            textEl.text(t + "…");
+                            if(textEl.node().getComputedTextLength() <= available) break;
+                        }
+                        if(textEl.node().getComputedTextLength() > available) textEl.style("display", "none");
+                    }
+                });
+            }
+
             // DRAG TEXT
             labels.call(d3.drag()
                 .on("start", function() { d3.select(this).raise(); })
@@ -1348,7 +1502,9 @@
             );
         }
 
-        const cg = g.append("g").attr("text-anchor","middle").style("fill","#333");
+        const cg = g.append("g").attr("text-anchor","middle").style("fill","#333")
+            .style("cursor", zoomPath ? "pointer" : "default")
+            .on("click", resetZoom);
         
         if (customCenterText && customCenterText.trim() !== "") {
             cg.append("text").text(customCenterText)
@@ -1388,11 +1544,16 @@
                 });
             }
         }
+        // Fade in on render / zoom transition
+        svg.style("opacity", 0).transition().duration(300).style("opacity", 1);
     }
 
-    function downloadImage(format) {
+    function downloadImage(format, scale = 1) {
         const svgEl = document.querySelector("svg");
-        let svgData = new XMLSerializer().serializeToString(svgEl);
+        // Clone and strip editor-only elements (hover handles / hit areas) before export
+        const clone = svgEl.cloneNode(true);
+        clone.querySelectorAll('.control-handle, .pointer-hit-area').forEach(el => el.remove());
+        let svgData = new XMLSerializer().serializeToString(clone);
         const w = parseInt(svgEl.getAttribute("width"));
         const h = parseInt(svgEl.getAttribute("height"));
         
@@ -1411,7 +1572,8 @@
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
         const img = new Image();
-        canvas.width = w; canvas.height = h;
+        const sw = w * scale, sh = h * scale;
+        canvas.width = sw; canvas.height = sh;
         const svgBlob = new Blob([svgData], {type: "image/svg+xml;charset=utf-8"});
         const url = URL.createObjectURL(svgBlob);
         
@@ -1420,13 +1582,13 @@
             const bgColor = document.getElementById('bgColor').value;
             if (format === 'jpeg') {
                 ctx.fillStyle = bgTrans ? "#ffffff" : bgColor;
-                ctx.fillRect(0, 0, w, h);
+                ctx.fillRect(0, 0, sw, sh);
             } else if (format === 'png' && !bgTrans) {
                 ctx.fillStyle = bgColor;
-                ctx.fillRect(0, 0, w, h);
+                ctx.fillRect(0, 0, sw, sh);
             }
-            ctx.drawImage(img, 0, 0, w, h);
-            triggerDownload(canvas.toDataURL(`image/${format}`, 0.9), `sunburst_chart.${format}`);
+            ctx.drawImage(img, 0, 0, sw, sh);
+            triggerDownload(canvas.toDataURL(`image/${format}`, 0.9), `sunburst_chart_${scale}x.${format}`);
             URL.revokeObjectURL(url);
         };
         img.src = url;

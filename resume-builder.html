@@ -808,6 +808,10 @@ function downloadData(data, fileName, mimeType){
 }
 
 function printResume(){
+  gen();
+  if(!validateStep(1)){ showToast('Please complete required contact fields'); return; }
+  window.print();
+}
 
 function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.className='show';setTimeout(()=>t.className='',2200);}
 
