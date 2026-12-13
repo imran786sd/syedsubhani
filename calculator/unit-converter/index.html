@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free unit converter — length, weight, temperature, volume, speed. Convert meters, kg, celsius, liters, km/h online. No signup required.">
+    <title>Free Unit Converter — Length, Weight, Temperature, Volume</title>
+    <link rel="canonical" href="https://syedsubhani.in/calculator/unit-converter/">
+    <meta property="og:title" content="Free Unit Converter — Length, Weight, Temperature">
+    <meta property="og:description" content="Convert length, weight, temperature, volume, speed online. Free browser-based unit converter.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://syedsubhani.in/calculator/unit-converter/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Free Unit Converter — Length, Weight, Temperature">
+    <meta name="twitter:description" content="Convert length, weight, temperature, volume, speed online.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23059669' rx='20'/%3E%3Ctext x='50' y='60' font-family='Arial' font-size='40' fill='%23fff' text-anchor='middle' font-weight='bold'%3E%3E%3C/text%3E%3C/svg%3E">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://syedsubhani.in/#person",
+          "name": "Syed Subhani",
+          "jobTitle": "Team Lead",
+          "url": "https://syedsubhani.in/"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://syedsubhani.in/calculator/unit-converter/#app",
+          "name": "Free Unit Converter",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Browser",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "author": { "@id": "https://syedsubhani.in/#person" },
+          "url": "https://syedsubhani.in/calculator/unit-converter/",
+          "description": "Convert length, weight, temperature, volume, speed online."
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://syedsubhani.in/" },
+            { "@type": "ListItem", "position": 2, "name": "Unit Converter", "item": "https://syedsubhani.in/calculator/unit-converter/" }
+          ]
+        }
+      ]
+    }
+    </script>
+    <style>
+        :root {
+            --primary: #059669;
+            --bg: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body {
+            min-height: 100vh;
+            color: var(--text-main);
+            background: var(--bg);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 18px;
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            height: 60px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; color: var(--primary); text-decoration: none; }
+        .nav-links { display: flex; align-items: center; height: 100%; gap: 20px; }
+        .nav-links > a { text-decoration: none; color: var(--text-main); font-weight: 500; padding: 8px 0; }
+        .nav-links > a:hover { color: var(--primary); }
+        .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-bottom: 30px; }
+        @media (max-width: 700px) { .calc-grid { grid-template-columns: 1fr; } }
+        .card { background: #ffffff; border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+        .card h2 { font-size: 1.15rem; margin-bottom: 18px; color: var(--text-main); }
+        .input-group { margin-bottom: 16px; }
+        .input-group label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+        .input-group input, .input-group select { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; }
+        .swap-btn { width: 100%; padding: 10px; border: 1px dashed #d1d5db; background: #f8fafc; border-radius: 8px; cursor: pointer; font-weight: 600; color: var(--primary); margin-top: 8px; }
+        .swap-btn:hover { background: #eef2ff; }
+        .result-card { background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; border-radius: 16px; padding: 26px; text-align: center; margin-top: 26px; }
+        .result-card h3 { margin-bottom: 12px; font-size: 1.05rem; opacity: 0.9; }
+        .result-value { font-size: 2.6rem; font-weight: 800; margin-bottom: 6px; }
+        .result-sub { font-size: 0.95rem; opacity: 0.85; margin-bottom: 4px; }
+        .btn-calc { width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 8px; }
+        .btn-calc:hover { background: #047857; }
+        h1 { font-size: 1.7rem; margin-bottom: 8px; color: var(--text-main); }
+        p { color: var(--text-muted); margin-bottom: 16px; }
+        .landing { max-width: 760px; margin: 30px auto 10px; padding: 0 16px; font-size: 14px; color: #374151; line-height: 1.7; border-top: 1px solid #e5e7eb; text-align: left; }
+        .landing h2 { font-size: 1.2rem; margin: 16px 0 8px; color: #111827; }
+        .landing h3 { font-size: 1.05rem; margin: 14px 0 6px; color: #111827; }
+        .landing ul { margin: 4px 0 10px 20px; padding: 0; color: #374151; }
+        .landing li { margin-bottom: 5px; }
+        .other-tools { margin-top: 16px; padding: 16px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; }
+        .other-tools h4 { font-size: 0.9rem; margin-bottom: 8px; color: #1f2937; }
+        .other-tools a { margin: 0 8px 6px 0; display: inline-block; color: #059669; text-decoration: none; font-size: 0.9rem; }
+        .other-tools a:hover { text-decoration: underline; }
+        footer { border-top: 1px solid #e5e7eb; padding: 18px 0; margin-top: 30px; font-size: 0.85rem; color: #6b7280; }
+        footer a { color: #059669; text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <a href="https://syedsubhani.in/" class="logo">&#x1F4CA; Syed Subhani</a>
+            <div class="nav-links">
+                <a href="https://syedsubhani.in/">Home</a>
+                <a href="https://syedsubhani.in/guides/">Guides</a>
+            </div>
+        </nav>
+        <h1>Free Unit Converter — Length, Weight, Temperature, Volume</h1>
+        <p>Convert between metric and imperial units for length, weight, temperature, volume, and speed. All in your browser, no signup required.</p>
+        <div class="calc-grid">
+            <div class="card">
+                <h2>Convert units</h2>
+                <div class="input-group">
+                    <label for="unitCategory">Category</label>
+                    <select id="unitCategory" onchange="updateUnits()">
+                        <option value="length">Length (meter, km, mile, ft, inch)</option>
+                        <option value="weight">Weight (kg, gram, lb, oz)</option>
+                        <option value="temperature">Temperature (°C, °F, K)</option>
+                        <option value="volume">Volume (liter, ml, gallon)</option>
+                        <option value="speed">Speed (km/h, mph, m/s)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label id="lblFrom">From</label>
+                    <select id="unitFrom"></select>
+                </div>
+                <div class="input-group">
+                    <label id="lblTo">To</label>
+                    <select id="unitTo"></select>
+                </div>
+                <div class="input-group">
+                    <label for="unitAmount">Value</label>
+                    <input type="number" id="unitAmount" value="1" min="0" step="any">
+                </div>
+                <div class="swap-btn" onclick="swapUnits()">⇄ Swap</div>
+                <button class="btn-calc" onclick="convertUnits()">Convert</button>
+            </div>
+            <div class="card">
+                <h2>Result</h2>
+                <div class="result-card" id="resultArea" style="display:none;">
+                    <h3 id="resUnitTitle"></h3>
+                    <div class="result-value" id="resUnitVal"></div>
+                    <div class="result-sub" id="resUnitRate"></div>
+                </div>
+                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+            </div>
+        </div>
+        <div class="landing">
+            <h2>Supported conversions</h2>
+            <ul style="list-style:none; margin:4px 0 10px 0; padding:0;">
+                <li style="margin-bottom:5px;"><strong>Length:</strong> meter, kilometer, centimeter, millimeter, mile, yard, foot, inch</li>
+                <li style="margin-bottom:5px;"><strong>Weight:</strong> kilogram, gram, milligram, pound, ounce</li>
+                <li style="margin-bottom:5px;"><strong>Temperature:</strong> °Celsius, °Fahrenheit, Kelvin</li>
+                <li style="margin-bottom:5px;"><strong>Volume:</strong> liter, milliliter, gallon, quart, pint</li>
+                <li style="margin-bottom:5px;"><strong>Speed:</strong> km/h, mph, m/s</li>
+            </ul>
+            <h3>Frequently asked questions</h3>
+            <ul style="list-style:none; margin:4px 0 10px 0; padding:0;">
+                <li style="margin-bottom:6px;"><strong>Is this unit converter free?</strong> Yes. Runs entirely in your browser, no signup.</li>
+                <li style="margin-bottom:6px;"><strong>Are conversions exact?</strong> Yes, based on standard conversion factors.</li>
+            </ul>
+            <p style="font-size:0.9rem; color:#6b7280; margin-top:8px;">Related: <a href="https://syedsubhani.in/calculator/emi/" style="color:#059669; text-decoration:none;">EMI Calculator</a> • <a href="https://syedsubhani.in/calculator/" style="color:#059669; text-decoration:none;">Compound Interest Calculator</a> • <a href="https://syedsubhani.in/tracker/" style="color:#059669; text-decoration:none;">Budget Tracker</a></p>
+        </div>
+        <div class="other-tools">
+            <h4>Other free tools by Syed Subhani</h4>
+            <a href="https://syedsubhani.in/calculator/">Compound Interest Calculator</a>
+            <a href="https://syedsubhani.in/calculator/emi/">EMI Calculator</a>
+            <a href="https://syedsubhani.in/calculator/bmi/">BMI Calculator</a>
+            <a href="https://syedsubhani.in/calculator/sip/">SIP Calculator</a>
+            <a href="https://syedsubhani.in/calculator/tax/">Income Tax Calculator</a>
+            <a href="https://syedsubhani.in/calculator/gst/">GST Calculator</a>
+            <a href="https://syedsubhani.in/calculator/tip/">Tip & Bill Split Calculator</a>
+            <a href="https://syedsubhani.in/chart.html">Sunburst Editor</a>
+        </div>
+        <footer>
+            <p><a href="https://syedsubhani.in/privacy.html">Privacy</a> &bull; <a href="https://syedsubhani.in/contact.html">Contact</a> &bull; <a href="https://syedsubhani.in/">Home</a></p>
+        </footer>
+    </div>
+    <script>
+        const UNITS = {
+            length: {
+                'meter': 1, 'kilometer': 1000, 'centimeter': 0.01, 'millimeter': 0.001,
+                'mile': 1609.34, 'yard': 0.9144, 'foot': 0.3048, 'inch': 0.0254
+            },
+            weight: {
+                'kilogram': 1, 'gram': 0.001, 'milligram': 0.000001,
+                'pound': 0.453592, 'ounce': 0.0283495
+            },
+            temperature: { 'celsius': 'C', 'fahrenheit': 'F', 'kelvin': 'K' },
+            volume: {
+                'liter': 1, 'milliliter': 0.001, 'gallon': 3.78541, 'quart': 0.946353, 'pint': 0.473176
+            },
+            speed: { 'kmh': 1, 'mph': 1.60934, 'ms': 3.6 }
+        };
+        function updateUnits() {
+            const cat = document.getElementById('unitCategory').value;
+            const units = UNITS[cat];
+            const keys = Object.keys(units);
+            const fromSel = document.getElementById('unitFrom');
+            const toSel = document.getElementById('unitTo');
+            fromSel.innerHTML = '';
+            toSel.innerHTML = '';
+            keys.forEach(k => {
+                const o1 = document.createElement('option');
+                o1.value = k; o1.textContent = k.charAt(0).toUpperCase() + k.slice(1);
+                fromSel.appendChild(o1);
+                const o2 = o1.cloneNode(true);
+                toSel.appendChild(o2);
+            });
+            document.getElementById('lblFrom').textContent = 'From (' + (cat === 'temperature' ? '°C/°F/K' : cat) + ')';
+            document.getElementById('lblTo').textContent = 'To (' + (cat === 'temperature' ? '°C/°F/K' : cat) + ')';
+        }
+        function convertValue(val, from, to, cat) {
+            if (cat === 'temperature') {
+                let c;
+                if (from === 'celsius') c = val;
+                else if (from === 'fahrenheit') c = (val - 32) * 5 / 9;
+                else c = val - 273.15;
+                if (to === 'celsius') return c;
+                else if (to === 'fahrenheit') return c * 9 / 5 + 32;
+                else return c + 273.15;
+            }
+            return val * UNITS[cat][from] / UNITS[cat][to];
+        }
+        function convertUnits() {
+            const amount = parseFloat(document.getElementById('unitAmount').value) || 0;
+            const cat = document.getElementById('unitCategory').value;
+            const from = document.getElementById('unitFrom').value;
+            const to = document.getElementById('unitTo').value;
+            const errorEl = document.getElementById('errorMsg');
+            const resArea = document.getElementById('resultArea');
+            if (amount <= 0 || !from || !to) {
+                errorEl.textContent = 'Please enter a valid value.';
+                errorEl.style.display = 'block';
+                resArea.style.display = 'none';
+                return;
+            }
+            errorEl.style.display = 'none';
+            const result = convertValue(amount, from, to, cat);
+            const fromLabel = from.charAt(0).toUpperCase() + from.slice(1);
+            const toLabel = to.charAt(0).toUpperCase() + to.slice(1);
+            document.getElementById('resUnitTitle').textContent = amount + ' ' + fromLabel + ' =';
+            document.getElementById('resUnitVal').textContent = result.toLocaleString(undefined, { minimumFractionDigits: 4, maximumFractionDigits: 6 }) + ' ' + toLabel;
+            document.getElementById('resUnitRate').textContent = '1 ' + fromLabel + ' = ' + convertValue(1, from, to, cat).toFixed(6) + ' ' + toLabel;
+            resArea.style.display = 'block';
+            resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        function swapUnits() {
+            const from = document.getElementById('unitFrom');
+            const to = document.getElementById('unitTo');
+            const temp = from.value;
+            from.value = to.value;
+            to.value = temp;
+        }
+        document.getElementById('unitCategory').addEventListener('change', updateUnits);
+        document.querySelectorAll('#unitAmount, #unitFrom, #unitTo').forEach(el => {
+            el.addEventListener('input', () => {
+                const resArea = document.getElementById('resultArea');
+                if (resArea.style.display === 'block') convertUnits();
+            });
+        });
+        updateUnits();
+    </script>
+</body>
+</html>
