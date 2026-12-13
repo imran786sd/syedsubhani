@@ -127,9 +127,11 @@
         }
         .data-row input:focus { background: white; box-shadow: inset 0 -2px 0 var(--primary); z-index: 2; }
 
-        .color-wrapper { display: flex; align-items: center; border-right: 1px solid #f1f3f5; padding: 4px 6px; background: transparent; }
+        .color-wrapper { display: flex; align-items: center; border-right: 1px solid #f1f3f5; padding: 4px 6px; background: transparent; gap: 6px; }
         input[type="color"] { border: none; width: 20px; height: 20px; cursor: pointer; background: none; padding: 0; border-radius: 4px; overflow: hidden; margin-right: 6px; }
         input.hex-input { width: 100%; border: none; font-family: 'Consolas', monospace; font-size: 10px; color: #666; text-transform: uppercase; outline: none; background: transparent; }
+        .btn-auto { background: #f1f3f5; border: 1px solid #ced4da; color: #6c757d; border-radius: 4px; cursor: pointer; font-size: 10px; padding: 2px 6px; line-height: 1; }
+        .btn-auto:hover { background: #e9ecef; color: var(--danger); }
 
         .del-cell { display: flex; align-items: center; justify-content: center; cursor: pointer; color: #e9ecef; font-size: 18px; transition: 0.2s; opacity: 0; }
         .del-cell:hover { color: var(--danger) !important; background: #fff5f5; }
@@ -270,9 +272,9 @@
         .control-handle:hover { r: 6px; fill: #3a0ca3; stroke: white; stroke-width: 2px; opacity: 1; }
 
         .tooltip {
-            position: absolute; background: rgba(33, 37, 41, 0.95); color: #fff; padding: 10px 14px;
+            position: fixed; background: rgba(33, 37, 41, 0.95); color: #fff; padding: 10px 14px;
             border-radius: 6px; font-size: 13px; pointer-events: none; opacity: 0;
-            transition: opacity 0.15s; margin-top: -10px; transform: translate(-50%, -100%); z-index: 100;
+            transition: opacity 0.15s; margin-top: -10px; transform: translate(-50%, -100%); z-index: 1000;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-family: 'Segoe UI', sans-serif;
         }
     </style>
@@ -320,6 +322,9 @@
                 <label class="control-label">Chart Title</label>
                 <input type="text" id="chartTitle" placeholder="My Sunburst Chart" oninput="renderCurrent()">
             </div>
+            <div class="toggle-wrapper">
+                <input type="checkbox" id="showJsonTab" onchange="toggleJsonTab()"> <span style="font-size:12px; flex:1;">Show JSON Source tab</span>
+            </div>
             <div class="control-grid">
                 <div><label class="control-label">Width (px)</label><input type="number" id="chartWidth" value="1000" onchange="renderCurrent()"></div>
                 <div><label class="control-label">Height (px)</label><input type="number" id="chartHeight" value="1000" onchange="renderCurrent()"></div>
@@ -345,6 +350,7 @@
                 <div><label class="control-label">Visual Style</label><select id="visualStyle" onchange="renderCurrent()"><option value="flat" selected>Flat</option><option value="bevel">3D Bevel</option><option value="shadow">Drop Shadow</option><option value="glow">Outer Glow</option></select></div>
                 <div><label class="control-label">Texture</label><select id="textureOverlay" onchange="renderCurrent()"><option value="none" selected>None</option><option value="lines">Stripes</option><option value="dots">Dots</option><option value="grid">Grid</option></select></div>
             </div>
+            <div class="control-row" style="margin-top:10px;"><label class="control-label">Shade by depth</label><select id="shadeDepth" onchange="renderCurrent()"><option value="on" selected>On (lighter descendants)</option><option value="off">Off</option></select></div>
             <div class="sub-panel">
                 <span class="sub-panel-title">Opacity</span>
                 <div class="control-grid">
@@ -507,6 +513,7 @@
             <div class="menu-item" onclick="downloadImage('png')">📷 Export PNG</div>
             <div class="menu-item" onclick="downloadImage('jpeg')">📷 Export JPEG</div>
             <div class="menu-separator"></div>
+            <div class="menu-item" onclick="resetLabelPositions()">📍 Reset Label Positions</div>
             <div class="menu-item danger" onclick="clearStorage()">⚠️ Reset Data</div>
         </div>
     </div>
@@ -516,8 +523,16 @@
 </div>
 
 <script>
-    const STORAGE_KEY = 'sunburst_editor_v6.6_alignment_fix';
+    const STORAGE_KEY = 'sunburst_editor_v7';
     let activeTab = 'grid';
+    // Persistent map for manual label/line positions, keyed by node path e.g. "Marketing/Social/FB"
+    let labelPositions = {};
+    function nodePath(d) {
+        const parts = [];
+        let n = d;
+        while(n && n.depth >= 1) { parts.unshift(n.data.name); n = n.parent; }
+        return parts.join("/");
+    }
     let gridData = [
         { l1: "Marketing", l2: "Social", l3: "FB", l4: "", color: "#29aef6", val: 500 },
         { l1: "Marketing", l2: "Social", l3: "IG", l4: "", color: "#29aef6", val: 300 },
@@ -545,7 +560,7 @@
                      'centerContent', 'customCenterText', 'labelOrientation', 'labelRotation', 'labelAttachment',
                      'contentL1', 'contentL2', 'contentL3', 'contentL4',
                      'labelPosition', 'labelDist', 'textOffsetX', 'textOffsetY', 'lineStyle', 'showLabels', 'chartPadding', 'sliceGap', 'ringGap',
-                     'sortOrder', 'valPrefix', 'valSuffix', 'showLegend', 'pointerColor', 'pointerWidth'];
+                     'sortOrder', 'valPrefix', 'valSuffix', 'showLegend', 'pointerColor', 'pointerWidth', 'shadeDepth'];
 
         ids.forEach(id => {
             const el = document.getElementById(id);
@@ -563,7 +578,7 @@
     }
 
     function saveState() {
-        const payload = { gridData: gridData, settings: getSettings() };
+        const payload = { gridData: gridData, settings: getSettings(), labelPositions: labelPositions };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     }
 
@@ -594,12 +609,16 @@
             const data = JSON.parse(raw);
             if(data.gridData && Array.isArray(data.gridData)) gridData = data.gridData;
             if(data.settings) applySettings(data.settings);
+            if(data.labelPositions && typeof data.labelPositions === 'object') labelPositions = data.labelPositions;
         } catch(e) { console.log("Error loading state", e); }
     }
 
     function toggleJsonTab() {
-        const show = document.getElementById('showJsonTab').checked;
-        document.getElementById('btn-json').style.display = show ? 'block' : 'none';
+        const cb = document.getElementById('showJsonTab');
+        if(!cb) return;
+        const show = cb.checked;
+        const btn = document.getElementById('btn-json');
+        if(btn) btn.style.display = show ? 'block' : 'none';
         if(!show && activeTab === 'json') switchTab('grid');
     }
 
@@ -616,7 +635,7 @@
     });
 
     function exportProject() {
-        const payload = { gridData: gridData, settings: getSettings() };
+        const payload = { gridData: gridData, settings: getSettings(), labelPositions: labelPositions };
         const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(payload, null, 2));
         const downloadAnchorNode = document.createElement('a');
         downloadAnchorNode.setAttribute("href", dataStr);
@@ -635,6 +654,7 @@
                 const data = JSON.parse(e.target.result);
                 if(data.gridData && Array.isArray(data.gridData)) gridData = data.gridData;
                 if(data.settings) applySettings(data.settings);
+                if(data.labelPositions && typeof data.labelPositions === 'object') labelPositions = data.labelPositions;
                 renderGridRows();
                 syncAndRender();
                 alert("Project loaded successfully!");
@@ -647,8 +667,18 @@
 
     function clearStorage() {
         if(confirm("Reset all settings and data to default?")) {
+            labelPositions = {};
             localStorage.removeItem(STORAGE_KEY);
             location.reload();
+        }
+    }
+
+    function resetLabelPositions() {
+        if(confirm("Reset all dragged label and line positions?")) {
+            labelPositions = {};
+            saveState();
+            syncAndRender();
+            alert("Label positions reset.");
         }
     }
 
@@ -701,74 +731,118 @@
     }
 
     function applyThemeReset() {
-        gridData.forEach(row => { row.color = "#000000"; });
+        gridData.forEach(row => { row.color = ""; });
         const wrappers = document.querySelectorAll('.color-wrapper');
         wrappers.forEach(w => {
-            w.querySelector('input[type="color"]').value = "#000000";
-            w.querySelector('.hex-input').value = "#000000";
+            const picker = w.querySelector('input[type="color"]');
+            const hex = w.querySelector('.hex-input');
+            picker.value = "#000000";
+            hex.value = "";
+            const existing = w.querySelector('.btn-auto');
+            if(existing) existing.remove();
         });
         syncAndRender();
+    }
+
+    // Split a single CSV line on commas, respecting double-quoted fields
+    function parseCsvFields(line) {
+        const fields = [];
+        let cur = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+            const ch = line[i];
+            if (inQuotes) {
+                if (ch === '"') {
+                    if (i + 1 < line.length && line[i+1] === '"') { cur += '"'; i++; }
+                    else inQuotes = false;
+                } else cur += ch;
+            } else {
+                if (ch === '"') inQuotes = true;
+                else if (ch === ',') { fields.push(cur); cur = ''; }
+                else cur += ch;
+            }
+        }
+        fields.push(cur);
+        return fields;
     }
 
     function parseCSV() {
         const txt = document.getElementById('csvInput').value.trim();
         if(!txt) return;
-        const rows = txt.split(/\r?\n/);
-        const newData = [];
+        const lines = txt.split(/\r?\n/).filter(l => l.trim() !== "");
+        if(lines.length === 0) return;
         
-        rows.forEach(r => {
-            let cols = r.split(/\t/);
-            if(cols.length < 2) cols = r.split(/,/);
-            if(cols.length) {
-                const l1 = cols[0] ? cols[0].trim() : "";
-                const l2 = cols[1] ? cols[1].trim() : "";
-                const l3 = cols[2] ? cols[2].trim() : "";
-                const l4 = cols[3] ? cols[3].trim() : "";
-                let val = 0;
-                if(cols.length >= 5 && !isNaN(cols[4])) val = parseFloat(cols[4]);
-                else if(cols.length > 0) {
-                     const last = cols[cols.length-1].trim();
-                     if(!isNaN(last)) val = parseFloat(last);
-                }
-                if(l1) newData.push({l1, l2, l3, l4, color: "#000000", val});
-            }
-        });
-
-        if(newData.length > 0) {
-            gridData = newData;
-            renderGridRows();
-            syncAndRender();
-            alert(`Imported ${newData.length} rows successfully!`);
-            toggleImport(); 
-        } else {
-            alert("Could not parse CSV. Check format.");
+        // Skip header row if the value column is not numeric
+        let startIdx = 0;
+        const firstFields = parseCsvFields(lines[0].replace(/\t/g, ','));
+        const lastFirst = (firstFields[firstFields.length-1] || "").trim();
+        if(lastFirst !== "" && isNaN(Number(lastFirst))) startIdx = 1;
+        
+        const newData = [];
+        for(let i = startIdx; i < lines.length; i++) {
+            const fields = parseCsvFields(lines[i].replace(/\t/g, ','));
+            if(fields.length === 0) continue;
+            const l1 = (fields[0] || "").trim();
+            const l2 = (fields[1] || "").trim();
+            const l3 = (fields[2] || "").trim();
+            const l4 = (fields[3] || "").trim();
+            const last = (fields[fields.length-1] || "").trim();
+            let val = 0;
+            if(last !== "") { const n = Number(last); if(!isNaN(n)) val = n; } // missing/invalid -> 0
+            if(l1) newData.push({l1, l2, l3, l4, color: "", val});
         }
+        
+        if(newData.length === 0) { alert("Could not parse CSV. Check format."); return; }
+        
+        if(!confirm(`Import ${newData.length} rows? This will overwrite the current grid.`)) return;
+        
+        gridData = newData;
+        renderGridRows();
+        syncAndRender();
+        alert(`Imported ${newData.length} rows successfully!`);
+        toggleImport();
     }
 
     function renderGridRows() {
         const c = document.getElementById('rows-container'); c.innerHTML = '';
         gridData.forEach((r, i) => {
             const d = document.createElement('div'); d.className = 'data-row';
-            const col = r.color || "#000000"; 
+            const col = r.color || ""; // "" = auto
+            const showCol = col || "#000000";
             d.innerHTML = `
-                <input type="text" class="lvl-input" value="${r.l1}" onchange="updateGridData(${i}, 'l1', this.value)">
-                <input type="text" class="lvl-input" value="${r.l2}" onchange="updateGridData(${i}, 'l2', this.value)">
-                <input type="text" class="lvl-input" value="${r.l3}" onchange="updateGridData(${i}, 'l3', this.value)">
-                <input type="text" class="lvl-input" value="${r.l4}" onchange="updateGridData(${i}, 'l4', this.value)">
+                <input type="text" class="lvl-input" value="${escapeHtml(r.l1)}" onchange="updateGridData(${i}, 'l1', this.value)">
+                <input type="text" class="lvl-input" value="${escapeHtml(r.l2)}" onchange="updateGridData(${i}, 'l2', this.value)">
+                <input type="text" class="lvl-input" value="${escapeHtml(r.l3)}" onchange="updateGridData(${i}, 'l3', this.value)">
+                <input type="text" class="lvl-input" value="${escapeHtml(r.l4)}" onchange="updateGridData(${i}, 'l4', this.value)">
                 <div class="color-wrapper">
-                    <input type="color" value="${col}" oninput="handleColorChange(${i}, this.value, 'picker')">
+                    <input type="color" value="${showCol}" oninput="handleColorChange(${i}, this.value, 'picker')">
                     <input type="text" class="hex-input" value="${col}" oninput="handleColorChange(${i}, this.value, 'text')">
+                    ${col ? `<button class="btn-auto" onclick="resetColorToAuto(${i})">auto</button>` : ''}
                 </div>
                 <input type="number" class="val-input" value="${r.val}" onchange="updateGridData(${i}, 'val', this.value)">
                 <div class="del-cell" onclick="removeGridRow(${i})">×</div>`;
             c.appendChild(d);
         });
     }
+
+    // Escape HTML to prevent injection via grid input values
+    function escapeHtml(text) {
+        if(text == null) return "";
+        return String(text).replace(/[&<>"']/g, c => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+    }
+
+    function resetColorToAuto(i) {
+        updateGridData(i, 'color', '');
+        renderGridRows();
+        syncAndRender();
+    }
     
     function addGridRow() { 
         const prev = gridData.length ? gridData[gridData.length-1] : null;
         const l1 = prev ? prev.l1 : "";
-        const col = prev ? prev.color : "#000000";
+        const col = prev ? (prev.color || "") : "";
         gridData.push({l1: l1, l2:"", l3:"", l4:"", color: col, val:0}); 
         renderGridRows(); 
         saveState();
@@ -777,35 +851,58 @@
     function updateGridData(i, k, v) { gridData[i][k] = v; saveState(); }
 
     function handleColorChange(idx, val, source) {
-        if (source === 'text' && !/^#[0-9A-F]{6}$/i.test(val)) return;
-        updateGridData(idx, 'color', val);
+        // text source: empty = auto, otherwise must be a valid hex
+        if (source === 'text') {
+            if (val === "") { updateGridData(idx, 'color', ''); }
+            else if (!/^#[0-9A-F]{6}$/i.test(val)) return;
+            else updateGridData(idx, 'color', val);
+        } else {
+            updateGridData(idx, 'color', val);
+        }
         const row = document.getElementById('rows-container').children[idx];
-        if(source === 'picker') row.querySelector('.hex-input').value = val;
-        if(source === 'text') row.querySelector('input[type="color"]').value = val;
+        if(source === 'picker') {
+            row.querySelector('.hex-input').value = val;
+            if(val) row.querySelector('.btn-auto')?.remove();
+            else {
+                // ensure auto button present when picker cleared (rare)
+            }
+        }
+        if(source === 'text') {
+            row.querySelector('input[type="color"]').value = val || "#000000";
+        }
         syncAndRender();
     }
 
     function syncGridToJson() {
-        const rootName = gridData[0]?.l1 || "Root";
+        const title = document.getElementById('chartTitle').value.trim();
+        const rootName = title || "Total";
         const root = { name: rootName, children: [] };
         gridData.forEach(r => {
-            if(!r.l1) return;
-            let l1 = root.children.find(c => c.name === r.l1);
-            if(!l1) { l1 = { name: r.l1, children: [] }; if(r.color!=="#000000") l1.color = r.color; root.children.push(l1); }
-            if(!r.l2 && !r.l3 && !r.l4) { if((+r.val||0)>0) l1.value=(l1.value||0)+(+r.val); return; }
+            // Auto-promote levels when L2 is empty but deeper levels are filled (Task 5)
+            let l1 = r.l1, l2 = r.l2, l3 = r.l3, l4 = r.l4;
+            if(!l2 && (l3 || l4)) { l2 = l3 || ""; l3 = l4 || ""; l4 = ""; }
+            if(!l1) return;
+            let l1n = root.children.find(c => c.name === l1);
+            if(!l1n) { l1n = { name: l1, children: [] }; root.children.push(l1n); }
+            // Apply colour from any row of the branch (last explicit colour wins) (Task 3)
+            if(r.color && r.color !== "") l1n.color = r.color;
+            if(!l2 && !l3 && !l4) { if((+r.val||0)>0) l1n.value=(l1n.value||0)+(+r.val); return; }
 
-            let l2 = l1.children.find(c => c.name === r.l2);
-            if(!l2 && r.l2) { l2 = { name: r.l2, children: [] }; l1.children.push(l2); }
-            if(!l2) return;
-            if(!r.l3 && !r.l4) { if((+r.val||0)>0) l2.value=(l2.value||0)+(+r.val); return; }
+            let l2n = l2 ? l1n.children.find(c => c.name === l2) : null;
+            if(!l2n && l2) { l2n = { name: l2, children: [] }; l1n.children.push(l2n); }
+            if(!l2n) return;
+            if(!l3 && !l4) { if((+r.val||0)>0) l2n.value=(l2n.value||0)+(+r.val); return; }
 
-            let l3 = l2.children.find(c => c.name === r.l3);
-            if(!l3 && r.l3) { l3 = { name: r.l3, children: [] }; l2.children.push(l3); }
-            if(!l3) return;
-            if(!r.l4) { if((+r.val||0)>0) l3.value=(l3.value||0)+(+r.val); return; }
+            let l3n = l3 ? l2n.children.find(c => c.name === l3) : null;
+            if(!l3n && l3) { l3n = { name: l3, children: [] }; l2n.children.push(l3n); }
+            if(!l3n) return;
+            if(!l4) { if((+r.val||0)>0) l3n.value=(l3n.value||0)+(+r.val); return; }
 
-            let l4 = l3.children.find(c => c.name === r.l4);
-            if(!l4 && r.l4) { if((+r.val||0)>0) { l4 = { name: r.l4, value: +r.val }; l3.children.push(l4); } }
+            if(l4) {
+                let l4n = l3n.children.find(c => c.name === l4);
+                if(!l4n) { l4n = { name: l4, value: +r.val || 0 }; l3n.children.push(l4n); }
+                else l4n.value = (l4n.value||0) + (+r.val||0);
+            }
         });
         document.getElementById('jsonInput').value = JSON.stringify(root, null, 2);
         renderChart(root);
@@ -831,6 +928,7 @@
         const labelColor = document.getElementById('labelColor').value || "#ffffff";
         const themeVal = document.getElementById('colorTheme').value;
         const visualStyle = document.getElementById('visualStyle').value;
+        const shadeDepth = document.getElementById('shadeDepth').value;
         
         const textureOverlay = document.getElementById('textureOverlay').value;
         const strokeColor = document.getElementById('strokeColor').value;
@@ -973,8 +1071,8 @@
         
         slices.append("path")
             .attr("fill", d => {
-                if(d.data.color && d.data.color !== "#000000") return d.data.color;
-                let anc = d.parent; while(anc) { if(anc.data.color && anc.data.color !== "#000000") return anc.data.color; anc = anc.parent; }
+                if(d.data.color && d.data.color !== "") return d.data.color;
+                let anc = d.parent; while(anc) { if(anc.data.color && anc.data.color !== "") return anc.data.color; anc = anc.parent; }
                 let l1 = d; while(l1.depth > 1) l1 = l1.parent;
                 return colorScale(l1.data.name);
             })
@@ -990,10 +1088,18 @@
             .attr("d", arc)
             .style("filter", filterUrl)
             .on("mouseover", (e,d)=>{
+                // Build full path from root to this node
+                const pathParts = [];
+                let node = d;
+                while(node) {
+                    pathParts.unshift(node.data.name);
+                    node = node.parent;
+                }
+                const fullPath = pathParts.join(" > ");
                 const pVal = d.value.toLocaleString();
                 const pPct = root.value>0 ? ((d.value/root.value)*100).toFixed(1) : 0;
-                d3.select("#tooltip").style("opacity",1).html(`<strong>${d.data.name}</strong><br>${valPrefix}${pVal}${valSuffix} (${pPct}%)`)
-                  .style("left", e.pageX+"px").style("top", e.pageY+"px");
+                d3.select("#tooltip").style("opacity",1).html(`<strong>${fullPath}</strong><br>${valPrefix}${pVal}${valSuffix} (${pPct}%)`)
+                  .style("left", (e.clientX + 10)+"px").style("top", (e.clientY + 10)+"px");
             }).on("mouseout", ()=>d3.select("#tooltip").style("opacity",0));
 
         if(textureOverlay !== 'none') {
@@ -1021,7 +1127,8 @@
                     const angle = (d.x0 + d.x1) / 2;
                     const outerR = Math.max(d.y0, d.y1 - ringGap);
                     
-                    // Initialize or use existing points
+                    const pathKey = nodePath(d);
+                    // Initialize or use existing points (restore persisted manual positions)
                     if (!d.polyPoints) {
                         const p1x = Math.cos(angle - Math.PI/2) * outerR;
                         const p1y = Math.sin(angle - Math.PI/2) * outerR;
@@ -1029,16 +1136,25 @@
                         const p2x = Math.cos(angle - Math.PI/2) * targetR;
                         const p2y = Math.sin(angle - Math.PI/2) * targetR;
                         
-                        d.polyPoints = [
-                            {x: p1x, y: p1y, fixed: true}, // Start
-                            {x: p2x, y: p2y, fixed: false} // End
-                        ];
+                        const stored = labelPositions[pathKey];
+                        if (stored && stored.polyPoints) {
+                            d.polyPoints = stored.polyPoints.map(p => ({x: p.x, y: p.y, fixed: p.fixed}));
+                            // keep start point anchored to the slice
+                            d.polyPoints[0] = {x: p1x, y: p1y, fixed: true};
+                        } else {
+                            d.polyPoints = [
+                                {x: p1x, y: p1y, fixed: true}, // Start
+                                {x: p2x, y: p2y, fixed: false} // End
+                            ];
+                        }
                     } else {
                         // Update start point
                         const p1x = Math.cos(angle - Math.PI/2) * outerR;
                         const p1y = Math.sin(angle - Math.PI/2) * outerR;
                         d.polyPoints[0] = {x: p1x, y: p1y, fixed: true};
                     }
+                    // Persist line points keyed by path
+                    labelPositions[pathKey] = { polyPoints: d.polyPoints.map(p => ({x: p.x, y: p.y, fixed: p.fixed})) };
 
                     // GROUP WRAPPER for Hover Effect
                     const lineGroup = pointersGroup.append("g").attr("class", "line-wrapper line-group-" + d.uniqueId);
@@ -1094,6 +1210,8 @@
                                 );
                             }
                         });
+                        // Persist after every line change
+                        labelPositions[nodePath(d)] = { polyPoints: d.polyPoints.map(p => ({x: p.x, y: p.y, fixed: p.fixed})) };
                     };
 
                     updateLine();
@@ -1171,8 +1289,12 @@
                     const angle = (d.x0 + d.x1) / 2; 
                     let radius = (d.y0 + d.y1) / 2;
                     if (labelPosition === 'outside' && !d.children) radius = r + labelDist;
-                    const cx = radius * Math.cos(angle - Math.PI/2);
-                    const cy = radius * Math.sin(angle - Math.PI/2);
+                    let cx = radius * Math.cos(angle - Math.PI/2);
+                    let cy = radius * Math.sin(angle - Math.PI/2);
+                    // Restore manually dragged inside-label position if persisted
+                    const ipath = nodePath(d);
+                    const ipos = labelPositions[ipath];
+                    if (ipos && ipos.x != null && ipos.y != null) { cx = ipos.x; cy = ipos.y; }
                     let rotate = 0;
                     const degrees = (angle * 180 / Math.PI) - 90;
                     let anchor = "middle";
@@ -1217,6 +1339,10 @@
                         const pointsStr = d.polyPoints.map(p => `${p.x},${p.y}`).join(" ");
                         d3.select(`.line-group-${d.uniqueId} .pointer-line`).attr("points", pointsStr);
                         d3.select(`.line-group-${d.uniqueId} .pointer-hit-area`).attr("points", pointsStr);
+                        labelPositions[nodePath(d)] = { polyPoints: d.polyPoints.map(p => ({x: p.x, y: p.y, fixed: p.fixed})) };
+                    } else {
+                        // Persist dragged inside-label position
+                        labelPositions[nodePath(d)] = { ...(labelPositions[nodePath(d)]||{}), x: currX, y: currY };
                     }
                 })
             );
@@ -1247,7 +1373,7 @@
                 legG.attr("transform", `translate(${width - 140}, 50)`);
                 items.forEach((d, i) => {
                    const lg = legG.append("g").attr("transform", `translate(0, ${i * 25})`);
-                   lg.append("rect").attr("width", 15).attr("height", 15).attr("fill", d.data.color && d.data.color!=="#000000" ? d.data.color : colorScale(d.data.name)).attr("rx",3);
+                   lg.append("rect").attr("width", 15).attr("height", 15).attr("fill", d.data.color && d.data.color!=="" ? d.data.color : colorScale(d.data.name)).attr("rx",3);
                    lg.append("text").attr("x", 20).attr("y", 12).text(d.data.name).style("font-size", "12px").style("font-weight", "600").style("fill", "#444");
                 });
             } else if (showLegend === 'bottom') {
@@ -1255,7 +1381,7 @@
                 let xOffset = 0;
                 items.forEach((d, i) => {
                    const lg = legG.append("g").attr("transform", `translate(${xOffset}, 0)`);
-                   lg.append("rect").attr("width", 15).attr("height", 15).attr("fill", d.data.color && d.data.color!=="#000000" ? d.data.color : colorScale(d.data.name)).attr("rx",3);
+                   lg.append("rect").attr("width", 15).attr("height", 15).attr("fill", d.data.color && d.data.color!=="" ? d.data.color : colorScale(d.data.name)).attr("rx",3);
                    const txt = lg.append("text").attr("x", 20).attr("y", 12).text(d.data.name).style("font-size", "12px").style("font-weight", "600").style("fill", "#444");
                    const w = txt.node().getComputedTextLength();
                    xOffset += (w + 40);

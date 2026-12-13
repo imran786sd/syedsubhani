@@ -812,11 +812,7 @@ function printResume(){
 function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.className='show';setTimeout(()=>t.className='',2200);}
 
 // Wait for templates.js before init
-if(document.readyState==='loading'){
-  document.addEventListener('DOMContentLoaded',()=>{setTimeout(init,50)});
-}else{
-  setTimeout(init,50);
-}
+document.addEventListener('DOMContentLoaded',()=>{setTimeout(init,50)});
 </script>
 
 </body>

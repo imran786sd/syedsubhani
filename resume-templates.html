@@ -285,7 +285,7 @@ function init(){
   else{ window.TEMPLATES.forEach(t=>{ const p=document.getElementById('tpl-preview-'+t.id); if(p){ const sample=window.SAMPLE_DATA&&window.SAMPLE_DATA[t.id]||{}; p.innerHTML='<div class="tpl-scaled">'+t.render(sample)+'</div>'; p.classList.add('rendered'); } }); }
 }
 
-if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',init); } else { init(); }
+document.addEventListener('DOMContentLoaded',init);
 </script>
 </body>
 </html>
