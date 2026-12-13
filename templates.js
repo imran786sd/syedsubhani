@@ -645,7 +645,7 @@ function contactLine(data, center) {
     data.location ? `<span style="display:flex;align-items:center;gap:4px"><i class="fa-solid fa-location-dot" style="font-size:9px;color:var(--accent,var(--primary))"></i>${esc(data.location)}</span>` : ''
   ].filter(Boolean);
   const jc = center ? 'center' : 'flex-start';
-  return parts.length ? `<div class="contact" style="font-size:11px;color:var(--muted);margin-top:6px;display:flex;justify-content:${jc};gap:14px;flex-wrap:wrap">${parts.join('<span style="color:var(--muted)"> | </span>')}</div>` : '';
+  return parts.length ? `<div class="contact" style="font-size:11px;color:var(--muted);margin-top:6px;display:flex;justify-content:${jc};gap:8px;flex-wrap:wrap">${parts.map((p,i)=>i<parts.length-1?p+'<span style="color:var(--muted);margin:0 4px;white-space:nowrap">|</span>':p).join('')}</div>` : '';
 }
 
 function photoHtml(data) {

@@ -36,10 +36,12 @@ header p{color:var(--muted);font-size:1rem}
 .tpl-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--a1,#6366f1),var(--a2,#a855f7))}
 .tpl-badge{position:absolute;top:14px;right:14px;background:var(--white);color:var(--a1,#6366f1);padding:5px 10px;border-radius:20px;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;box-shadow:0 4px 10px rgba(0,0,0,0.08);z-index:3}
 .tpl-best{position:absolute;top:14px;left:14px;background:var(--a1,#6366f1);color:#fff;padding:5px 10px;border-radius:20px;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;z-index:3}
-.tpl-preview{min-height:170px;border-radius:0;margin-bottom:0;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:#f8fafc}
-.tpl-preview .tpl-preview-inner{opacity:0;transition:opacity .3s ease;transform:translateY(4px)}
-.tpl-preview.rendered .tpl-preview-inner{opacity:1;transform:translateY(0)}
-.tpl-placeholder{width:100%;height:170px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:0.85rem;background:#f3f4f6}
+.tpl-ats-card{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:var(--white);color:var(--a1,#6366f1);border:1px solid var(--a1,#6366f1);padding:4px 10px;border-radius:20px;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;box-shadow:0 4px 10px rgba(0,0,0,0.08);z-index:3}
+.tpl-preview{position:relative;width:100%;aspect-ratio:210/297;overflow:hidden;background:#f8fafc;border-radius:12px}
+.tpl-preview .tpl-scaled{position:absolute;top:0;left:0;width:100%;height:100%;transform:scale(0.34);transform-origin:top center;display:flex;flex-direction:column}
+.tpl-preview .tpl-placeholder{display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:0.8rem;height:100%;background:#f3f4f6}
+.tpl-preview.rendered .tpl-scaled{opacity:1}
+.tpl-preview:not(.rendered) .tpl-scaled{opacity:0}
 .tpl-info{padding:18px 22px 22px;flex:1;display:flex;flex-direction:column}
 .tpl-info h3{font-size:1.1rem;margin-bottom:5px;color:var(--text)}
 .tpl-info p{font-size:0.82rem;color:var(--muted);margin-bottom:14px;line-height:1.4}
@@ -151,14 +153,13 @@ function createCard(t){
   card.style.setProperty('--a2', t.css.match(/--primary-dark:#([0-9a-f]+)/)? t.css.match(/--primary-dark:#([0-9a-f]+)/)[1] : '#a855f7');
   card.innerHTML = `
     ${t.id==='modern'?'<div class="tpl-best">Most Popular</div>':''}
-    ${atsBadge}
     <div class="tpl-preview" id="tpl-preview-${t.id}">
+      ${atsBadge.replace('class="tpl-ats"','class="tpl-ats-card"')}
       <div class="tpl-placeholder">Loading preview…</div>
     </div>
     <div class="tpl-info">
       <div class="tpl-meta">
         <span style="font-size:0.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px">${t.category}</span>
-        ${atsBadge}
       </div>
       <h3>${esc(t.name)}</h3>
       <p>${esc(t.description)}</p>
@@ -221,7 +222,7 @@ function initLazyPreviews(){
         if(preview && !preview.classList.contains('rendered')){
           const t = window.TEMPLATES.find(x=>x.id===id);
           const sample = window.SAMPLE_DATA && window.SAMPLE_DATA[id] || {};
-          preview.innerHTML = t.render(sample);
+          preview.innerHTML = '<div class="tpl-scaled">' + t.render(sample) + '</div>';
           preview.classList.add('rendered');
         }
         observer.unobserve(card);
@@ -281,7 +282,7 @@ function init(){
   filterTemplates();
   // lazy render
   if(window.IntersectionObserver) initLazyPreviews();
-  else{ window.TEMPLATES.forEach(t=>{ const p=document.getElementById('tpl-preview-'+t.id); if(p){ const sample=window.SAMPLE_DATA&&window.SAMPLE_DATA[t.id]||{}; p.innerHTML=t.render(sample); p.classList.add('rendered'); } }); }
+  else{ window.TEMPLATES.forEach(t=>{ const p=document.getElementById('tpl-preview-'+t.id); if(p){ const sample=window.SAMPLE_DATA&&window.SAMPLE_DATA[t.id]||{}; p.innerHTML='<div class="tpl-scaled">'+t.render(sample)+'</div>'; p.classList.add('rendered'); } }); }
 }
 
 if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',init); } else { init(); }
