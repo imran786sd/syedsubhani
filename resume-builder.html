@@ -146,6 +146,9 @@ ul.skills li{background:rgba(99,102,241,0.1);color:#4f46e5;padding:3px 11px;bord
 /* Clear all */
 .clear-all{display:flex;align-items:center;gap:8px;color:var(--danger);font-size:0.85rem;font-weight:600;cursor:pointer;background:none;border:none;padding:8px 12px;border-radius:8px;transition:all .2s}
 .clear-all:hover{background:#fef2f2;color:var(--danger)}
+/* Privacy note */
+.privacy-note{display:flex;align-items:center;gap:8px;background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:10px 14px;font-size:0.78rem;color:#065f46;margin-top:16px}
+.privacy-note i{color:#10b981}
 /* Toast */
 .toast{visibility:hidden;min-width:240px;background:var(--text);color:#fff;text-align:center;border-radius:12px;padding:12px 20px;position:fixed;z-index:9999;left:50%;bottom:32px;transform:translateX(-50%);box-shadow:0 8px 24px rgba(0,0,0,0.15);font-size:0.9rem;font-weight:500}
 .toast.show{visibility:visible;animation:slideUp .3s ease-out}
@@ -166,7 +169,14 @@ ul.skills li{background:rgba(99,102,241,0.1);color:#4f46e5;padding:3px 11px;bord
   header,.nav-back,.btns,.toast,.no-print,.stepper,.clear-all,.form-panel{display:none!important}
   .theme-executive .resume-preview,.theme-tech .resume-preview,.theme-artist .resume-preview,.theme-onepage .resume-preview{background:#fff!important;color:#111!important}
 }
-@media(max-width:1000px){.builder-wrap{grid-template-columns:1fr}}
+/* Accessible focus */
+:focus-visible{outline:3px solid #6366f1;outline-offset:3px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #6366f1;outline-offset:3px}
+/* Responsive layouts */
+@media(max-width:1280px){.builder-wrap{grid-template-columns:390px 1fr;gap:22px}.container{max-width:1180px}}
+@media(max-width:1000px){.builder-wrap{grid-template-columns:1fr}.form-panel{position:static;max-height:none}.preview-panel{margin-top:20px}.stepper{overflow-x:auto}.step{min-width:100px}}
+@media(max-width:768px){.container{padding:12px}header{padding:24px 16px;border-radius:20px}header h1{font-size:1.6rem}.builder-wrap{gap:16px}.form-panel{padding:20px}.stepper{gap:6px}.step{padding:10px 6px}.step .lbl{font-size:0.55rem}.preview-wrap{padding:16px}.resume-preview{padding:20px}.btns{flex-direction:column}.btn{width:100%}}
+@media(max-width:360px){.container{padding:8px}.form-panel{padding:16px}.step{min-width:82px}.stepper{gap:4px}.entry{flex-direction:column;align-items:stretch}.entry input{width:100%}}
 </style>
 </head>
 <body>
@@ -179,8 +189,10 @@ ul.skills li{background:rgba(99,102,241,0.1);color:#4f46e5;padding:3px 11px;bord
 <p id="tpl-name-display">Building your resume</p>
 </header>
 
+<div class="privacy-note no-print" role="note"><i class="fa-solid fa-shield-halved"></i> Your resume data stays on this device and is saved locally in your browser.</div>
+
 <!-- Stepper -->
-<div class="stepper no-print">
+<div class="stepper no-print" role="navigation" aria-label="Resume builder steps" aria-live="polite">
 <div class="step current" id="step-1"><div class="mark">1</div><div class="lbl">Contact</div></div>
 <div class="step" id="step-2"><div class="mark">2</div><div class="lbl">Summary</div></div>
 <div class="step" id="step-3"><div class="mark">3</div><div class="lbl">Experience</div></div>
@@ -198,13 +210,13 @@ ul.skills li{background:rgba(99,102,241,0.1);color:#4f46e5;padding:3px 11px;bord
 <div class="photo-preview" id="photo-preview"><i class="fa-regular fa-image"></i></div>
 <input type="url" id="photo" placeholder="Photo URL" class="field" style="flex:1;min-width:0" oninput="autosave();gen()">
 </div>
-<div class="field"><label class="req"><i class="fa-solid fa-user"></i> Full Name</label><input type="text" id="name" placeholder="John Doe" oninput="autosave();gen()"><div class="error-msg" id="err-name">Name is required</div></div>
-<div class="field"><label><i class="fa-solid fa-briefcase"></i> Job Title</label><input type="text" id="role" placeholder="Software Engineer" oninput="autosave();gen()"></div>
-<div class="field"><label class="req"><i class="fa-solid fa-envelope"></i> Email</label><input type="email" id="email" placeholder="email@example.com" oninput="autosave();gen()"><div class="error-msg" id="err-email">Valid email required</div></div>
-<div class="field"><label class="req"><i class="fa-solid fa-phone"></i> Phone</label><input type="tel" id="phone" placeholder="+1 234 567 8900" oninput="autosave();gen()"><div class="error-msg" id="err-phone">Valid phone required</div></div>
-<div class="field"><label><i class="fa-solid fa-location-dot"></i> Location</label><input type="text" id="location" placeholder="City, Country" oninput="autosave();gen()"></div>
-<div class="field"><label><i class="fa-solid fa-globe"></i> Website</label><input type="url" id="website" placeholder="https://syedsubhani.in" oninput="autosave();gen()"><div class="error-msg" id="err-website">Valid URL required</div></div>
-<div class="field"><label><i class="fa-solid fa-linkedin"></i> LinkedIn</label><input type="url" id="linkedin" placeholder="https://linkedin.com/in/username" oninput="autosave();gen()"><div class="error-msg" id="err-linkedin">Valid URL required</div></div>
+<div class="field"><label class="req" for="name"><i class="fa-solid fa-user"></i> Full Name</label><input type="text" id="name" name="name" autocomplete="name" placeholder="John Doe" required oninput="autosave();gen()"><div class="error-msg" id="err-name">Name is required</div></div>
+<div class="field"><label for="role"><i class="fa-solid fa-briefcase"></i> Job Title</label><input type="text" id="role" name="organization-title" autocomplete="organization-title" placeholder="Software Engineer" oninput="autosave();gen()"></div>
+<div class="field"><label class="req" for="email"><i class="fa-solid fa-envelope"></i> Email</label><input type="email" id="email" name="email" autocomplete="email" placeholder="email@example.com" required oninput="autosave();gen()"><div class="error-msg" id="err-email">Valid email required</div></div>
+<div class="field"><label class="req" for="phone"><i class="fa-solid fa-phone"></i> Phone</label><input type="tel" id="phone" name="tel" autocomplete="tel" placeholder="+1 234 567 8900" required oninput="autosave();gen()"><div class="error-msg" id="err-phone">Valid phone required</div></div>
+<div class="field"><label for="location"><i class="fa-solid fa-location-dot"></i> Location</label><input type="text" id="location" name="address-level2" autocomplete="address-level2" placeholder="City, Country" oninput="autosave();gen()"></div>
+<div class="field"><label for="website"><i class="fa-solid fa-globe"></i> Website</label><input type="url" id="website" name="url" autocomplete="url" placeholder="https://syedsubhani.in" oninput="autosave();gen()"><div class="error-msg" id="err-website">Valid URL required</div></div>
+<div class="field"><label for="linkedin"><i class="fa-solid fa-linkedin"></i> LinkedIn</label><input type="url" id="linkedin" name="linkedin" placeholder="https://linkedin.com/in/username" oninput="autosave();gen()"><div class="error-msg" id="err-linkedin">Valid URL required</div></div>
 </div>
 
 <div class="section">
@@ -233,7 +245,7 @@ ul.skills li{background:rgba(99,102,241,0.1);color:#4f46e5;padding:3px 11px;bord
 
 <div class="section">
 <div class="section-head"><i class="fa-solid fa-paint-brush"></i> Template</div>
-<div class="tpl-switch" id="tpl-switch"></div>
+<div class="tpl-switch" id="tpl-switch" role="group" aria-label="Choose resume template"></div>
 <div class="clear-all" onclick="clearAll()"><i class="fa-solid fa-trash"></i> Clear all data</div>
 </div>
 </div>
@@ -269,10 +281,12 @@ ul.skills li{background:rgba(99,102,241,0.1);color:#4f46e5;padding:3px 11px;bord
 </div>
 
 <div class="btns no-print">
+<button class="btn btn-ob" id="prev-btn" onclick="prevStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
 <button class="btn btn-ob" onclick="window.location.href='resume-templates.html'"><i class="fa-solid fa-paint-brush"></i> Change Template</button>
+<button class="btn btn-pr" id="next-btn" onclick="nextStep()">Next <i class="fa-solid fa-arrow-right"></i></button>
 <button class="btn btn-pr" onclick="printResume()"><i class="fa-solid fa-download"></i> Download PDF</button>
-<p style="text-align:center;font-size:0.78rem;color:var(--muted);margin-top:8px">Select "Save as PDF" in the print dialog.</p>
 </div>
+<p style="text-align:center;font-size:0.78rem;color:var(--muted);margin-top:8px">Select "Save as PDF" in the print dialog.</p>
 </div>
 
 <div id="toast"></div>
@@ -361,7 +375,12 @@ function updateStepper(step){
   document.querySelectorAll('.step').forEach((el,i)=>{
     el.classList.toggle('done',i+1<step);
     el.classList.toggle('current',i+1===step);
+    el.setAttribute('aria-current',i+1===step?'step':'false');
   });
+  const prev=document.getElementById('prev-btn');
+  const next=document.getElementById('next-btn');
+  if(prev) prev.disabled=(step===1);
+  if(next) next.innerHTML=(step===6)?'Preview <i class="fa-solid fa-eye"></i>':'Next <i class="fa-solid fa-arrow-right"></i>';
   autosave();
 }
 

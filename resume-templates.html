@@ -89,9 +89,11 @@ header p{color:var(--muted);font-size:1rem}
 <p>Pick a style, then build your resume step by step</p>
 </header>
 
-<div class="tpl-count" id="tpl-count">Loading templates…</div>
+<p style="text-align:center;font-size:0.78rem;color:var(--muted);margin-bottom:14px"><i class="fa-solid fa-shield-halved"></i> Resume data stays on your device and is saved locally in your browser.</p>
 
-<div class="filters">
+<div class="tpl-count" id="tpl-count" role="status" aria-live="polite">Loading templates…</div>
+
+<div class="filters" role="group" aria-label="Filter resume templates">
 <div class="filter-chip active" data-cat="all">All</div>
 <div class="filter-chip" data-cat="ats">ATS-Friendly</div>
 <div class="filter-chip" data-cat="Creative">Creative</div>
@@ -185,7 +187,15 @@ function openModal(tplId){
 }
 
 function trapModalKeys(e){
-  if(e.key==='Escape'){ closeModal(); }
+  if(e.key==='Escape'){ closeModal(); return; }
+  if(e.key==='Tab'){
+    const modal=document.querySelector('#tpl-modal .modal');
+    const focusable=modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    if(!focusable.length) return;
+    const first=focusable[0], last=focusable[focusable.length-1];
+    if(e.shiftKey && document.activeElement===first){ e.prevent(); last.focus(); }
+    else if(!e.shiftKey && document.activeElement===last){ e.preventDefault(); first.focus(); }
+  }
 }
 
 function closeModal(){
