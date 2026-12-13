@@ -122,6 +122,18 @@
             color: var(--primary);
         }
 
+        .nav-category {
+            padding: 8px 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            margin: 8px 0 4px 0;
+            display: block;
+        }
+
         .dropdown:hover .dropdown-content { display: block; }
         .dropdown:hover .fa-angle-down { transform: rotate(180deg); }
         .fa-angle-down { transition: transform 0.2s; font-size: 0.8rem; margin-left: 5px; }
@@ -253,14 +265,53 @@
                 <div class="dropdown">
                     <a href="#projects" class="dropbtn">Projects <i class="fa-solid fa-angle-down"></i></a>
                     <div class="dropdown-content">
-                        <a href="chart.html" target="_blank"><i class="fa-solid fa-chart-pie"></i> Sunburst</a>
-                        <a href="donut.html" target="_blank"><i class="fa-solid fa-circle-notch"></i> Donut</a>
-                        <a href="pyramid.html" target="_blank"><i class="fa-solid fa-shapes"></i> Pyramid</a>
-                        <a href="tracker/" target="_blank"><i class="fa-solid fa-wallet"></i> Budget</a>
-                        <a href="The_Ultimate_Gym_2.0/" target="_blank"><i class="fa-solid fa-dumbbell"></i> Gym</a>
-                        <a href="bingo/ticket.html" target="_blank"><i class="fa-solid fa-ticket"></i> Bingo Ticket</a>
-                        <a href="Cards/" target="_blank"><i class="fa-solid fa-layer-group"></i> Uno Game</a>
-                        <a href="resume-templates.html" target="_blank"><i class="fa-solid fa-file-signature"></i> Resume Builder</a>
+                        <div class="nav-category">Charts</div>
+                        <a href="chart.html" target="_blank"><i class="fa-solid fa-chart-pie"></i> Sunburst Chart Maker</a>
+                        <a href="donut.html" target="_blank"><i class="fa-solid fa-circle-notch"></i> Donut Chart</a>
+                        <a href="pyramid.html" target="_blank"><i class="fa-solid fa-shapes"></i> Pyramid &amp; Funnel</a>
+                        <a href="sunburst.html" target="_blank"><i class="fa-solid fa-object-group"></i> Sunburst Editor Pro</a>
+                        <a href="chart/gauge/" target="_blank"><i class="fa-solid fa-gauge-high"></i> Gauge Chart Editor</a>
+                        <a href="chart/histogram/" target="_blank"><i class="fa-solid fa-chart-bar"></i> Histogram Chart Editor</a>
+                        <a href="chart/sankey/" target="_blank"><i class="fa-solid fa-sitemap"></i> Sankey Chart Editor</a>
+                        <a href="chart/scatter/" target="_blank"><i class="fa-solid fa-circle-dot"></i> Scatter Chart Editor</a>
+                        <a href="chart/treemap/" target="_blank"><i class="fa-solid fa-border-all"></i> Treemap Chart Editor</a>
+
+                        <div class="nav-category">Trackers &amp; Calculators</div>
+                        <a href="tracker/" target="_blank"><i class="fa-solid fa-wallet"></i> Budget Tracker</a>
+                        <a href="budget/" target="_blank"><i class="fa-solid fa-money-bill-wave"></i> Budget Tracker Pro</a>
+                        <a href="health-tracker/" target="_blank"><i class="fa-solid fa-heart-pulse"></i> Health Habit Tracker</a>
+                        <a href="The_Ultimate_Gym_2.0/" target="_blank"><i class="fa-solid fa-dumbbell"></i> Gym Dashboard</a>
+                        <a href="calculator/age/" target="_blank"><i class="fa-solid fa-calculator"></i> Age Calculator</a>
+                        <a href="calculator/bmi/" target="_blank"><i class="fa-solid fa-calculator"></i> BMI Calculator</a>
+                        <a href="calculator/bmr-tdee/" target="_blank"><i class="fa-solid fa-calculator"></i> BMR-TDEE Calculator</a>
+                        <a href="calculator/body-fat/" target="_blank"><i class="fa-solid fa-calculator"></i> Body Fat Calculator</a>
+                        <a href="calculator/countdown/" target="_blank"><i class="fa-solid fa-hourglass"></i> Countdown Timer</a>
+                        <a href="calculator/currency/" target="_blank"><i class="fa-solid fa-calculator"></i> Currency Converter</a>
+                        <a href="calculator/date-diff/" target="_blank"><i class="fa-solid fa-calculator"></i> Date Difference</a>
+                        <a href="calculator/discount/" target="_blank"><i class="fa-solid fa-calculator"></i> Discount Calculator</a>
+                        <a href="calculator/emi/" target="_blank"><i class="fa-solid fa-calculator"></i> EMI &amp; Loan Calculator</a>
+                        <a href="calculator/gst/" target="_blank"><i class="fa-solid fa-calculator"></i> GST Calculator (India)</a>
+                        <a href="calculator/heart-rate/" target="_blank"><i class="fa-solid fa-calculator"></i> Heart Rate Zones</a>
+                        <a href="calculator/ideal-weight/" target="_blank"><i class="fa-solid fa-calculator"></i> Ideal Weight Calculator</a>
+                        <a href="calculator/macros/" target="_blank"><i class="fa-solid fa-calculator"></i> Macros Calculator</a>
+                        <a href="calculator/retirement/" target="_blank"><i class="fa-solid fa-calculator"></i> Retirement Calculator</a>
+                        <a href="calculator/sip/" target="_blank"><i class="fa-solid fa-calculator"></i> SIP Calculator</a>
+                        <a href="calculator/tax/" target="_blank"><i class="fa-solid fa-calculator"></i> Income Tax Calculator (India)</a>
+                        <a href="calculator/tip/" target="_blank"><i class="fa-solid fa-calculator"></i> Tip &amp; Bill Split</a>
+                        <a href="calculator/unit-converter/" target="_blank"><i class="fa-solid fa-calculator"></i> Unit Converter</a>
+                        <a href="calculator/water/" target="_blank"><i class="fa-solid fa-calculator"></i> Water Intake Tracker</a>
+                        <a href="calculator/weight-loss/" target="_blank"><i class="fa-solid fa-calculator"></i> Weight Loss Calculator</a>
+
+                        <div class="nav-category">Games</div>
+                        <a href="Cards/" target="_blank"><i class="fa-solid fa-layer-group"></i> UNO Card Game</a>
+                        <a href="bingo/ticket.html" target="_blank"><i class="fa-solid fa-ticket"></i> Bingo Ticket Generator</a>
+                        <a href="frequency/" target="_blank"><i class="fa-solid fa-layer-group"></i> The Frequency</a>
+                        <a href="uni/" target="_blank"><i class="fa-solid fa-gameboard"></i> UNO Multiplayer Table</a>
+
+                        <div class="nav-category">Other</div>
+                        <a href="resume-builder.html" target="_blank"><i class="fa-solid fa-file-signature"></i> Resume Builder</a>
+                        <a href="resume-templates.html" target="_blank"><i class="fa-solid fa-file-alt"></i> Resume Templates</a>
+                        <a href="resume-contact.html" target="_blank"><i class="fa-solid fa-envelope"></i> Resume Contact</a>
                     </div>
                 </div>
 
