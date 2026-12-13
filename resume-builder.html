@@ -461,6 +461,10 @@ function renderTemplateSwitcher(){
 
 // ==================== ENTRIES ====================
 function esc(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+function toTitleCase(s){
+  if(!s) return s;
+  return s.toLowerCase().split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
+}
 
 function addExp(data){
   state.experience=state.experience||[];
@@ -554,8 +558,9 @@ function gen(){
   if(!window.TEMPLATES) return;
   const t=window.TEMPLATES.find(x=>x.id===state.template);
   if(!t) return;
+  const rawName=document.getElementById('name')?.value||'';
   const data={
-    name:document.getElementById('name')?.value||'',
+    name:toTitleCase(rawName),
     role:document.getElementById('role')?.value||'',
     email:document.getElementById('email')?.value||'',
     phone:document.getElementById('phone')?.value||'',

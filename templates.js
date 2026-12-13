@@ -706,10 +706,12 @@ function headHtml(data, center) {
   const photo = photoHtml(data);
   const contact = contactLine(data);
   const align = center ? 'text-align:center' : 'text-align:left';
+  // Only render head if there's a name or role; otherwise return empty
+  if(!data.name && !data.role) return '';
   return `<div class="resume-head" style="${align};border-bottom:3px solid var(--accent,var(--primary));padding-bottom:20px;margin-bottom:22px">
     ${photo}
-    <h1 style="font-family:'Playfair Display',serif;font-size:26px;color:var(--text);margin-bottom:4px">${esc(data.name || 'Your Name')}</h1>
-    <div class="role" style="color:var(--accent,var(--primary));font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(data.role || 'Professional Title')}</div>
+    ${data.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:var(--text);margin-bottom:4px">${esc(data.name)}</h1>` : ''}
+    ${data.role ? `<div class="role" style="color:var(--accent,var(--primary));font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(data.role)}</div>` : ''}
     ${contact}
   </div>`;
 }
