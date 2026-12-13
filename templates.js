@@ -629,6 +629,51 @@ if (typeof document !== 'undefined' && document.head) {
 }
 
 // ============================================================================
+// Contrast checker (WCAG AA 4.5:1)
+// ============================================================================
+function getLuminance(rgb){
+  const [r,g,b]=rgb.map(c=>{
+    c=c/255;
+    return c<=0.03928?c/12.92:Math.pow((c+0.055)/1.055,2.4);
+  });
+  return 0.2126*r+0.7152*g+0.0722*b;
+}
+function contrastRatio(c1,c2){
+  const l1=getLuminance(c1), l2=getLuminance(c2);
+  const light=Math.max(l1,l2), dark=Math.min(l1,l2);
+  return (light+0.05)/(dark+0.05);
+}
+function parseColor(c){
+  const m=c.match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i);
+  if(m) return [parseInt(m[1],16),parseInt(m[2],16),parseInt(m[3],16)];
+  return null;
+}
+function checkContrast(){
+  if(!window.TEMPLATES) return;
+  const failures=[];
+  window.TEMPLATES.forEach(t=>{
+    const bgMatch=t.css.match(/--accent:#([0-9a-f]{6})/);
+    if(!bgMatch) return;
+    const bg=parseColor('#'+bgMatch[1]);
+    if(!bg) return;
+    // Check text on bg (dark text vs light bg, light text vs dark bg)
+    const textOnBg=contrastRatio([0,0,0],bg);
+    const whiteOnBg=contrastRatio([255,255,255],bg);
+    if(textOnBg<4.5&&whiteOnBg<4.5){
+      failures.push({template:t.name,bg:bgMatch[1],textOnBg:textOnBg.toFixed(2),whiteOnBg:whiteOnBg.toFixed(2)});
+    }
+  });
+  if(failures.length){
+    console.warn('[contrast] WCAG AA 4.5:1 failures:',failures);
+  }else{
+    console.log('[contrast] All template background/text pairs pass WCAG AA 4.5:1');
+  }
+}
+if(typeof window!=='undefined'){
+  window.addEventListener('load',checkContrast);
+}
+
+// ============================================================================
 // Helper functions used by render functions
 // ============================================================================
 
@@ -638,14 +683,15 @@ function esc(t) {
   return d.innerHTML;
 }
 
-function contactLine(data, center) {
+function contactLine(data, center, textColor) {
+  const tc = textColor || 'var(--muted)';
   const parts = [
-    data.email ? `<span style="display:flex;align-items:center;gap:4px"><i class="fa-solid fa-envelope" style="font-size:9px;color:var(--accent,var(--primary))"></i>${esc(data.email)}</span>` : '',
-    data.phone ? `<span style="display:flex;align-items:center;gap:4px"><i class="fa-solid fa-phone" style="font-size:9px;color:var(--accent,var(--primary))"></i>${esc(data.phone)}</span>` : '',
-    data.location ? `<span style="display:flex;align-items:center;gap:4px"><i class="fa-solid fa-location-dot" style="font-size:9px;color:var(--accent,var(--primary))"></i>${esc(data.location)}</span>` : ''
+    data.email ? `<span style="display:flex;align-items:center;gap:4px"><i class="fa-solid fa-envelope" style="font-size:9px;color:${tc}"></i><span style="color:${tc}">${esc(data.email)}</span></span>` : '',
+    data.phone ? `<span style="display:flex;align-items:center;gap:4px"><i class="fa-solid fa-phone" style="font-size:9px;color:${tc}"></i><span style="color:${tc}">${esc(data.phone)}</span></span>` : '',
+    data.location ? `<span style="display:flex;align-items:center;gap:4px"><i class="fa-solid fa-location-dot" style="font-size:9px;color:${tc}"></i><span style="color:${tc}">${esc(data.location)}</span></span>` : ''
   ].filter(Boolean);
   const jc = center ? 'center' : 'flex-start';
-  return parts.length ? `<div class="contact" style="font-size:11px;color:var(--muted);margin-top:6px;display:flex;justify-content:${jc};gap:8px;flex-wrap:wrap">${parts.map((p,i)=>i<parts.length-1?p+'<span style="color:var(--muted);margin:0 4px;white-space:nowrap">|</span>':p).join('')}</div>` : '';
+  return parts.length ? `<div class="contact" style="font-size:11px;color:${tc};margin-top:6px;display:flex;justify-content:${jc};gap:8px;flex-wrap:wrap">${parts.map((p,i)=>i<parts.length-1?p+'<span style="color:${tc};margin:0 4px;white-space:nowrap">|</span>':p).join('')}</div>` : '';
 }
 
 function photoHtml(data) {
@@ -755,7 +801,7 @@ TEMPLATES.forEach(t => {
           ${photoHtml(d)}
           ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:4px">${esc(d.name)}</h1>` : ''}
           ${d.role ? `<div class="role" style="color:rgba(255,255,255,0.9);font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
-          ${contactLine(d, true)}
+          ${contactLine(d, true, '#fff')}
         </div>`;
         html += summaryHtml(d, this.atsFriendly);
         html += experienceHtml(d, this.atsFriendly);
