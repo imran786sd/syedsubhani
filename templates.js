@@ -383,37 +383,37 @@ const TEMPLATES = [
     id: 'modern',
     name: 'Modern',
     category: 'Creative',
-    description: 'Clean, colorful, centered layout with rounded accents and vibrant gradient headers.',
+    description: 'Single column with rounded accents, vibrant gradient accent bar, and spacious typography.',
     atsFriendly: true,
     bestFor: ['Designers', 'Marketers', 'General'],
-    css: `.theme-modern{--accent:#6366f1}`
+    css: `.theme-modern{--accent:#6366f1;--primary-dark:#4f46e5}.theme-modern .resume-head{border-bottom:none;padding:30px;border-radius:20px;background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;margin-bottom:0}.theme-modern .resume-head h1{color:#fff}.theme-modern .resume-head .role{color:#c7d2fe}.theme-modern .resume-head .contact{color:#e0e7ff}.theme-modern .resume-head .contact span i{color:#fff}.theme-modern .resume-sec{border-top:1px solid #e5e7eb;border-bottom:none;padding-top:16px}.theme-modern .resume-sec h2{border-bottom:2px solid #6366f1;color:#4f46e5}`
   },
   {
     id: 'classic',
     name: 'Classic',
     category: 'Professional',
-    description: 'Formal left-aligned design with serif typography. Traditional for corporate roles.',
+    description: 'Left-aligned header with serif typography, horizontal rules, and formal structure.',
     atsFriendly: true,
     bestFor: ['Corporate', 'Finance', 'Law'],
-    css: `.theme-classic{--accent:#1e3a8a;--font-serif:'Playfair Display',serif}`
+    css: `.theme-classic{--accent:#1e3a8a;--primary-dark:#1e3a8a;--font-serif:'Playfair Display',serif}.theme-classic .resume-head{text-align:left;border-bottom:none;padding:0 0 20px 0;margin-bottom:24px}.theme-classic .resume-head h1{color:#1e3a8a;font-size:30px}.theme-classic .resume-head .role{color:#4b5563;text-transform:none;letter-spacing:normal}.theme-classic .resume-head .contact{justify-content:flex-start;margin-top:8px}.theme-classic .resume-head .contact span i{color:#1e3a8a}.theme-classic .resume-sec{border-top:2px solid #1e3a8a;border-bottom:none;padding-top:12px;margin-top:16px}.theme-classic .resume-sec h2{border-bottom:1px solid #d1d5db;color:#1e3a8a}`
   },
   {
     id: 'creative',
     name: 'Creative',
     category: 'Creative',
-    description: 'Vibrant gradient header with bold colors. Stand out in design and marketing.',
+    description: 'Full-width vibrant gradient header band with bold typography and rounded section accents.',
     atsFriendly: false,
     bestFor: ['Artists', 'Designers', 'Marketers'],
-    css: `.theme-creative{--accent:#f43f5e}`
+    css: `.theme-creative{--accent:#f43f5e;--primary-dark:#db2777}.theme-creative .resume-head{background:linear-gradient(135deg,#f43f5e,#db2777);color:#fff;padding:32px;border-radius:0;border-bottom:none;margin-bottom:24px;text-align:center}.theme-creative .resume-head h1{color:#fff}.theme-creative .resume-head .role{color:rgba(255,255,255,0.95)}.theme-creative .resume-head .contact{color:rgba(255,255,255,0.9);justify-content:center}.theme-creative .resume-head .contact span i{color:#fff}.theme-creative .resume-sec{border-left:4px solid #f43f5e;padding-left:16px}.theme-creative .resume-sec h2{color:#f43f5e;border-bottom:none}`
   },
   {
     id: 'minimal',
     name: 'Minimal',
     category: 'Professional',
-    description: 'Elegant whitespace, thin borders. Clean and understated for any industry.',
+    description: 'Single column with no borders, elegant whitespace, and refined typography.',
     atsFriendly: true,
     bestFor: ['General', 'Consultants'],
-    css: `.theme-minimal{--accent:#374151}`
+    css: `.theme-minimal{--accent:#374151;--primary-dark:#4b5563}.theme-minimal .resume-head{text-align:center;border-bottom:none;padding:0 0 24px 0;margin-bottom:28px}.theme-minimal .resume-head h1{color:#111827;font-weight:400;font-size:28px}.theme-minimal .resume-head .role{color:#6b7280;font-weight:400;font-size:14px;text-transform:none;letter-spacing:normal}.theme-minimal .resume-head .contact{color:#6b7280}.theme-minimal .resume-sec{border:none;padding:0}.theme-minimal .resume-sec h2{color:#374151;font-weight:500;letter-spacing:.5px}`
   },
   {
     id: 'executive',
@@ -783,14 +783,24 @@ TEMPLATES.forEach(t => {
     let html = '';
     switch (this.id) {
       case 'modern':
-        html = headHtml(d, true);
+        html = `<div class="resume-head" style="background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;padding:32px;border-radius:20px;margin-bottom:0;text-align:center">
+          ${photoHtml(d)}
+          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:30px;color:#fff;margin-bottom:6px">${esc(d.name)}</h1>` : ''}
+          ${d.role ? `<div class="role" style="color:#c7d2fe;font-weight:600;font-size:15px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
+          ${contactLine(d, true, '#fff')}
+        </div>`;
         html += summaryHtml(d, this.atsFriendly);
         html += experienceHtml(d, this.atsFriendly);
         html += educationHtml(d, this.atsFriendly);
         html += skillsHtml(d, false, this.atsFriendly);
         break;
       case 'classic':
-        html = headHtml(d, false);
+        html = `<div class="resume-head" style="text-align:left;border-bottom:2px solid #1e3a8a;padding:0 0 16px 0;margin-bottom:24px">
+          ${photoHtml(d)}
+          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:30px;color:#1e3a8a;margin-bottom:6px">${esc(d.name)}</h1>` : ''}
+          ${d.role ? `<div class="role" style="color:#4b5563;font-weight:600;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
+          ${contactLine(d, false)}
+        </div>`;
         html += summaryHtml(d, this.atsFriendly);
         html += experienceHtml(d, this.atsFriendly);
         html += educationHtml(d, this.atsFriendly);
@@ -809,11 +819,16 @@ TEMPLATES.forEach(t => {
         html += skillsHtml(d, false, this.atsFriendly);
         break;
       case 'minimal':
-        html = headHtml(d, true).replace('border-bottom:3px solid var(--accent,var(--primary));', 'border-bottom:none;');
-        html += summaryHtml(d, this.atsFriendly).replace('border-bottom:2px solid var(--border);', 'border-bottom:none;');
-        html += experienceHtml(d, this.atsFriendly).replace('border-bottom:2px solid var(--border);', 'border-bottom:none;');
-        html += educationHtml(d, this.atsFriendly).replace('border-bottom:2px solid var(--border);', 'border-bottom:none;');
-        html += skillsHtml(d, false, this.atsFriendly).replace('border-bottom:2px solid var(--border);', 'border-bottom:none;');
+        html = `<div class="resume-head" style="text-align:center;border-bottom:none;padding:0 0 24px 0;margin-bottom:28px">
+          ${photoHtml(d)}
+          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:28px;color:#111827;font-weight:400;margin-bottom:6px">${esc(d.name)}</h1>` : ''}
+          ${d.role ? `<div class="role" style="color:#6b7280;font-weight:400;font-size:14px;text-transform:none;letter-spacing:normal">${esc(d.role)}</div>` : ''}
+          ${contactLine(d, true)}
+        </div>`;
+        html += summaryHtml(d, this.atsFriendly);
+        html += experienceHtml(d, this.atsFriendly);
+        html += educationHtml(d, this.atsFriendly);
+        html += skillsHtml(d, false, this.atsFriendly);
         break;
       case 'executive':
         html = `<div class="resume-head" style="background:#0f172a;color:#fff;padding:24px;border-radius:12px;margin-bottom:22px;text-align:center;border-bottom:none">
