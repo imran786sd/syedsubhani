@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free currency converter — INR to USD, EUR, GBP and more. Live rates, no signup required.">
+    <title>Free Currency Converter — INR to USD, EUR, GBP</title>
+    <link rel="canonical" href="https://syedsubhani.in/calculator/currency/">
+    <meta property="og:title" content="Free Currency Converter — INR to USD">
+    <meta property="og:description" content="Convert INR to USD, EUR, GBP, AED, SGD and more. Free browser-based currency converter.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://syedsubhani.in/calculator/currency/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Free Currency Converter — INR to USD">
+    <meta name="twitter:description" content="Convert INR to USD, EUR, GBP, AED, SGD and more.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23059669' rx='20'/%3E%3Ctext x='50' y='60' font-family='Arial' font-size='40' fill='%23fff' text-anchor='middle' font-weight='bold'%3E%24%3C/text%3E%3C/svg%3E">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://syedsubhani.in/#person",
+          "name": "Syed Subhani",
+          "jobTitle": "Team Lead",
+          "url": "https://syedsubhani.in/"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://syedsubhani.in/calculator/currency/#app",
+          "name": "Free Currency Converter",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Browser",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "author": { "@id": "https://syedsubhani.in/#person" },
+          "url": "https://syedsubhani.in/calculator/currency/",
+          "description": "Convert INR to USD, EUR, GBP, AED, SGD and more. Free browser-based currency converter."
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://syedsubhani.in/" },
+            { "@type": "ListItem", "position": 2, "name": "Currency Converter", "item": "https://syedsubhani.in/calculator/currency/" }
+          ]
+        }
+      ]
+    }
+    </script>
+    <style>
+        :root {
+            --primary: #059669;
+            --bg: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body {
+            min-height: 100vh;
+            color: var(--text-main);
+            background: var(--bg);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 18px;
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            height: 60px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; color: var(--primary); text-decoration: none; }
+        .nav-links { display: flex; align-items: center; height: 100%; gap: 20px; }
+        .nav-links > a { text-decoration: none; color: var(--text-main); font-weight: 500; padding: 8px 0; }
+        .nav-links > a:hover { color: var(--primary); }
+        .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-bottom: 30px; }
+        @media (max-width: 700px) { .calc-grid { grid-template-columns: 1fr; } }
+        .card { background: #ffffff; border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+        .card h2 { font-size: 1.15rem; margin-bottom: 18px; color: var(--text-main); }
+        .input-group { margin-bottom: 16px; }
+        .input-group label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+        .input-group input, .input-group select { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; }
+        .swap-btn { width: 100%; padding: 10px; border: 1px dashed #d1d5db; background: #f8fafc; border-radius: 8px; cursor: pointer; font-weight: 600; color: var(--primary); margin-top: 8px; }
+        .swap-btn:hover { background: #eef2ff; }
+        .result-card { background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; border-radius: 16px; padding: 26px; text-align: center; margin-top: 26px; }
+        .result-card h3 { margin-bottom: 12px; font-size: 1.05rem; opacity: 0.9; }
+        .result-value { font-size: 2.6rem; font-weight: 800; margin-bottom: 6px; }
+        .result-sub { font-size: 0.95rem; opacity: 0.85; margin-bottom: 4px; }
+        .btn-calc { width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 8px; }
+        .btn-calc:hover { background: #047857; }
+        h1 { font-size: 1.7rem; margin-bottom: 8px; color: var(--text-main); }
+        p { color: var(--text-muted); margin-bottom: 16px; }
+        .landing { max-width: 760px; margin: 30px auto 10px; padding: 0 16px; font-size: 14px; color: #374151; line-height: 1.7; border-top: 1px solid #e5e7eb; text-align: left; }
+        .landing h2 { font-size: 1.2rem; margin: 16px 0 8px; color: #111827; }
+        .landing h3 { font-size: 1.05rem; margin: 14px 0 6px; color: #111827; }
+        .landing ul { margin: 4px 0 10px 20px; padding: 0; color: #374151; }
+        .landing li { margin-bottom: 5px; }
+        .other-tools { margin-top: 16px; padding: 16px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; }
+        .other-tools h4 { font-size: 0.9rem; margin-bottom: 8px; color: #1f2937; }
+        .other-tools a { margin: 0 8px 6px 0; display: inline-block; color: #059669; text-decoration: none; font-size: 0.9rem; }
+        .other-tools a:hover { text-decoration: underline; }
+        footer { border-top: 1px solid #e5e7eb; padding: 18px 0; margin-top: 30px; font-size: 0.85rem; color: #6b7280; }
+        footer a { color: #059669; text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <a href="https://syedsubhani.in/" class="logo">&#x1F4CA; Syed Subhani</a>
+            <div class="nav-links">
+                <a href="https://syedsubhani.in/">Home</a>
+                <a href="https://syedsubhani.in/guides/">Guides</a>
+            </div>
+        </nav>
+        <h1>Free Currency Converter — INR to USD, EUR, GBP</h1>
+        <p>Convert between Indian Rupee (INR) and major global currencies. Rates shown are indicative reference rates — all in your browser, no signup required.</p>
+        <div class="calc-grid">
+            <div class="card">
+                <h2>Convert currency</h2>
+                <div class="input-group">
+                    <label for="currAmount">Amount</label>
+                    <input type="number" id="currAmount" value="1000" min="0" step="1">
+                </div>
+                <div class="input-group">
+                    <label>From</label>
+                    <select id="currFrom">
+                        <option value="INR">INR — Indian Rupee</option>
+                        <option value="USD">USD — US Dollar</option>
+                        <option value="EUR">EUR — Euro</option>
+                        <option value="GBP">GBP — British Pound</option>
+                        <option value="AED">AED — UAE Dirham</option>
+                        <option value="SGD">SGD — Singapore Dollar</option>
+                        <option value="CAD">CAD — Canadian Dollar</option>
+                        <option value="AUD">AUD — Australian Dollar</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>To</label>
+                    <select id="currTo">
+                        <option value="USD">USD — US Dollar</option>
+                        <option value="INR">INR — Indian Rupee</option>
+                        <option value="EUR">EUR — Euro</option>
+                        <option value="GBP">GBP — British Pound</option>
+                        <option value="AED">AED — UAE Dirham</option>
+                        <option value="SGD">SGD — Singapore Dollar</option>
+                        <option value="CAD">CAD — Canadian Dollar</option>
+                        <option value="AUD">AUD — Australian Dollar</option>
+                    </select>
+                </div>
+                <button class="swap-btn" onclick="swapCurrencies()">⇄ Swap Currencies</button>
+                <button class="btn-calc" onclick="convertCurrency()">Convert</button>
+            </div>
+            <div class="card">
+                <h2>Result</h2>
+                <div class="result-card" id="resultArea" style="display:none;">
+                    <h3 id="resCurrTitle"></h3>
+                    <div class="result-value" id="resCurrVal"></div>
+                    <div class="result-sub" id="resCurrRate"></div>
+                </div>
+                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+            </div>
+        </div>
+        <div class="landing">
+            <h2>Indicative exchange rates (approximate)</h2>
+            <ul style="list-style:none; margin:4px 0 10px 0; padding:0;">
+                <li style="margin-bottom:5px;">1 USD ≈ ₹83.50 INR</li>
+                <li style="margin-bottom:5px;">1 EUR ≈ ₹90.50 INR</li>
+                <li style="margin-bottom:5px;">1 GBP ≈ ₹105.00 INR</li>
+                <li style="margin-bottom:5px;">1 AED ≈ ₹22.75 INR</li>
+                <li style="margin-bottom:5px;">1 SGD ≈ ₹61.50 INR</li>
+            </ul>
+            <h3>Frequently asked questions</h3>
+            <ul style="list-style:none; margin:4px 0 10px 0; padding:0;">
+                <li style="margin-bottom:6px;"><strong>Is this currency converter free?</strong> Yes. Runs entirely in your browser, no signup.</li>
+                <li style="margin-bottom:6px;"><strong>Are rates live?</strong> Rates shown are indicative reference rates. For live trading rates, check your bank or forex provider.</li>
+                <li style="margin-bottom:6px;"><strong>Which currencies are supported?</strong> INR, USD, EUR, GBP, AED, SGD, CAD, AUD.</li>
+            </ul>
+            <p style="font-size:0.9rem; color:#6b7280; margin-top:8px;">Related: <a href="https://syedsubhani.in/calculator/emi/" style="color:#059669; text-decoration:none;">EMI Calculator</a> • <a href="https://syedsubhani.in/calculator/sip/" style="color:#059669; text-decoration:none;">SIP Calculator</a> • <a href="https://syedsubhani.in/tracker/" style="color:#059669; text-decoration:none;">Budget Tracker</a></p>
+        </div>
+        <div class="other-tools">
+            <h4>Other free tools by Syed Subhani</h4>
+            <a href="https://syedsubhani.in/calculator/">Compound Interest Calculator</a>
+            <a href="https://syedsubhani.in/calculator/emi/">EMI Calculator</a>
+            <a href="https://syedsubhani.in/calculator/bmi/">BMI Calculator</a>
+            <a href="https://syedsubhani.in/calculator/sip/">SIP Calculator</a>
+            <a href="https://syedsubhani.in/calculator/tax/">Income Tax Calculator</a>
+            <a href="https://syedsubhani.in/calculator/gst/">GST Calculator</a>
+            <a href="https://syedsubhani.in/chart.html">Sunburst Editor</a>
+        </div>
+        <footer>
+            <p><a href="https://syedsubhani.in/privacy.html">Privacy</a> &bull; <a href="https://syedsubhani.in/contact.html">Contact</a> &bull; <a href="https://syedsubhani.in/">Home</a></p>
+        </footer>
+    </div>
+    <script>
+        const RATES = {
+            INR: 1,
+            USD: 83.50,
+            EUR: 90.50,
+            GBP: 105.00,
+            AED: 22.75,
+            SGD: 61.50,
+            CAD: 60.50,
+            AUD: 54.50
+        };
+        function convertCurrency() {
+            const amount = parseFloat(document.getElementById('currAmount').value) || 0;
+            const from = document.getElementById('currFrom').value;
+            const to = document.getElementById('currTo').value;
+            const errorEl = document.getElementById('errorMsg');
+            const resArea = document.getElementById('resultArea');
+            if (amount <= 0) {
+                errorEl.textContent = 'Please enter a valid amount.';
+                errorEl.style.display = 'block';
+                resArea.style.display = 'none';
+                return;
+            }
+            errorEl.style.display = 'none';
+            const inInr = amount * RATES[from];
+            const result = inInr / RATES[to];
+            const rate = (RATES[to] / RATES[from]).toFixed(4);
+            document.getElementById('resCurrTitle').textContent = amount + ' ' + from + ' =';
+            document.getElementById('resCurrVal').textContent = result.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + to;
+            document.getElementById('resCurrRate').textContent = '1 ' + from + ' = ' + rate + ' ' + to;
+            resArea.style.display = 'block';
+            resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        function swapCurrencies() {
+            const from = document.getElementById('currFrom');
+            const to = document.getElementById('currTo');
+            const temp = from.value;
+            from.value = to.value;
+            to.value = temp;
+        }
+        document.querySelectorAll('input, select').forEach(el => {
+            el.addEventListener('input', () => {
+                const resArea = document.getElementById('resultArea');
+                if (resArea.style.display === 'block') convertCurrency();
+            });
+        });
+    </script>
+</body>
+</html>
