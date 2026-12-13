@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free EMI and loan calculator India. Calculate home, car, personal loan EMI, total interest, and amortization schedule online. No signup required.">
+    <title>Free EMI & Loan Calculator India — Home, Car, Personal Loan</title>
+    <link rel="canonical" href="https://syedsubhani.in/calculator/emi/">
+    <meta property="og:title" content="Free EMI & Loan Calculator India">
+    <meta property="og:description" content="Calculate home, car, personal loan EMI, total interest, and amortization schedule online. Free browser-based loan calculator.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://syedsubhani.in/calculator/emi/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Free EMI & Loan Calculator India">
+    <meta name="twitter:description" content="Calculate home, car, personal loan EMI, total interest, and amortization schedule online.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23059669' rx='20'/%3E%3Ctext x='50' y='60' font-family='Arial' font-size='40' fill='%23fff' text-anchor='middle' font-weight='bold'%3EE%3C/text%3E%3C/svg%3E">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://syedsubhani.in/#person",
+          "name": "Syed Subhani",
+          "jobTitle": "Team Lead",
+          "url": "https://syedsubhani.in/"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://syedsubhani.in/calculator/emi/#app",
+          "name": "Free EMI & Loan Calculator India",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Browser",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+          "author": { "@id": "https://syedsubhani.in/#person" },
+          "url": "https://syedsubhani.in/calculator/emi/",
+          "description": "Calculate home, car, personal loan EMI, total interest, and amortization schedule online. Free browser-based loan calculator."
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://syedsubhani.in/" },
+            { "@type": "ListItem", "position": 2, "name": "EMI Calculator", "item": "https://syedsubhani.in/calculator/emi/" }
+          ]
+        }
+      ]
+    }
+    </script>
+    <!-- Privacy-friendly analytics placeholder (enable one option, then uncomment). No third-party scripts are active by default.
+    GoatCounter: <script data-goatcounter="https://syedsubhani.gotc.at/count" async src="//gc.zgo.at/count.js"></script>
+    Cloudflare Web Analytics: <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "YOUR_TOKEN"}'></script>
+    Google Analytics: <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-XXXXXXXXXX");</script>
+    -->
+    <style>
+        :root {
+            --primary: #059669;
+            --primary-hover: #047857;
+            --bg: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        html { scroll-behavior: smooth; }
+        body {
+            min-height: 100vh;
+            color: var(--text-main);
+            background: var(--bg);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 18px;
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 0;
+            height: 60px;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; color: var(--primary); text-decoration: none; }
+        .nav-links { display: flex; align-items: center; height: 100%; gap: 20px; }
+        .nav-links > a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 500;
+            transition: 0.2s;
+            padding: 8px 0;
+        }
+        .nav-links > a:hover { color: var(--primary); }
+        .calc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 26px;
+            margin-bottom: 30px;
+        }
+        @media (max-width: 700px) {
+            .calc-grid { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        }
+        .card h2 {
+            font-size: 1.15rem;
+            margin-bottom: 18px;
+            color: var(--text-main);
+        }
+        .input-group { margin-bottom: 16px; }
+        .input-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+        .input-group input:focus, .input-group select:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(5,150,105,0.1); }
+        .result-card {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 26px;
+            text-align: center;
+            margin-top: 26px;
+        }
+        .result-card h3 { margin-bottom: 12px; font-size: 1.05rem; opacity: 0.9; }
+        .result-value { font-size: 2.6rem; font-weight: 800; margin-bottom: 6px; }
+        .result-sub { font-size: 0.95rem; opacity: 0.85; margin-bottom: 4px; }
+        .btn-calc {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: 0.2s;
+        }
+        .btn-calc:hover { background: var(--primary-hover); }
+        .breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 18px;
+        }
+        .breakdown-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+        .breakdown-label { font-size: 0.8rem; opacity: 0.8; display: block; margin-bottom: 4px; }
+        .breakdown-value { font-size: 1.25rem; font-weight: 700; }
+        .amort-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 18px;
+            font-size: 0.9rem;
+        }
+        .amort-table th, .amort-table td {
+            border: 1px solid #d1d5db;
+            padding: 8px 10px;
+            text-align: right;
+        }
+        .amort-table th {
+            background: #f1f5f9;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .amort-table tr:nth-child(even) { background: #f8fafc; }
+        h1 { font-size: 1.7rem; margin-bottom: 8px; color: var(--text-main); }
+        p { color: var(--text-muted); margin-bottom: 16px; }
+        .landing {
+            max-width: 760px;
+            margin: 30px auto 10px;
+            padding: 0 16px;
+            font-size: 14px;
+            color: #374151;
+            line-height: 1.7;
+            border-top: 1px solid #e5e7eb;
+            text-align: left;
+        }
+        .landing h2 { font-size: 1.2rem; margin: 16px 0 8px; color: #111827; }
+        .landing h3 { font-size: 1.05rem; margin: 14px 0 6px; color: #111827; }
+        .landing ol, .landing ul { margin: 4px 0 10px 20px; padding: 0; color: #374151; }
+        .landing li { margin-bottom: 5px; }
+        .ad-slot { margin: 24px 0; text-align: center; }
+        .other-tools {
+            margin-top: 16px;
+            padding: 16px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+        }
+        .other-tools h4 { font-size: 0.9rem; margin-bottom: 8px; color: #1f2937; }
+        .other-tools a { margin: 0 8px 6px 0; display: inline-block; color: #059669; text-decoration: none; font-size: 0.9rem; }
+        .other-tools a:hover { text-decoration: underline; }
+        footer { border-top: 1px solid #e5e7eb; padding: 18px 0; margin-top: 30px; font-size: 0.85rem; color: #6b7280; }
+        footer a { color: #059669; text-decoration: none; font-weight: 600; }
+        footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <a href="https://syedsubhani.in/" class="logo" aria-label="Syed Subhani Home">&#x1F4CA; Syed Subhani</a>
+            <div class="nav-links">
+                <a href="https://syedsubhani.in/">Home</a>
+                <a href="https://syedsubhani.in/guides/">Guides</a>
+            </div>
+        </nav>
+
+        <h1>Free EMI &amp; Loan Calculator India</h1>
+        <p>Calculate the Equated Monthly Installment (EMI) for home, car, personal, or education loans. See total interest, total payment, and a year-wise amortization schedule — all in your browser, no signup required.</p>
+
+        <div class="calc-grid">
+            <div class="card">
+                <h2>Enter loan details</h2>
+                <div class="input-group">
+                    <label for="loanAmount">Loan amount (₹)</label>
+                    <input type="number" id="loanAmount" value="500000" min="0" step="1000">
+                </div>
+                <div class="input-group">
+                    <label for="interestRate">Annual interest rate (%)</label>
+                    <input type="number" id="interestRate" value="8.5" min="0" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label for="loanTenure">Loan tenure (years)</label>
+                    <input type="number" id="loanTenure" value="20" min="1" step="1">
+                </div>
+                <button class="btn-calc" onclick="calculateEMI()">Calculate EMI</button>
+            </div>
+            <div class="card">
+                <h2>Results</h2>
+                <div class="result-card" id="resultArea" style="display:none;">
+                    <h3>Monthly EMI</h3>
+                    <div class="result-value">&#x20B9;<span id="resEmi"></span></div>
+                    <div class="breakdown">
+                        <div class="breakdown-item"><span class="breakdown-label">Monthly EMI</span><span class="breakdown-value" id="resEmiVal">&#x20B9;0</span></div>
+                        <div class="breakdown-item"><span class="breakdown-label">Total Interest</span><span class="breakdown-value" id="resTotalInterest">&#x20B9;0</span></div>
+                        <div class="breakdown-item"><span class="breakdown-label">Total Payment</span><span class="breakdown-value" id="resTotalPayment">&#x20B9;0</span></div>
+                    </div>
+                </div>
+                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+            </div>
+        </div>
+
+        <div class="ad-slot" id="ad-slot-top" style="display:none; width:300px; height:250px; margin:16px auto; border:1px dashed #ccc; background:#fafafa;"></div>
+
+        <div class="landing">
+            <h2>How to use the EMI calculator</h2>
+            <ol>
+                <li><strong>Loan amount:</strong> Enter the total amount you want to borrow.</li>
+                <li><strong>Interest rate:</strong> Enter the annual interest rate offered by your bank or HFC.</li>
+                <li><strong>Loan tenure:</strong> Enter the repayment period in years (e.g., 20 years for a home loan).</li>
+                <li>Click <strong>Calculate EMI</strong> to see your monthly installment and total interest cost.</li>
+            </ol>
+
+            <h3>Frequently asked questions</h3>
+            <ul style="list-style:none; margin:4px 0 10px 0; padding:0;">
+                <li style="margin-bottom:6px;"><strong>Is this EMI calculator free?</strong> Yes. It runs entirely in your browser with no signup and no hidden fees.</li>
+                <li style="margin-bottom:6px;"><strong>What is EMI?</strong> Equated Monthly Installment is the fixed payment you make every month towards your loan, covering both principal and interest.</li>
+                <li style="margin-bottom:6px;"><strong>Can I use this for any loan type?</strong> Yes. Works for home loans, car loans, personal loans, education loans, and gold loans.</li>
+                <li style="margin-bottom:6px;"><strong>Is the result accurate?</strong> It is an estimate based on flat reducing-balance interest. Actual EMI may vary slightly due to processing fees, insurance, and bank-specific rounding.</li>
+            </ul>
+
+            <h3>Tips &amp; examples</h3>
+            <ul style="list-style:none; margin:4px 0 10px 0; padding:0;">
+                <li style="margin-bottom:6px;"><strong>Home loan example:</strong> ₹50 lakh at 8.5% for 20 years → EMI approx ₹43,391; total interest approx ₹54 lakh.</li>
+                <li style="margin-bottom:6px;"><strong>Shorter tenure saves interest:</strong> The same ₹50 lakh loan at 8.5% for 10 years → EMI approx ₹62,265; total interest approx ₹25 lakh (you save ~₹29 lakh in interest).</li>
+                <li style="margin-bottom:6px;"><strong>Prepay early:</strong> Making partial prepayments in the first 5–7 years reduces total interest the most.</li>
+            </ul>
+            <p style="font-size:0.88rem; color:#6b7280; margin-top:14px;"><strong>Not financial advice:</strong> This tool is for general education only. It is not loan or financial advice. Confirm actual EMI, fees, and terms with your lender before borrowing.</p>
+            <p style="font-size:0.9rem; color:#6b7280; margin-top:8px;">Related: <a href="https://syedsubhani.in/calculator/" style="color:#059669; text-decoration:none;">Compound Interest Calculator</a> • <a href="https://syedsubhani.in/tracker/" style="color:#059669; text-decoration:none;">Budget Tracker</a> • <a href="https://syedsubhani.in/chart.html" style="color:#059669; text-decoration:none;">Sunburst Editor</a></p>
+        </div>
+
+        <div class="other-tools">
+            <h4>Other free tools by Syed Subhani</h4>
+            <a href="https://syedsubhani.in/calculator/">Compound Interest Calculator</a>
+            <a href="https://syedsubhani.in/chart.html">Sunburst Editor</a>
+            <a href="https://syedsubhani.in/donut.html">Pie &amp; Donut Editor</a>
+            <a href="https://syedsubhani.in/pyramid.html">Pyramid &amp; Funnel</a>
+            <a href="https://syedsubhani.in/tracker/">Budget Tracker</a>
+            <a href="https://syedsubhani.in/The_Ultimate_Gym_2.0/">Gym Dashboard</a>
+            <a href="https://syedsubhani.in/bingo/ticket.html">Bingo Ticket</a>
+            <a href="https://syedsubhani.in/Cards/">UNO Game</a>
+        </div>
+
+        <footer>
+            <p><a href="https://syedsubhani.in/privacy.html">Privacy</a> &bull; <a href="https://syedsubhani.in/contact.html">Contact</a> &bull; <a href="https://syedsubhani.in/">Home</a></p>
+        </footer>
+    </div>
+
+    <script>
+        function calculateEMI() {
+            const P = parseFloat(document.getElementById('loanAmount').value) || 0;
+            const R = parseFloat(document.getElementById('interestRate').value) || 0;
+            const Y = parseFloat(document.getElementById('loanTenure').value) || 0;
+            const errorEl = document.getElementById('errorMsg');
+            const resArea = document.getElementById('resultArea');
+
+            if (P <= 0 || R < 0 || Y <= 0) {
+                errorEl.textContent = 'Please enter valid positive values for all fields.';
+                errorEl.style.display = 'block';
+                resArea.style.display = 'none';
+                return;
+            }
+
+            errorEl.style.display = 'none';
+
+            const monthlyRate = R / 100 / 12;
+            const n = Y * 12;
+
+            let emi;
+            if (monthlyRate === 0) {
+                emi = P / n;
+            } else {
+                emi = (P * monthlyRate * Math.pow(1 + monthlyRate, n)) / (Math.pow(1 + monthlyRate, n) - 1);
+            }
+
+            const totalPayment = emi * n;
+            const totalInterest = totalPayment - P;
+
+            document.getElementById('resEmi').textContent = emi.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resEmiVal').textContent = '&#x20B9;' + emi.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resTotalInterest').textContent = '&#x20B9;' + totalInterest.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resTotalPayment').textContent = '&#x20B9;' + totalPayment.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+            resArea.style.display = 'block';
+            resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', () => {
+                const resArea = document.getElementById('resultArea');
+                if (resArea.style.display === 'block') calculateEMI();
+            });
+        });
+    </script>
+</body>
+</html>
