@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Resume Builder | Syed Subhani</title>
+    <title>Resume Builder | Syed Subhani</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
@@ -15,7 +15,6 @@
             --text-main: #1f2937;
             --text-muted: #4b5563;
             --success: #10b981;
-            --warning: #f59e0b;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
@@ -153,16 +152,16 @@
         }
 
         /* --- THEME OVERRIDES --- */
-        .resume-preview.theme-indigo { --tp: #6366f1; --tpd: #4f46e5; }
-        .resume-preview.theme-emerald { --tp: #10b981; --tpd: #059669; }
-        .resume-preview.theme-rose { --tp: #f43f5e; --tpd: #e11d48; }
-        .resume-preview.theme-amber { --tp: #f59e0b; --tpd: #d97706; }
-        .resume-preview.theme-violet { --tp: #8b5cf6; --tpd: #7c3aed; }
-        .resume-preview.theme-cyan { --tp: #06b6d4; --tpd: #0891b2; }
+        .resume-preview.theme-indigo   { --accent: #6366f1; }
+        .resume-preview.theme-emerald  { --accent: #10b981; }
+        .resume-preview.theme-rose     { --accent: #f43f5e; }
+        .resume-preview.theme-amber    { --accent: #f59e0b; }
+        .resume-preview.theme-violet   { --accent: #8b5cf6; }
+        .resume-preview.theme-cyan     { --accent: #06b6d4; }
 
-        .resume-header { text-align: center; border-bottom: 3px solid var(--tp, var(--primary)); padding-bottom: 25px; margin-bottom: 25px; }
+        .resume-header { text-align: center; border-bottom: 3px solid var(--accent, var(--primary)); padding-bottom: 25px; margin-bottom: 25px; }
         .resume-header h1 { font-size: 28px; color: var(--text-main); margin-bottom: 5px; }
-        .resume-header .role { color: var(--tp, var(--primary)); font-weight: 600; font-size: 15px; letter-spacing: 1px; }
+        .resume-header .role { color: var(--accent, var(--primary)); font-weight: 600; font-size: 15px; letter-spacing: 1px; }
         .resume-header .contact { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
 
         .resume-section { margin-bottom: 25px; }
@@ -171,7 +170,7 @@
             color: var(--text-main); border-bottom: 2px solid var(--glass-border);
             padding-bottom: 6px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;
         }
-        .resume-section h2 i { color: var(--tp, var(--primary)); }
+        .resume-section h2 i { color: var(--accent, var(--primary)); }
 
         .entry-block { margin-bottom: 18px; }
         .entry-block h3 { font-size: 15px; color: var(--text-main); margin-bottom: 2px; }
@@ -180,7 +179,7 @@
 
         ul.skills { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
         ul.skills li {
-            background: rgba(99,102,241,0.1); color: var(--primary-dark);
+            background: rgba(99,102,241,0.1); color: #4f46e5;
             padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 500;
         }
         .theme-emerald ul.skills li { background: rgba(16,185,129,0.1); color: #059669; }
@@ -207,20 +206,6 @@
 
         .btn-action:active { transform: scale(0.97); }
 
-        /* --- AI SUGGESTIONS --- */
-        .ai-badge {
-            display: inline-flex; align-items: center; gap: 6px;
-            background: rgba(16,185,129,0.1); color: var(--success);
-            padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 600;
-            margin-left: 10px;
-        }
-
-        .suggestion {
-            background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.2);
-            border-radius: 10px; padding: 12px; margin-top: 10px;
-            font-size: 0.85rem; color: #065f46;
-        }
-
         /* --- TOAST --- */
         #toast {
             visibility: hidden; min-width: 250px; background: var(--text-main);
@@ -246,8 +231,15 @@
 
         /* --- PRINT MODE: only the resume prints --- */
         @media print {
-            body * {
+            body {
+                background: white !important;
+                padding: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .container {
                 visibility: hidden !important;
+                position: relative !important;
             }
             #resume-preview, #resume-preview * {
                 visibility: visible !important;
@@ -263,6 +255,7 @@
                 background: white !important;
                 box-shadow: none !important;
                 border-radius: 0 !important;
+                visibility: visible !important;
             }
             .preview-panel {
                 visibility: visible !important;
@@ -270,10 +263,6 @@
             }
             .builder-layout, .form-panel, header, .back-link, #toast, .preview-actions {
                 display: none !important;
-            }
-            body {
-                background: white !important;
-                padding: 0 !important;
             }
         }
 
@@ -298,8 +287,8 @@
         <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Portfolio</a>
 
         <header>
-            <h1>AI Resume Builder <span class="ai-badge"><i class="fa-solid fa-sparkles"></i> AI Powered</span></h1>
-            <p>Create a professional, ATS-friendly resume in minutes</p>
+            <h1>Resume Builder</h1>
+            <p>Create a professional resume in minutes</p>
         </header>
 
         <div class="builder-layout">
@@ -356,7 +345,6 @@
                     <div class="form-group">
                         <textarea id="summary" rows="3" placeholder="Write a brief summary of your professional background...">Passionate about creating interactive data tools and beautiful user interfaces. Team Lead with experience in web development and data analytics.</textarea>
                     </div>
-                    <div class="suggestion"><i class="fa-solid fa-lightbulb"></i> <strong>AI Tip:</strong> Keep your summary under 3 lines — focus on your strongest skill and one measurable achievement.</div>
                 </div>
 
                 <!-- Experience -->
@@ -400,10 +388,9 @@
                         </div>
                     </div>
                     <button class="btn-add secondary" onclick="addEntry('skills-list', 'skill')"><i class="fa-solid fa-plus"></i> Add Skill</button>
-                    <div class="suggestion"><i class="fa-solid fa-lightbulb"></i> <strong>AI Tip:</strong> List 6–10 skills most relevant to the job you're applying for.</div>
                 </div>
 
-                <button class="btn-add" onclick="generateResume()"><i class="fa-solid fa-magic"></i> Generate Resume</button>
+                <button class="btn-add" onclick="generateResume()"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Resume</button>
 
             </div>
 
@@ -465,15 +452,12 @@
     <div id="toast"></div>
 
     <script>
-        let currentTheme = 'theme-indigo';
-
         // --- APPLY THEME ---
         function applyTheme() {
-            currentTheme = document.getElementById('theme-select').value;
+            const theme = document.getElementById('theme-select').value;
             const preview = document.getElementById('resume-preview');
-            // Remove all theme classes
             preview.className = 'resume-preview';
-            preview.classList.add(currentTheme);
+            preview.classList.add(theme);
         }
 
         // --- DYNAMIC ENTRIES ---
@@ -509,7 +493,6 @@
 
         // --- GENERATE RESUME ---
         function generateResume() {
-            // Personal info
             document.getElementById('prev-name').textContent = document.getElementById('name').value || 'Your Name';
             document.getElementById('prev-role').textContent = document.getElementById('role').value || 'Professional Title';
             
@@ -519,10 +502,8 @@
             const contactParts = [email, phone, location].filter(Boolean);
             document.getElementById('prev-contact').textContent = contactParts.join('  |  ') || 'Email  |  Phone  |  Location';
 
-            // Summary
             document.getElementById('prev-summary').textContent = document.getElementById('summary').value || 'Professional summary goes here.';
 
-            // Experience
             const expContainer = document.getElementById('prev-experience');
             expContainer.innerHTML = '';
             document.querySelectorAll('#experience-list .entry').forEach(entry => {
@@ -541,7 +522,6 @@
                 expContainer.appendChild(block);
             });
 
-            // Education
             const eduContainer = document.getElementById('prev-education');
             eduContainer.innerHTML = '';
             document.querySelectorAll('#education-list .entry').forEach(entry => {
@@ -558,7 +538,6 @@
                 eduContainer.appendChild(block);
             });
 
-            // Skills
             const skillsContainer = document.getElementById('prev-skills');
             skillsContainer.innerHTML = '';
             document.querySelectorAll('#skills-list .skill').forEach(input => {
@@ -586,11 +565,9 @@
             document.getElementById('website').value = '';
             document.getElementById('linkedin').value = '';
             document.getElementById('theme-select').value = 'theme-indigo';
-            currentTheme = 'theme-indigo';
             document.getElementById('summary').value = 'Passionate about creating interactive data tools and beautiful user interfaces. Team Lead with experience in web development and data analytics.';
             document.getElementById('exp-desc').value = 'Led a team of 5 developers to build data visualization tools used by 10k+ users.';
             
-            // Reset entries to defaults
             document.querySelectorAll('#experience-list .entry').forEach(e => e.remove());
             document.querySelectorAll('#education-list .entry').forEach(e => e.remove());
             document.querySelectorAll('#skills-list .entry').forEach(e => e.remove());
