@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free Income Tax Calculator India — old vs new regime tax liability for FY 2024-25 / AY 2025-26. No signup required.">
+    <title>Free Income Tax Calculator India — Old vs New Regime</title>
+    <link rel="canonical" href="https://syedsubhani.in/calculator/tax/">
+    <meta property="og:title" content="Free Income Tax Calculator India">
+    <meta property="og:description" content="Calculate income tax liability under old and new regime for FY 2024-25. Free browser-based tax calculator.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://syedsubhani.in/calculator/tax/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Free Income Tax Calculator India">
+    <meta name="twitter:description" content="Calculate income tax liability under old and new regime for FY 2024-25.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23059669' rx='20'/%3E%3Ctext x='50' y='60' font-family='Arial' font-size='40' fill='%23fff' text-anchor='middle' font-weight='bold'%3ET%3C/text%3E%3C/svg%3E">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://syedsubhani.in/#person",
+          "name": "Syed Subhani",
+          "jobTitle": "Team Lead",
+          "url": "https://syedsubhani.in/"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://syedsubhani.in/calculator/tax/#app",
+          "name": "Free Income Tax Calculator India",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Browser",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+          "author": { "@id": "https://syedsubhani.in/#person" },
+          "url": "https://syedsubhani.in/calculator/tax/",
+          "description": "Calculate income tax liability under old and new regime for FY 2024-25."
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://syedsubhani.in/" },
+            { "@type": "ListItem", "position": 2, "name": "Income Tax Calculator", "item": "https://syedsubhani.in/calculator/tax/" }
+          ]
+        }
+      ]
+    }
+    </script>
+    <style>
+        :root {
+            --primary: #059669;
+            --bg: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body {
+            min-height: 100vh;
+            color: var(--text-main);
+            background: var(--bg);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 18px;
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            height: 60px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; color: var(--primary); text-decoration: none; }
+        .nav-links { display: flex; align-items: center; height: 100%; gap: 20px; }
+        .nav-links > a { text-decoration: none; color: var(--text-main); font-weight: 500; padding: 8px 0; }
+        .nav-links > a:hover { color: var(--primary); }
+        .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-bottom: 30px; }
+        @media (max-width: 700px) { .calc-grid { grid-template-columns: 1fr; } }
+        .card { background: #ffffff; border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+        .card h2 { font-size: 1.15rem; margin-bottom: 18px; color: var(--text-main); }
+        .input-group { margin-bottom: 16px; }
+        .input-group label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+        .input-group input { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; }
+        .result-card { background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; border-radius: 16px; padding: 26px; text-align: center; margin-top: 26px; }
+        .result-card h3 { margin-bottom: 12px; font-size: 1.05rem; opacity: 0.9; }
+        .result-value { font-size: 2.6rem; font-weight: 800; margin-bottom: 6px; }
+        .result-sub { font-size: 0.95rem; opacity: 0.85; margin-bottom: 4px; }
+        .btn-calc { width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 8px; }
+        .btn-calc:hover { background: #047857; }
+        .breakdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 18px; }
+        .breakdown-item { background: rgba(255,255,255,0.1); border-radius: 8px; padding: 12px; text-align: center; }
+        .breakdown-label { font-size: 0.8rem; opacity: 0.8; display: block; margin-bottom: 4px; }
+        .breakdown-value { font-size: 1.25rem; font-weight: 700; }
+        h1 { font-size: 1.7rem; margin-bottom: 8px; color: var(--text-main); }
+        p { color: var(--text-muted); margin-bottom: 16px; }
+        .landing { max-width: 760px; margin: 30px auto 10px; padding: 0 16px; font-size: 14px; color: #374151; line-height: 1.7; border-top: 1px solid #e5e7eb; text-align: left; }
+        .landing h2 { font-size: 1.2rem; margin: 16px 0 8px; color: #111827; }
+        .landing h3 { font-size: 1.05rem; margin: 14px 0 6px; color: #111827; }
+        .landing ol, .landing ul { margin: 4px 0 10px 20px; padding: 0; color: #374151; }
+        .landing li { margin-bottom: 5px; }
+        .other-tools { margin-top: 16px; padding: 16px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; }
+        .other-tools h4 { font-size: 0.9rem; margin-bottom: 8px; color: #1f2937; }
+        .other-tools a { margin: 0 8px 6px 0; display: inline-block; color: #059669; text-decoration: none; font-size: 0.9rem; }
+        .other-tools a:hover { text-decoration: underline; }
+        footer { border-top: 1px solid #e5e7eb; padding: 18px 0; margin-top: 30px; font-size: 0.85rem; color: #6b7280; }
+        footer a { color: #059669; text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <a href="https://syedsubhani.in/" class="logo">&#x1F4CA; Syed Subhani</a>
+            <div class="nav-links">
+                <a href="https://syedsubhani.in/">Home</a>
+                <a href="https://syedsubhani.in/guides/">Guides</a>
+            </div>
+        </nav>
+        <h1>Free Income Tax Calculator India</h1>
+        <p>Calculate income tax liability under Old Regime and New Regime for FY 2024-25 (AY 2025-26). Compare both regimes side by side — all in your browser, no signup required.</p>
+        <div class="calc-grid">
+            <div class="card">
+                <h2>Enter your income</h2>
+                <div class="input-group">
+                    <label for="taxIncome">Annual income (₹)</label>
+                    <input type="number" id="taxIncome" value="1000000" min="0" step="10000">
+                </div>
+                <div class="input-group">
+                    <label for="taxAge">Age category</label>
+                    <select id="taxAge">
+                        <option value="below60">Below 60 years</option>
+                        <option value="60to80">60 to 80 years (Senior)</option>
+                        <option value="above80">Above 80 years (Super Senior)</option>
+                    </select>
+                </div>
+                <button class="btn-calc" onclick="calculateTax()">Calculate Tax</button>
+            </div>
+            <div class="card">
+                <h2>Tax Comparison</h2>
+                <div class="result-card" id="resultArea" style="display:none;">
+                    <h3>Tax Liability</h3>
+                    <div class="breakdown">
+                        <div class="breakdown-item"><span class="breakdown-label">Old Regime Tax</span><span class="breakdown-value" id="resOld">&#x20B9;0</span></div>
+                        <div class="breakdown-item"><span class="breakdown-label">New Regime Tax</span><span class="breakdown-value" id="resNew">&#x20B9;0</span></div>
+                        <div class="breakdown-item"><span class="breakdown-label">Save with</span><span class="breakdown-value" id="resSave">—</span></div>
+                    </div>
+                </div>
+                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+            </div>
+        </div>
+        <div class="landing">
+            <h2>Old Regime vs New Regime (FY 2024-25)</h2>
+            <ul style="list-style:none; margin:4px 0 10px 0; padding:0;">
+                <li style="margin-bottom:5px;"><strong>Old Regime:</strong> Higher slab rates but allows deductions (80C, HRA, LTA, home loan interest, etc.).</li>
+                <li style="margin-bottom:5px;"><strong>New Regime:</strong> Lower slab rates, no deductions/exemptions. Simpler filing.</li>
+                <li style="margin-bottom:5px;"><strong>Standard deduction:</strong> ₹50,000 available in both regimes.</li>
+            </ul>
+            <h3>Frequently asked questions</h3>
+            <ul style="list-style:none; margin:4px 0 10px 0; padding:0;">
+                <li style="margin-bottom:6px;"><strong>Is this tax calculator free?</strong> Yes. Runs entirely in your browser, no signup.</li>
+                <li style="margin-bottom:6px;"><strong>Is it accurate?</strong> Estimate based on FY 2024-25 slab rates. Actual tax may vary due to cess, surcharge, and specific deductions.</li>
+                <li style="margin-bottom:6px;"><strong>Which regime is better?</strong> Depends on your income and deductions. Generally, new regime suits those with fewer deductions; old regime suits those with high 80C/HRA claims.</li>
+            </ul>
+            <p style="font-size:0.88rem; color:#6b7280; margin-top:14px;"><strong>Not financial/tax advice:</strong> This tool is for general education only. Consult a qualified chartered accountant or tax advisor before filing.</p>
+            <p style="font-size:0.9rem; color:#6b7280; margin-top:8px;">Related: <a href="https://syedsubhani.in/calculator/emi/" style="color:#059669; text-decoration:none;">EMI Calculator</a> • <a href="https://syedsubhani.in/calculator/sip/" style="color:#059669; text-decoration:none;">SIP Calculator</a> • <a href="https://syedsubhani.in/tracker/" style="color:#059669; text-decoration:none;">Budget Tracker</a></p>
+        </div>
+        <div class="other-tools">
+            <h4>Other free tools by Syed Subhani</h4>
+            <a href="https://syedsubhani.in/calculator/">Compound Interest Calculator</a>
+            <a href="https://syedsubhani.in/calculator/emi/">EMI Calculator</a>
+            <a href="https://syedsubhani.in/calculator/bmi/">BMI Calculator</a>
+            <a href="https://syedsubhani.in/calculator/sip/">SIP Calculator</a>
+            <a href="https://syedsubhani.in/chart.html">Sunburst Editor</a>
+            <a href="https://syedsubhani.in/tracker/">Budget Tracker</a>
+        </div>
+        <footer>
+            <p><a href="https://syedsubhani.in/privacy.html">Privacy</a> &bull; <a href="https://syedsubhani.in/contact.html">Contact</a> &bull; <a href="https://syedsubhani.in/">Home</a></p>
+        </footer>
+    </div>
+    <script>
+        function calculateTax() {
+            const income = parseFloat(document.getElementById('taxIncome').value) || 0;
+            const ageCat = document.getElementById('taxAge').value;
+            const errorEl = document.getElementById('errorMsg');
+            const resArea = document.getElementById('resultArea');
+            if (income <= 0) {
+                errorEl.textContent = 'Please enter a valid income.';
+                errorEl.style.display = 'block';
+                resArea.style.display = 'none';
+                return;
+            }
+            errorEl.style.display = 'none';
+            const oldTax = calcOldRegime(income, ageCat);
+            const newTax = calcNewRegime(income);
+            const better = oldTax < newTax ? 'Old Regime' : newTax < oldTax ? 'New Regime' : 'Both Equal';
+            const save = Math.abs(oldTax - newTax);
+            document.getElementById('resOld').textContent = '&#x20B9;' + oldTax.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resNew').textContent = '&#x20B9;' + newTax.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resSave').textContent = better + ' saves &#x20B9;' + save.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            resArea.style.display = 'block';
+            resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        function calcOldRegime(income, ageCat) {
+            const basicLimit = ageCat === 'above80' ? 500000 : ageCat === '60to80' ? 300000 : 250000;
+            const slabs = [
+                { limit: 250000, rate: 0 },
+                { limit: 250000, rate: 0.05 },
+                { limit: 500000, rate: 0.20 },
+                { limit: Infinity, rate: 0.30 }
+            ];
+            let tax = 0, remaining = income - basicLimit;
+            if (remaining <= 0) return 0;
+            for (const s of slabs) {
+                const taxable = Math.min(remaining, s.limit);
+                tax += taxable * s.rate;
+                remaining -= taxable;
+                if (remaining <= 0) break;
+            }
+            return tax * 1.04; // 4% cess
+        }
+        function calcNewRegime(income) {
+            const slabs = [
+                { limit: 300000, rate: 0 },
+                { limit: 300000, rate: 0.05 },
+                { limit: 300000, rate: 0.10 },
+                { limit: 300000, rate: 0.15 },
+                { limit: 300000, rate: 0.20 },
+                { limit: 300000, rate: 0.25 },
+                { limit: Infinity, rate: 0.30 }
+            ];
+            let tax = 0, remaining = income - 300000;
+            if (remaining <= 0) return 0;
+            for (const s of slabs) {
+                const taxable = Math.min(remaining, s.limit);
+                tax += taxable * s.rate;
+                remaining -= taxable;
+                if (remaining <= 0) break;
+            }
+            return tax * 1.04;
+        }
+    </script>
+</body>
+</html>
