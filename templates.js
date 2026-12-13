@@ -95,6 +95,284 @@ const SAMPLE_DATA = {
       { deg: "B.S. in Economics", sch: "University of Pennsylvania", yr: "2008" }
     ],
     skills: ["Executive Leadership", "P&L Management", "Strategic Planning", "Operations", "Change Management", "Board Relations"]
+  },
+  tech: {
+    name: "Alex Rivera",
+    role: "Software Engineer",
+    email: "alex.rivera@email.com",
+    phone: "+1 (555) 234-5678",
+    location: "Austin, TX",
+    website: "https://alexrivera.dev",
+    linkedin: "https://linkedin.com/in/alexrivera",
+    summary: "Full-stack software engineer specializing in scalable web applications, REST APIs, and cloud-native infrastructure. 6+ years of production experience with React, Node.js, and AWS.",
+    experience: [
+      { job: "Senior Software Engineer", co: "CloudScale", date: "2021 – Present", desc: "Built microservices handling 10k+ requests per second with 99.99% uptime." },
+      { job: "Software Engineer", co: "WebWorks", date: "2018 – 2021", desc: "Developed customer-facing React components for e-commerce platform serving 200k+ users." }
+    ],
+    education: [
+      { deg: "B.S. in Computer Science", sch: "University of Washington", yr: "2018" }
+    ],
+    skills: ["JavaScript", "TypeScript", "React", "Node.js", "AWS", "PostgreSQL", "Docker", "Git"]
+  },
+  vintage: {
+    name: "Eleanor Whitaker",
+    role: "Creative Writer & Editor",
+    email: "eleanor.whitaker@email.com",
+    phone: "+1 (555) 345-6789",
+    location: "Portland, OR",
+    website: "https://eleanorwhitaker.com",
+    linkedin: "https://linkedin.com/in/eleanorwhitaker",
+    summary: "Creative writer and editor with a passion for storytelling, literary nonfiction, and archival research. Published in regional literary journals.",
+    experience: [
+      { job: "Senior Editor", co: "Evergreen Press", date: "2019 – Present", desc: "Oversaw editorial calendar and managed a team of 4 copywriters and proofreaders." },
+      { job: "Staff Writer", co: "Cascade Review", date: "2016 – 2019", desc: "Wrote long-form features on arts, culture, and Pacific Northwest history." }
+    ],
+    education: [
+      { deg: "M.F.A. in Creative Writing", sch: "University of Oregon", yr: "2016" },
+      { deg: "B.A. in English Literature", sch: "Reed College", yr: "2012" }
+    ],
+    skills: ["Copyediting", "Literary Nonfiction", "Research", "Content Strategy", "Proofreading", "Publishing"]
+  },
+  nature: {
+    name: "Jordan Park",
+    role: "Environmental Scientist",
+    email: "jordan.park@email.com",
+    phone: "+1 (555) 456-7890",
+    location: "Denver, CO",
+    website: "",
+    linkedin: "https://linkedin.com/in/jordanpark",
+    summary: "Environmental scientist specializing in ecosystem restoration, water quality monitoring, and climate resilience planning for public agencies.",
+    experience: [
+      { job: "Environmental Scientist", co: "Rocky Mountain Conservation", date: "2020 – Present", desc: "Led wetland restoration projects across 3 watersheds, improving water quality metrics by 22%." },
+      { job: "Field Technician", co: "EcoSurvey Group", date: "2018 – 2020", desc: "Conducted biodiversity surveys and soil sampling for state and federal land management." }
+    ],
+    education: [
+      { deg: "M.S. in Environmental Science", sch: "Colorado State University", yr: "2018" },
+      { deg: "B.S. in Biology", sch: "University of Colorado Boulder", yr: "2016" }
+    ],
+    skills: ["GIS", "Water Quality Testing", "Ecological Restoration", "Data Analysis", "Permitting", "Report Writing"]
+  },
+  ocean: {
+    name: "Maya Chen",
+    role: "Registered Nurse",
+    email: "maya.chen@email.com",
+    phone: "+1 (555) 567-8901",
+    location: "San Diego, CA",
+    website: "",
+    linkedin: "https://linkedin.com/in/mayachen",
+    summary: "Compassionate Registered Nurse with 5+ years in acute care and emergency medicine. BLS, ACLS, and PALS certified. Committed to patient advocacy and evidence-based practice.",
+    experience: [
+      { job: "Registered Nurse", co: "Pacific General Hospital", date: "2020 – Present", desc: "Provided direct patient care in a 30-bed medical-surgical unit with high patient turnover." },
+      { job: "Emergency Department Technician", co: "Coastal Medical Center", date: "2018 – 2020", desc: "Assisted physicians with triage, IV placement, and patient stabilization in fast-paced ED environment." }
+    ],
+    education: [
+      { deg: "B.S. in Nursing", sch: "University of San Diego", yr: "2018" }
+    ],
+    skills: ["Patient Care", "IV Therapy", "Wound Care", "Patient Education", "EHR Documentation", "BLS/ACLS"]
+  },
+  academic: {
+    name: "Dr. Samuel Okoro",
+    role: "PhD Candidate in Computer Science",
+    email: "s.okoro@university.edu",
+    phone: "+1 (555) 678-9012",
+    location: "Cambridge, MA",
+    website: "https://samokoro.cs.university.edu",
+    linkedin: "https://linkedin.com/in/samokoro",
+    summary: "Computer Science PhD candidate researching machine learning applications for climate modeling. Published 3 peer-reviewed papers at top-tier conferences.",
+    experience: [
+      { job: "Graduate Research Assistant", co: "MIT CSAIL", date: "2020 – Present", desc: "Developed neural network architectures for downscaling global climate models to regional scales." },
+      { job: "Teaching Assistant", co: "MIT Department of EECS", date: "2019 – 2021", desc: "Led weekly recitation sections for undergraduate algorithms course with 120+ students." }
+    ],
+    education: [
+      { deg: "PhD Candidate in Computer Science", sch: "Massachusetts Institute of Technology", yr: "2020 – Present" },
+      { deg: "M.S. in Computer Science", sch: "Stanford University", yr: "2020" },
+      { deg: "B.S. in Mathematics", sch: "Morehouse College", yr: "2018" }
+    ],
+    skills: ["Python", "PyTorch", "Climate Modeling", "LaTeX", "Research Methods", "Academic Writing"]
+  },
+  "two-column": {
+    name: "Riley Morgan",
+    role: "UX Researcher",
+    email: "riley.morgan@email.com",
+    phone: "+1 (555) 789-0123",
+    location: "Chicago, IL",
+    website: "https://rileymorgan.research",
+    linkedin: "https://linkedin.com/in/rileymorgan",
+    summary: "UX researcher blending qualitative interviews and quantitative analytics to inform product decisions. Experience with mixed-methods studies in fintech and healthtech.",
+    experience: [
+      { job: "Senior UX Researcher", co: "Finovate Labs", date: "2021 – Present", desc: "Led generative and evaluative research for banking app used by 500k+ customers." },
+      { job: "UX Researcher", co: "HealthPulse", date: "2019 – 2021", desc: "Conducted contextual inquiries and usability tests for telehealth platform." }
+    ],
+    education: [
+      { deg: "M.S. in Human-Computer Interaction", sch: "DePaul University", yr: "2019" },
+      { deg: "B.A. in Psychology", sch: "Northwestern University", yr: "2017" }
+    ],
+    skills: ["User Interviews", "Usability Testing", "Surveys", "Personas", "Journey Mapping", "Data Synthesis", "Figma", "SPSS"]
+  },
+  onepage: {
+    name: "Taylor Kim",
+    role: "Marketing Coordinator",
+    email: "taylor.kim@email.com",
+    phone: "+1 (555) 890-1234",
+    location: "Atlanta, GA",
+    website: "",
+    linkedin: "https://linkedin.com/in/taylorkim",
+    summary: "Marketing coordinator with 3 years of experience managing social media campaigns, email newsletters, and brand partnerships for consumer brands.",
+    experience: [
+      { job: "Marketing Coordinator", co: "BrightSpark Agency", date: "2022 – Present", desc: "Managed Instagram and TikTok accounts with combined following of 150k+." },
+      { job: "Marketing Assistant", co: "Pixel Pop Media", date: "2021 – 2022", desc: "Supported email marketing campaigns with average open rate of 28%." }
+    ],
+    education: [
+      { deg: "B.A. in Marketing", sch: "Georgia State University", yr: "2021" }
+    ],
+    skills: ["Social Media Management", "Email Marketing", "Content Creation", "Canva", "Google Analytics", "Copywriting"]
+  },
+  corporate: {
+    name: "Jonathan Pierce",
+    role: "Financial Analyst",
+    email: "j.pierce@email.com",
+    phone: "+1 (555) 901-2345",
+    location: "New York, NY",
+    website: "",
+    linkedin: "https://linkedin.com/in/jonathanpierce",
+    summary: "Financial analyst with expertise in financial modeling, variance analysis, and board reporting. CFA Level II candidate.",
+    experience: [
+      { job: "Financial Analyst", co: "Meridian Capital", date: "2021 – Present", desc: "Prepared monthly board reports and quarterly forecasts for $500M investment portfolio." },
+      { job: "Junior Analyst", co: "Summit Financial Group", date: "2019 – 2021", desc: "Built Excel financial models supporting M&A due diligence for 5 acquisitions." }
+    ],
+    education: [
+      { deg: "B.S. in Finance", sch: "New York University Stern", yr: "2019" }
+    ],
+    skills: ["Financial Modeling", "Excel", "Variance Analysis", "Forecasting", "PowerPoint", "SQL", "Bloomberg Terminal"]
+  },
+  fashion: {
+    name: "Sienna Blake",
+    role: "Fashion Designer",
+    email: "sienna.blake@email.com",
+    phone: "+1 (555) 012-3456",
+    location: "Los Angeles, CA",
+    website: "https://siennablake.studio",
+    linkedin: "https://linkedin.com/in/siennablake",
+    summary: "Fashion designer specializing in sustainable womenswear and capsule collections. Launched independent label featured in regional fashion weeks.",
+    experience: [
+      { job: "Head Designer", co: "Sienna Blake Studio", date: "2020 – Present", desc: "Designed and produced 3 seasonal collections using deadstock and organic textiles." },
+      { job: "Assistant Designer", co: "Coastline Apparel", date: "2018 – 2020", desc: "Assisted in technical design and fabric sourcing for ready-to-wear lines." }
+    ],
+    education: [
+      { deg: "B.F.A. in Fashion Design", sch: "Fashion Institute of Design & Merchandising", yr: "2018" }
+    ],
+    skills: ["Pattern Making", "Draping", "Illustration", "Tech Packs", "Sustainable Textiles", "Garment Construction", "Adobe Illustrator"]
+  },
+  medical: {
+    name: "Dr. Carlos Mendez",
+    role: "Family Medicine Physician",
+    email: "carlos.mendez@email.com",
+    phone: "+1 (555) 123-9876",
+    location: "Houston, TX",
+    website: "",
+    linkedin: "https://linkedin.com/in/carlosmendezmd",
+    summary: "Board-eligible Family Medicine physician providing comprehensive primary care to diverse patient populations. Fluent in English and Spanish.",
+    experience: [
+      { job: "Resident Physician", co: "Memorial Hermann Hospital", date: "2021 – Present", desc: "Managed outpatient clinic panel of 20+ patients daily in underserved community." },
+      { job: "Medical Intern", co: "Baylor College of Medicine", date: "2020 – 2021", desc: "Completed rotations in internal medicine, pediatrics, obstetrics, and psychiatry." }
+    ],
+    education: [
+      { deg: "M.D.", sch: "Baylor College of Medicine", yr: "2020" },
+      { deg: "B.S. in Biology", sch: "University of Texas at Austin", yr: "2016" }
+    ],
+    skills: ["Patient Diagnosis", "Primary Care", "Patient Counseling", "EMR Documentation", "Spanish (fluent)", "Clinical Procedures"]
+  },
+  legal: {
+    name: "Rachel Sterling",
+    role: "Associate Attorney",
+    email: "r.sterling@email.com",
+    phone: "+1 (555) 234-9876",
+    location: "Boston, MA",
+    website: "",
+    linkedin: "https://linkedin.com/in/rachelsterlingesq",
+    summary: "Associate attorney focused on corporate governance, contract negotiation, and regulatory compliance for technology and life sciences clients.",
+    experience: [
+      { job: "Associate Attorney", co: "Harrington & Cole LLP", date: "2021 – Present", desc: "Drafted and negotiated commercial contracts for SaaS and biotech clients." },
+      { job: "Judicial Clerk", co: "Massachusetts Appeals Court", date: "2020 – 2021", desc: "Researched and drafted memoranda on contract and tort law for appellate review." }
+    ],
+    education: [
+      { deg: "J.D.", sch: "Harvard Law School", yr: "2021" },
+      { deg: "B.A. in Political Science", sch: "Williams College", yr: "2018" }
+    ],
+    skills: ["Contract Drafting", "Legal Research", "Corporate Governance", "Regulatory Compliance", "Client Counseling", "Oral Argument"]
+  },
+  student: {
+    name: "Jamal Williams",
+    role: "Computer Science Student",
+    email: "jamal.williams@email.com",
+    phone: "+1 (555) 345-9876",
+    location: "Austin, TX",
+    website: "https://jamalwilliams.dev",
+    linkedin: "https://linkedin.com/in/jamalwilliams",
+    summary: "Computer Science junior with hands-on experience building full-stack web applications. Seeking summer 2026 software engineering internship.",
+    experience: [
+      { job: "Teaching Assistant", co: "UT Austin CS Department", date: "2025 – Present", desc: "Held weekly office hours and graded assignments for 80+ introductory programming students." },
+      { job: "Web Development Intern", co: "Startup ATX", date: "Summer 2024", desc: "Built internal dashboard using React and Node.js, reducing manual reporting time by 40%." }
+    ],
+    education: [
+      { deg: "B.S. in Computer Science (Expected 2026)", sch: "University of Texas at Austin", yr: "2022 – 2026" }
+    ],
+    skills: ["JavaScript", "React", "Node.js", "Python", "HTML/CSS", "Git", "SQL"]
+  },
+  freelancer: {
+    name: "Darius Boone",
+    role: "Freelance Motion Designer",
+    email: "darius@boonemotion.com",
+    phone: "+1 (555) 456-9876",
+    location: "Nashville, TN",
+    website: "https://boonemotion.com",
+    linkedin: "https://linkedin.com/in/dariusboone",
+    summary: "Freelance motion designer creating animated content for music artists, tech startups, and social agencies. Delivered 40+ projects across 3 years.",
+    experience: [
+      { job: "Freelance Motion Designer", co: "Self-Employed", date: "2021 – Present", desc: "Created music visualizers, explainer videos, and social content for 25+ clients." },
+      { job: "Junior Motion Designer", co: "Pixel Reel Studios", date: "2019 – 2021", desc: "Produced broadcast graphics and title sequences for regional television spots." }
+    ],
+    education: [
+      { deg: "B.F.A. in Digital Arts", sch: "Belmont University", yr: "2019" }
+    ],
+    skills: ["After Effects", "Cinema 4D", "Motion Graphics", "Video Editing", "Illustration", "Sound Design"]
+  },
+  artist: {
+    name: "Zahara Ndiaye",
+    role: "Multimedia Artist",
+    email: "zahara@ndiaye.art",
+    phone: "+1 (555) 567-0123",
+    location: "Oakland, CA",
+    website: "https://ndiaye.art",
+    linkedin: "https://linkedin.com/in/zahanandiaye",
+    summary: "Multimedia artist working at the intersection of painting, digital installation, and community practice. Exhibited in 3 solo and 12 group shows.",
+    experience: [
+      { job: "Multimedia Artist", co: "Self-Employed", date: "2018 – Present", desc: "Produced large-scale installations exploring diaspora, memory, and urban space." },
+      { job: "Teaching Artist", co: "Oakland Youth Arts Collective", date: "2019 – Present", desc: "Led weekly painting and mixed-media workshops for youth ages 12–18." }
+    ],
+    education: [
+      { deg: "M.F.A. in Studio Art", sch: "California College of the Arts", yr: "2018" },
+      { deg: "B.A. in Art Practice", sch: "UC Berkeley", yr: "2014" }
+    ],
+    skills: ["Oil Painting", "Digital Illustration", "Installation Art", "Community Arts", "Grant Writing", "Exhibition Curation"]
+  },
+  engineer: {
+    name: "Marcus Wei",
+    role: "Mechanical Engineer",
+    email: "marcus.wei@email.com",
+    phone: "+1 (555) 678-0123",
+    location: "Detroit, MI",
+    website: "",
+    linkedin: "https://linkedin.com/in/marcuswei",
+    summary: "Mechanical engineer specializing in CAD design, prototyping, and manufacturing for automotive and consumer products. PE candidate.",
+    experience: [
+      { job: "Mechanical Engineer", co: "AutoMotion Systems", date: "2020 – Present", desc: "Designed injection-molded components for vehicle interiors, reducing part weight by 12%." },
+      { job: "Design Engineer", co: "Precision Tool & Die", date: "2018 – 2020", desc: "Created 3D models and technical drawings for custom manufacturing tooling." }
+    ],
+    education: [
+      { deg: "B.S. in Mechanical Engineering", sch: "University of Michigan", yr: "2018" }
+    ],
+    skills: ["SolidWorks", "CAD", "FEA", "Prototyping", "Manufacturing", "GD&T", "MATLAB"]
   }
 };
 
@@ -316,8 +594,8 @@ const THEME_CSS = {
   classic: `.theme-classic{--accent:#1e3a8a;--primary-dark:#1e3a8a;--font-serif:'Playfair Display',serif}.theme-classic .resume-sec h2{font-family:var(--font-serif)}`,
   creative: `.theme-creative{--accent:#f43f5e;--primary-dark:#db2777}`,
   minimal: `.theme-minimal{--accent:#374151;--primary-dark:#4b5563}`,
-  executive: `.theme-executive{--accent:#111827;--primary-dark:#1f2937}`,
-  tech: `.theme-tech{--accent:#06b6d4;--primary-dark:#0891b2}`,
+  executive: `.theme-executive{--accent:#111827;--primary-dark:#1f2937}.theme-executive .resume-preview{background:#111827;color:#f3f4f6}.theme-executive .resume-head{background:#0f172a}.theme-executive .resume-sec h2{border-bottom-color:#374151}.theme-executive .resume-sec,.theme-executive .entry-blk h3{color:#fff}.theme-executive .entry-blk .meta,.theme-executive .entry-blk p{color:#d1d5db}.theme-executive ul.skills li{background:rgba(99,102,241,0.2);color:#60a5fa}`,
+  tech: `.theme-tech{--accent:#06b6d4;--primary-dark:#0891b2}.theme-tech .resume-preview{background:#f8fafc}.theme-tech .resume-head{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff}.theme-tech .resume-head .role{color:#22d3ee}.theme-tech .resume-head .contact{color:#cbd5e1}.theme-tech .resume-sec h2{color:#0f172a}.theme-tech .entry-blk h3{color:#0f172a}.theme-tech .entry-blk p{color:#475569}.theme-tech ul.skills li{background:#fff;color:#0f172a;border:1px solid #cbd5e1}`,
   vintage: `.theme-vintage{--accent:#db2777;--primary-dark:#be185d}`,
   nature: `.theme-nature{--accent:#10b981;--primary-dark:#059669}`,
   ocean: `.theme-ocean{--accent:#0ea5e9;--primary-dark:#0284c7}`,
@@ -476,7 +754,7 @@ TEMPLATES.forEach(t => {
         html += skillsHtml(d, false).replace('border-bottom:2px solid var(--border);', 'border-bottom:none;');
         break;
       case 'executive':
-        html = `<div class="resume-preview" style="background:#111827;color:#f3f4f6"><div class="resume-head" style="background:#0f172a;color:#fff;padding:24px;border-radius:12px;margin-bottom:22px;text-align:center;border-bottom:none">
+        html = `<div class="resume-head" style="background:#0f172a;color:#fff;padding:24px;border-radius:12px;margin-bottom:22px;text-align:center;border-bottom:none">
           ${photoHtml(d)}
           <h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:4px">${esc(d.name || 'Your Name')}</h1>
           <div class="role" style="color:#93c5fd;font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role || 'Professional Title')}</div>
@@ -505,10 +783,9 @@ TEMPLATES.forEach(t => {
           });
           html += `</ul></div>`;
         }
-        html += `</div>`;
         return html;
       case 'tech':
-        html = `<div class="resume-preview" style="background:#f8fafc"><div class="resume-head" style="background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:30px;border-radius:16px;margin-bottom:26px;text-align:center;border-bottom:none">
+        html = `<div class="resume-head" style="background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:30px;border-radius:16px;margin-bottom:26px;text-align:center;border-bottom:none">
           ${photoHtml(d)}
           <h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:4px">${esc(d.name || 'Your Name')}</h1>
           <div class="role" style="color:#22d3ee;font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role || 'Professional Title')}</div>
@@ -518,8 +795,43 @@ TEMPLATES.forEach(t => {
         html += experienceHtml(d).replace(/color:#333/g, 'color:#0f172a').replace(/color:#555/g, 'color:#475569');
         html += educationHtml(d).replace(/color:#333/g, 'color:#0f172a');
         html += skillsHtml(d, false);
-        html += `</div>`;
         return html;
+      case 'vintage':
+      case 'nature':
+      case 'ocean':
+      case 'academic':
+      case 'two-column':
+      case 'onepage':
+      case 'corporate':
+      case 'fashion':
+      case 'medical':
+      case 'legal':
+      case 'student':
+      case 'freelancer':
+      case 'artist':
+      case 'engineer':
+        if (this.id === 'artist') {
+          html = `<div class="resume-head" style="background:linear-gradient(135deg,var(--accent,var(--primary)),#f97316);color:#fff;padding:24px;border-radius:14px;margin-bottom:22px;text-align:center">
+            ${photoHtml(d)}
+            <h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:4px">${esc(d.name || 'Your Name')}</h1>
+            <div class="role" style="color:rgba(255,255,255,0.9);font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role || 'Professional Title')}</div>
+            ${contactLine(d).replace('color:var(--muted)', 'color:rgba(255,255,255,0.9)').replace('color:var(--accent,var(--primary))', 'color:#fff')}
+          </div>`;
+        } else if (this.id === 'two-column') {
+          html = `<div class="resume-head" style="text-align:left;border-bottom:none;padding-bottom:0;margin-bottom:20px">
+            ${photoHtml(d)}
+            <h1 style="font-family:'Playfair Display',serif;font-size:26px;color:var(--text);margin-bottom:4px">${esc(d.name || 'Your Name')}</h1>
+            <div class="role" style="color:var(--accent,var(--primary));font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role || 'Professional Title')}</div>
+            ${contactLine(d)}
+          </div>`;
+        } else {
+          html = headHtml(d, true);
+        }
+        html += summaryHtml(d);
+        html += experienceHtml(d);
+        html += educationHtml(d);
+        html += skillsHtml(d, false);
+        break;
       default:
         html = headHtml(d, true);
         html += summaryHtml(d);
