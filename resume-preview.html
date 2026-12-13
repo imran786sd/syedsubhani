@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resume Builder - Preview | Syed Subhani</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--primary:#6366f1;--primary-dark:#4f46e5;--text:#1f2937;--muted:#6b7280;--white:#ffffff;--border:#e5e7eb;--shadow:0 10px 40px rgba(0,0,0,0.08);--success:#10b981}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+html{scroll-behavior:smooth}
+body{min-height:100vh;color:var(--text);background:linear-gradient(135deg,#e0c3fc 0%,#8ec5fc 100%);padding-bottom:90px}
+.container{max-width:900px;margin:0 auto;padding:20px}
+header{text-align:center;margin-bottom:24px;padding:30px 20px;background:rgba(255,255,255,0.3);backdrop-filter:blur(15px);border-radius:24px;border:1px solid rgba(255,255,255,0.4);box-shadow:var(--shadow)}
+header h1{font-size:2rem;font-weight:700;margin-bottom:6px;background:linear-gradient(135deg,var(--text),var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+header p{color:var(--muted);font-size:0.95rem}
+.nav-back{display:inline-flex;align-items:center;gap:8px;color:var(--muted);text-decoration:none;font-size:0.9rem;font-weight:500;margin-bottom:16px}
+.nav-back:hover{color:var(--primary)}
+.progress{display:flex;gap:12px;margin-bottom:26px}
+.step{flex:1;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;position:relative;overflow:hidden}
+.step.done{background:#f0fdf4;border-color:#bbf7d0}
+.step.done .mark{color:var(--success)}
+.step.current{border-color:var(--primary);background:#f5f3ff}
+.mark{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);background:var(--white);color:var(--muted);font-size:0.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 8px}
+.step.done .mark{background:var(--success);border-color:var(--success);color:#fff}
+.step.current .mark{border-color:var(--primary);color:var(--primary)}
+.bar{position:absolute;left:0;right:0;top:14px;height:2px;background:var(--border)}
+.step.done .bar{background:var(--success)}
+.step .lbl{font-size:0.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.step.done .lbl{color:var(--success)}
+.step.current .lbl{color:var(--primary)}
+/* Preview card */
+.preview-wrap{background:var(--white);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:24px}
+.resume-preview{padding:40px;max-width:800px;margin:0 auto;font-size:13px;line-height:1.6;color:#333;background:var(--white)}
+.theme-indigo{--accent:#6366f1}
+.theme-emerald{--accent:#10b981}
+.theme-rose{--accent:#f43f5e}
+.theme-amber{--accent:#f59e0b}
+.theme-violet{--accent:#8b5cf6}
+.theme-cyan{--accent:#06b6d4}
+.resume-head{text-align:center;border-bottom:3px solid var(--accent,var(--primary));padding-bottom:22px;margin-bottom:22px}
+.resume-head .photo{width:70px;height:70px;border-radius:50%;margin:0 auto 12px;object-fit:cover;border:3px solid var(--accent,var(--primary))}
+.resume-head h1{font-size:27px;color:var(--text);margin-bottom:4px}
+.resume-head .role{color:var(--accent,var(--primary));font-weight:600;font-size:14px;letter-spacing:.5px}
+.resume-head .contact{font-size:11.5px;color:var(--muted);margin-top:6px}
+.resume-sec{margin-bottom:22px}
+.resume-sec h2{font-size:14px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text);border-bottom:2px solid var(--border);padding-bottom:5px;margin-bottom:14px;display:flex;align-items:center;gap:7px}
+.resume-sec h2 i{color:var(--accent,var(--primary))}
+.entry-blk{margin-bottom:16px}
+.entry-blk h3{font-size:14px;color:var(--text);margin-bottom:2px}
+.entry-blk .meta{font-size:11px;color:var(--muted);margin-bottom:5px}
+.entry-blk p{font-size:12px;color:#555;margin-bottom:3px}
+ul.skills{list-style:none;display:flex;flex-wrap:wrap;gap:7px}
+ul.skills li{background:rgba(99,102,241,0.1);color:#4f46e5;padding:3px 11px;border-radius:20px;font-size:10.5px;font-weight:500}
+.theme-emerald ul.skills li{background:rgba(16,185,129,0.1);color:#059669}
+.theme-rose ul.skills li{background:rgba(244,63,94,0.1);color:#e11d48}
+.theme-amber ul.skills li{background:rgba(245,158,11,0.1);color:#d97706}
+.theme-violet ul.skills li{background:rgba(139,92,246,0.1);color:#7c3aed}
+.theme-cyan ul.skills li{background:rgba(6,182,212,0.1);color:#0891b2}
+.btns{display:flex;gap:12px;justify-content:center;margin-top:20px}
+.btn{padding:12px 24px;border-radius:10px;border:none;font-weight:600;cursor:pointer;font:inherit;font-size:0.95rem;transition:all .2s}
+.btn-pr{background:var(--primary);color:#fff}
+.btn-pr:hover{background:var(--primary-dark)}
+.btn-ob{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-ob:hover{background:#f3f4f6}
+.btn-sm{padding:8px 16px;font-size:0.85rem}
+.toast{visibility:hidden;min-width:220px;background:var(--text);color:#fff;text-align:center;border-radius:10px;padding:11px 18px;position:fixed;z-index:9999;left:50%;bottom:30px;transform:translateX(-50%);box-shadow:0 4px 12px rgba(0,0,0,0.15);font-size:0.88rem}
+.toast.show{visibility:visible}
+@media print{
+  body{background:#fff!important;padding:0!important}
+  .container{visibility:hidden!important;position:relative!important}
+  .preview-wrap,.preview-wrap *{visibility:visible!important}
+  .preview-wrap{position:absolute!important;left:0;top:0;width:100%!important;max-width:none!important;padding:0!important;margin:0!important;box-shadow:none!important;border:none!important;border-radius:0!important}
+  .resume-preview{width:100%!important;max-width:none!important;padding:20px!important;margin:0!important}
+  header,.nav-back,.progress,.btns,.toast,.no-print{display:none!important}
+}
+@media(max-width:640px){.container{padding:12px}}
+</style>
+</head>
+<body>
+
+<div class="container">
+<a href="resume-skills.html" class="nav-back no-print"><i class="fa-solid fa-arrow-left"></i> Back</a>
+
+<header class="no-print">
+<h1>Resume Builder</h1>
+<p>Preview your resume</p>
+</header>
+
+<div class="progress no-print">
+<div class="step done"><div class="mark"><i class="fa-solid fa-check"></i></div><div class="lbl">Contact</div></div>
+<div class="step done"><div class="mark"><i class="fa-solid fa-check"></i></div><div class="lbl">Summary</div></div>
+<div class="step done"><div class="mark"><i class="fa-solid fa-check"></i></div><div class="lbl">Experience</div></div>
+<div class="step done"><div class="mark"><i class="fa-solid fa-check"></i></div><div class="lbl">Education</div></div>
+<div class="step done"><div class="mark"><i class="fa-solid fa-check"></i></div><div class="lbl">Skills</div></div>
+<div class="step current"><div class="mark">6</div><div class="bar"></div><div class="lbl">Preview</div></div>
+</div>
+
+<div class="preview-wrap">
+<div class="resume-preview theme-indigo" id="resume-preview">
+<div class="resume-head">
+<img id="d-photo" class="photo" src="" alt="Photo">
+<h1 id="d-name">Your Name</h1>
+<div class="role" id="d-role">Professional Title</div>
+<div class="contact" id="d-contact">Email  |  Phone  |  Location</div>
+</div>
+
+<div class="resume-sec">
+<h2><i class="fa-solid fa-pen-nib"></i> Summary</h2>
+<p id="d-summary">Professional summary.</p>
+</div>
+
+<div class="resume-sec">
+<h2><i class="fa-solid fa-briefcase"></i> Experience</h2>
+<div id="d-exp"></div>
+</div>
+
+<div class="resume-sec">
+<h2><i class="fa-solid fa-graduation-cap"></i> Education</h2>
+<div id="d-edu"></div>
+</div>
+
+<div class="resume-sec">
+<h2><i class="fa-solid fa-layer-group"></i> Skills</h2>
+<ul class="skills" id="d-skill"></ul>
+</div>
+</div>
+</div>
+
+<div class="btns no-print">
+<button class="btn btn-ob" onclick="window.location.href='resume-skills.html'">Edit</button>
+<button class="btn btn-pr" onclick="printResume()"><i class="fa-solid fa-print"></i> Save PDF</button>
+</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+function esc(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+function render(){
+const name=localStorage.getItem('rb_name')||'Your Name';
+const role=localStorage.getItem('rb_role')||'Professional Title';
+const photo=localStorage.getItem('rb_photo')||'';
+const c=[localStorage.getItem('rb_email'),localStorage.getItem('rb_phone'),localStorage.getItem('rb_location')].filter(Boolean);
+document.getElementById('d-name').textContent=name;
+document.getElementById('d-role').textContent=role;
+document.getElementById('d-contact').textContent=c.join('  |  ')||'Email  |  Phone  |  Location';
+const ph=document.getElementById('d-photo');if(photo){ph.src=photo;ph.style.display='block';}else{ph.style.display='none';}
+document.getElementById('d-summary').textContent=localStorage.getItem('rb_summary')||'Professional summary.';
+const exps=JSON.parse(localStorage.getItem('rb_exp')||'[]');
+const dxe=document.getElementById('d-exp');dxe.innerHTML='';
+exps.forEach(x=>{
+if(!x.job&&!x.co)return;
+const b=document.createElement('div');b.className='entry-blk';
+b.innerHTML=`<h3>${esc(x.job||'Position')}</h3><div class="meta">${esc(x.co||'Company')} · ${esc(x.date||'Dates')}</div>`;
+dxe.appendChild(b);
+});
+const edus=JSON.parse(localStorage.getItem('rb_edu')||'[]');
+const deu=document.getElementById('d-edu');deu.innerHTML='';
+edus.forEach(x=>{
+if(!x.deg&&!x.sch)return;
+const b=document.createElement('div');b.className='entry-blk';
+b.innerHTML=`<h3>${esc(x.deg||'Degree')}</h3><div class="meta">${esc(x.sch||'Institution')} · ${esc(x.yr||'Year')}</div>`;
+deu.appendChild(b);
+});
+const skills=JSON.parse(localStorage.getItem('rb_skills')||'[]');
+const ds=document.getElementById('d-skill');ds.innerHTML='';
+skills.forEach(s=>{const li=document.createElement('li');li.textContent=esc(s);ds.appendChild(li);});
+}
+function printResume(){
+render();
+window.print();
+}
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.className='show';setTimeout(()=>t.className='',2000);}
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resume Builder - Education | Syed Subhani</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--primary:#6366f1;--primary-dark:#4f46e5;--bg:#f3f4f6;--text:#1f2937;--muted:#6b7280;--white:#ffffff;--border:#e5e7eb;--radius:12px;--shadow:0 10px 40px rgba(0,0,0,0.08);--success:#10b981}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+html{scroll-behavior:smooth}
+body{min-height:100vh;color:var(--text);background:linear-gradient(135deg,#e0c3fc 0%,#8ec5fc 100%);padding-bottom:90px}
+.container{max-width:900px;margin:0 auto;padding:20px}
+header{text-align:center;margin-bottom:24px;padding:30px 20px;background:rgba(255,255,255,0.3);backdrop-filter:blur(15px);border-radius:24px;border:1px solid rgba(255,255,255,0.4);box-shadow:var(--shadow)}
+header h1{font-size:2rem;font-weight:700;margin-bottom:6px;background:linear-gradient(135deg,var(--text),var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+header p{color:var(--muted);font-size:0.95rem}
+.nav-back{display:inline-flex;align-items:center;gap:8px;color:var(--muted);text-decoration:none;font-size:0.9rem;font-weight:500;margin-bottom:16px}
+.nav-back:hover{color:var(--primary)}
+.progress{display:flex;gap:12px;margin-bottom:26px}
+.step{flex:1;background:var(--white);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;position:relative;overflow:hidden}
+.step.done{background:#f0fdf4;border-color:#bbf7d0}
+.step.done .mark{color:var(--success)}
+.step.current{border-color:var(--primary);background:#f5f3ff}
+.step.done .bar, .step.current .bar{display:none}
+.mark{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);background:var(--white);color:var(--muted);font-size:0.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;position:relative;z-index:2}
+.step.done .mark{background:var(--success);border-color:var(--success);color:#fff}
+.step.current .mark{border-color:var(--primary);color:var(--primary)}
+.bar{position:absolute;left:0;right:0;top:14px;height:2px;background:var(--border);z-index:1}
+.step.done .bar{background:var(--success)}
+.step .lbl{font-size:0.7rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+.step.done .lbl{color:var(--success)}
+.step.current .lbl{color:var(--primary)}
+.card{background:var(--white);border-radius:20px;padding:30px;box-shadow:var(--shadow);border:1px solid var(--border)}
+.field{margin-bottom:18px}
+.field label{display:block;font-size:0.85rem;font-weight:600;color:var(--muted);margin-bottom:7px}
+.field input,.field select,.field textarea{width:100%;padding:11px 14px;border:1px solid var(--border);border-radius:10px;background:#f9fafb;color:var(--text);font:inherit;font-size:0.95rem}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,0.1)}
+.entry{background:#f3f4f6;border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.entry input{flex:1 1 140px;padding:7px 10px;font-size:0.85rem;border:1px solid #d1d5db;border-radius:6px}
+.btn-rem{background:rgba(239,68,68,0.15);color:#ef4444;border:none;border-radius:6px;width:30px;height:30px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:0.75rem}
+.btn-rem:hover{background:rgba(239,68,68,0.3)}
+.btns{display:flex;gap:12px;margin-top:30px}
+.btn-add{width:100%;padding:11px;background:var(--muted);color:#fff;border:none;border-radius:10px;font-weight:600;cursor:pointer;font:inherit;font-size:0.95rem}
+.btn-add:hover{background:#374151}
+.btn-nav{padding:12px 24px;border-radius:10px;border:none;font-weight:600;cursor:pointer;font:inherit;font-size:0.95rem;transition:all .2s}
+.btn-pr{background:var(--primary);color:#fff}
+.btn-pr:hover{background:var(--primary-dark)}
+.btn-ob{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-ob:hover{background:#f3f4f6}
+.toast{visibility:hidden;min-width:220px;background:var(--text);color:#fff;text-align:center;border-radius:10px;padding:11px 18px;position:fixed;z-index:9999;left:50%;bottom:30px;transform:translateX(-50%);box-shadow:0 4px 12px rgba(0,0,0,0.15);font-size:0.88rem}
+.toast.show{visibility:visible}
+@media(max-width:640px){.container{padding:12px}.btns{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<div class="container">
+<a href="resume-experience.html" class="nav-back"><i class="fa-solid fa-arrow-left"></i> Back</a>
+
+<header>
+<h1>Resume Builder</h1>
+<p>Create your professional resume step by step</p>
+</header>
+
+<div class="progress">
+<div class="step done"><div class="mark"><i class="fa-solid fa-check"></i></div><div class="lbl">Contact</div></div>
+<div class="step done"><div class="mark"><i class="fa-solid fa-check"></i></div><div class="lbl">Summary</div></div>
+<div class="step done"><div class="mark"><i class="fa-solid fa-check"></i></div><div class="lbl">Experience</div></div>
+<div class="step current"><div class="mark">4</div><div class="bar"></div><div class="lbl">Education</div></div>
+<div class="step"><div class="mark">5</div><div class="bar"></div><div class="lbl">Skills</div></div>
+<div class="step"><div class="mark">6</div><div class="bar"></div><div class="lbl">Preview</div></div>
+</div>
+
+<div class="card">
+<div id="edu-list"></div>
+<button class="btn-add" onclick="addEntry()"><i class="fa-solid fa-plus"></i> Add Education</button>
+<div class="btns">
+<button class="btn btn-ob" onclick="window.location.href='resume-experience.html'">Back</button>
+<button class="btn btn-pr" onclick="goNext()">Next <i class="fa-solid fa-arrow-right"></i></button>
+</div>
+</div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+function addEntry(){
+const list=document.getElementById('edu-list');
+const e=document.createElement('div');
+e.className='entry';
+e.innerHTML=`<input placeholder="Degree"><input placeholder="Institution"><input placeholder="Year"><button class="btn-rem" onclick="this.parentElement.remove();save()"><i class="fa-solid fa-trash"></i></button>`;
+list.appendChild(e);save();showToast('Added');
+}
+function save(){
+const edus=[];document.querySelectorAll('#edu-list .entry').forEach(en=>{
+edus.push({deg:en.children[0].value,sch:en.children[1].value,yr:en.children[2].value});
+});
+localStorage.setItem('rb_edu',JSON.stringify(edus));
+localStorage.setItem('rb_step',Math.max(parseInt(localStorage.getItem('rb_step')||'1'),5));
+showToast('Saved');
+}
+function load(){
+const edus=JSON.parse(localStorage.getItem('rb_edu')||'[]');
+const list=document.getElementById('edu-list');list.innerHTML='';
+edus.forEach(x=>{
+const e=document.createElement('div');e.className='entry';
+e.innerHTML=`<input placeholder="Degree" value="${x.deg||''}"><input placeholder="Institution" value="${x.sch||''}"><input placeholder="Year" value="${x.yr||''}"><button class="btn-rem" onclick="this.parentElement.remove();save()"><i class="fa-solid fa-trash"></i></button>`;
+list.appendChild(e);
+});
+}
+function goNext(){save();window.location.href='resume-skills.html';}
+function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.className='show';setTimeout(()=>t.className='',2000);}
+load();
+</script>
+</body>
+</html>
