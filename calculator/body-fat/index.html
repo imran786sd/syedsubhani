@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free body fat percentage calculator — estimate body fat from BMI and gender online. No signup required.">
+    <title>Free Body Fat Percentage Calculator</title>
+    <link rel="canonical" href="https://syedsubhani.in/calculator/body-fat/">
+    <meta property="og:title" content="Free Body Fat Percentage Calculator">
+    <meta property="og:description" content="Estimate body fat percentage from BMI and gender online. Free browser-based body fat calculator.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://syedsubhani.in/calculator/body-fat/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Free Body Fat Percentage Calculator">
+    <meta name="twitter:description" content="Estimate body fat percentage from BMI and gender online.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23059669' rx='20'/%3E%3Ctext x='50' y='60' font-family='Arial' font-size='40' fill='%23fff' text-anchor='middle' font-weight='bold'%3EF%3C/text%3E%3C/svg%3E">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://syedsubhani.in/#person",
+          "name": "Syed Subhani",
+          "jobTitle": "Team Lead",
+          "url": "https://syedsubhani.in/"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://syedsubhani.in/calculator/body-fat/#app",
+          "name": "Free Body Fat Percentage Calculator",
+          "applicationCategory": "HealthApplication",
+          "operatingSystem": "Browser",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "author": { "@id": "https://syedsubhani.in/#person" },
+          "url": "https://syedsubhani.in/calculator/body-fat/",
+          "description": "Estimate body fat percentage from BMI and gender online."
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://syedsubhani.in/" },
+            { "@type": "ListItem", "position": 2, "name": "Body Fat Calculator", "item": "https://syedsubhani.in/calculator/body-fat/" }
+          ]
+        }
+      ]
+    }
+    </script>
+    <style>
+        :root {
+            --primary: #059669;
+            --bg: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body {
+            min-height: 100vh;
+            color: var(--text-main);
+            background: var(--bg);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 18px;
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            height: 60px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; color: var(--primary); text-decoration: none; }
+        .nav-links { display: flex; align-items: center; height: 100%; gap: 20px; }
+        .nav-links > a { text-decoration: none; color: var(--text-main); font-weight: 500; padding: 8px 0; }
+        .nav-links > a:hover { color: var(--primary); }
+        .calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-bottom: 30px; }
+        @media (max-width: 700px) { .calc-grid { grid-template-columns: 1fr; } }
+        .card { background: #ffffff; border: 1px solid var(--border); border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.04); }
+        .card h2 { font-size: 1.15rem; margin-bottom: 18px; color: var(--text-main); }
+        .input-group { margin-bottom: 16px; }
+        .input-group label { display: block; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+        .input-group input, .input-group select { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; }
+        .result-card { background: linear-gradient(135deg, #059669 0%, #047857 100%); color: #ffffff; border-radius: 16px; padding: 26px; text-align: center; margin-top: 26px; }
+        .result-card h3 { margin-bottom: 12px; font-size: 1.05rem; opacity: 0.9; }
+        .result-value { font-size: 2.6rem; font-weight: 800; margin-bottom: 6px; }
+        .result-sub { font-size: 0.95rem; opacity: 0.85; margin-bottom: 4px; }
+        .btn-calc { width: 100%; padding: 14px; background: var(--primary); color: #fff; border: none; border-radius: 10px; font-weight: 700; font-size: 1rem; cursor: pointer; margin-top: 8px; }
+        .btn-calc:hover { background: #047857; }
+        .breakdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 18px; }
+        .breakdown-item { background: rgba(255,255,255,0.1); border-radius: 8px; padding: 12px; text-align: center; }
+        .breakdown-label { font-size: 0.8rem; opacity: 0.8; display: block; margin-bottom: 4px; }
+        .breakdown-value { font-size: 1.25rem; font-weight: 700; }
+        h1 { font-size: 1.7rem; margin-bottom: 8px; color: var(--text-main); }
+        p { color: var(--text-muted); margin-bottom: 16px; }
+        .landing { max-width: 760px; margin: 30px auto 10px; padding: 0 16px; font-size: 14px; color: #374151; line-height: 1.7; border-top: 1px solid #e5e7eb; text-align: left; }
+        .landing h2 { font-size: 1.2rem; margin: 16px 0 8px; color: #111827; }
+        .landing h3 { font-size: 1.05rem; margin: 14px 0 6px; color: #111827; }
+        .landing ol, .landing ul { margin: 4px 0 10px 20px; padding: 0; color: #374151; }
+        .landing li { margin-bottom: 5px; }
+        .other-tools { margin-top: 16px; padding: 16px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; }
+        .other-tools h4 { font-size: 0.9rem; margin-bottom: 8px; color: #1f2937; }
+        .other-tools a { margin: 0 8px 6px 0; display: inline-block; color: #059669; text-decoration: none; font-size: 0.9rem; }
+        .other-tools a:hover { text-decoration: underline; }
+        footer { border-top: 1px solid #e5e7eb; padding: 18px 0; margin-top: 30px; font-size: 0.85rem; color: #6b7280; }
+        footer a { color: #059669; text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <a href="https://syedsubhani.in/" class="logo">&#x1F4CA; Syed Subhani</a>
+            <div class="nav-links">
+                <a href="https://syedsubhani.in/">Home</a>
+                <a href="https://syedsubhani.in/guides/">Guides</a>
+            </div>
+        </nav>
+        <h1>Free Body Fat Percentage Calculator</h1>
+        <p>Estimate your body fat percentage from weight, height, age, and gender using the BMI-based formula — all in your browser, no signup required.</p>
+        <div class="calc-grid">
+            <div class="card">
+                <h2>Enter your details</h2>
+                <div class="input-group">
+                    <label for="bfWeight">Weight (kg)</label>
+                    <input type="number" id="bfWeight" value="75" min="1" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label for="bfHeight">Height (cm)</label>
+                    <input type="number" id="bfHeight" value="170" min="1" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label for="bfAge">Age (years)</label>
+                    <input type="number" id="bfAge" value="25" min="1" max="120" step="1">
+                </div>
+                <div class="input-group">
+                    <label for="bfGender">Gender</label>
+                    <select id="bfGender">
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+                <button class="btn-calc" onclick="calculateBodyFat()">Calculate Body Fat</button>
+            </div>
+            <div class="card">
+                <h2>Results</h2>
+                <div class="result-card" id="resultArea" style="display:none;">
+                    <h3>Body Fat %</h3>
+                    <div class="result-value"><span id="resBodyFat"></span>%</div>
+                    <div class="breakdown">
+                        <div class="breakdown-item"><span class="breakdown-label">Category</span><span class="breakdown-value" id="resCat">—</span></div>
+                        <div class="breakdown-item"><span class="breakdown-label">Lean mass</span><span class="breakdown-value" id="resLean">0 kg</span></div>
+                        <div class="breakdown-item"><span class="breakdown-label">Fat mass</span><span class="breakdown-value" id="resFat">0 kg</span></div>
+                    </div>
+                </div>
+                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+            </div>
+        </div>
+        <div class="landing">
+            <h2>How to use the body fat calculator</h2>
+            <ol>
+                <li><strong>Weight & height:</strong> Enter your current weight in kg and height in cm.</li>
+                <li><strong>Age & gender:</strong> Enter your age and select your gender.</li>
+                <li>Click <strong>Calculate Body Fat</strong> to see your estimated body fat percentage.</li>
+            </ol>
+            <h3>Frequently asked questions</h3>
+            <ul style="list-style:none; margin:4px 0 10px 0; padding:0;">
+                <li style="margin-bottom:6px;"><strong>Is this body fat calculator free?</strong> Yes. Runs entirely in your browser, no signup.</li>
+                <li style="margin-bottom:6px;"><strong>What method is used?</strong> BMI-based body fat estimation formula.</li>
+                <li style="margin-bottom:6px;"><strong>Is it accurate?</strong> No — it's an estimate. For precise measurement, use DEXA, skinfold calipers, or hydrostatic weighing.</li>
+                <li style="margin-bottom:6px;"><strong>What is a healthy body fat %?</strong> Men: 10–20%, Women: 18–28% (varies by age and fitness level).</li>
+            </ul>
+            <p style="font-size:0.88rem; color:#6b7280; margin-top:14px;"><strong>Not medical advice:</strong> This tool is for general information only. Consult a doctor or qualified health professional before making health decisions.</p>
+            <p style="font-size:0.9rem; color:#6b7280; margin-top:8px;">Related: <a href="https://syedsubhani.in/calculator/bmi/" style="color:#059669; text-decoration:none;">BMI Calculator</a> • <a href="https://syedsubhani.in/calculator/bmr-tdee/" style="color:#059669; text-decoration:none;">BMR & TDEE Calculator</a> • <a href="https://syedsubhani.in/calculator/weight-loss/" style="color:#059669; text-decoration:none;">Weight Loss Calculator</a></p>
+        </div>
+        <div class="other-tools">
+            <h4>Other free tools by Syed Subhani</h4>
+            <a href="https://syedsubhani.in/calculator/">Compound Interest Calculator</a>
+            <a href="https://syedsubhani.in/calculator/emi/">EMI Calculator</a>
+            <a href="https://syedsubhani.in/calculator/sip/">SIP Calculator</a>
+            <a href="https://syedsubhani.in/calculator/tax/">Income Tax Calculator</a>
+            <a href="https://syedsubhani.in/calculator/gst/">GST Calculator</a>
+            <a href="https://syedsubhani.in/chart.html">Sunburst Editor</a>
+        </div>
+        <footer>
+            <p><a href="https://syedsubhani.in/privacy.html">Privacy</a> &bull; <a href="https://syedsubhani.in/contact.html">Contact</a> &bull; <a href="https://syedsubhani.in/">Home</a></p>
+        </footer>
+    </div>
+    <script>
+        function calculateBodyFat() {
+            const weight = parseFloat(document.getElementById('bfWeight').value) || 0;
+            const height = parseFloat(document.getElementById('bfHeight').value) || 0;
+            const age = parseFloat(document.getElementById('bfAge').value) || 0;
+            const gender = document.getElementById('bfGender').value;
+            const errorEl = document.getElementById('errorMsg');
+            const resArea = document.getElementById('resultArea');
+            if (weight <= 0 || height <= 0 || age <= 0) {
+                errorEl.textContent = 'Please enter valid positive weight, height, and age.';
+                errorEl.style.display = 'block';
+                resArea.style.display = 'none';
+                return;
+            }
+            errorEl.style.display = 'none';
+            // BMI-based body fat estimation (Deurenberg formula)
+            const bmi = weight / ((height / 100) * (height / 100));
+            let bf;
+            if (gender === 'male') {
+                bf = 1.20 * bmi + 0.23 * age - 16.2;
+            } else {
+                bf = 1.20 * bmi + 0.23 * age - 5.4;
+            }
+            if (bf < 0) bf = 0;
+            if (bf > 60) bf = 60;
+            let cat;
+            if (gender === 'male') {
+                if (bf < 6) cat = 'Athletic';
+                else if (bf < 14) cat = 'Fitness';
+                else if (bf < 18) cat = 'Average';
+                else if (bf < 25) cat = 'Overweight';
+                else cat = 'Obese';
+            } else {
+                if (bf < 14) cat = 'Athletic';
+                else if (bf < 21) cat = 'Fitness';
+                else if (bf < 25) cat = 'Average';
+                else if (bf < 32) cat = 'Overweight';
+                else cat = 'Obese';
+            }
+            const fatMass = weight * (bf / 100);
+            document.getElementById('resBodyFat').textContent = bf.toFixed(1);
+            document.getElementById('resCat').textContent = cat;
+            document.getElementById('resLean').textContent = (weight - fatMass).toFixed(1) + ' kg';
+            document.getElementById('resFat').textContent = fatMass.toFixed(1) + ' kg';
+            resArea.style.display = 'block';
+            resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        document.querySelectorAll('input, select').forEach(el => {
+            el.addEventListener('input', () => {
+                const resArea = document.getElementById('resultArea');
+                if (resArea.style.display === 'block') calculateBodyFat();
+            });
+        });
+    </script>
+</body>
+</html>
