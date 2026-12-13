@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Free SIP calculator India — calculate mutual fund systematic investment plan growth, maturity value, and total interest online. No signup required.">
+    <title>Free SIP Calculator India — Mutual Fund SIP Planner</title>
+    <link rel="canonical" href="https://syedsubhani.in/calculator/sip/">
+    <meta property="og:title" content="Free SIP Calculator India — Mutual Fund SIP Planner">
+    <meta property="og:description" content="Calculate mutual fund SIP maturity value, total invested, and wealth gained online. Free browser-based SIP planner.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://syedsubhani.in/calculator/sip/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Free SIP Calculator India — Mutual Fund SIP Planner">
+    <meta name="twitter:description" content="Calculate mutual fund SIP maturity value, total invested, and wealth gained online.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23059669' rx='20'/%3E%3Ctext x='50' y='60' font-family='Arial' font-size='40' fill='%23fff' text-anchor='middle' font-weight='bold'%3ES%3C/text%3E%3C/svg%3E">
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://syedsubhani.in/#person",
+          "name": "Syed Subhani",
+          "jobTitle": "Team Lead",
+          "url": "https://syedsubhani.in/"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://syedsubhani.in/calculator/sip/#app",
+          "name": "Free SIP Calculator India",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Browser",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
+          "author": { "@id": "https://syedsubhani.in/#person" },
+          "url": "https://syedsubhani.in/calculator/sip/",
+          "description": "Calculate mutual fund SIP maturity value, total invested, and wealth gained online. Free browser-based SIP planner."
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://syedsubhani.in/" },
+            { "@type": "ListItem", "position": 2, "name": "SIP Calculator", "item": "https://syedsubhani.in/calculator/sip/" }
+          ]
+        }
+      ]
+    }
+    </script>
+    <!-- Privacy-friendly analytics placeholder (enable one option, then uncomment). No third-party scripts are active by default.
+    GoatCounter: <script data-goatcounter="https://syedsubhani.gotc.at/count" async src="//gc.zgo.at/count.js"></script>
+    Cloudflare Web Analytics: <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "YOUR_TOKEN"}'></script>
+    Google Analytics: <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-XXXXXXXXXX");</script>
+    -->
+    <style>
+        :root {
+            --primary: #059669;
+            --primary-hover: #047857;
+            --bg: #f8fafc;
+            --border: #e2e8f0;
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        html { scroll-behavior: smooth; }
+        body {
+            min-height: 100vh;
+            color: var(--text-main);
+            background: var(--bg);
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 18px;
+        }
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding: 0;
+            height: 60px;
+            background: rgba(255,255,255,0.7);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-weight: 700; font-size: 1.15rem; display: flex; align-items: center; gap: 8px; color: var(--primary); text-decoration: none; }
+        .nav-links { display: flex; align-items: center; height: 100%; gap: 20px; }
+        .nav-links > a {
+            text-decoration: none;
+            color: var(--text-main);
+            font-weight: 500;
+            transition: 0.2s;
+            padding: 8px 0;
+        }
+        .nav-links > a:hover { color: var(--primary); }
+        .calc-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 26px;
+            margin-bottom: 30px;
+        }
+        @media (max-width: 700px) {
+            .calc-grid { grid-template-columns: 1fr; }
+        }
+        .card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+        }
+        .card h2 {
+            font-size: 1.15rem;
+            margin-bottom: 18px;
+            color: var(--text-main);
+        }
+        .input-group { margin-bottom: 16px; }
+        .input-group label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+        }
+        .input-group input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 0 3px rgba(5,150,105,0.1); }
+        .result-card {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: #ffffff;
+            border-radius: 16px;
+            padding: 26px;
+            text-align: center;
+            margin-top: 26px;
+        }
+        .result-card h3 { margin-bottom: 12px; font-size: 1.05rem; opacity: 0.9; }
+        .result-value { font-size: 2.6rem; font-weight: 800; margin-bottom: 6px; }
+        .result-sub { font-size: 0.95rem; opacity: 0.85; margin-bottom: 4px; }
+        .btn-calc {
+            width: 100%;
+            padding: 14px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: 0.2s;
+        }
+        .btn-calc:hover { background: var(--primary-hover); }
+        .breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            margin-top: 18px;
+        }
+        .breakdown-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+        }
+        .breakdown-label { font-size: 0.8rem; opacity: 0.8; display: block; margin-bottom: 4px; }
+        .breakdown-value { font-size: 1.25rem; font-weight: 700; }
+        h1 { font-size: 1.7rem; margin-bottom: 8px; color: var(--text-main); }
+        p { color: var(--text-muted); margin-bottom: 16px; }
+        .landing {
+            max-width: 760px;
+            margin: 30px auto 10px;
+            padding: 0 16px;
+            font-size: 14px;
+            color: #374151;
+            line-height: 1.7;
+            border-top: 1px solid #e5e7eb;
+            text-align: left;
+        }
+        .landing h2 { font-size: 1.2rem; margin: 16px 0 8px; color: #111827; }
+        .landing h3 { font-size: 1.05rem; margin: 14px 0 6px; color: #111827; }
+        .landing ol, .landing ul { margin: 4px 0 10px 20px; padding: 0; color: #374151; }
+        .landing li { margin-bottom: 5px; }
+        .ad-slot { margin: 24px 0; text-align: center; }
+        .other-tools {
+            margin-top: 16px;
+            padding: 16px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+        }
+        .other-tools h4 { font-size: 0.9rem; margin-bottom: 8px; color: #1f2937; }
+        .other-tools a { margin: 0 8px 6px 0; display: inline-block; color: #059669; text-decoration: none; font-size: 0.9rem; }
+        .other-tools a:hover { text-decoration: underline; }
+        footer { border-top: 1px solid #e5e7eb; padding: 18px 0; margin-top: 30px; font-size: 0.85rem; color: #6b7280; }
+        footer a { color: #059669; text-decoration: none; font-weight: 600; }
+        footer a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav>
+            <a href="https://syedsubhani.in/" class="logo" aria-label="Syed Subhani Home">&#x1F4CA; Syed Subhani</a>
+            <div class="nav-links">
+                <a href="https://syedsubhani.in/">Home</a>
+                <a href="https://syedsubhani.in/guides/">Guides</a>
+            </div>
+        </nav>
+
+        <h1>Free SIP Calculator India — Mutual Fund SIP Planner</h1>
+        <p>Calculate the maturity value of your monthly SIP (Systematic Investment Plan) in mutual funds. See total invested, wealth gained, and how compounding grows your money over time — all in your browser, no signup required.</p>
+
+        <div class="calc-grid">
+            <div class="card">
+                <h2>Enter SIP details</h2>
+                <div class="input-group">
+                    <label for="sipAmount">Monthly SIP amount (₹)</label>
+                    <input type="number" id="sipAmount" value="5000" min="0" step="100">
+                </div>
+                <div class="input-group">
+                    <label for="sipRate">Expected annual return (%)</label>
+                    <input type="number" id="sipRate" value="12" min="0" step="0.1">
+                </div>
+                <div class="input-group">
+                    <label for="sipYears">Investment period (years)</label>
+                    <input type="number" id="sipYears" value="10" min="1" step="1">
+                </div>
+                <button class="btn-calc" onclick="calculateSIP()">Calculate SIP</button>
+            </div>
+            <div class="card">
+                <h2>Results</h2>
+                <div class="result-card" id="resultArea" style="display:none;">
+                    <h3>Maturity value after <span id="resYears"></span> years</h3>
+                    <div class="result-value">&#x20B9;<span id="resMaturity"></span></div>
+                    <div class="breakdown">
+                        <div class="breakdown-item"><span class="breakdown-label">Total invested</span><span class="breakdown-value" id="resInvested">&#x20B9;0</span></div>
+                        <div class="breakdown-item"><span class="breakdown-label">Wealth gained</span><span class="breakdown-value" id="resWealth">&#x20B9;0</span></div>
+                    </div>
+                </div>
+                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+            </div>
+        </div>
+
+        <div class="ad-slot" id="ad-slot-top" style="display:none; width:300px; height:250px; margin:16px auto; border:1px dashed #ccc; background:#fafafa;"></div>
+
+        <div class="landing">
+            <h2>How to use the SIP calculator</h2>
+            <ol>
+                <li><strong>Monthly SIP amount:</strong> Enter the amount you plan to invest every month.</li>
+                <li><strong>Expected return:</strong> Enter the expected annual return (e.g., 12% for equity mutual funds).</li>
+                <li><strong>Investment period:</strong> Enter how many years you'll stay invested.</li>
+                <li>Click <strong>Calculate SIP</strong> to see your maturity value and wealth gained.</li>
+            </ol>
+
+            <h3>Frequently asked questions</h3>
+            <ul style="list-style:none; margin:4px 0 10px 0; padding:0;">
+                <li style="margin-bottom:6px;"><strong>Is this SIP calculator free?</strong> Yes. It runs entirely in your browser with no signup and no hidden fees.</li>
+                <li style="margin-bottom:6px;"><strong>What is a SIP?</strong> Systematic Investment Plan is a method of investing a fixed amount in mutual funds at regular intervals (usually monthly).</li>
+                <li style="margin-bottom:6px;"><strong>Is the return guaranteed?</strong> No. Mutual fund returns are market-linked. The result is an estimate based on the rate you enter.</li>
+                <li style="margin-bottom:6px;"><strong>Can I use this for any currency?</strong> Yes. The math is the same; the symbol shown is rupee (₹), but the calculation works for any currency.</li>
+            </ul>
+
+            <h3>Tips &amp; examples</h3>
+            <ul style="list-style:none; margin:4px 0 10px 0; padding:0;">
+                <li style="margin-bottom:6px;"><strong>SIP example:</strong> ₹5,000/month at 12% for 20 years → invested ₹12 lakh, maturity approx ₹50 lakh, wealth gained approx ₹38 lakh.</li>
+                <li style="margin-bottom:6px;"><strong>Start early:</strong> Starting at 25 vs 35 can nearly double your corpus at retirement, even with the same monthly amount.</li>
+                <li style="margin-bottom:6px;"><strong>Step-up SIP:</strong> Increasing your SIP by 5–10% every year can significantly boost your final corpus.</li>
+            </ul>
+            <p style="font-size:0.88rem; color:#6b7280; margin-top:14px;"><strong>Not financial advice:</strong> This tool is for general education only. It is not investment advice. Mutual fund investments are subject to market risks. Consult a qualified financial adviser before investing.</p>
+            <p style="font-size:0.9rem; color:#6b7280; margin-top:8px;">Related: <a href="https://syedsubhani.in/calculator/" style="color:#059669; text-decoration:none;">Compound Interest Calculator</a> • <a href="https://syedsubhani.in/calculator/emi/" style="color:#059669; text-decoration:none;">EMI Calculator</a> • <a href="https://syedsubhani.in/tracker/" style="color:#059669; text-decoration:none;">Budget Tracker</a></p>
+        </div>
+
+        <div class="other-tools">
+            <h4>Other free tools by Syed Subhani</h4>
+            <a href="https://syedsubhani.in/calculator/">Compound Interest Calculator</a>
+            <a href="https://syedsubhani.in/calculator/emi/">EMI Calculator</a>
+            <a href="https://syedsubhani.in/calculator/bmi/">BMI Calculator</a>
+            <a href="https://syedsubhani.in/chart.html">Sunburst Editor</a>
+            <a href="https://syedsubhani.in/donut.html">Pie &amp; Donut Editor</a>
+            <a href="https://syedsubhani.in/pyramid.html">Pyramid &amp; Funnel</a>
+            <a href="https://syedsubhani.in/tracker/">Budget Tracker</a>
+            <a href="https://syedsubhani.in/The_Ultimate_Gym_2.0/">Gym Dashboard</a>
+            <a href="https://syedsubhani.in/Cards/">UNO Game</a>
+        </div>
+
+        <footer>
+            <p><a href="https://syedsubhani.in/privacy.html">Privacy</a> &bull; <a href="https://syedsubhani.in/contact.html">Contact</a> &bull; <a href="https://syedsubhani.in/">Home</a></p>
+        </footer>
+    </div>
+
+    <script>
+        function calculateSIP() {
+            const monthly = parseFloat(document.getElementById('sipAmount').value) || 0;
+            const rate = parseFloat(document.getElementById('sipRate').value) || 0;
+            const years = parseFloat(document.getElementById('sipYears').value) || 0;
+            const errorEl = document.getElementById('errorMsg');
+            const resArea = document.getElementById('resultArea');
+
+            if (monthly <= 0 || rate < 0 || years <= 0) {
+                errorEl.textContent = 'Please enter valid positive values for all fields.';
+                errorEl.style.display = 'block';
+                resArea.style.display = 'none';
+                return;
+            }
+
+            errorEl.style.display = 'none';
+
+            const monthlyRate = rate / 100 / 12;
+            const n = years * 12;
+
+            let maturity;
+            if (monthlyRate === 0) {
+                maturity = monthly * n;
+            } else {
+                maturity = monthly * ((Math.pow(1 + monthlyRate, n) - 1) / monthlyRate) * (1 + monthlyRate);
+            }
+
+            const invested = monthly * n;
+            const wealth = maturity - invested;
+
+            document.getElementById('resYears').textContent = years;
+            document.getElementById('resMaturity').textContent = maturity.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resInvested').textContent = '&#x20B9;' + invested.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resWealth').textContent = '&#x20B9;' + Math.max(0, wealth).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+
+            resArea.style.display = 'block';
+            resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', () => {
+                const resArea = document.getElementById('resultArea');
+                if (resArea.style.display === 'block') calculateSIP();
+            });
+        });
+    </script>
+</body>
+</html>
