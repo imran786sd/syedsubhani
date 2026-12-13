@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resume Templates | Syed Subhani</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+:root{--primary:#6366f1;--primary-dark:#4f46e5;--bg-start:#f0f7ff;--bg-end:#e0c3fc;--text:#1f2937;--muted:#6b7280;--white:#ffffff;--border:#e5e7eb;--radius:20px;--shadow:0 20px 60px rgba(0,0,0,0.1)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
+html{scroll-behavior:smooth}
+body{min-height:100vh;color:var(--text);background:linear-gradient(135deg,var(--bg-start) 0%,var(--bg-end) 100%);background-attachment:fixed;padding-bottom:80px}
+.container{max-width:1200px;margin:0 auto;padding:30px 20px}
+header{text-align:center;margin-bottom:30px;padding:40px 20px;background:rgba(255,255,255,0.7);backdrop-filter:blur(20px);border-radius:32px;border:1px solid rgba(255,255,255,0.6);box-shadow:var(--shadow)}
+header h1{font-family:'Playfair Display',serif;font-size:2.5rem;font-weight:700;margin-bottom:8px;background:linear-gradient(135deg,var(--text),var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+header p{color:var(--muted);font-size:1rem}
+.nav-back{display:inline-flex;align-items:center;gap:8px;color:var(--muted);text-decoration:none;font-size:0.9rem;font-weight:500;margin-bottom:20px}
+.nav-back:hover{color:var(--primary)}
+.templates-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px;margin-bottom:30px}
+.tpl-card{background:var(--white);border-radius:24px;padding:30px;box-shadow:var(--shadow);border:1px solid var(--border);cursor:pointer;transition:all .3s;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.tpl-card:hover{transform:translateY(-8px);box-shadow:0 25px 70px rgba(99,102,241,0.2);border-color:var(--primary)}
+.tpl-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--tpl-accent,#6366f1),var(--tpl-accent2,#a855f7))}
+.tpl-badge{position:absolute;top:16px;right:16px;background:var(--white);color:var(--tpl-accent,#6366f1);padding:6px 12px;border-radius:20px;font-size:0.75rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;box-shadow:0 4px 12px rgba(0,0,0,0.1)}
+.tpl-preview{min-height:220px;border-radius:16px;margin-bottom:18px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center}
+.tpl-preview .mock-name{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--tpl-text,#1f2937)}
+.tpl-preview .mock-role{font-size:12px;color:var(--tpl-muted,#6b7280);text-transform:uppercase;letter-spacing:1px}
+.tpl-info h3{font-size:1.15rem;margin-bottom:6px;color:var(--text)}
+.tpl-info p{font-size:0.88rem;color:var(--muted);margin-bottom:16px;line-height:1.5}
+.tpl-stars{display:flex;gap:4px;margin-bottom:14px}
+.tpl-stars i{color:#fbbf24;font-size:0.85rem}
+.tpl-best{position:absolute;top:16px;left:16px;background:var(--tpl-accent,#6366f1);color:#fff;padding:6px 12px;border-radius:20px;font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+.btns{display:flex;gap:12px;justify-content:center}
+.btn{padding:14px 32px;border-radius:12px;border:none;font-weight:700;cursor:pointer;font:inherit;font-size:0.95rem;transition:all .2s;display:flex;align-items:center;gap:8px;justify-content:center}
+.btn-pr{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;box-shadow:0 8px 24px rgba(99,102,241,0.35)}
+.btn-pr:hover{filter:brightness(1.05);transform:translateY(-2px)}
+.btn-ob{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-ob:hover{background:#f3f4f6}
+@media(max-width:768px){.container{padding:16px}.templates-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="container">
+<a href="index.html" class="nav-back"><i class="fa-solid fa-arrow-left"></i> Back to Portfolio</a>
+
+<header>
+<h1>Choose Your Template</h1>
+<p>Pick a style, then build your resume step by step</p>
+</header>
+
+<div class="templates-grid">
+<!-- Modern -->
+<div class="tpl-card" onclick="selectTpl('modern')">
+<div class="tpl-badge">Most Popular</div>
+<div class="tpl-preview" style="background:linear-gradient(135deg,#f8fafc 0%,#e2e8f0 100%); --tpl-accent:#6366f1; --tpl-accent2:#a855f7; --tpl-text:#1e293b; --tpl-muted:#64748b">
+<div style="text-align:center">
+<div class="mock-name">Alex Rivera</div>
+<div class="mock-role">Senior Product Designer</div>
+</div>
+</div>
+<div class="tpl-info">
+<h3>Modern</h3>
+<p>Clean, colorful, centered layout with rounded accents and vibrant gradient headers. Perfect for creative professionals.</p>
+<div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star" style="color:#e5e7eb"></i></div>
+</div>
+</div>
+
+<!-- Classic -->
+<div class="tpl-card" onclick="selectTpl('classic')">
+<div class="tpl-badge">Formal</div>
+<div class="tpl-preview" style="background:#fff; --tpl-accent:#1e3a8a; --tpl-accent2:#3b82f6; --tpl-text:#111827; --tpl-muted:#6b7280">
+<div style="text-align:left;padding:20px">
+<div class="mock-name" style="color:var(--tpl-accent)">Alex Rivera</div>
+<div class="mock-role">Senior Product Designer</div>
+</div>
+</div>
+<div class="tpl-info">
+<h3>Classic</h3>
+<p>Formal, left-aligned design with serif typography. Traditional and professional for corporate roles.</p>
+<div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
+</div>
+</div>
+
+<!-- Creative -->
+<div class="tpl-card" onclick="selectTpl('creative')">
+<div class="tpl-badge">Creative</div>
+<div class="tpl-preview" style="background:linear-gradient(135deg,#f43f5e,#db2777);color:#fff; --tpl-accent:#f43f5e; --tpl-accent2:#ec4899; --tpl-text:#ffffff; --tpl-muted:#fbcfe8">
+<div style="text-align:center;padding:20px">
+<div class="mock-name">Alex Rivera</div>
+<div class="mock-role">Senior Product Designer</div>
+</div>
+</div>
+<div class="tpl-info">
+<h3>Creative</h3>
+<p>Vibrant gradient header with bold colors. Stand out in design, marketing, and artistic fields.</p>
+<div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+</div>
+</div>
+
+<!-- Minimal -->
+<div class="tpl-card" onclick="selectTpl('minimal')">
+<div class="tpl-badge">Elegant</div>
+<div class="tpl-preview" style="background:#fff; --tpl-accent:#374151; --tpl-accent2:#6b7280; --tpl-text:#111827; --tpl-muted:#6b7280">
+<div style="text-align:center;padding:20px">
+<div class="mock-name">Alex Rivera</div>
+<div class="mock-role">Senior Product Designer</div>
+</div>
+</div>
+<div class="tpl-info">
+<h3>Minimal</h3>
+<p>Elegant, lots of whitespace, thin borders. Clean and understated for any industry.</p>
+<div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
+</div>
+</div>
+
+<!-- Executive -->
+<div class="tpl-card" onclick="selectTpl('executive')">
+<div class="tpl-badge">Executive</div>
+<div class="tpl-preview" style="background:#0f172a;color:#fff; --tpl-accent:#60a5fa; --tpl-accent2:#3b82f6; --tpl-text:#ffffff; --tpl-muted:#94a3b8">
+<div style="text-align:center;padding:20px">
+<div class="mock-name">Alex Rivera</div>
+<div class="mock-role">Senior Product Designer</div>
+</div>
+</div>
+<div class="tpl-info">
+<h3>Executive</h3>
+<p>Dark, sophisticated theme for C-level, management, and senior leadership positions.</p>
+<div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
+</div>
+</div>
+
+<!-- Tech -->
+<div class="tpl-card" onclick="selectTpl('tech')">
+<div class="tpl-badge">Developer</div>
+<div class="tpl-preview" style="background:#f8fafc; --tpl-accent:#22d3ee; --tpl-accent2:#06b6d4; --tpl-text:#0f172a; --tpl-muted:#64748b">
+<div style="text-align:center;padding:20px">
+<div class="mock-name" style="color:#0f172a">Alex Rivera</div>
+<div class="mock-role">Senior Product Designer</div>
+</div>
+</div>
+<div class="tpl-info">
+<h3>Tech</h3>
+<p>Developer-focused with skill bars and a modern dark header. Ideal for engineers and IT professionals.</p>
+<div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+</div>
+</div>
+
+<!-- Vintage -->
+<div class="tpl-card" onclick="selectTpl('vintage')">
+<div class="tpl-badge">Vintage</div>
+<div class="tpl-preview" style="background:linear-gradient(135deg,#fdf2f8 0%,#fce7f3 100%); --tpl-accent:#db2777; --tpl-accent2:#be185d; --tpl-text:#831843; --tpl-muted:#9d174d">
+<div style="text-align:center;padding:20px">
+<div class="mock-name" style="font-family:'Playfair Display',serif">Alex Rivera</div>
+<div class="mock-role">Senior Product Designer</div>
+</div>
+</div>
+<div class="tpl-info">
+<h3>Vintage</h3>
+<p>Soft pink tones with classic serif fonts. A nostalgic, romantic feel for creative portfolios.</p>
+<div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
+</div>
+</div>
+
+<!-- Nature -->
+<div class="tpl-card" onclick="selectTpl('nature')">
+<div class="tpl-badge">Fresh</div>
+<div class="tpl-preview" style="background:linear-gradient(135deg,#dcfce7 0%,#bbf7d0 100%); --tpl-accent:#10b981; --tpl-accent2:#34d399; --tpl-text:#14532d; --tpl-muted:#166534">
+<div style="text-align:center;padding:20px">
+<div class="mock-name">Alex Rivera</div>
+<div class="mock-role">Senior Product Designer</div>
+</div>
+</div>
+<div class="tpl-info">
+<h3>Nature</h3>
+<p>Green, earthy tones with a fresh, organic feel. Great for environmental and wellness careers.</p>
+<div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
+</div>
+</div>
+
+<!-- Ocean -->
+<div class="tpl-card" onclick="selectTpl('ocean')">
+<div class="tpl-badge">Calm</div>
+<div class="tpl-preview" style="background:linear-gradient(135deg,#e0f2fe 0%,#bae6fd 100%); --tpl-accent:#0ea5e9; --tpl-accent2:#38bdf8; --tpl-text:#0c4a6e; --tpl-muted:#075985">
+<div style="text-align:center;padding:20px">
+<div class="mock-name">Alex Rivera</div>
+<div class="mock-role">Senior Product Designer</div>
+</div>
+</div>
+<div class="tpl-info">
+<h3>Ocean</h3>
+<p>Blue ocean theme, calm and trustworthy. Perfect for healthcare, finance, and education roles.</p>
+<div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
+</div>
+</div>
+</div>
+
+<div class="btns">
+<button class="btn btn-ob" onclick="window.location.href='index.html'"><i class="fa-solid fa-arrow-left"></i> Back to Portfolio</button>
+</div>
+</div>
+
+<script>
+function selectTpl(tpl){
+localStorage.setItem('rb_template',tpl);
+window.location.href='resume-builder.html';
+}
+</script>
+</body>
+</html>
