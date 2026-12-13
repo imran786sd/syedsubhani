@@ -1,0 +1,74 @@
+[
+  {
+    "id": "gym-log-1",
+    "board": "workout-log",
+    "path": "/The_Ultimate_Gym_2.0/",
+    "title": "Free Online Workout Log: Track Sets, Reps and Weights",
+    "description": "Log your gym workouts in your browser: sets, reps and weights in one place, then watch your strength progress over time. Free to use and built for lifters who like simple tracking. #workoutlog #gymtracker",
+    "headline": "Track every set, rep and weight",
+    "subline": "A free online workout log for your gym sessions"
+  },
+  {
+    "id": "gym-log-2",
+    "board": "workout-log",
+    "path": "/The_Ultimate_Gym_2.0/",
+    "title": "How to Tell If Your Strength Is Actually Improving",
+    "description": "Progress is easier to see when every session is written down. Log your lifts, compare weeks and keep training on purpose with this free gym tracker. #progressiveoverload #gymprogress",
+    "headline": "Is your strength actually improving?",
+    "subline": "Log your lifts and check your progress"
+  },
+  {
+    "id": "gym-log-3",
+    "board": "workout-log",
+    "path": "/The_Ultimate_Gym_2.0/",
+    "title": "A Simple Gym Log to Record Every Session",
+    "description": "No notebooks, no spreadsheets. Record each workout in a clean gym log you can open on any device, and keep your training history in one place. #gymlog #workouttracker",
+    "headline": "Never lose track of last week's weights",
+    "subline": "A simple gym log for every session"
+  },
+  {
+    "id": "gym-log-4",
+    "board": "workout-log",
+    "path": "/The_Ultimate_Gym_2.0/",
+    "title": "Your Free Gym Progress Tracker",
+    "description": "Log workouts, track sets and monitor your strength progression with a free browser-based gym tracker. A handy tool for beginners and regular lifters alike. #gymprogress #strengthtraining",
+    "headline": "Your gym progress tracker",
+    "subline": "Log workouts, track sets, monitor strength"
+  },
+  {
+    "id": "health-hab-1",
+    "board": "habits",
+    "path": "/health-tracker/",
+    "title": "Free Daily Health Habit Tracker: Water, Sleep, Steps and Workouts",
+    "description": "Track your daily water, sleep, steps and workouts on one simple page that runs in your browser. See your week at a glance and keep your streak going. Free to use. #habittracker #healthyhabits",
+    "headline": "Track water, sleep, steps and workouts",
+    "subline": "One simple daily habit tracker"
+  },
+  {
+    "id": "health-hab-2",
+    "board": "habits",
+    "path": "/health-tracker/",
+    "title": "A Daily Health Checklist You Can Actually Keep",
+    "description": "Small daily goals are easier to stick with when you can see them. Set your own targets for water, sleep, steps and exercise and tick them off in a free browser-based tracker. #healthyroutine #dailyhabits",
+    "headline": "A daily health checklist you can actually keep",
+    "subline": "Free habit tracker for your browser"
+  },
+  {
+    "id": "health-hab-3",
+    "board": "habits",
+    "path": "/health-tracker/",
+    "title": "See Your Healthy Habits for the Whole Week",
+    "description": "Check how your week went with a 7-day view of your habits and a streak counter. Print the weekly sheet if you prefer paper. A free tool for building steady routines. #weeklyplanner #habittracker",
+    "headline": "See your whole week of habits at a glance",
+    "subline": "Weekly view with a streak counter"
+  },
+  {
+    "id": "health-hab-4",
+    "board": "habits",
+    "path": "/health-tracker/",
+    "title": "Simple Wellness Tracker for Everyday Habits",
+    "description": "No account needed: log your water, sleep, steps and workouts, and your data stays in your own browser. A straightforward way to build healthy routines. #wellness #selfcare",
+    "headline": "Healthy habits, tracked in one place",
+    "subline": "Water. Sleep. Steps. Workouts."
+  }
+]

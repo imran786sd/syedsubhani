@@ -1,0 +1,22 @@
+name: Pin bot
+on:
+  schedule:
+    - cron: '30 3 * * *'   # daily, 09:00 IST
+  workflow_dispatch:        # lets you run it manually
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: sudo apt-get update && sudo apt-get install -y fonts-dejavu-core
+      - run: cd pin-bot && npm install --no-audit --no-fund
+      - run: node pin-bot/pin-bot.js
+      - run: |
+          git config user.name "pin-bot"
+          git config user.email "pin-bot@users.noreply.github.com"
+          git add pins feed pin-bot/state.json
+          git diff --cached --quiet || (git commit -m "pin-bot: daily pins" && git push)

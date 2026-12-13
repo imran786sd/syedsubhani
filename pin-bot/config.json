@@ -1,0 +1,42 @@
+{
+  "siteUrl": "https://syedsubhani.in",
+  "siteName": "syedsubhani.in",
+  "pinsPerRun": 2,
+  "feedLimit": 100,
+  "boards": {
+    "workout-log": "Workout Log and Progress Tracker",
+    "gym-plans": "Beginner Gym Workout Plans",
+    "habits": "Healthy Habits and Wellness Tips",
+    "motivation": "Gym Motivation"
+  },
+  "themes": [
+    {
+      "bg1": "#0f172a",
+      "bg2": "#1e3a8a",
+      "accent": "#facc15",
+      "text": "#ffffff",
+      "sub": "#cbd5e1"
+    },
+    {
+      "bg1": "#7f1d1d",
+      "bg2": "#ea580c",
+      "accent": "#ffffff",
+      "text": "#ffffff",
+      "sub": "#fed7aa"
+    },
+    {
+      "bg1": "#052e16",
+      "bg2": "#15803d",
+      "accent": "#bef264",
+      "text": "#ffffff",
+      "sub": "#d9f99d"
+    },
+    {
+      "bg1": "#fafaf9",
+      "bg2": "#e7e5e4",
+      "accent": "#dc2626",
+      "text": "#1c1917",
+      "sub": "#57534e"
+    }
+  ]
+}

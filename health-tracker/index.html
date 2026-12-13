@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Daily Health Habit Tracker: Water, Sleep, Steps and Workouts</title>
+<meta name="description" content="Track water, sleep, steps and workouts in one simple daily habit tracker. See your week at a glance and keep your streak going. Free, runs in your browser, no signup.">
+<link rel="canonical" href="https://syedsubhani.in/health-tracker/">
+<meta property="og:title" content="Free Daily Health Habit Tracker">
+<meta property="og:description" content="Track water, sleep, steps and workouts in one place. Free, no signup.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://syedsubhani.in/health-tracker/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Daily Health Habit Tracker","applicationCategory":"HealthApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"},"url":"https://syedsubhani.in/health-tracker/","author":{"@type":"Person","name":"Syed Subhani","url":"https://syedsubhani.in"}}</script>
+<style>
+:root{--bg:#eef2f5;--ink:#14222e;--mute:#5a6b78;--line:#d5dde3;--panel:#fff;--water:#1e88e5;--sleep:#7c5cff;--steps:#f59e0b;--workout:#e5484d;--track:#dfe6eb}
+@media(prefers-color-scheme:dark){:root{--bg:#0d151c;--ink:#e9f0f5;--mute:#93a5b3;--line:#233240;--panel:#142029;--track:#22323f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif}
+main{max-width:920px;margin:0 auto;padding:24px 18px 48px}
+a{color:inherit}.back{font-size:14px;color:var(--mute);text-decoration:none}
+h1{font-size:clamp(30px,6vw,46px);line-height:1.05;margin:14px 0 6px;letter-spacing:-.03em;font-weight:800}
+header p{margin:0 0 26px;color:var(--mute);max-width:52ch}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.day{display:grid;grid-template-columns:minmax(240px,320px) 1fr;gap:34px;align-items:start}
+.dial{position:relative;width:100%;max-width:320px;margin:0 auto}
+.dial svg{width:100%;display:block}
+.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.mid b{font-size:44px;line-height:1;letter-spacing:-.03em}.mid span{font-size:14px;color:var(--mute)}
+.nav{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.nav h2{flex:1;font-size:20px;margin:0;text-align:center}
+.nav button{border:1px solid var(--line);background:var(--panel);border-radius:10px;min-width:40px;height:40px;padding:0 12px}
+.row{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:14px 0;border-top:1px solid var(--line);border-left:6px solid var(--c);padding-left:14px}
+.nm b{font-size:18px}.nm small{color:var(--mute);margin-left:6px}
+.ctl{display:flex;align-items:center;gap:6px}
+.ctl button{width:40px;height:40px;border-radius:50%;border:2px solid var(--c);background:transparent;font-size:22px;line-height:1}
+.ctl button:hover{background:var(--c);color:#fff}
+.ctl input{width:84px;height:40px;text-align:center;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-weight:700}
+.goal{grid-column:1/-1;font-size:14px;color:var(--mute)}
+.goal input{width:78px;margin-left:6px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:3px 6px}
+#streak{margin:14px 0 0;font-weight:700}
+h3{font-size:20px;margin:36px 0 10px}
+#week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+#week button{border:1px solid var(--line);background:var(--panel);border-radius:12px;padding:10px 4px;text-align:center}
+#week button[aria-pressed=true]{border:2px solid var(--ink)}
+#week small{display:block;color:var(--mute)}
+.dots{display:flex;justify-content:center;gap:3px;margin-top:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--track)}
+.dots i.on{background:var(--c)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.tools button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 14px}
+.note,footer{color:var(--mute);font-size:14px;max-width:70ch}
+footer{margin-top:30px}
+#sheet{display:none;width:100%;border-collapse:collapse}
+#sheet th,#sheet td{border:1px solid #888;padding:6px;text-align:left}
+@media(max-width:700px){.day{grid-template-columns:1fr;gap:18px}}
+@media print{body{background:#fff;color:#000}.day,#week,.tools,.back,header p,h3,.note{display:none}#sheet{display:table}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="/">syedsubhani.in</a>
+<header>
+<h1>Daily health habit tracker</h1>
+<p>Log water, sleep, steps and workouts in one place. Everything stays in this browser, with no signup.</p>
+</header>
+
+<section class="day" aria-label="Today">
+<div class="dial"><svg id="rings" viewBox="0 0 220 220" role="img" aria-label="Progress rings for the four habits"></svg>
+<div class="mid"><b id="score">0/4</b><span>goals met</span></div></div>
+<div>
+<div class="nav"><button id="prev" aria-label="Previous day">‹</button><h2 id="date"></h2><button id="next" aria-label="Next day">›</button><button id="tod">Today</button></div>
+<div id="habits"></div>
+<p id="streak"></p>
+</div>
+</section>
+
+<h3>Last 7 days</h3>
+<div id="week"></div>
+<div class="tools"><button id="print">Print weekly sheet</button><button id="reset">Clear all data</button></div>
+<table id="sheet"><thead><tr><th>Day</th><th>Water</th><th>Sleep (h)</th><th>Steps</th><th>Workout (min)</th></tr></thead><tbody></tbody></table>
+
+<p class="note">A good day here means at least 3 of your 4 goals met. The default goals are only a starting point. Set targets that suit you, and talk to a doctor or other qualified professional for personal health advice. This tracker doesn’t give medical advice.</p>
+<footer>Also try the <a href="/The_Ultimate_Gym_2.0/">Ultimate Gym workout log</a>.</footer>
+</main>
+<script>
+(function(){
+var KEY='healthTracker.v1';
+var H=[{k:'water',n:'Water',u:'glasses',s:1},{k:'sleep',n:'Sleep',u:'hours',s:0.5},{k:'steps',n:'Steps',u:'steps',s:500},{k:'workout',n:'Workout',u:'minutes',s:5}];
+var st={goals:{water:8,sleep:8,steps:8000,workout:30},days:{}};
+try{var s=JSON.parse(localStorage.getItem(KEY));if(s&&s.goals&&s.days)st=s;}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+function key(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function add(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x;}
+var today=new Date();today.setHours(0,0,0,0);var cur=new Date(today);
+function get(k,h){return (st.days[k]&&st.days[k][h])||0;}
+function met(k,h){var g=st.goals[h];return g>0&&get(k,h)>=g;}
+function score(k){return H.filter(function(h){return met(k,h.k);}).length;}
+function $(id){return document.getElementById(id);}
+function setv(h,v){v=Math.max(0,Math.round((+v||0)*10)/10);var k=key(cur);(st.days[k]=st.days[k]||{})[h]=v;save();render();}
+function ring(r,p,h){var C=2*Math.PI*r;return '<circle cx="110" cy="110" r="'+r+'" fill="none" stroke="var(--track)" stroke-width="14"/><circle cx="110" cy="110" r="'+r+'" fill="none" stroke="var(--'+h+')" stroke-width="14" stroke-linecap="round" stroke-dasharray="'+(p*C)+' '+C+'" transform="rotate(-90 110 110)"/>';}
+function streak(){var d=new Date(today);if(score(key(d))<3)d=add(d,-1);var n=0;while(score(key(d))>=3&&n<3650){n++;d=add(d,-1);}return n;}
+function render(){
+ var k=key(cur),g=st.goals,svg='',rows='';
+ H.forEach(function(h,i){var p=g[h.k]>0?Math.min(get(k,h.k)/g[h.k],1):0;svg+=ring(98-i*19,p,h.k);
+  rows+='<div class="row" style="--c:var(--'+h.k+')"><div class="nm"><b>'+h.n+'</b><small>'+h.u+'</small></div><div class="ctl"><button data-a="dec" data-k="'+h.k+'" aria-label="Less '+h.n+'">−</button><input type="number" min="0" step="'+h.s+'" value="'+get(k,h.k)+'" data-a="val" data-k="'+h.k+'" aria-label="'+h.n+' today"><button data-a="inc" data-k="'+h.k+'" aria-label="More '+h.n+'">+</button></div><label class="goal">Daily goal<input type="number" min="0" step="'+h.s+'" value="'+g[h.k]+'" data-a="goal" data-k="'+h.k+'"></label></div>';});
+ $('rings').innerHTML=svg;$('habits').innerHTML=rows;$('score').textContent=score(k)+'/4';
+ $('date').textContent=cur.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
+ $('next').disabled=key(cur)===key(today);
+ var n=streak();$('streak').textContent=n?('Streak: '+n+' good day'+(n>1?'s':'')+' in a row'):'No streak yet. Meet 3 of 4 goals to start one.';
+ var w='',t='';
+ for(var i=6;i>=0;i--){var d=add(today,-i),dk=key(d);
+  w+='<button data-d="'+dk+'" aria-pressed="'+(dk===k)+'"><small>'+d.toLocaleDateString(undefined,{weekday:'short'})+'</small><b>'+d.getDate()+'</b><div class="dots">'+H.map(function(h){return '<i class="'+(met(dk,h.k)?'on':'')+'" style="--c:var(--'+h.k+')"></i>';}).join('')+'</div></button>';
+  t+='<tr><td>'+d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})+'</td>'+H.map(function(h){return '<td>'+get(dk,h.k)+' / '+g[h.k]+'</td>';}).join('')+'</tr>';}
+ $('week').innerHTML=w;$('sheet').tBodies[0].innerHTML=t;
+}
+$('habits').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var h=H.filter(function(x){return x.k===b.dataset.k;})[0];setv(h.k,get(key(cur),h.k)+(b.dataset.a==='inc'?h.s:-h.s));});
+$('habits').addEventListener('change',function(e){var i=e.target,a=i.dataset.a;if(a==='val')setv(i.dataset.k,i.value);if(a==='goal'){st.goals[i.dataset.k]=Math.max(0,+i.value||0);save();render();}});
+$('week').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var p=b.dataset.d.split('-');cur=new Date(+p[0],+p[1]-1,+p[2]);render();});
+$('prev').onclick=function(){cur=add(cur,-1);render();};
+$('next').onclick=function(){if(key(cur)!==key(today)){cur=add(cur,1);render();}};
+$('tod').onclick=function(){cur=new Date(today);render();};
+$('print').onclick=function(){window.print();};
+$('reset').onclick=function(){if(confirm('Clear all tracked days and goals from this browser?')){st={goals:{water:8,sleep:8,steps:8000,workout:30},days:{}};save();render();}};
+render();
+})();
+</script>
+</body>
+</html>
