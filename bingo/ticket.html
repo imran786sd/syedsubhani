@@ -3,7 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Housie Ticket Generator</title>
+    <meta name="description" content="Generate and print bingo tickets online. Tap numbers to cross them off. Free bingo card generator for bingo night and housie games.">
+    <title>Free Online Bingo Ticket Generator — Printable Bingo Cards</title>
+    <link rel="canonical" href="https://syedsubhani.in/bingo/ticket.html">
+    <meta property="og:title" content="Free Online Bingo Ticket Generator — Printable Bingo Cards">
+    <meta property="og:description" content="Generate and print bingo tickets online. Tap numbers to cross them off. Free bingo card generator for bingo night and housie games.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://syedsubhani.in/bingo/ticket.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Free Online Bingo Ticket Generator — Printable Bingo Cards">
+    <meta name="twitter:description" content="Generate and print bingo tickets online. Tap numbers to cross them off. Free bingo card generator for bingo night and housie games.">
     <style>
         :root {
             --primary: #4f46e5;
@@ -106,13 +115,56 @@
 <body>
 
     <div class="game-panel">
-        <h2>Housie Ticket</h2>
+        <h1 id="page-title">Free Bingo Ticket Generator</h1>
         <p>Tap numbers to cross them off.</p>
         
         <table class="ticket-table" id="ticket-table"></table>
 
         <button class="main-btn" onclick="generateNewTicket()">Get New Ticket</button>
     </div>
+
+    <div style="max-width:600px; margin:22px auto; padding:0 20px; font-size:13px; color:#495057; border-top:1px solid #e5e7eb;">
+        <div style="font-weight:700; color:#111827; margin-bottom:8px;">Other free tools by Syed Subhani</div>
+        <a href="https://syedsubhani.in/chart.html" style="margin:0 8px 6px 0; display:inline-block; color:#4f46e5; text-decoration:none;">Sunburst Editor</a>
+        <a href="https://syedsubhani.in/donut.html" style="margin:0 8px 6px 0; display:inline-block; color:#4f46e5; text-decoration:none;">Pie &amp; Donut Editor</a>
+        <a href="https://syedsubhani.in/pyramid.html" style="margin:0 8px 6px 0; display:inline-block; color:#4f46e5; text-decoration:none;">Pyramid &amp; Funnel</a>
+        <a href="https://syedsubhani.in/tracker/" style="margin:0 8px 6px 0; display:inline-block; color:#4f46e5; text-decoration:none;">Budget Tracker</a>
+        <a href="https://syedsubhani.in/The_Ultimate_Gym_2.0/" style="margin:0 8px 6px 0; display:inline-block; color:#4f46e5; text-decoration:none;">Gym Dashboard</a>
+        <a href="https://syedsubhani.in/Cards/" style="margin:0 8px 6px 0; display:inline-block; color:#4f46e5; text-decoration:none;">UNO Game</a>
+    </div>
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://syedsubhani.in/#person",
+          "name": "Syed Subhani",
+          "jobTitle": "Team Lead",
+          "url": "https://syedsubhani.in/"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://syedsubhani.in/bingo/ticket.html#app",
+          "name": "Free Bingo Ticket Generator",
+          "applicationCategory": "Games",
+          "operatingSystem": "Browser",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "author": { "@id": "https://syedsubhani.in/#person" },
+          "url": "https://syedsubhani.in/bingo/ticket.html",
+          "description": "Generate and print bingo tickets online. Tap numbers to cross them off. Free bingo card generator for bingo night and housie games."
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://syedsubhani.in/" },
+            { "@type": "ListItem", "position": 2, "name": "Bingo Ticket", "item": "https://syedsubhani.in/bingo/ticket.html" }
+          ]
+        }
+      ]
+    }
+    </script>
 
     <script>
         function generateNewTicket() {

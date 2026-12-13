@@ -4,8 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="A powerful Budget Tracker PWA with Google Sync, charts, and dark mode. Manage your expenses easily.">
-    <title>Budget Tracker Pro</title>
-    <link rel="icon" type="image/png" href="icons/hmmm.png">
+    <title>Free Online Budget Tracker — Expense & Income Tracker</title>
+    <link rel="canonical" href="https://syedsubhani.in/tracker/">
+    <meta property="og:title" content="Free Online Budget Tracker — Expense & Income Tracker">
+    <meta property="og:description" content="A powerful Budget Tracker PWA with Google Sync, charts, and dark mode. Manage your expenses easily.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://syedsubhani.in/tracker/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Free Online Budget Tracker — Expense & Income Tracker">
+    <meta name="twitter:description" content="A powerful Budget Tracker PWA with Google Sync, charts, and dark mode. Manage your expenses easily.">
+    <link rel="icon" type="image/png" href="icons/hmmm.png" sizes="96x96">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2dd4bf">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,12 +28,45 @@
     <link rel="stylesheet" href="style.css">
 
     <script src="https://d3js.org/d3.v7.min.js" defer></script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://syedsubhani.in/#person",
+          "name": "Syed Subhani",
+          "jobTitle": "Team Lead",
+          "url": "https://syedsubhani.in/"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://syedsubhani.in/tracker/#app",
+          "name": "Free Online Budget Tracker",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Browser",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "author": { "@id": "https://syedsubhani.in/#person" },
+          "url": "https://syedsubhani.in/tracker/",
+          "description": "A powerful Budget Tracker PWA with Google Sync, charts, and dark mode. Manage your expenses easily."
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://syedsubhani.in/" },
+            { "@type": "ListItem", "position": 2, "name": "Budget Tracker", "item": "https://syedsubhani.in/tracker/" }
+          ]
+        }
+      ]
+    }
+    </script>
 </head>
 <body>
 
     <div id="auth-wrapper">
         <div class="auth-card active">
             <div class="auth-logo"><i class="fa-solid fa-wallet"></i></div>
+            <h1 id="page-title">Free Online Budget Tracker</h1>
             <div class="auth-title">Budget Pro</div>
             <div class="auth-sub">Secure Cloud Sync</div>
             
@@ -65,6 +106,15 @@
             <div style="color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; margin-top:20px;">
                 Use the <strong>+</strong> button below to add transactions. <br><br>
                 <em>Note: Profile & Logout are now in the bottom tabs.</em>
+            </div>
+            <div style="margin-top:18px; font-size:0.78rem; color:#495057; border-top:1px solid rgba(255,255,255,0.3); padding-top:10px;">
+                <div style="font-weight:600; color:var(--text-main); margin-bottom:6px;">Other free tools</div>
+                <a href="https://syedsubhani.in/chart.html" style="display:block; margin:3px 0; color:#8ec5fc; text-decoration:none;">Sunburst Editor</a>
+                <a href="https://syedsubhani.in/donut.html" style="display:block; margin:3px 0; color:#8ec5fc; text-decoration:none;">Pie &amp; Donut Editor</a>
+                <a href="https://syedsubhani.in/pyramid.html" style="display:block; margin:3px 0; color:#8ec5fc; text-decoration:none;">Pyramid &amp; Funnel</a>
+                <a href="https://syedsubhani.in/The_Ultimate_Gym_2.0/" style="display:block; margin:3px 0; color:#8ec5fc; text-decoration:none;">Gym Dashboard</a>
+                <a href="https://syedsubhani.in/bingo/ticket.html" style="display:block; margin:3px 0; color:#8ec5fc; text-decoration:none;">Bingo Ticket</a>
+                <a href="https://syedsubhani.in/Cards/" style="display:block; margin:3px 0; color:#8ec5fc; text-decoration:none;">UNO Game</a>
             </div>
         </nav>
 

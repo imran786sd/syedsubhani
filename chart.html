@@ -4,10 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Free Sunburst Chart Maker – create, customize and export hierarchical sunburst charts online. Live preview, CSV import, image export and more.">
-    <meta property="og:title" content="Free Sunburst Chart Maker – Online Hierarchical Chart Editor">
+    <meta property="og:title" content="Free Sunburst Chart Maker – Hierarchical Chart Editor">
     <meta property="og:description" content="Create, customize and export sunburst charts online. Free hierarchical chart editor.">
     <meta property="og:type" content="website">
-    <title>Free Sunburst Chart Maker – Online Hierarchical Chart Editor</title>
+    <meta property="og:url" content="https://syedsubhani.in/chart.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Free Sunburst Chart Maker – Hierarchical Chart Editor">
+    <meta name="twitter:description" content="Create, customize and export sunburst charts online. Free hierarchical chart editor.">
+    <title>Free Sunburst Chart Maker – Hierarchical Chart Editor</title>
+    <link rel="canonical" href="https://syedsubhani.in/chart.html">
     <style>
         :root {
             --primary: #4361ee;
@@ -290,10 +295,43 @@
         }
     </style>
     <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://syedsubhani.in/#person",
+          "name": "Syed Subhani",
+          "jobTitle": "Team Lead",
+          "url": "https://syedsubhani.in/"
+        },
+        {
+          "@type": "SoftwareApplication",
+          "@id": "https://syedsubhani.in/chart.html#app",
+          "name": "Free Sunburst Chart Maker",
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "Browser",
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "author": { "@id": "https://syedsubhani.in/#person" },
+          "url": "https://syedsubhani.in/chart.html",
+          "description": "Create, customize and export hierarchical sunburst charts online. Free browser-based sunburst chart editor with CSV import and image export."
+        },
+        {
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://syedsubhani.in/" },
+            { "@type": "ListItem", "position": 2, "name": "Sunburst Editor", "item": "https://syedsubhani.in/chart.html" }
+          ]
+        }
+      ]
+    }
+    </script>
 </head>
 <body>
 
 <div id="sidebar">
+    <h1 id="page-title">Free Sunburst Chart Maker</h1>
     <div class="tabs">
         <button class="tab-btn active" id="btn-grid" onclick="switchTab('grid')">Data Editor</button>
         <button class="tab-btn" id="btn-settings" onclick="switchTab('settings')">Settings</button>
@@ -556,6 +594,15 @@
 
 <footer id="page-footer" style="padding:16px; border-top:1px solid var(--border); background:#fff; text-align:center; font-size:12px; color:#6c757d;">
     <div id="ad-slot-top" style="margin:0 auto 10px; width:300px; height:250px; border:1px dashed #ccc; display:inline-block; background:#fafafa;"></div>
+    <div style="margin:8px 0 4px; font-size:13px; color:#495057; font-weight:600;">Other free tools</div>
+    <div style="font-size:12px;">
+        <a href="https://syedsubhani.in/donut.html" style="margin:0 6px; color:var(--primary); text-decoration:none;">Pie &amp; Donut Editor</a>
+        <a href="https://syedsubhani.in/pyramid.html" style="margin:0 6px; color:var(--primary); text-decoration:none;">Pyramid &amp; Funnel</a>
+        <a href="https://syedsubhani.in/tracker/" style="margin:0 6px; color:var(--primary); text-decoration:none;">Budget Tracker</a>
+        <a href="https://syedsubhani.in/The_Ultimate_Gym_2.0/" style="margin:0 6px; color:var(--primary); text-decoration:none;">Gym Dashboard</a>
+        <a href="https://syedsubhani.in/bingo/ticket.html" style="margin:0 6px; color:var(--primary); text-decoration:none;">Bingo Ticket</a>
+        <a href="https://syedsubhani.in/Cards/" style="margin:0 6px; color:var(--primary); text-decoration:none;">UNO Game</a>
+    </div>
     <div><a href="https://syedsubhani.in" target="_blank" rel="noopener noreferrer" style="color:var(--primary); text-decoration:none; font-weight:600;">Back to portfolio &rarr;</a> <span style="color:#999;">&bull; syedsubhani.in</span></div>
 </footer>
 
