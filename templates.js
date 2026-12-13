@@ -1092,7 +1092,8 @@ TEMPLATES.forEach(t => {
         break;
       default:
     return `<div class="resume-preview theme-${this.id}">${html}</div>`;
-  };
+    }   // close switch
+  };    // close function + end statement
 });
 
 // Export for use in other pages (resume-templates.html, resume-builder.html)
