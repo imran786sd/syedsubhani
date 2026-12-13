@@ -189,10 +189,17 @@ ul.skills li{background:rgba(99,102,241,0.1);color:#4f46e5;padding:3px 11px;bord
 :focus-visible{outline:3px solid #6366f1;outline-offset:3px}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #6366f1;outline-offset:3px}
 /* Responsive layouts */
+@media(max-width:1440px){.container{max-width:1400px}}
 @media(max-width:1280px){.builder-wrap{grid-template-columns:390px 1fr;gap:22px}.container{max-width:1180px}}
-@media(max-width:1000px){.builder-wrap{grid-template-columns:1fr}.form-panel{position:static;max-height:none}.preview-panel{margin-top:20px}.stepper{overflow-x:auto}.step{min-width:100px}}
-@media(max-width:768px){.container{padding:12px}header{padding:24px 16px;border-radius:20px}header h1{font-size:1.6rem}.builder-wrap{gap:16px}.form-panel{padding:20px}.stepper{gap:6px}.step{padding:10px 6px}.step .lbl{font-size:0.55rem}.preview-wrap{padding:16px}.resume-preview{padding:20px}.btns{flex-direction:column}.btn{width:100%}}
-@media(max-width:360px){.container{padding:8px}.form-panel{padding:16px}.step{min-width:82px}.stepper{gap:4px}.entry{flex-direction:column;align-items:stretch}.entry input{width:100%}}
+@media(max-width:1024px){.builder-wrap{grid-template-columns:360px 1fr;gap:20px}}
+@media(max-width:900px){.builder-wrap{flex-direction:column}.form-panel{max-height:none;position:static;overflow-y:visible}.preview-panel{margin-top:0}.preview-wrap{max-width:210mm;margin:0 auto}}
+@media(max-width:768px){.container{padding:12px}header{padding:24px 16px;border-radius:20px}header h1{font-size:clamp(1.5rem,5vw,1.75rem)}.builder-wrap{gap:12px}.form-panel{padding:20px}.stepper{gap:4px}.step{padding:8px 4px}.step .lbl{font-size:0.5rem}.preview-wrap{padding:12px}.resume-preview{padding:16px}.btn{width:100%;min-height:44px}.btn-footer{min-height:44px}}
+@media(max-width:600px){.container{padding:8px}.form-panel{padding:16px}.step{min-width:70px}.stepper{gap:3px}.entry{flex-direction:column;align-items:stretch}.entry input{width:100%}}
+@media(max-width:414px){header h1{font-size:1.4rem}.form-panel{padding:14px}.preview-wrap{padding:10px}.resume-preview{padding:12px}}
+@media(max-width:360px){.container{padding:6px}.form-panel{padding:12px}.step{min-width:60px}.stepper{gap:2px}.entry input{width:100%}}
+@media(max-height:600px) and (orientation:landscape){.builder-wrap{gap:12px}.form-panel{padding:16px}.preview-panel{padding:16px}}
+@media screen and (env(safe-area-inset-left)){.container{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}}
+@media(prefers-reduced-motion:reduce){*, *::before, *::after{animation-duration:0.01ms !important;animation-iteration-count:1 !important;transition-duration:0.01ms !important}}
 </style>
 </head>
 <body>
