@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Planner | Syed Subhani</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            min-height: 100vh;
+            color: var(--text-main);
+            background: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            background-color: #eef2ff;
+            background-image: linear-gradient(120deg, #e0c3fc 0%, #8ec5fc 100%);
+            background-attachment: fixed;
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* --- HEADER --- */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        header h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 10px; background: linear-gradient(135deg, var(--text-main), var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        header p { color: var(--text-muted); font-size: 1rem; }
+
+        /* --- STATS BAR --- */
+        .stats-bar {
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px;
+            margin-bottom: 30px;
+        }
+        .stat-card {
+            background: rgba(255,255,255,0.35); backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border); border-radius: 16px;
+            padding: 20px; text-align: center;
+        }
+        .stat-card .value { font-size: 2rem; font-weight: 700; color: var(--primary); }
+        .stat-card .label { font-size: 0.8rem; color: var(--text-muted); margin-top: 6px; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* --- LAYOUT --- */
+        .planner-layout {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        /* --- FORM PANEL --- */
+        .form-panel {
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            max-height: 75vh;
+            overflow-y: auto;
+            position: sticky;
+            top: 20px;
+        }
+
+        .form-section { margin-bottom: 25px; }
+        .form-section:last-child { margin-bottom: 0; }
+
+        .section-header {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 1.05rem; font-weight: 600; color: var(--text-main);
+            margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--glass-border);
+        }
+        .section-header i { color: var(--primary); }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block; font-size: 0.85rem; font-weight: 500; color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 10px 14px; border: 1px solid var(--glass-border);
+            border-radius: 10px; background: rgba(255,255,255,0.5); color: var(--text-main);
+            font-family: inherit; font-size: 0.9rem; transition: border 0.2s, box-shadow 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+        }
+
+        .btn-add {
+            width: 100%; padding: 11px; background: var(--primary); color: white;
+            border: none; border-radius: 10px; font-weight: 600; cursor: pointer;
+            font-family: inherit; font-size: 0.9rem; transition: background 0.2s, transform 0.1s;
+        }
+        .btn-add:hover { background: var(--primary-dark); }
+        .btn-add:active { transform: scale(0.97); }
+        .btn-add.secondary { background: var(--text-muted); }
+        .btn-add.secondary:hover { background: #374151; }
+
+        .subject-item {
+            background: rgba(255,255,255,0.3); border: 1px solid var(--glass-border);
+            border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .subject-item input { flex: 1; padding: 6px 10px; font-size: 0.85rem; border: 1px solid var(--glass-border); border-radius: 6px; background: rgba(255,255,255,0.6); }
+        .btn-remove-subj {
+            background: rgba(239,68,68,0.15); color: #ef4444; border: none;
+            border-radius: 6px; width: 28px; height: 28px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; font-size: 0.75rem;
+        }
+        .btn-remove-subj:hover { background: rgba(239,68,68,0.3); }
+
+        .priority-badge {
+            display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 600; text-transform: uppercase;
+        }
+        .pri-high { background: rgba(239,68,68,0.15); color: var(--danger); }
+        .pri-medium { background: rgba(245,158,11,0.15); color: var(--warning); }
+        .pri-low { background: rgba(16,185,129,0.15); color: var(--success); }
+
+        /* --- BOARD PANEL --- */
+        .board-panel {
+            background: white; border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            overflow: hidden; display: flex; flex-direction: column;
+        }
+
+        .board-header {
+            padding: 25px; background: #f9fafb; border-bottom: 1px solid #e5e7eb;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .board-header h2 { font-size: 1.2rem; font-weight: 700; }
+        .filter-chip {
+            padding: 6px 14px; border-radius: 20px; border: 1px solid #d1d5db;
+            background: white; font-size: 0.85rem; cursor: pointer; font-weight: 500;
+        }
+        .filter-chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .columns {
+            display: flex; gap: 15px; padding: 20px; overflow-x: auto;
+        }
+        .column {
+            min-width: 280px; background: #f3f4f6; border-radius: 16px;
+            padding: 15px; display: flex; flex-direction: column; gap: 10px;
+            max-height: 65vh; overflow-y: auto;
+        }
+        .column h3 {
+            font-size: 1rem; font-weight: 600; padding-bottom: 8px;
+            border-bottom: 3px solid; margin-bottom: 10px; display: flex; align-items: center; gap: 6px;
+        }
+        .col-todo h3 { border-color: var(--text-muted); color: var(--text-muted); }
+        .col-doing h3 { border-color: var(--warning); color: var(--warning); }
+        .col-done h3 { border-color: var(--success); color: var(--success); }
+
+        .card {
+            background: white; border: 1px solid #e5e7eb; border-radius: 10px;
+            padding: 12px; cursor: grab; box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .card:active { cursor: grabbing; opacity: 0.9; }
+        .card h4 { font-size: 0.95rem; font-weight: 600; margin-bottom: 4px; color: var(--text-main); }
+        .card .meta { font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between; margin-bottom: 6px; }
+        .card .meta .subject { font-weight: 500; }
+        .card-actions {
+            display: flex; gap: 6px; margin-top: 8px;
+        }
+        .card-actions button {
+            flex: 1; padding: 5px 8px; border: none; border-radius: 6px;
+            font-size: 0.75rem; font-weight: 600; cursor: pointer;
+        }
+        .btn-done { background: var(--success); color: white; }
+        .btn-delete { background: #f3f4f6; color: var(--text-main); }
+
+        .empty-state {
+            text-align: center; padding: 40px; color: var(--text-muted);
+        }
+        .empty-state i { font-size: 3rem; margin-bottom: 12px; opacity: 0.3; }
+
+        /* --- TOAST --- */
+        #toast {
+            visibility: hidden; min-width: 250px; background: var(--text-main);
+            color: #fff; text-align: center; border-radius: 10px; padding: 12px 20px;
+            position: fixed; z-index: 9999; left: 50%; bottom: 30px;
+            transform: translateX(-50%); box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            font-size: 0.9rem; font-weight: 500;
+        }
+        #toast.show { visibility: visible; animation: fadeIn 0.3s, fadeOut 0.3s 2.5s; }
+
+        /* --- BACK BUTTON --- */
+        .back-link {
+            display: inline-flex; align-items: center; gap: 8px;
+            color: var(--text-main); text-decoration: none; font-weight: 500;
+            margin-bottom: 25px; transition: color 0.2s;
+        }
+        .back-link:hover { color: var(--primary); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+        @media (max-width: 850px) {
+            .planner-layout { grid-template-columns: 1fr; }
+            .form-panel { position: static; max-height: none; }
+            .stats-bar { grid-template-columns: repeat(2, 1fr); }
+            .columns { flex-direction: column; }
+            .column { min-width: auto; max-height: 45vh; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Portfolio</a>
+
+        <header>
+            <h1>Study Planner <i class="fa-solid fa-book-open" style="margin-left:10px; color:var(--primary);"></i></h1>
+            <p>Organize subjects, track exam prep, and never miss a deadline</p>
+        </header>
+
+        <!-- STATS -->
+        <div class="stats-bar">
+            <div class="stat-card">
+                <div class="value" id="stat-subjects">0</div>
+                <div class="label">Subjects</div>
+            </div>
+            <div class="stat-card">
+                <div class="value" id="stat-tasks">0</div>
+                <div class="label">Tasks</div>
+            </div>
+            <div class="stat-card">
+                <div class="value" id="stat-done">0</div>
+                <div class="label">Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="value" id="stat-pct">0%</div>
+                <div class="label">Progress</div>
+            </div>
+        </div>
+
+        <div class="planner-layout">
+            <!-- FORM PANEL -->
+            <div class="form-panel">
+                <div class="form-section">
+                    <div class="section-header"><i class="fa-solid fa-plus"></i> Add Subject</div>
+                    <div class="form-group">
+                        <input type="text" id="subj-name" placeholder="e.g. Mathematics">
+                    </div>
+                    <button class="btn-add" onclick="addSubject()"><i class="fa-solid fa-plus"></i> Add Subject</button>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-header"><i class="fa-solid fa-tasks"></i> Add Study Task</div>
+                    <div class="form-group">
+                        <label>Subject</label>
+                        <select id="task-subject"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Task / Chapter</label>
+                        <input type="text" id="task-title" placeholder="e.g. Algebra - Quadratic Equations">
+                    </div>
+                    <div class="form-group">
+                        <label>Priority</label>
+                        <select id="task-priority">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Due Date</label>
+                        <input type="date" id="task-date">
+                    </div>
+                    <div class="form-group">
+                        <label>Notes</label>
+                        <textarea id="task-notes" rows="2" placeholder="Key points to remember..."></textarea>
+                    </div>
+                    <button class="btn-add" onclick="addTask()"><i class="fa-solid fa-plus-circle"></i> Add Task</button>
+                </div>
+
+                <button class="btn-add secondary" style="margin-top:10px;" onclick="clearAll()"><i class="fa-solid fa-trash"></i> Clear All</button>
+            </div>
+
+            <!-- BOARD PANEL -->
+            <div class="board-panel">
+                <div class="board-header">
+                    <h2>Kanban Board</h2>
+                    <div>
+                        <button class="filter-chip active" onclick="filterTasks('all')" id="f-all">All</button>
+                        <button class="filter-chip" onclick="filterTasks('todo')" id="f-todo">To Do</button>
+                        <button class="filter-chip" onclick="filterTasks('doing')" id="f-doing">In Progress</button>
+                        <button class="filter-chip" onclick="filterTasks('done')" id="f-done">Done</button>
+                    </div>
+                </div>
+
+                <div class="columns">
+                    <div class="column col-todo" id="col-todo">
+                        <h3><i class="fa-solid fa-clock"></i> To Do</h3>
+                        <div class="empty-state" id="empty-todo"><i class="fa-solid fa-clipboard-list"></i><p>No tasks</p></div>
+                    </div>
+                    <div class="column col-doing" id="col-doing">
+                        <h3><i class="fa-solid fa-person-running"></i> In Progress</h3>
+                        <div class="empty-state" id="empty-doing"><i class="fa-solid fa-clock"></i><p>No tasks</p></div>
+                    </div>
+                    <div class="column col-done" id="col-done">
+                        <h3><i class="fa-solid fa-check-circle"></i> Done</h3>
+                        <div class="empty-state" id="empty-done"><i class="fa-solid fa-trophy"></i><p>No tasks</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        let subjects = [];
+        let tasks = [];
+        let currentFilter = 'all';
+
+        // --- INIT ---
+        function init() {
+            renderSubjects();
+            renderTaskSubjectSelect();
+            renderBoard();
+            updateStats();
+        }
+
+        // --- SUBJECTS ---
+        function renderSubjects() {
+            const sel = document.getElementById('task-subject');
+            const current = sel.value;
+            sel.innerHTML = '<option value="">Select Subject</option>';
+            subjects.forEach(s => {
+                const o = document.createElement('option');
+                o.value = s; o.textContent = s;
+                sel.appendChild(o);
+            });
+            sel.value = current;
+        }
+
+        function addSubject() {
+            const name = document.getElementById('subj-name').value.trim();
+            if (!name) { showToast('Enter a subject name'); return; }
+            if (subjects.includes(name)) { showToast('Subject already exists'); return; }
+            subjects.push(name);
+            document.getElementById('subj-name').value = '';
+            renderSubjects();
+            showToast('Subject added');
+        }
+
+        function removeSubject(name) {
+            subjects = subjects.filter(s => s !== name);
+            tasks = tasks.filter(t => t.subject !== name);
+            renderSubjects();
+            renderTaskSubjectSelect();
+            renderBoard();
+            updateStats();
+        }
+
+        // --- TASKS ---
+        function renderTaskSubjectSelect() {
+            const sel = document.getElementById('task-subject');
+            // handled in renderSubjects
+        }
+
+        function addTask() {
+            const subject = document.getElementById('task-subject').value;
+            const title = document.getElementById('task-title').value.trim();
+            const priority = document.getElementById('task-priority').value;
+            const date = document.getElementById('task-date').value;
+            const notes = document.getElementById('task-notes').value.trim();
+
+            if (!subject || !title) { showToast('Select subject and enter task title'); return; }
+
+            const task = {
+                id: Date.now(),
+                subject, title, priority, date, notes,
+                status: 'todo', created: new Date().toISOString()
+            };
+            tasks.push(task);
+
+            document.getElementById('task-title').value = '';
+            document.getElementById('task-notes').value = '';
+            document.getElementById('task-date').value = '';
+
+            renderBoard();
+            updateStats();
+            showToast('Task added');
+        }
+
+        function deleteTask(id) {
+            tasks = tasks.filter(t => t.id !== id);
+            renderBoard();
+            updateStats();
+            showToast('Task deleted');
+        }
+
+        function moveTask(id, newStatus) {
+            const t = tasks.find(t => t.id === id);
+            if (t) t.status = newStatus;
+            renderBoard();
+            updateStats();
+        }
+
+        // --- RENDER BOARD ---
+        function renderBoard() {
+            ['todo','doing','done'].forEach(col => {
+                document.getElementById('col-' + col).innerHTML = '';
+                document.getElementById('empty-' + col).style.display = 'none';
+            });
+
+            const filtered = currentFilter === 'all' ? tasks : tasks.filter(t => t.status === currentFilter);
+
+            filtered.forEach(t => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.draggable = true;
+                card.dataset.id = t.id;
+                card.ondragstart = e => { e.dataTransfer.setData('id', t.id); e.dataTransfer.setData('from', t.status); };
+
+                const priClass = 'pri-' + t.priority;
+                const due = t.date ? `<span>Due: ${t.date}</span>` : '';
+
+                card.innerHTML = `
+                    <h4>${escapeHtml(t.title)}</h4>
+                    <div class="meta">
+                        <span class="subject">${escapeHtml(t.subject)}</span>
+                        <span class="priority-badge ${priClass}">${t.priority}</span>
+                    </div>
+                    ${due ? `<div class="meta" style="font-size:0.75rem; color:var(--text-muted);"><i class="fa-solid fa-calendar"></i> ${due}</div>` : ''}
+                    <div class="card-actions">
+                        <button class="btn-done" onclick="moveTask(${t.id}, 'done')" title="Mark done"><i class="fa-solid fa-check"></i></button>
+                        <button class="btn-delete" onclick="deleteTask(${t.id})" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                `;
+
+                // Add to column based on current status (for drag reordering, status determines column)
+                // But we show filtered view, so place in its actual status column
+                const col = document.getElementById('col-' + t.status);
+                if (col) {
+                    col.appendChild(card);
+                    document.getElementById('empty-' + t.status).style.display = 'none';
+                }
+            });
+
+            // Show empty states
+            ['todo','doing','done'].forEach(col => {
+                const c = document.getElementById('col-' + col);
+                if (c.children.length === 0) {
+                    document.getElementById('empty-' + col).style.display = 'block';
+                }
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // --- FILTER ---
+        function filterTasks(f) {
+            currentFilter = f;
+            ['all','todo','doing','done'].forEach(k => {
+                document.getElementById('f-' + k).classList.toggle('active', k === f);
+            });
+            renderBoard();
+        }
+
+        // --- STATS ---
+        function updateStats() {
+            document.getElementById('stat-subjects').textContent = subjects.length;
+            document.getElementById('stat-tasks').textContent = tasks.length;
+            const done = tasks.filter(t => t.status === 'done').length;
+            document.getElementById('stat-done').textContent = done;
+            const pct = tasks.length ? Math.round((done / tasks.length) * 100) : 0;
+            document.getElementById('stat-pct').textContent = pct + '%';
+        }
+
+        function clearAll() {
+            if (!confirm('Clear all subjects and tasks?')) return;
+            subjects = [];
+            tasks = [];
+            renderSubjects();
+            renderBoard();
+            updateStats();
+            showToast('Cleared');
+        }
+
+        // --- TOAST ---
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'show';
+            setTimeout(() => t.className = '', 2800);
+        }
+
+        init();
+    </script>
+</body>
+</html>

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Splitter | Syed Subhani</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --text-main: #1f2937;
+            --text-muted: #4b5563;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            min-height: 100vh;
+            color: var(--text-main);
+            background: 
+                radial-gradient(at 0% 0%, hsla(253,16%,7%,1) 0, transparent 50%), 
+                radial-gradient(at 50% 0%, hsla(225,39%,30%,1) 0, transparent 50%), 
+                radial-gradient(at 100% 0%, hsla(339,49%,30%,1) 0, transparent 50%);
+            background-color: #eef2ff;
+            background-image: linear-gradient(120deg, #e0c3fc 0%, #8ec5fc 100%);
+            background-attachment: fixed;
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* --- HEADER --- */
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 40px 20px;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(15px);
+            border-radius: 30px;
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        header h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 10px; background: linear-gradient(135deg, var(--text-main), var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        header p { color: var(--text-muted); font-size: 1rem; }
+
+        /* --- LAYOUT --- */
+        .splitter-layout {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            gap: 30px;
+            align-items: start;
+        }
+
+        /* --- FORM PANEL --- */
+        .form-panel {
+            background: rgba(255, 255, 255, 0.35);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+            max-height: 80vh;
+            overflow-y: auto;
+            position: sticky;
+            top: 20px;
+        }
+
+        .form-section { margin-bottom: 25px; }
+        .form-section:last-child { margin-bottom: 0; }
+
+        .section-header {
+            display: flex; align-items: center; gap: 10px;
+            font-size: 1.05rem; font-weight: 600; color: var(--text-main);
+            margin-bottom: 16px; padding-bottom: 10px; border-bottom: 2px solid var(--glass-border);
+        }
+        .section-header i { color: var(--primary); }
+
+        .form-group { margin-bottom: 16px; }
+        .form-group label {
+            display: block; font-size: 0.85rem; font-weight: 500; color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .input-row { display: flex; gap: 10px; }
+        .input-row > div { flex: 1; }
+
+        .form-group input, .form-group select {
+            width: 100%; padding: 10px 14px; border: 1px solid var(--glass-border);
+            border-radius: 10px; background: rgba(255,255,255,0.5); color: var(--text-main);
+            font-family: inherit; font-size: 0.9rem; transition: border 0.2s, box-shadow 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99,102,241,0.15);
+        }
+
+        .btn-add {
+            width: 100%; padding: 11px; background: var(--primary); color: white;
+            border: none; border-radius: 10px; font-weight: 600; cursor: pointer;
+            font-family: inherit; font-size: 0.9rem; transition: background 0.2s, transform 0.1s;
+        }
+        .btn-add:hover { background: var(--primary-dark); }
+        .btn-add:active { transform: scale(0.97); }
+
+        .member-row {
+            background: rgba(255,255,255,0.3); border: 1px solid var(--glass-border);
+            border-radius: 10px; padding: 10px 12px; margin-bottom: 10px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .member-row input { flex: 1; padding: 6px 10px; font-size: 0.85rem; border: 1px solid var(--glass-border); border-radius: 6px; background: rgba(255,255,255,0.6); }
+        .btn-remove-member {
+            background: rgba(239,68,68,0.15); color: #ef4444; border: none;
+            border-radius: 6px; width: 28px; height: 28px; cursor: pointer;
+            display: flex; align-items: center; justify-content: center; font-size: 0.75rem;
+        }
+        .btn-remove-member:hover { background: rgba(239,68,68,0.3); }
+
+        .equal-split {
+            margin-top: 12px; padding: 10px; background: rgba(16,185,129,0.1);
+            border: 1px solid rgba(16,185,129,0.2); border-radius: 10px;
+            font-size: 0.85rem; color: #065f46; display: flex; align-items: center; gap: 8px;
+        }
+
+        /* --- SUMMARY PANEL --- */
+        .summary-panel {
+            background: white; border-radius: 24px; box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+            overflow: hidden; display: flex; flex-direction: column;
+        }
+
+        .summary-header {
+            padding: 25px; background: var(--primary); color: white;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .summary-header h2 { font-size: 1.2rem; font-weight: 700; }
+        .total-amount { font-size: 1.5rem; font-weight: 700; }
+
+        .balances {
+            padding: 25px; overflow-y: auto; max-height: 500px;
+        }
+        .balance-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 14px 0; border-bottom: 1px solid #f3f4f6; font-size: 0.95rem;
+        }
+        .balance-item:last-child { border-bottom: none; }
+        .balance-name { font-weight: 500; color: var(--text-main); }
+        .balance-amount { font-weight: 600; font-variant-numeric: tabular-nums; }
+        .owes { color: var(--danger); }
+        .owed { color: var(--success); }
+        .settled { color: var(--text-muted); }
+
+        .settlement-actions {
+            padding: 25px; background: #f9fafb; border-top: 1px solid #e5e7eb;
+            display: flex; gap: 10px;
+        }
+        .btn-settle {
+            flex: 1; padding: 12px; border-radius: 10px; border: none;
+            font-weight: 600; cursor: pointer; font-family: inherit;
+            transition: transform 0.1s;
+        }
+        .btn-settle-primary { background: var(--primary); color: white; }
+        .btn-settle-primary:hover { background: var(--primary-dark); }
+        .btn-settle-outline { background: transparent; color: var(--text-main); border: 1px solid #d1d5db; }
+        .btn-settle-outline:hover { background: #f3f4f6; }
+        .btn-settle:active { transform: scale(0.97); }
+
+        /* --- TOAST --- */
+        #toast {
+            visibility: hidden; min-width: 250px; background: var(--text-main);
+            color: #fff; text-align: center; border-radius: 10px; padding: 12px 20px;
+            position: fixed; z-index: 9999; left: 50%; bottom: 30px;
+            transform: translateX(-50%); box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            font-size: 0.9rem; font-weight: 500;
+        }
+        #toast.show { visibility: visible; animation: fadeIn 0.3s, fadeOut 0.3s 2.5s; }
+
+        /* --- BACK BUTTON --- */
+        .back-link {
+            display: inline-flex; align-items: center; gap: 8px;
+            color: var(--text-main); text-decoration: none; font-weight: 500;
+            margin-bottom: 25px; transition: color 0.2s;
+        }
+        .back-link:hover { color: var(--primary); }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+        @media (max-width: 850px) {
+            .splitter-layout { grid-template-columns: 1fr; }
+            .form-panel { position: static; max-height: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Portfolio</a>
+
+        <header>
+            <h1>Expense Splitter <i class="fa-solid fa-wallet" style="margin-left:10px; color:var(--primary);"></i></h1>
+            <p>Split bills with friends, roommates, or group trips — fairly and instantly</p>
+        </header>
+
+        <div class="splitter-layout">
+            <!-- INPUT PANEL -->
+            <div class="form-panel">
+                <div class="form-section">
+                    <div class="section-header"><i class="fa-solid fa-users"></i> Group Members</div>
+                    <div id="members-list">
+                        <div class="member-row">
+                            <input type="text" class="member-input" placeholder="Member name" value="Alice">
+                            <input type="text" class="member-input" placeholder="Member name" value="Bob">
+                            <input type="text" class="member-input" placeholder="Member name" value="Charlie">
+                        </div>
+                    </div>
+                    <div class="form-group" style="margin-bottom:8px;">
+                        <button class="btn-add" style="padding:8px; font-size:0.8rem;" onclick="addMember()"><i class="fa-solid fa-plus"></i> Add Member</button>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <div class="section-header"><i class="fa-solid fa-receipt"></i> Add Expense</div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <input type="text" id="exp-desc" placeholder="e.g. Dinner at Pizza Place">
+                    </div>
+                    <div class="input-row">
+                        <div>
+                            <label>Total Amount</label>
+                            <input type="number" id="exp-amount" placeholder="0.00" step="0.01">
+                        </div>
+                        <div>
+                            <label>Paid By</label>
+                            <select id="exp-payer"></select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Split Among</label>
+                        <div id="split-selectors"></div>
+                    </div>
+                    <div class="equal-split" onclick="toggleEqualSplit()">
+                        <i class="fa-solid fa-equals"></i> Equal split among all selected
+                    </div>
+                    <button class="btn-add" onclick="addExpense()"><i class="fa-solid fa-plus-circle"></i> Add Expense</button>
+                </div>
+
+                <button class="btn-add" style="margin-top:10px; background:var(--danger);" onclick="resetAll()">
+                    <i class="fa-solid fa-trash"></i> Reset All
+                </button>
+            </div>
+
+            <!-- SUMMARY PANEL -->
+            <div class="summary-panel">
+                <div class="summary-header">
+                    <h2>Group Balances</h2>
+                    <div class="total-amount" id="total-amount">₹0.00</div>
+                </div>
+                <div class="balances" id="balances-list">
+                    <!-- Balances injected here -->
+                </div>
+                <div class="settlement-actions">
+                    <button class="btn-settle btn-settle-primary" onclick="simplifyDebts()"><i class="fa-solid fa-handshake"></i> Simplify Debts</button>
+                    <button class="btn-settle btn-settle-outline" onclick="markAllSettled()"><i class="fa-solid fa-check-double"></i> Mark Settled</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        let equalSplit = true;
+        let members = ['Alice', 'Bob', 'Charlie'];
+        let expenses = [];
+
+        // --- INIT ---
+        function init() {
+            renderMembers();
+            renderSplitSelectors();
+            updatePayerSelect();
+            calculateBalances();
+        }
+
+        // --- MEMBERS ---
+        function renderMembers() {
+            const list = document.getElementById('members-list');
+            list.innerHTML = '';
+            const row = document.createElement('div');
+            row.className = 'member-row';
+            members.forEach((m, i) => {
+                row.innerHTML += `<input type="text" class="member-input" value="${m}" onchange="updateMember(${i}, this.value)">`;
+            });
+            row.innerHTML += `<button class="btn-remove-member" onclick="removeMember(${members.length-1})"><i class="fa-solid fa-trash"></i></button>`;
+            list.appendChild(row);
+            updatePayerSelect();
+            renderSplitSelectors();
+        }
+
+        function addMember() {
+            const name = prompt('Member name:');
+            if (name && name.trim()) {
+                members.push(name.trim());
+                renderMembers();
+                calculateBalances();
+            }
+        }
+
+        function updateMember(i, val) {
+            members[i] = val.trim() || `Member ${i+1}`;
+            renderMembers();
+            calculateBalances();
+        }
+
+        function removeMember(i) {
+            if (members.length <= 2) { showToast('Need at least 2 members'); return; }
+            members.splice(i, 1);
+            renderMembers();
+            calculateBalances();
+        }
+
+        // --- SPLIT SELECTORS ---
+        function renderSplitSelectors() {
+            const container = document.getElementById('split-selectors');
+            container.innerHTML = '';
+            members.forEach(m => {
+                const label = document.createElement('label');
+                label.style.display = 'flex'; label.style.alignItems = 'center'; label.style.gap = '6px';
+                label.style.fontSize = '0.85rem'; label.style.marginBottom = '6px';
+                label.innerHTML = `<input type="checkbox" checked class="split-cb" data-member="${m}" onchange="calculateBalances()"> ${m}`;
+                container.appendChild(label);
+            });
+        }
+
+        function updatePayerSelect() {
+            const sel = document.getElementById('exp-payer');
+            sel.innerHTML = '';
+            members.forEach(m => {
+                const o = document.createElement('option');
+                o.value = m; o.textContent = m;
+                sel.appendChild(o);
+            });
+        }
+
+        function toggleEqualSplit() {
+            equalSplit = !equalSplit;
+            const els = document.querySelectorAll('.split-cb');
+            els.forEach(el => el.checked = equalSplit);
+            const badge = document.querySelector('.equal-split');
+            badge.style.opacity = equalSplit ? '1' : '0.5';
+        }
+
+        // --- EXPENSES ---
+        function addExpense() {
+            const desc = document.getElementById('exp-desc').value.trim();
+            const amount = parseFloat(document.getElementById('exp-amount').value);
+            const payer = document.getElementById('exp-payer').value;
+
+            if (!desc || !amount || amount <= 0) { showToast('Please enter valid description and amount'); return; }
+
+            const checked = Array.from(document.querySelectorAll('.split-cb:checked')).map(cb => cb.dataset.member);
+            if (checked.length === 0) { showToast('Select at least one person to split with'); return; }
+
+            const splitAmount = (amount / checked.length).toFixed(2);
+
+            expenses.push({ desc, amount, payer, splitAmong: checked, splitAmount: parseFloat(splitAmount), date: new Date().toISOString() });
+
+            document.getElementById('exp-desc').value = '';
+            document.getElementById('exp-amount').value = '';
+            calculateBalances();
+            showToast('Expense added');
+        }
+
+        // --- BALANCES ---
+        function calculateBalances() {
+            const balances = {};
+            members.forEach(m => balances[m] = 0);
+
+            let total = 0;
+            expenses.forEach(exp => {
+                total += exp.amount;
+                // Payer gets credited
+                balances[exp.payer] += exp.amount;
+                // Each participant owes their share
+                exp.splitAmong.forEach(m => {
+                    balances[m] -= exp.splitAmount;
+                });
+            });
+
+            document.getElementById('total-amount').textContent = '₹' + total.toFixed(2);
+
+            const list = document.getElementById('balances-list');
+            list.innerHTML = '';
+
+            members.forEach(m => {
+                const bal = balances[m];
+                let status = 'settled';
+                let cls = 'settled';
+                if (bal > 0.01) { status = 'Owes you ₹' + bal.toFixed(2); cls = 'owed'; }
+                else if (bal < -0.01) { status = 'You owe ₹' + Math.abs(bal).toFixed(2); cls = 'owes'; }
+
+                const item = document.createElement('div');
+                item.className = 'balance-item';
+                item.innerHTML = `
+                    <div>
+                        <div class="balance-name">${m}</div>
+                    </div>
+                    <div class="balance-amount ${cls}">${status}</div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // --- SIMPLIFY DEBTS ---
+        function simplifyDebts() {
+            const balances = {};
+            members.forEach(m => balances[m] = 0);
+            expenses.forEach(exp => {
+                balances[exp.payer] += exp.amount;
+                exp.splitAmong.forEach(m => balances[m] -= exp.splitAmount);
+            });
+
+            const creditors = members.filter(m => balances[m] > 0.01).map(m => ({name: m, amt: balances[m]}));
+            const debtors = members.filter(m => balances[m] < -0.01).map(m => ({name: m, amt: Math.abs(balances[m])}));
+
+            let transactions = [];
+            let i = 0, j = 0;
+            while (i < creditors.length && j < debtors.length) {
+                const pay = Math.min(creditors[i].amt, debtors[j].amt);
+                transactions.push(`${debtors[j].name} pays ₹${pay.toFixed(2)} to ${creditors[i].name}`);
+                creditors[i].amt -= pay;
+                debtors[j].amt -= pay;
+                if (creditors[i].amt <= 0.01) i++;
+                if (debtors[j].amt <= 0.01) j++;
+            }
+
+            if (transactions.length === 0) {
+                showToast('Everyone is settled!');
+                return;
+            }
+
+            const list = document.getElementById('balances-list');
+            list.innerHTML = '<div style="padding:10px; font-size:0.85rem; color:var(--primary); font-weight:600;">Simplified settlements:</div>';
+            transactions.forEach(t => {
+                const item = document.createElement('div');
+                item.className = 'balance-item';
+                item.innerHTML = `<div class="balance-name">${t}</div><div class="balance-amount owed">✓</div>`;
+                list.appendChild(item);
+            });
+        }
+
+        function markAllSettled() {
+            expenses = [];
+            calculateBalances();
+            showToast('All expenses cleared');
+        }
+
+        function resetAll() {
+            if (!confirm('Reset all members and expenses?')) return;
+            members = ['Alice', 'Bob', 'Charlie'];
+            expenses = [];
+            init();
+            showToast('Reset complete');
+        }
+
+        // --- TOAST ---
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'show';
+            setTimeout(() => t.className = '', 2800);
+        }
+
+        init();
+    </script>
+</body>
+</html>
