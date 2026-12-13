@@ -305,6 +305,17 @@ const STEPS = ['Contact','Summary','Experience','Education','Skills','Preview'];
 
 // ==================== INIT ====================
 function init(){
+  // Defensive check: template data missing
+  if(!Array.isArray(window.TEMPLATES)){
+    const msg = 'Templates failed to load. Please refresh.';
+    const preview=document.getElementById('resume-preview');
+    if(preview){
+      preview.innerHTML='<div style="text-align:center;padding:60px;color:#ef4444;font-weight:600">'+msg+'</div>';
+    }
+    console.error('[resume-builder] window.TEMPLATES is not an array. templates.js may have failed to load. Current value:', window.TEMPLATES);
+    showToast(msg);
+    return;
+  }
   // URL parameter has priority, then saved state, then modern fallback
   const params = new URLSearchParams(window.location.search);
   const urlTpl = params.get('template');

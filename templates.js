@@ -842,3 +842,9 @@ TEMPLATES.forEach(t => {
     return `<div class="resume-preview theme-${this.id}">${html}</div>`;
   };
 });
+
+// Export for use in other pages (resume-templates.html, resume-builder.html)
+if (typeof window !== 'undefined') {
+  window.TEMPLATES = TEMPLATES;
+  window.SAMPLE_DATA = SAMPLE_DATA;
+}

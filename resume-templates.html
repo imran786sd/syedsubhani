@@ -251,6 +251,14 @@ function filterTemplates(){
 
 function init(){
   const grid = document.getElementById('tpl-grid');
+  // Defensive check: template data missing
+  if(!Array.isArray(window.TEMPLATES)){
+    const msg = 'Templates failed to load. Please refresh.';
+    document.getElementById('tpl-count').textContent = msg;
+    document.getElementById('tpl-grid').innerHTML = '<div style="text-align:center;padding:40px;color:#ef4444;font-weight:600">'+msg+'</div>';
+    console.error('[resume-templates] window.TEMPLATES is not an array. templates.js may have failed to load. Current value:', window.TEMPLATES);
+    return;
+  }
   // inject base css if not already
   if(!document.getElementById('templates-css') && window.injectTemplateCSS) window.injectTemplateCSS();
   window.TEMPLATES.forEach(t=>{
