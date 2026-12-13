@@ -468,12 +468,12 @@ function toTitleCase(s){
 
 function addExp(data){
   state.experience=state.experience||[];
-  state.experience.push(data||{job:'',co:'',date:''});
+  state.experience.push(data||{job:'',co:'',loc:'',start:'',end:'',bullets:''});
   renderEntries(); autosave(); gen();
 }
 function addEdu(data){
   state.education=state.education||[];
-  state.education.push(data||{deg:'',sch:'',yr:''});
+  state.education.push(data||{deg:'',sch:'',loc:'',start:'',end:''});
   renderEntries(); autosave(); gen();
 }
 function addSkill(data){
@@ -505,11 +505,20 @@ function renderEntries(){
     }else{
       state.experience.forEach((e,i)=>{
         const en=document.createElement('div'); en.className='entry';
-        en.innerHTML=`<input placeholder="Job Title" value="${esc(e.job||'')}" onchange="updateExp(${i},'job',this.value)"><input placeholder="Company" value="${esc(e.co||'')}" onchange="updateExp(${i},'co',this.value)"><input placeholder="Dates" value="${esc(e.date||'')}" onchange="updateExp(${i},'date',this.value)">
-        <button type="button" class="btn-move" onclick="moveEntry('experience',${i},-1)" aria-label="Move up"><i class="fa-solid fa-arrow-up"></i></button>
-        <button type="button" class="btn-move" onclick="moveEntry('experience',${i},1)" aria-label="Move down"><i class="fa-solid fa-arrow-down"></i></button>
-        <button type="button" class="btn-rem" onclick="removeEntry('experience',${i})" aria-label="Remove"><i class="fa-solid fa-trash"></i></button>`;
+        en.innerHTML=`
+          <input placeholder="Job Title" value="${esc(e.job||'')}" onchange="updateExp(${i},'job',this.value)">
+          <input placeholder="Company" value="${esc(e.co||'')}" onchange="updateExp(${i},'co',this.value)">
+          <input placeholder="Location" value="${esc(e.loc||'')}" onchange="updateExp(${i},'loc',this.value)">
+          <input placeholder="Start" value="${esc(e.start||'')}" onchange="updateExp(${i},'start',this.value)">
+          <input placeholder="End (or Present)" value="${esc(e.end||'')}" onchange="updateExp(${i},'end',this.value)">
+          <button type="button" class="btn-move" onclick="moveEntry('experience',${i},-1)" aria-label="Move up"><i class="fa-solid fa-arrow-up"></i></button>
+          <button type="button" class="btn-move" onclick="moveEntry('experience',${i},1)" aria-label="Move down"><i class="fa-solid fa-arrow-down"></i></button>
+          <button type="button" class="btn-rem" onclick="removeEntry('experience',${i})" aria-label="Remove"><i class="fa-solid fa-trash"></i></button>`;
         exp.appendChild(en);
+        // Bullets textarea below entry
+        const b=document.createElement('div'); b.className='field'; b.style.marginLeft='0'; b.style.marginBottom='10px';
+        b.innerHTML=`<label style="font-size:0.8rem;margin-bottom:4px">Bullet points (one per line)</label><textarea rows="2" placeholder="• Led team of 5..." onchange="updateExpBullets(${i},this.value)">${esc(e.bullets||'')}</textarea>`;
+        exp.appendChild(b);
       });
     }
   }
@@ -522,10 +531,15 @@ function renderEntries(){
     }else{
       state.education.forEach((e,i)=>{
         const en=document.createElement('div'); en.className='entry';
-        en.innerHTML=`<input placeholder="Degree" value="${esc(e.deg||'')}" onchange="updateEdu(${i},'deg',this.value)"><input placeholder="Institution" value="${esc(e.sch||'')}" onchange="updateEdu(${i},'sch',this.value)"><input placeholder="Year" value="${esc(e.yr||'')}" onchange="updateEdu(${i},'yr',this.value)">
-        <button type="button" class="btn-move" onclick="moveEntry('education',${i},-1)" aria-label="Move up"><i class="fa-solid fa-arrow-up"></i></button>
-        <button type="button" class="btn-move" onclick="moveEntry('education',${i},1)" aria-label="Move down"><i class="fa-solid fa-arrow-down"></i></button>
-        <button type="button" class="btn-rem" onclick="removeEntry('education',${i})" aria-label="Remove"><i class="fa-solid fa-trash"></i></button>`;
+        en.innerHTML=`
+          <input placeholder="Degree" value="${esc(e.deg||'')}" onchange="updateEdu(${i},'deg',this.value)">
+          <input placeholder="Institution" value="${esc(e.sch||'')}" onchange="updateEdu(${i},'sch',this.value)">
+          <input placeholder="Location" value="${esc(e.loc||'')}" onchange="updateEdu(${i},'loc',this.value)">
+          <input placeholder="Start" value="${esc(e.start||'')}" onchange="updateEdu(${i},'start',this.value)">
+          <input placeholder="End (or Present)" value="${esc(e.end||'')}" onchange="updateEdu(${i},'end',this.value)">
+          <button type="button" class="btn-move" onclick="moveEntry('education',${i},-1)" aria-label="Move up"><i class="fa-solid fa-arrow-up"></i></button>
+          <button type="button" class="btn-move" onclick="moveEntry('education',${i},1)" aria-label="Move down"><i class="fa-solid fa-arrow-down"></i></button>
+          <button type="button" class="btn-rem" onclick="removeEntry('education',${i})" aria-label="Remove"><i class="fa-solid fa-trash"></i></button>`;
         edu.appendChild(en);
       });
     }
@@ -550,6 +564,7 @@ function renderEntries(){
 }
 
 function updateExp(i,k,v){ state.experience[i][k]=v; autosave(); gen(); }
+function updateExpBullets(i,v){ state.experience[i].bullets=v; autosave(); gen(); }
 function updateEdu(i,k,v){ state.education[i][k]=v; autosave(); gen(); }
 function updateSkill(i,k,v){ state.skills[i][k]=v; autosave(); gen(); }
 

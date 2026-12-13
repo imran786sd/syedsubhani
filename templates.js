@@ -638,13 +638,14 @@ function esc(t) {
   return d.innerHTML;
 }
 
-function contactLine(data) {
+function contactLine(data, center) {
   const parts = [
     data.email ? `<span style="display:flex;align-items:center;gap:4px"><i class="fa-solid fa-envelope" style="font-size:9px;color:var(--accent,var(--primary))"></i>${esc(data.email)}</span>` : '',
     data.phone ? `<span style="display:flex;align-items:center;gap:4px"><i class="fa-solid fa-phone" style="font-size:9px;color:var(--accent,var(--primary))"></i>${esc(data.phone)}</span>` : '',
     data.location ? `<span style="display:flex;align-items:center;gap:4px"><i class="fa-solid fa-location-dot" style="font-size:9px;color:var(--accent,var(--primary))"></i>${esc(data.location)}</span>` : ''
   ].filter(Boolean);
-  return parts.length ? `<div class="contact" style="font-size:11px;color:var(--muted);margin-top:6px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap">${parts.join('<span style="color:var(--muted)"> | </span>')}</div>` : '';
+  const jc = center ? 'center' : 'flex-start';
+  return parts.length ? `<div class="contact" style="font-size:11px;color:var(--muted);margin-top:6px;display:flex;justify-content:${jc};gap:14px;flex-wrap:wrap">${parts.join('<span style="color:var(--muted)"> | </span>')}</div>` : '';
 }
 
 function photoHtml(data) {
@@ -652,36 +653,47 @@ function photoHtml(data) {
   return `<img src="${esc(data.photo)}" class="photo" alt="Photo" style="width:70px;height:70px;border-radius:50%;margin:0 auto 12px;object-fit:cover;border:3px solid var(--accent,var(--primary))">`;
 }
 
-function summaryHtml(data) {
+function summaryHtml(data, ats) {
   if (!data.summary) return '';
-  return `<div class="resume-sec"><h2><i class="fa-solid fa-pen-nib"></i> Summary</h2><p>${esc(data.summary)}</p></div>`;
+  const icon = ats ? '' : '<i class="fa-solid fa-pen-nib"></i> ';
+  return `<div class="resume-sec"><h2>${icon}Summary</h2><p>${esc(data.summary)}</p></div>`;
 }
 
-function experienceHtml(data) {
+function experienceHtml(data, ats) {
   if (!data.experience || data.experience.length === 0) return '';
   const desc = data.expDesc || '';
-  const items = data.experience.filter(e => e.job || e.co).map(e => `
-    <div class="entry-blk">
-      <h3>${esc(e.job || 'Position')}</h3>
-      <div class="meta"><span>${esc(e.co || 'Company')}</span><span>·</span><span>${esc(e.date || 'Dates')}</span></div>
-      ${desc ? `<p>${esc(desc)}</p>` : ''}
-    </div>
-  `).join('');
-  return `<div class="resume-sec"><h2><i class="fa-solid fa-briefcase"></i> Experience</h2>${items}</div>`;
+  const items = data.experience.filter(e => e.job || e.co).map(e => {
+    const dateRange = (e.start || e.end) ? `${esc(e.start||'')}${e.start&&e.end?' – ':''}${e.end||(e.end===''?'Present':'')}` : '';
+    const bullets = e.bullets ? e.bullets.split('\n').filter(b=>b.trim()).map(b=>`<li>${esc(b.trim())}</li>`).join('') : '';
+    return `
+      <div class="entry-blk">
+        <h3>${esc(e.job || 'Position')}</h3>
+        <div class="meta"><span>${esc(e.co || 'Company')}</span>${e.loc?'<span>·</span><span>'+esc(e.loc)+'</span>':''}${dateRange?'<span>·</span><span>'+dateRange+'</span>':''}</div>
+        ${desc ? `<p>${esc(desc)}</p>` : ''}
+        ${bullets ? `<ul class="skills" style="margin-top:6px">${bullets}</ul>` : ''}
+      </div>
+    `;
+  }).join('');
+  const icon = ats ? '' : '<i class="fa-solid fa-briefcase"></i> ';
+  return `<div class="resume-sec"><h2>${icon}Experience</h2>${items}</div>`;
 }
 
-function educationHtml(data) {
+function educationHtml(data, ats) {
   if (!data.education || data.education.length === 0) return '';
-  const items = data.education.filter(e => e.deg || e.sch).map(e => `
-    <div class="entry-blk">
-      <h3>${esc(e.deg || 'Degree')}</h3>
-      <div class="meta"><span>${esc(e.sch || 'Institution')}</span><span>·</span><span>${esc(e.yr || 'Year')}</span></div>
-    </div>
-  `).join('');
-  return `<div class="resume-sec"><h2><i class="fa-solid fa-graduation-cap"></i> Education</h2>${items}</div>`;
+  const items = data.education.filter(e => e.deg || e.sch).map(e => {
+    const dateRange = (e.start || e.end) ? `${esc(e.start||'')}${e.start&&e.end?' – ':''}${e.end||(e.end===''?'Present':'')}` : '';
+    return `
+      <div class="entry-blk">
+        <h3>${esc(e.deg || 'Degree')}</h3>
+        <div class="meta"><span>${esc(e.sch || 'Institution')}</span>${e.loc?'<span>·</span><span>'+esc(e.loc)+'</span>':''}${dateRange?'<span>·</span><span>'+dateRange+'</span>':''}</div>
+      </div>
+    `;
+  }).join('');
+  const icon = ats ? '' : '<i class="fa-solid fa-graduation-cap"></i> ';
+  return `<div class="resume-sec"><h2>${icon}Education</h2>${items}</div>`;
 }
 
-function skillsHtml(data, useBars) {
+function skillsHtml(data, useBars, ats) {
   if (!data.skills || data.skills.length === 0) return '';
   if (useBars) {
     const items = data.skills.map(s => {
@@ -695,16 +707,18 @@ function skillsHtml(data, useBars) {
         </div>
       </div>`;
     }).join('');
-    return `<div class="resume-sec"><h2><i class="fa-solid fa-layer-group"></i> Skills</h2>${items}</div>`;
+    const icon = ats ? '' : '<i class="fa-solid fa-layer-group"></i> ';
+    return `<div class="resume-sec"><h2>${icon}Skills</h2>${items}</div>`;
   } else {
     const items = data.skills.map(s => `<li>${esc(s.name || s)}</li>`).join('');
-    return `<div class="resume-sec"><h2><i class="fa-solid fa-layer-group"></i> Skills</h2><ul class="skills">${items}</ul></div>`;
+    const icon = ats ? '' : '<i class="fa-solid fa-layer-group"></i> ';
+    return `<div class="resume-sec"><h2>${icon}Skills</h2><ul class="skills">${items}</ul></div>`;
   }
 }
 
 function headHtml(data, center) {
   const photo = photoHtml(data);
-  const contact = contactLine(data);
+  const contact = contactLine(data, center);
   const align = center ? 'text-align:center' : 'text-align:left';
   // Only render head if there's a name or role; otherwise return empty
   if(!data.name && !data.role) return '';
@@ -724,62 +738,62 @@ TEMPLATES.forEach(t => {
     switch (this.id) {
       case 'modern':
         html = headHtml(d, true);
-        html += summaryHtml(d);
-        html += experienceHtml(d);
-        html += educationHtml(d);
-        html += skillsHtml(d, false);
+        html += summaryHtml(d, this.atsFriendly);
+        html += experienceHtml(d, this.atsFriendly);
+        html += educationHtml(d, this.atsFriendly);
+        html += skillsHtml(d, false, this.atsFriendly);
         break;
       case 'classic':
         html = headHtml(d, false);
-        html += summaryHtml(d);
-        html += experienceHtml(d);
-        html += educationHtml(d);
-        html += skillsHtml(d, false);
+        html += summaryHtml(d, this.atsFriendly);
+        html += experienceHtml(d, this.atsFriendly);
+        html += educationHtml(d, this.atsFriendly);
+        html += skillsHtml(d, false, this.atsFriendly);
         break;
       case 'creative':
         html = `<div class="resume-head" style="background:linear-gradient(135deg,var(--accent,var(--primary)),#db2777);color:#fff;padding:24px;border-radius:14px;margin-bottom:22px;text-align:center">
           ${photoHtml(d)}
-          <h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:4px">${esc(d.name || 'Your Name')}</h1>
-          <div class="role" style="color:rgba(255,255,255,0.9);font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role || 'Professional Title')}</div>
-          ${contactLine(d)}
+          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:4px">${esc(d.name)}</h1>` : ''}
+          ${d.role ? `<div class="role" style="color:rgba(255,255,255,0.9);font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
+          ${contactLine(d, true)}
         </div>`;
-        html += summaryHtml(d);
-        html += experienceHtml(d);
-        html += educationHtml(d);
-        html += skillsHtml(d, false);
+        html += summaryHtml(d, this.atsFriendly);
+        html += experienceHtml(d, this.atsFriendly);
+        html += educationHtml(d, this.atsFriendly);
+        html += skillsHtml(d, false, this.atsFriendly);
         break;
       case 'minimal':
         html = headHtml(d, true).replace('border-bottom:3px solid var(--accent,var(--primary));', 'border-bottom:none;');
-        html += summaryHtml(d).replace('border-bottom:2px solid var(--border);', 'border-bottom:none;');
-        html += experienceHtml(d).replace('border-bottom:2px solid var(--border);', 'border-bottom:none;');
-        html += educationHtml(d).replace('border-bottom:2px solid var(--border);', 'border-bottom:none;');
-        html += skillsHtml(d, false).replace('border-bottom:2px solid var(--border);', 'border-bottom:none;');
+        html += summaryHtml(d, this.atsFriendly).replace('border-bottom:2px solid var(--border);', 'border-bottom:none;');
+        html += experienceHtml(d, this.atsFriendly).replace('border-bottom:2px solid var(--border);', 'border-bottom:none;');
+        html += educationHtml(d, this.atsFriendly).replace('border-bottom:2px solid var(--border);', 'border-bottom:none;');
+        html += skillsHtml(d, false, this.atsFriendly).replace('border-bottom:2px solid var(--border);', 'border-bottom:none;');
         break;
       case 'executive':
         html = `<div class="resume-head" style="background:#0f172a;color:#fff;padding:24px;border-radius:12px;margin-bottom:22px;text-align:center;border-bottom:none">
           ${photoHtml(d)}
-          <h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:4px">${esc(d.name || 'Your Name')}</h1>
-          <div class="role" style="color:#93c5fd;font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role || 'Professional Title')}</div>
-          ${contactLine(d).replace('color:var(--muted)', 'color:#cbd5e1').replace('color:var(--accent,var(--primary))', 'color:#60a5fa')}
+          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:4px">${esc(d.name)}</h1>` : ''}
+          ${d.role ? `<div class="role" style="color:#93c5fd;font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
+          ${contactLine(d, true).replace('color:var(--muted)', 'color:#cbd5e1').replace('color:var(--accent,var(--primary))', 'color:#60a5fa')}
         </div>`;
-        // Executive sections on dark background
-        html += `<div class="resume-sec" style="color:#f3f4f6"><h2 style="color:#fff;border-bottom-color:#374151"><i class="fa-solid fa-pen-nib"></i> Summary</h2><p style="color:#d1d5db">${esc(d.summary || 'Professional summary.')}</p></div>`;
+        // Executive sections on dark background (ATS-friendly: no icons in headings)
+        html += `<div class="resume-sec" style="color:#f3f4f6"><h2 style="color:#fff;border-bottom-color:#374151">Summary</h2><p style="color:#d1d5db">${esc(d.summary || 'Professional summary.')}</p></div>`;
         if (d.experience && d.experience.length) {
-          html += `<div class="resume-sec" style="color:#f3f4f6"><h2 style="color:#fff;border-bottom-color:#374151"><i class="fa-solid fa-briefcase"></i> Experience</h2>`;
+          html += `<div class="resume-sec" style="color:#f3f4f6"><h2 style="color:#fff;border-bottom-color:#374151">Experience</h2>`;
           d.experience.filter(e => e.job || e.co).forEach(e => {
             html += `<div class="entry-blk"><h3 style="color:#fff">${esc(e.job || 'Position')}</h3><div class="meta" style="color:#9ca3af"><span>${esc(e.co || 'Company')}</span><span>·</span><span>${esc(e.date || 'Dates')}</span></div></div>`;
           });
           html += `</div>`;
         }
         if (d.education && d.education.length) {
-          html += `<div class="resume-sec" style="color:#f3f4f6"><h2 style="color:#fff;border-bottom-color:#374151"><i class="fa-solid fa-graduation-cap"></i> Education</h2>`;
+          html += `<div class="resume-sec" style="color:#f3f4f6"><h2 style="color:#fff;border-bottom-color:#374151">Education</h2>`;
           d.education.filter(e => e.deg || e.sch).forEach(e => {
             html += `<div class="entry-blk"><h3 style="color:#fff">${esc(e.deg || 'Degree')}</h3><div class="meta" style="color:#9ca3af"><span>${esc(e.sch || 'Institution')}</span><span>·</span><span>${esc(e.yr || 'Year')}</span></div></div>`;
           });
           html += `</div>`;
         }
         if (d.skills && d.skills.length) {
-          html += `<div class="resume-sec" style="color:#f3f4f6"><h2 style="color:#fff;border-bottom-color:#374151"><i class="fa-solid fa-layer-group"></i> Skills</h2><ul class="skills" style="list-style:none;display:flex;flex-wrap:wrap;gap:7px">`;
+          html += `<div class="resume-sec" style="color:#f3f4f6"><h2 style="color:#fff;border-bottom-color:#374151">Skills</h2><ul class="skills" style="list-style:none;display:flex;flex-wrap:wrap;gap:7px">`;
           d.skills.forEach(s => {
             html += `<li style="background:rgba(99,102,241,0.2);color:#60a5fa;padding:3px 11px;border-radius:20px;font-size:10px;font-weight:600">${esc(s.name || s)}</li>`;
           });
@@ -789,14 +803,14 @@ TEMPLATES.forEach(t => {
       case 'tech':
         html = `<div class="resume-head" style="background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:30px;border-radius:16px;margin-bottom:26px;text-align:center;border-bottom:none">
           ${photoHtml(d)}
-          <h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:4px">${esc(d.name || 'Your Name')}</h1>
-          <div class="role" style="color:#22d3ee;font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role || 'Professional Title')}</div>
-          ${contactLine(d).replace('color:var(--muted)', 'color:#cbd5e1').replace('color:var(--accent,var(--primary))', 'color:#22d3ee')}
+          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:4px">${esc(d.name)}</h1>` : ''}
+          ${d.role ? `<div class="role" style="color:#22d3ee;font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
+          ${contactLine(d, true).replace('color:var(--muted)', 'color:#cbd5e1').replace('color:var(--accent,var(--primary))', 'color:#22d3ee')}
         </div>`;
-        html += summaryHtml(d).replace(/color:#333/g, 'color:#0f172a');
-        html += experienceHtml(d).replace(/color:#333/g, 'color:#0f172a').replace(/color:#555/g, 'color:#475569');
-        html += educationHtml(d).replace(/color:#333/g, 'color:#0f172a');
-        html += skillsHtml(d, false);
+        html += summaryHtml(d, this.atsFriendly).replace(/color:#333/g, 'color:#0f172a');
+        html += experienceHtml(d, this.atsFriendly).replace(/color:#333/g, 'color:#0f172a').replace(/color:#555/g, 'color:#475569');
+        html += educationHtml(d, this.atsFriendly).replace(/color:#333/g, 'color:#0f172a');
+        html += skillsHtml(d, false, this.atsFriendly);
         return html;
       case 'vintage':
       case 'nature':
@@ -815,31 +829,31 @@ TEMPLATES.forEach(t => {
         if (this.id === 'artist') {
           html = `<div class="resume-head" style="background:linear-gradient(135deg,var(--accent,var(--primary)),#f97316);color:#fff;padding:24px;border-radius:14px;margin-bottom:22px;text-align:center">
             ${photoHtml(d)}
-            <h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:4px">${esc(d.name || 'Your Name')}</h1>
-            <div class="role" style="color:rgba(255,255,255,0.9);font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role || 'Professional Title')}</div>
-            ${contactLine(d).replace('color:var(--muted)', 'color:rgba(255,255,255,0.9)').replace('color:var(--accent,var(--primary))', 'color:#fff')}
+            ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff">${esc(d.name)}</h1>` : ''}
+            ${d.role ? `<div class="role" style="color:rgba(255,255,255,0.9);font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
+            ${contactLine(d, true).replace('color:var(--muted)', 'color:rgba(255,255,255,0.9)').replace('color:var(--accent,var(--primary))', 'color:#fff')}
           </div>`;
         } else if (this.id === 'two-column') {
           html = `<div class="resume-head" style="text-align:left;border-bottom:none;padding-bottom:0;margin-bottom:20px">
             ${photoHtml(d)}
-            <h1 style="font-family:'Playfair Display',serif;font-size:26px;color:var(--text);margin-bottom:4px">${esc(d.name || 'Your Name')}</h1>
-            <div class="role" style="color:var(--accent,var(--primary));font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role || 'Professional Title')}</div>
-            ${contactLine(d)}
+            ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:var(--text);margin-bottom:4px">${esc(d.name)}</h1>` : ''}
+            ${d.role ? `<div class="role" style="color:var(--accent,var(--primary));font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
+            ${contactLine(d, false)}
           </div>`;
         } else {
           html = headHtml(d, true);
         }
-        html += summaryHtml(d);
-        html += experienceHtml(d);
-        html += educationHtml(d);
-        html += skillsHtml(d, false);
+        html += summaryHtml(d, this.atsFriendly);
+        html += experienceHtml(d, this.atsFriendly);
+        html += educationHtml(d, this.atsFriendly);
+        html += skillsHtml(d, false, this.atsFriendly);
         break;
       default:
         html = headHtml(d, true);
-        html += summaryHtml(d);
-        html += experienceHtml(d);
-        html += educationHtml(d);
-        html += skillsHtml(d, false);
+        html += summaryHtml(d, this.atsFriendly);
+        html += experienceHtml(d, this.atsFriendly);
+        html += educationHtml(d, this.atsFriendly);
+        html += skillsHtml(d, false, this.atsFriendly);
     }
     return `<div class="resume-preview theme-${this.id}">${html}</div>`;
   };
