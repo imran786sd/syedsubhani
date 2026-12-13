@@ -152,9 +152,17 @@
             background: white;
         }
 
-        .resume-header { text-align: center; border-bottom: 3px solid var(--primary); padding-bottom: 25px; margin-bottom: 25px; }
+        /* --- THEME OVERRIDES --- */
+        .resume-preview.theme-indigo { --tp: #6366f1; --tpd: #4f46e5; }
+        .resume-preview.theme-emerald { --tp: #10b981; --tpd: #059669; }
+        .resume-preview.theme-rose { --tp: #f43f5e; --tpd: #e11d48; }
+        .resume-preview.theme-amber { --tp: #f59e0b; --tpd: #d97706; }
+        .resume-preview.theme-violet { --tp: #8b5cf6; --tpd: #7c3aed; }
+        .resume-preview.theme-cyan { --tp: #06b6d4; --tpd: #0891b2; }
+
+        .resume-header { text-align: center; border-bottom: 3px solid var(--tp, var(--primary)); padding-bottom: 25px; margin-bottom: 25px; }
         .resume-header h1 { font-size: 28px; color: var(--text-main); margin-bottom: 5px; }
-        .resume-header .role { color: var(--primary); font-weight: 600; font-size: 15px; letter-spacing: 1px; }
+        .resume-header .role { color: var(--tp, var(--primary)); font-weight: 600; font-size: 15px; letter-spacing: 1px; }
         .resume-header .contact { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
 
         .resume-section { margin-bottom: 25px; }
@@ -163,7 +171,7 @@
             color: var(--text-main); border-bottom: 2px solid var(--glass-border);
             padding-bottom: 6px; margin-bottom: 15px; display: flex; align-items: center; gap: 8px;
         }
-        .resume-section h2 i { color: var(--primary); }
+        .resume-section h2 i { color: var(--tp, var(--primary)); }
 
         .entry-block { margin-bottom: 18px; }
         .entry-block h3 { font-size: 15px; color: var(--text-main); margin-bottom: 2px; }
@@ -175,6 +183,11 @@
             background: rgba(99,102,241,0.1); color: var(--primary-dark);
             padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 500;
         }
+        .theme-emerald ul.skills li { background: rgba(16,185,129,0.1); color: #059669; }
+        .theme-rose ul.skills li { background: rgba(244,63,94,0.1); color: #e11d48; }
+        .theme-amber ul.skills li { background: rgba(245,158,11,0.1); color: #d97706; }
+        .theme-violet ul.skills li { background: rgba(139,92,246,0.1); color: #7c3aed; }
+        .theme-cyan ul.skills li { background: rgba(6,182,212,0.1); color: #0891b2; }
 
         .preview-actions {
             padding: 25px 40px; background: rgba(255,255,255,0.5);
@@ -231,6 +244,39 @@
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
         @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
 
+        /* --- PRINT MODE: only the resume prints --- */
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+            #resume-preview, #resume-preview * {
+                visibility: visible !important;
+            }
+            #resume-preview {
+                position: absolute !important;
+                left: 0;
+                top: 0;
+                width: 100% !important;
+                max-width: 100% !important;
+                padding: 20px !important;
+                margin: 0 !important;
+                background: white !important;
+                box-shadow: none !important;
+                border-radius: 0 !important;
+            }
+            .preview-panel {
+                visibility: visible !important;
+                position: relative !important;
+            }
+            .builder-layout, .form-panel, header, .back-link, #toast, .preview-actions {
+                display: none !important;
+            }
+            body {
+                background: white !important;
+                padding: 0 !important;
+            }
+        }
+
         /* --- MOBILE --- */
         @media (max-width: 900px) {
             .builder-layout { grid-template-columns: 1fr; }
@@ -270,6 +316,17 @@
                     <div class="form-group">
                         <label>Target Role / Title</label>
                         <input type="text" id="role" placeholder="Software Engineer" value="Team Lead">
+                    </div>
+                    <div class="form-group">
+                        <label>Resume Theme</label>
+                        <select id="theme-select" onchange="applyTheme()">
+                            <option value="theme-indigo">Indigo (Professional)</option>
+                            <option value="theme-emerald">Emerald Green</option>
+                            <option value="theme-rose">Rose Red</option>
+                            <option value="theme-amber">Amber Orange</option>
+                            <option value="theme-violet">Violet Purple</option>
+                            <option value="theme-cyan">Cyan Blue</option>
+                        </select>
                     </div>
                     <div class="form-group">
                         <label>Email</label>
@@ -352,7 +409,7 @@
 
             <!-- PREVIEW PANEL -->
             <div class="preview-panel">
-                <div class="resume-preview" id="resume-preview">
+                <div class="resume-preview theme-indigo" id="resume-preview">
                     <div class="resume-header">
                         <h1 id="prev-name">Syed Subhani</h1>
                         <div class="role" id="prev-role">Team Lead</div>
@@ -398,7 +455,7 @@
                 </div>
 
                 <div class="preview-actions">
-                    <button class="btn-action btn-outline" onclick="window.print()"><i class="fa-solid fa-print"></i> Print / Save PDF</button>
+                    <button class="btn-action btn-outline" onclick="printResume()"><i class="fa-solid fa-print"></i> Print / Save PDF</button>
                     <button class="btn-action btn-primary" onclick="clearForm()"><i class="fa-solid fa-eraser"></i> Clear All</button>
                 </div>
             </div>
@@ -408,6 +465,17 @@
     <div id="toast"></div>
 
     <script>
+        let currentTheme = 'theme-indigo';
+
+        // --- APPLY THEME ---
+        function applyTheme() {
+            currentTheme = document.getElementById('theme-select').value;
+            const preview = document.getElementById('resume-preview');
+            // Remove all theme classes
+            preview.className = 'resume-preview';
+            preview.classList.add(currentTheme);
+        }
+
         // --- DYNAMIC ENTRIES ---
         function addEntry(listId, prefix) {
             const list = document.getElementById(listId);
@@ -502,6 +570,11 @@
             });
         }
 
+        // --- PRINT RESUME ONLY ---
+        function printResume() {
+            window.print();
+        }
+
         // --- CLEAR FORM ---
         function clearForm() {
             if (!confirm('Clear all resume data? This cannot be undone.')) return;
@@ -512,6 +585,8 @@
             document.getElementById('location').value = 'Hyderabad, India';
             document.getElementById('website').value = '';
             document.getElementById('linkedin').value = '';
+            document.getElementById('theme-select').value = 'theme-indigo';
+            currentTheme = 'theme-indigo';
             document.getElementById('summary').value = 'Passionate about creating interactive data tools and beautiful user interfaces. Team Lead with experience in web development and data analytics.';
             document.getElementById('exp-desc').value = 'Led a team of 5 developers to build data visualization tools used by 10k+ users.';
             
@@ -535,6 +610,7 @@
                 document.querySelectorAll('#skills-list .skill')[i].value = s;
             });
 
+            applyTheme();
             generateResume();
             showToast('Form cleared');
         }
@@ -548,6 +624,7 @@
         }
 
         // --- INITIALIZE ---
+        applyTheme();
         generateResume();
     </script>
 </body>
