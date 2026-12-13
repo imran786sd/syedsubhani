@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    
+    <link rel="canonical" href="https://syedsubhani.in/budget/test.html"><meta name="description" content="Syed Subhani — Budget Tracker Pro (Mahira Sync). Free browser tool."><meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Budget Tracker Pro (Mahira Sync)</title>
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2dd4bf">
@@ -905,7 +907,7 @@
             
             <div class="profile-header-card" style="padding:15px; margin-bottom:15px; background:rgba(255,255,255,0.02); width:100%; border:none;">
                 <div style="display:flex; align-items:center; gap:10px; width:100%; position:relative; z-index:2;">
-                    <img id="sidebar-avatar" src="" style="width:40px; height:40px; border-radius:50%; border:2px solid var(--primary);">
+                    <img id="sidebar-avatar" src="" style="width:40px; height:40px; border-radius:50%; border:2px solid var(--primary);" alt="">
                     <div style="text-align:left;">
                         <div id="sidebar-username" style="font-weight:700; font-size:0.9rem;">User</div>
                         <div style="font-size:0.7rem; color:var(--text-muted);">Pro Member</div>
@@ -1285,7 +1287,7 @@
                 <div class="profile-container">
                     
                     <div class="profile-header-card">
-                        <img id="main-profile-avatar" src="" class="profile-img-lg">
+                        <img id="main-profile-avatar" src="" class="profile-img-lg" alt="">
                         <div class="profile-name-lg" id="main-profile-name">User</div>
                         <div class="profile-badge-lg"><i class="fa-solid fa-circle-check"></i> Pro Member</div>
                         
@@ -2957,7 +2959,7 @@ function setDailyReminder() {
             
             // Check: Use Image if available, else use Icon
             if(sub.logo) {
-                chip.innerHTML = `<img src="${sub.logo}" style="width:16px; height:16px; object-fit:contain;"> ${sub.name}`;
+                chip.innerHTML = `<img src="${sub.logo}" style="width:16px; height:16px; object-fit:contain;" alt=""> ${sub.name}`;
             } else {
                 chip.innerHTML = `<i class="fa-solid ${sub.icon}" style="color:${sub.color}"></i> ${sub.name}`;
             }
@@ -3131,7 +3133,7 @@ function setDailyReminder() {
                         <div class="bill-left">
                             <div style="width:42px; height:42px; border-radius:12px; background:${b.logo ? 'transparent' : b.color}; display:flex; align-items:center; justify-content:center; color:white; font-size:1.1rem; box-shadow:0 4px 10px rgba(0,0,0,0.1); overflow:hidden; position:relative;">
                                 ${b.logo 
-                                    ? `<img src="${b.logo}" style="width:100%; height:100%; object-fit:contain;">` 
+                                    ? `<img src="${b.logo}" style="width:100%; height:100%; object-fit:contain;" alt="">` 
                                     : `<i class="fa-solid ${b.icon}"></i>`
                                 }
                             </div>
