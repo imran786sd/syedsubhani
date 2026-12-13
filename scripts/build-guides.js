@@ -239,6 +239,8 @@ const pages = [
   { loc: `${SITE}/about.html`, lastmod: new Date().toISOString().slice(0, 10), changefreq: 'yearly', priority: '0.5' },
   { loc: `${SITE}/privacy.html`, lastmod: new Date().toISOString().slice(0, 10), changefreq: 'yearly', priority: '0.5' },
   { loc: `${SITE}/contact.html`, lastmod: new Date().toISOString().slice(0, 10), changefreq: 'yearly', priority: '0.5' },
+  { loc: `${SITE}/services/`, lastmod: new Date().toISOString().slice(0, 10), changefreq: 'yearly', priority: '0.5' },
+  { loc: `${SITE}/thanks.html`, lastmod: new Date().toISOString().slice(0, 10), changefreq: 'yearly', priority: '0.4' },
   { loc: `${SITE}/guides/`, lastmod: new Date().toISOString().slice(0, 10), changefreq: 'weekly', priority: '0.7' }
 ];
 for (const g of guides) {
