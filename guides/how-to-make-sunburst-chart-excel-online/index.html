@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Step-by-step guide to building a sunburst chart in Excel and with the free online Sunburst Editor, plus when to use a sunburst vs a treemap or donut.">
+    <title>How to Make a Sunburst Chart in Excel and Online | Syed Subhani</title>
+    <link rel="canonical" href="https://syedsubhani.in/guides/how-to-make-sunburst-chart-excel-online/">
+    <meta property="og:title" content="How to Make a Sunburst Chart in Excel and Online | Syed Subhani">
+    <meta property="og:description" content="Step-by-step guide to building a sunburst chart in Excel and with the free online Sunburst Editor, plus when to use a sunburst vs a treemap or donut.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://syedsubhani.in/guides/how-to-make-sunburst-chart-excel-online/">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="How to Make a Sunburst Chart in Excel and Online | Syed Subhani">
+    <meta name="twitter:description" content="Step-by-step guide to building a sunburst chart in Excel and with the free online Sunburst Editor, plus when to use a sunburst vs a treemap or donut.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%236366f1' rx='20'/%3E%3Ctext x='50' y='60' font-family='Arial' font-size='40' fill='%23fff' text-anchor='middle' font-weight='bold'%3ES%3C/text%3E%3C/svg%3E">
+    <script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://syedsubhani.in/#person",
+      "name": "Syed Subhani",
+      "jobTitle": "Team Lead",
+      "url": "https://syedsubhani.in/"
+    },
+    {
+      "@type": "Article",
+      "@id": "https://syedsubhani.in/guides/how-to-make-sunburst-chart-excel-online/#article",
+      "headline": "How to Make a Sunburst Chart in Excel and Online",
+      "description": "Step-by-step guide to building a sunburst chart in Excel and with the free online Sunburst Editor, plus when to use a sunburst vs a treemap or donut.",
+      "author": {
+        "@id": "https://syedsubhani.in/#person"
+      },
+      "publisher": {
+        "@id": "https://syedsubhani.in/#person"
+      },
+      "url": "https://syedsubhani.in/guides/how-to-make-sunburst-chart-excel-online/",
+      "datePublished": "2026-12-13",
+      "dateModified": "2026-12-13",
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": "https://syedsubhani.in/guides/how-to-make-sunburst-chart-excel-online/"
+      },
+      "image": "https://syedsubhani.in/"
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://syedsubhani.in/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://syedsubhani.in/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "How to Make a Sunburst Chart in Excel and Online",
+          "item": "https://syedsubhani.in/guides/how-to-make-sunburst-chart-excel-online/"
+        }
+      ]
+    }
+  ]
+}</script>
+    <style>
+        body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; line-height: 1.7; color: #1f2937; max-width: 720px; margin: 0 auto; padding: 0 18px; }
+        header { border-bottom: 1px solid #e5e7eb; padding: 16px 0 10px; margin-bottom: 22px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        header a { color: #4361ee; text-decoration: none; font-size: 0.9rem; }
+        header a:hover { text-decoration: underline; }
+        h1 { font-size: 1.6rem; margin: 0 0 6px; }
+        h2 { font-size: 1.25rem; margin-top: 26px; margin-bottom: 8px; }
+        h3 { font-size: 1.05rem; margin-top: 20px; margin-bottom: 6px; }
+        p { color: #374151; margin-bottom: 14px; }
+        a { color: #4361ee; text-decoration: none; font-weight: 600; }
+        a:hover { text-decoration: underline; }
+        ul, ol { color: #374151; margin-bottom: 14px; padding-left: 22px; }
+        li { margin-bottom: 6px; }
+        blockquote { border-left: 3px solid #4361ee; background: #f3f4f6; padding: 10px 16px; margin: 14px 0; font-style: italic; }
+        code { background: #eef2ff; padding: 1px 6px; border-radius: 4px; font-size: 0.9em; }
+        .meta { font-size: 0.85rem; color: #6b7280; margin-bottom: 18px; display: flex; gap: 12px; align-items: center; }
+        .meta strong { color: #111827; }
+        .tool-link { background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 8px; padding: 12px 16px; margin: 18px 0; }
+        .tool-link strong { color: #1e3a8a; }
+        .ad-slot { margin: 24px 0; text-align: center; }
+        footer { border-top: 1px solid #e5e7eb; padding: 18px 0; margin-top: 30px; font-size: 0.85rem; color: #6b7280; }
+        footer a { color: #4361ee; }
+        .related-tools { margin-top: 10px; font-size: 0.9rem; }
+        .related-tools a { margin-right: 12px; font-size: 0.9rem; color: #4361ee; text-decoration: none; }
+        .related-tools a:hover { text-decoration: underline; }
+        @media (max-width: 600px) { body { padding: 0 12px; } header { flex-direction: column; align-items: flex-start; } }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="https://syedsubhani.in/">&larr; Home</a>
+        <a href="https://syedsubhani.in/guides/">Guides</a>
+    </header>
+    <div class="meta"><strong>Last updated:</strong> 2026-12-13 &bull; <strong>syedsubhani.in</strong></div>
+    <h1>How to Make a Sunburst Chart in Excel and Online</h1>
+<p>A sunburst chart shows hierarchical data as concentric rings. The centre is the total, the first ring breaks it into top-level groups, and each outer ring drills one level deeper. They're ideal for organisation structures, website sections, product categories, or sales breakdowns where parent-child relationships matter.</p>
+<p>This guide covers two ways to build one: in Microsoft Excel, and with the free browser-based Sunburst Editor on syedsubhani.in.</p>
+<h2>Method 1: Make a sunburst chart in Excel</h2>
+<p>Excel supports sunburst charts in newer versions (Office 365 and Excel 2016+). If your version doesn't show the option, use the online editor below instead.</p>
+<h3>Step 1 — Organise your data in columns</h3>
+<p>Arrange your data so each level of the hierarchy has its own column, with values in the last column.</p>
+<p>| Level 1 | Level 2 | Level 3 | Value | |---------|---------|---------|-------| | Marketing | Social | Facebook | 500 | | Marketing | Social | Instagram | 300 | | Sales | Direct | | 400 | | Sales | Channel | | 200 |</p>
+<p>Leave deeper cells blank when a branch ends early (for example, "Sales / Direct" has no Level 3).</p>
+<h3>Step 2 — Insert the chart</h3>
+<ol>
+<li>Select your data, including headers.</li>
+<li>Go to <strong>Insert</strong> ▸ <strong>Insert Hierarchy Chart</strong> ▸ <strong>Sunburst</strong>.</li>
+<li>Excel draws the chart automatically.</li>
+<h3>Step 3 — Format it</h3>
+<p>Use <strong>Chart Design</strong> and <strong>Format</strong> to change colours, add data labels, and adjust the legend. Right-click the chart to <strong>Add Data Labels</strong> so values show on each slice.</p>
+<p><strong>Limit:</strong> Excel sunbursts are static images. You can't zoom into a branch, edit colours per node interactively, or export SVG easily. For that, use the online editor.</p>
+<h2>Method 2: Make a sunburst chart online (free)</h2>
+<p>The <a href="https://syedsubhani.in/chart.html">Sunburst Editor</a> runs entirely in your browser and needs no install or sign-up.</p>
+<li>Open the editor.</li>
+<li>Type Level 1–4 names and a Value for each row in the grid.</li>
+<li>Pick colours per branch or leave them on "auto" to use the theme.</li>
+<li>The chart updates live as you type.</li>
+<li>Click a slice to zoom into that branch; use the breadcrumb to reset.</li>
+<li>Export SVG, PNG or JPEG from the top-right menu.</li>
+<p>You can also paste CSV/Excel data into "Bulk Import (Excel / CSV)" using tab- or comma-separated rows: Level1, Level2, Level3, Level4, Value.</p>
+<h2>Sunburst vs treemap vs donut</h2>
+<p>| Chart | Best for | Hierarchy | Levels | |-------|----------|-----------|--------| | <strong>Sunburst</strong> | Hierarchy with drill-down | Yes | Multi-level rings | | <strong>Treemap</strong> | Comparing many rectangles, space efficiency | Yes | Nested boxes | | <strong>Donut</strong> | Single-level parts of a whole | No | One ring |</p>
+<p>Use a sunburst when you have two or more levels and want to show how sub-categories roll up into parents. Use a treemap when you have many items and want to compare absolute size efficiently. Use a donut for a simple single-level breakdown like traffic sources or budget categories.</p>
+<h2>Tips and examples</h2>
+</ol>
+<ul>
+<li><strong>Sales by region:</strong> Region → Channel → Product → Revenue.</li>
+<li><strong>Website structure:</strong> Section → Page → Sub-page → Page views.</li>
+<li><strong>Organisation:</strong> Department → Team → Role → Headcount.</li>
+<p>Keep values positive numbers. Zero or blank values won't render a slice.</p>
+<h2>Related tool</h2>
+<p>Try it yourself: <a href="https://syedsubhani.in/chart.html" style="color:#4361ee; text-decoration:none; font-weight:600;">Sunburst Editor &rarr;</a></p>
+<p>---</p>
+<p><em>Last updated: 2026-12-13</em></p>
+</ul>
+
+    <p style="margin:10px 0;"><strong>Related tool:</strong> <a href="https://syedsubhani.in/chart.html" style="color:#4361ee; text-decoration:none; font-weight:600;">Open Sunburst Editor &rarr;</a></p>
+    <div class="ad-slot" id="ad-slot-top" style="width:300px;height:250px;border:1px dashed #ccc;display:inline-block;background:#fafafa;"></div>
+    <footer>
+        <p>Free browser tools: <a href="https://syedsubhani.in/chart.html">Sunburst Editor</a> &bull; <a href="https://syedsubhani.in/donut.html">Pie &amp; Donut Editor</a> &bull; <a href="https://syedsubhani.in/pyramid.html">Pyramid &amp; Funnel</a> &bull; <a href="https://syedsubhani.in/tracker/">Budget Tracker</a> &bull; <a href="https://syedsubhani.in/The_Ultimate_Gym_2.0/">Gym Dashboard</a> &bull; <a href="https://syedsubhani.in/bingo/ticket.html">Bingo Ticket</a> &bull; <a href="https://syedsubhani.in/Cards/">UNO Game</a></p>
+        <p><a href="https://syedsubhani.in/privacy.html">Privacy</a> &bull; <a href="https://syedsubhani.in/contact.html">Contact</a></p>
+    </footer>
+</body>
+</html>
