@@ -7,6 +7,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="templates.js" defer></script>
+<script src="https://unpkg.com/docx@7.8.4/build/index.js"></script>
 <style>
 :root{--primary:#6366f1;--primary-dark:#4f46e5;--bg-start:#f0f7ff;--bg-end:#e0c3fc;--text:#1f2937;--muted:#6b7280;--white:#ffffff;--border:#e5e7eb;--radius:16px;--shadow:0 20px 60px rgba(0,0,0,0.1);--success:#10b981;--danger:#ef4444}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
@@ -309,6 +310,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <button class="btn btn-ob" id="prev-btn" onclick="prevStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
 <button class="btn btn-ob" onclick="window.location.href='resume-templates.html'"><i class="fa-solid fa-paint-brush"></i> Change Template</button>
 <button class="btn btn-pr" id="next-btn" onclick="nextStep()">Next <i class="fa-solid fa-arrow-right"></i></button>
+<button class="btn btn-pr" onclick="downloadDocx()"><i class="fa-solid fa-file-word"></i> Download DOCX</button>
+<button class="btn btn-pr" onclick="downloadTxt()"><i class="fa-solid fa-file-text"></i> Download TXT</button>
 <button class="btn btn-pr" onclick="printResume()"><i class="fa-solid fa-download"></i> Download PDF</button>
 </div>
 </div>
@@ -653,11 +656,151 @@ function clearAll(){
   renderEntries(); applyTemplate('modern'); updateStepper(1); gen(); showToast('All data cleared');
 }
 
-function printResume(){
+function downloadTxt(){
   gen();
   if(!validateStep(1)){ showToast('Please complete required contact fields'); return; }
-  window.print();
+  const d = {
+    name:document.getElementById('name')?.value||'',
+    role:document.getElementById('role')?.value||'',
+    email:document.getElementById('email')?.value||'',
+    phone:document.getElementById('phone')?.value||'',
+    location:document.getElementById('location')?.value||'',
+    website:document.getElementById('website')?.value||'',
+    linkedin:document.getElementById('linkedin')?.value||'',
+    summary:document.getElementById('summary')?.value||'',
+    expDesc:document.getElementById('exp-desc')?.value||''
+  };
+  let text = '';
+  if(d.name) text += d.name + '\n';
+  if(d.role) text += d.role + '\n';
+  const contactParts = [d.email,d.phone,d.location].filter(Boolean);
+  if(contactParts.length) text += contactParts.join(' | ') + '\n';
+  if(d.website) text += d.website + '\n';
+  if(d.linkedin) text += d.linkedin + '\n';
+  text += '\n';
+  if(d.summary) text += 'SUMMARY\n' + d.summary + '\n\n';
+  if(state.experience && state.experience.length){
+    text += 'EXPERIENCE\n';
+    state.experience.forEach(e=>{
+      if(e.job||e.co){
+        text += e.job + ' | ' + e.co;
+        if(e.loc) text += ' | ' + e.loc;
+        if(e.start||e.end) text += ' | ' + e.start + (e.end?' – '+e.end : ' – Present');
+        text += '\n';
+        if(d.expDesc) text += d.expDesc + '\n';
+        text += '\n';
+      }
+    });
+  }
+  if(state.education && state.education.length){
+    text += 'EDUCATION\n';
+    state.education.forEach(e=>{
+      if(e.deg||e.sch){
+        text += e.deg + ' | ' + e.sch;
+        if(e.loc) text += ' | ' + e.loc;
+        if(e.start||e.end) text += ' | ' + e.start + (e.end?' – '+e.end : ' – Present');
+        text += '\n\n';
+      }
+    });
+  }
+  if(state.skills && state.skills.length){
+    text += 'SKILLS\n' + state.skills.map(s=>s.name).join(', ') + '\n';
+  }
+  const first = d.name.split(' ')[0] || 'Resume';
+  const last = d.name.split(' ').slice(-1)[0] || 'Resume';
+  downloadData(text, first + '-' + last + '-Resume.txt', 'text/plain');
 }
+
+function downloadDocx(){
+  gen();
+  if(!validateStep(1)){ showToast('Please complete required contact fields'); return; }
+  const { Document, Packer, Paragraph, TextRun, HeadingLevel, Alignment, Table, TableRow, TableCell, WidthType } = window.docx;
+  const d = {
+    name:document.getElementById('name')?.value||'',
+    role:document.getElementById('role')?.value||'',
+    email:document.getElementById('email')?.value||'',
+    phone:document.getElementById('phone')?.value||'',
+    location:document.getElementById('location')?.value||'',
+    website:document.getElementById('website')?.value||'',
+    linkedin:document.getElementById('linkedin')?.value||'',
+    summary:document.getElementById('summary')?.value||'',
+    expDesc:document.getElementById('exp-desc')?.value||''
+  };
+  const doc = new Document({
+    sections: [{
+      properties: {},
+      children: [
+        d.name ? new Paragraph({
+          text: d.name,
+          heading: HeadingLevel.TITLE,
+          alignment: Alignment.CENTER
+        }) : null,
+        d.role ? new Paragraph({
+          text: d.role,
+          heading: HeadingLevel.HEADING_1,
+          alignment: Alignment.CENTER
+        }) : null,
+        ...([d.email,d.phone,d.location].filter(Boolean).length > 0 ? [new Paragraph({
+          text: [d.email,d.phone,d.location].filter(Boolean).join(' | '),
+          alignment: Alignment.CENTER
+        })] : []),
+        d.summary ? new Paragraph({
+          text: 'SUMMARY',
+          heading: HeadingLevel.HEADING_1
+        }) : null,
+        d.summary ? new Paragraph({ text: d.summary }) : null,
+        ...(state.experience && state.experience.length ? [
+          new Paragraph({ text: 'EXPERIENCE', heading: HeadingLevel.HEADING_1 }),
+          ...state.experience.filter(e=>e.job||e.co).map(e=>{
+            const children = [
+              new TextRun({ text: e.job, bold: true }),
+              new TextRun({ text: ' | ' + e.co }),
+            ];
+            if(e.loc) children.push(new TextRun({ text: ' | ' + e.loc }));
+            if(e.start||e.end) children.push(new TextRun({ text: ' | ' + e.start + (e.end?' – '+e.end : ' – Present') }));
+            return new Paragraph({ children });
+          })
+        ] : []),
+        ...(state.education && state.education.length ? [
+          new Paragraph({ text: 'EDUCATION', heading: HeadingLevel.HEADING_1 }),
+          ...state.education.filter(e=>e.deg||e.sch).map(e=>{
+            const children = [
+              new TextRun({ text: e.deg, bold: true }),
+              new TextRun({ text: ' | ' + e.sch }),
+            ];
+            if(e.loc) children.push(new TextRun({ text: ' | ' + e.loc }));
+            if(e.start||e.end) children.push(new TextRun({ text: ' | ' + e.start + (e.end?' – '+e.end : ' – Present') }));
+            return new Paragraph({ children });
+          })
+        ] : []),
+        ...(state.skills && state.skills.length ? [
+          new Paragraph({ text: 'SKILLS', heading: HeadingLevel.HEADING_1 }),
+          new Paragraph({ text: state.skills.map(s=>s.name).join(', ') })
+        ] : [])
+      ].filter(Boolean)
+    }]
+  });
+  Packer.toBlob(doc).then(blob => {
+    const first = d.name.split(' ')[0] || 'Resume';
+    const last = d.name.split(' ').slice(-1)[0] || 'Resume';
+    downloadData(blob, first + '-' + last + '-Resume.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  });
+}
+
+function downloadData(data, fileName, mimeType){
+  const blob = typeof data === 'string' ? new Blob([data], {type: mimeType}) : data;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Downloaded ' + fileName);
+}
+
+function printResume(){
 
 function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.className='show';setTimeout(()=>t.className='',2200);}
 
