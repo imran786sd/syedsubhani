@@ -51,7 +51,15 @@ header p{color:var(--muted);font-size:0.95rem}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .toast{visibility:hidden;min-width:220px;background:var(--text);color:#fff;text-align:center;border-radius:10px;padding:11px 18px;position:fixed;z-index:9999;left:50%;bottom:30px;transform:translateX(-50%);box-shadow:0 4px 12px rgba(0,0,0,0.15);font-size:0.88rem}
 .toast.show{visibility:visible}
-@media(max-width:640px){.container{padding:12px}.btns{flex-direction:column}}
+/* Template picker */
+.templates{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.tpl{ border:2px solid var(--border);border-radius:10px;padding:14px;text-align:center;cursor:pointer;background:#f9fafb;transition:all .2s}
+.tpl:hover{border-color:var(--primary)}
+.tpl.selected{border-color:var(--primary);background:#f5f3ff}
+.tpl i{font-size:1.5rem;margin-bottom:6px;display:block;color:var(--muted)}
+.tpl.selected i{color:var(--primary)}
+.tpl small{display:block;font-size:0.75rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px}
+@media(max-width:640px){.container{padding:12px}.btns{flex-direction:column}.templates{grid-template-columns:repeat(2,1fr)}}
 </style>
 </head>
 <body>
@@ -85,6 +93,18 @@ header p{color:var(--muted);font-size:0.95rem}
 <div class="field"><label>Location</label><input type="text" id="location" placeholder="City, Country" oninput="save()"></div>
 <div class="field"><label>Website / Portfolio</label><input type="url" id="website" placeholder="https://syedsubhani.in" oninput="save()"></div>
 <div class="field"><label>LinkedIn</label><input type="url" id="linkedin" placeholder="https://linkedin.com/in/username" oninput="save()"></div>
+
+<div class="field"><label>Resume Template</label>
+<div class="templates">
+<div class="tpl selected" id="tpl-modern" onclick="selectTpl('theme-indigo','tpl-modern')"><i class="fa-solid fa-layer-group"></i><small>Modern</small></div>
+<div class="tpl" id="tpl-classic" onclick="selectTpl('theme-classic','tpl-classic')"><i class="fa-solid fa-book"></i><small>Classic</small></div>
+<div class="tpl" id="tpl-creative" onclick="selectTpl('theme-creative','tpl-creative')"><i class="fa-solid fa-palette"></i><small>Creative</small></div>
+<div class="tpl" id="tpl-minimal" onclick="selectTpl('theme-minimal','tpl-minimal')"><i class="fa-solid fa-minimize"></i><small>Minimal</small></div>
+<div class="tpl" id="tpl-executive" onclick="selectTpl('theme-executive','tpl-executive')"><i class="fa-solid fa-building"></i><small>Executive</small></div>
+<div class="tpl" id="tpl-violet" onclick="selectTpl('theme-violet','tpl-violet')"><i class="fa-solid fa-star"></i><small>Violet</small></div>
+</div>
+</div>
+
 <div class="btns">
 <button class="btn btn-ob" onclick="window.location.href='resume-summary.html'">Skip</button>
 <button class="btn btn-pr" onclick="goNext()">Next <i class="fa-solid fa-arrow-right"></i></button>
@@ -96,9 +116,16 @@ header p{color:var(--muted);font-size:0.95rem}
 
 <script>
 const STEP='contact';
-const fields=['name','role','email','phone','location','website','linkedin','photo'];
-function save(){fields.forEach(f=>{const el=document.getElementById(f);if(el)localStorage.setItem('rb_'+f,el.value);});localStorage.setItem('rb_step',Math.max(parseInt(localStorage.getItem('rb_step')||'1'),2));showToast('Saved');}
-function load(){fields.forEach(f=>{const v=localStorage.getItem('rb_f'+f)||localStorage.getItem('rb_'+f);if(v&&document.getElementById(f))document.getElementById(f).value=v;});previewPhoto();}
+const fields=['name','role','email','phone','location','website','linkedin','photo','template'];
+let currentTpl='theme-indigo';
+function save(){fields.forEach(f=>{const el=document.getElementById(f);if(el)localStorage.setItem('rb_'+f,el.value);});localStorage.setItem('rb_template',currentTpl);localStorage.setItem('rb_step',Math.max(parseInt(localStorage.getItem('rb_step')||'1'),2));showToast('Saved');}
+function load(){fields.forEach(f=>{const v=localStorage.getItem('rb_'+f);if(v&&document.getElementById(f))document.getElementById(f).value=v;});const st=localStorage.getItem('rb_template');if(st){currentTpl=st;selectTpl(st,'tpl-'+st.replace('theme-',''),false);}previewPhoto();}
+function selectTpl(cls,tplId,saveIt=true){
+document.querySelectorAll('.tpl').forEach(el=>el.classList.remove('selected'));
+const el=document.getElementById(tplId);if(el)el.classList.add('selected');
+currentTpl=cls;
+if(saveIt)save();
+}
 function previewPhoto(){const u=document.getElementById('photo').value;const p=document.getElementById('photo-preview');if(u){p.innerHTML='';const img=document.createElement('img');img.src=u;img.onerror=()=>{p.innerHTML='<i class="fa-regular fa-image"></i>';};p.appendChild(img);}}
 function goNext(){save();window.location.href='resume-summary.html';}
 function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.className='show';setTimeout(()=>t.className='',2000);}
