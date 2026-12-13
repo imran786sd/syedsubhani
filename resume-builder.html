@@ -19,8 +19,10 @@ header p{color:var(--muted);font-size:1rem}
 .nav-back{display:inline-flex;align-items:center;gap:8px;color:var(--muted);text-decoration:none;font-size:0.9rem;font-weight:500;margin-bottom:20px}
 .nav-back:hover{color:var(--primary)}
 /* Layout */
-.builder-wrap{display:grid;grid-template-columns:430px 1fr;gap:30px;align-items:start;min-height:70vh}
-.form-panel{background:var(--white);border-radius:24px;padding:30px;box-shadow:var(--shadow);border:1px solid var(--border);max-height:88vh;overflow-y:auto;position:sticky;top:20px}
+.builder-wrap{display:flex;flex-direction:column;gap:20px;min-height:calc(100dvh - 200px)}
+@media(min-width:900px){.builder-wrap{flex-direction:row;gap:30px}}
+.form-panel{background:var(--white);border-radius:24px;padding:30px;box-shadow:var(--shadow);border:1px solid var(--border);flex:1}
+@media(min-width:900px){.form-panel{max-height:90dvh;overflow-y:auto;position:sticky;top:20px}}
 .section{margin-bottom:26px}
 .section:last-child{margin-bottom:0}
 .section-head{display:flex;align-items:center;gap:10px;font-size:1.05rem;font-weight:600;color:var(--text);margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid var(--border)}
@@ -133,6 +135,15 @@ ul.skills li{background:rgba(99,102,241,0.1);color:#4f46e5;padding:3px 11px;bord
 .step .lbl{font-size:0.65rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.6px}
 .step.done .lbl{color:var(--success)}
 .step.current .lbl{color:var(--primary)}
+/* Sticky footer actions */
+.builder-footer{position:sticky;bottom:0;background:var(--white);border-top:1px solid var(--border);padding:14px 20px;z-index:10;backdrop-filter:blur(8px)}
+.builder-footer .footer-inner{display:flex;flex-direction:column;gap:12px}
+@media(min-width:900px){.builder-footer .footer-inner{flex-direction:row;align-items:center;justify-content:space-between}}
+.builder-footer .footer-hint{font-size:0.75rem;color:var(--muted);margin:0;white-space:nowrap}
+.builder-footer .footer-actions{display:flex;gap:8px;flex-wrap:wrap}
+@media(min-width:900px){.builder-footer .footer-actions{flex-wrap:nowrap}}
+.builder-footer .btn{white-space:nowrap}
+
 /* Buttons */
 .btns{display:flex;gap:10px;justify-content:center;margin-top:24px}
 .btn{padding:13px 26px;border-radius:12px;border:none;font-weight:700;cursor:pointer;font:inherit;font-size:0.95rem;transition:all .2s;display:flex;align-items:center;gap:8px;justify-content:center}
@@ -208,7 +219,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <div class="section-head"><i class="fa-solid fa-user"></i> Contact Info</div>
 <div class="photo-row">
 <div class="photo-preview" id="photo-preview"><i class="fa-regular fa-image"></i></div>
-<input type="url" id="photo" placeholder="Photo URL" class="field" style="flex:1;min-width:0" oninput="autosave();gen()">
+<div class="photo-controls" style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+<label class="btn btn-ob" style="padding:8px 14px;font-size:0.85rem;white-space:nowrap">
+<i class="fa-solid fa-cloud-arrow-up"></i> Upload photo
+<input type="file" id="photo-file" accept="image/*" style="display:none" onchange="handlePhotoUpload(this)">
+</label>
+<button class="btn btn-ob" id="photo-remove" style="padding:6px 12px;font-size:0.8rem;display:none" onclick="removePhoto()"><i class="fa-solid fa-trash"></i> Remove</button>
+</div>
 </div>
 <div class="field"><label class="req" for="name"><i class="fa-solid fa-user"></i> Full Name</label><input type="text" id="name" name="name" autocomplete="name" placeholder="John Doe" required oninput="autosave();gen()"><div class="error-msg" id="err-name">Name is required</div></div>
 <div class="field"><label for="role"><i class="fa-solid fa-briefcase"></i> Job Title</label><input type="text" id="role" name="organization-title" autocomplete="organization-title" placeholder="Software Engineer" oninput="autosave();gen()"></div>
@@ -280,13 +297,19 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 </div>
 </div>
 
-<div class="btns no-print">
+<!-- Sticky footer actions -->
+<div class="builder-footer no-print">
+<div class="footer-inner">
+<p class="footer-hint">Select "Save as PDF" in the print dialog.</p>
+<div class="footer-actions">
 <button class="btn btn-ob" id="prev-btn" onclick="prevStep()"><i class="fa-solid fa-arrow-left"></i> Back</button>
 <button class="btn btn-ob" onclick="window.location.href='resume-templates.html'"><i class="fa-solid fa-paint-brush"></i> Change Template</button>
 <button class="btn btn-pr" id="next-btn" onclick="nextStep()">Next <i class="fa-solid fa-arrow-right"></i></button>
 <button class="btn btn-pr" onclick="printResume()"><i class="fa-solid fa-download"></i> Download PDF</button>
 </div>
-<p style="text-align:center;font-size:0.78rem;color:var(--muted);margin-top:8px">Select "Save as PDF" in the print dialog.</p>
+</div>
+</div>
+
 </div>
 
 <div id="toast"></div>
@@ -330,10 +353,15 @@ function init(){
   localStorage.setItem('resumeBuilderState',JSON.stringify(state));
 
   // Fill form fields
-  ['name','role','email','phone','location','website','linkedin','photo','summary','expDesc'].forEach(k=>{
+  ['name','role','email','phone','location','website','linkedin','summary','expDesc'].forEach(k=>{
     const el=document.getElementById(k);
     if(el) el.value=state[k]||'';
   });
+  // Restore photo preview from saved state
+  if(state.photo){
+    document.getElementById('photo-preview').innerHTML='<img src="'+state.photo+'" alt="Photo" style="width:100%;height:100%;object-fit:cover">';
+    document.getElementById('photo-remove').style.display='inline-flex';
+  }
   renderEntries();
   renderTemplateSwitcher();
   applyTemplate(state.template);
@@ -350,7 +378,7 @@ function autosave(){
   state.location=document.getElementById('location').value;
   state.website=document.getElementById('website').value;
   state.linkedin=document.getElementById('linkedin').value;
-  state.photo=document.getElementById('photo').value;
+  // photo is managed via handlePhotoUpload/removePhoto (stored in state directly)
   state.summary=document.getElementById('summary').value;
   state.expDesc=document.getElementById('exp-desc')?.value||'';
   state.template=state.template||'modern';
@@ -534,7 +562,7 @@ function gen(){
     location:document.getElementById('location')?.value||'',
     website:document.getElementById('website')?.value||'',
     linkedin:document.getElementById('linkedin')?.value||'',
-    photo:document.getElementById('photo')?.value||'',
+    photo:state.photo||'',
     summary:document.getElementById('summary')?.value||'',
     expDesc:document.getElementById('exp-desc')?.value||'',
     experience:state.experience,
@@ -545,6 +573,51 @@ function gen(){
   preview.className='resume-preview';
   preview.classList.add('theme-'+state.template);
   preview.innerHTML=t.render(data);
+}
+
+// ==================== PHOTO UPLOAD (client-side resize + compression) ====================
+function handlePhotoUpload(input){
+  const file=input.files[0];
+  if(!file) return;
+  if(!file.type.startsWith('image/')){ showToast('Please select an image file.'); return; }
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const img=new Image();
+    img.onload=function(){
+      const canvas=document.createElement('canvas');
+      const maxSize=400;
+      let w=img.width, h=img.height;
+      if(w>h&&w>maxSize){ h*=maxSize/w; w=maxSize; }
+      if(h>maxSize){ w*=maxSize/h; h=maxSize; }
+      canvas.width=w; canvas.height=h;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(img,0,0,w,h);
+      try{
+        const dataUrl=canvas.toDataURL('image/jpeg',0.85);
+        state.photo=dataUrl;
+        document.getElementById('photo-preview').innerHTML='<img src="'+dataUrl+'" alt="Photo">';
+        document.getElementById('photo-preview').querySelector('img').style.width='100%';
+        document.getElementById('photo-preview').querySelector('img').style.height='100%';
+        document.getElementById('photo-preview').querySelector('img').style.objectFit='cover';
+        document.getElementById('photo-remove').style.display='inline-flex';
+        autosave(); gen();
+        showToast('Photo uploaded');
+      }catch(err){
+        console.error('[photo] localStorage quota or canvas error:',err);
+        showToast('Could not save photo (storage full or unsupported image).');
+      }
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removePhoto(){
+  state.photo='';
+  document.getElementById('photo-preview').innerHTML='<i class="fa-regular fa-image"></i>';
+  document.getElementById('photo-remove').style.display='none';
+  autosave(); gen();
+  showToast('Photo removed');
 }
 
 // ==================== CLEAR / PRINT / TOAST ====================
