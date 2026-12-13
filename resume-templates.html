@@ -6,8 +6,9 @@
 <title>Resume Templates | Syed Subhani</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="templates.js" defer></script>
 <style>
-:root{--primary:#6366f1;--bg-start:#f0f7ff;--bg-end:#e0c3fc;--text:#1f2937;--muted:#6b7280;--white:#ffffff;--border:#e5e7eb;--radius:20px;--shadow:0 20px 60px rgba(0,0,0,0.1)}
+:root{--primary:#6366f1;--primary-dark:#4f46e5;--bg-start:#f0f7ff;--bg-end:#e0c3fc;--text:#1f2937;--muted:#6b7280;--white:#ffffff;--border:#e5e7eb;--radius:20px;--shadow:0 20px 60px rgba(0,0,0,0.1);--success:#10b981}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
 html{scroll-behavior:smooth}
 body{min-height:100vh;color:var(--text);background:linear-gradient(135deg,var(--bg-start) 0%,var(--bg-end) 100%);background-attachment:fixed;padding-bottom:80px}
@@ -18,26 +19,64 @@ header p{color:var(--muted);font-size:1rem}
 .nav-back{display:inline-flex;align-items:center;gap:8px;color:var(--muted);text-decoration:none;font-size:0.9rem;font-weight:500;margin-bottom:20px}
 .nav-back:hover{color:var(--primary)}
 .tpl-count{text-align:center;margin-bottom:24px;color:var(--muted);font-size:0.9rem}
-.templates-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-bottom:30px}
-.tpl-card{background:var(--white);border-radius:24px;padding:26px;box-shadow:var(--shadow);border:1px solid var(--border);cursor:pointer;transition:all .3s;position:relative;overflow:hidden;display:flex;flex-direction:column}
+/* Filters */
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:24px}
+.filter-chip{padding:8px 16px;border-radius:20px;border:1px solid var(--border);background:var(--white);color:var(--muted);font-size:0.85rem;font-weight:600;cursor:pointer;transition:all .2s}
+.filter-chip:hover{border-color:var(--primary);color:var(--primary)}
+.filter-chip.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.search-box{position:relative;flex:1;min-width:200px;margin-left:auto}
+.search-box input{width:100%;padding:10px 16px 10px 40px;border:1px solid var(--border);border-radius:12px;background:#fafafa;color:var(--text);font:inherit;font-size:0.9rem}
+.search-box input:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,0.1)}
+.search-box i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:0.9rem}
+/* Grid */
+.templates-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+/* Card */
+.tpl-card{background:var(--white);border-radius:24px;padding:0;box-shadow:var(--shadow);border:1px solid var(--border);cursor:pointer;transition:all .3s;position:relative;overflow:hidden;display:flex;flex-direction:column}
 .tpl-card:hover{transform:translateY(-6px);box-shadow:0 24px 60px rgba(99,102,241,0.18);border-color:var(--primary)}
 .tpl-card::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--a1,#6366f1),var(--a2,#a855f7))}
-.tpl-badge{position:absolute;top:14px;right:14px;background:var(--white);color:var(--a1,#6366f1);padding:5px 10px;border-radius:20px;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;box-shadow:0 4px 10px rgba(0,0,0,0.08)}
-.tpl-best{position:absolute;top:14px;left:14px;background:var(--a1,#6366f1);color:#fff;padding:5px 10px;border-radius:20px;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
-.tpl-preview{min-height:190px;border-radius:16px;margin-bottom:16px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:#f8fafc}
-.tpl-preview .m-name{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:var(--t,#1e293b)}
-.tpl-preview .m-role{font-size:11px;color:var(--tm,#64748b);text-transform:uppercase;letter-spacing:.6px}
+.tpl-badge{position:absolute;top:14px;right:14px;background:var(--white);color:var(--a1,#6366f1);padding:5px 10px;border-radius:20px;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;box-shadow:0 4px 10px rgba(0,0,0,0.08);z-index:3}
+.tpl-best{position:absolute;top:14px;left:14px;background:var(--a1,#6366f1);color:#fff;padding:5px 10px;border-radius:20px;font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.5px;z-index:3}
+.tpl-preview{min-height:170px;border-radius:0;margin-bottom:0;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:#f8fafc}
+.tpl-preview .tpl-preview-inner{opacity:0;transition:opacity .3s ease;transform:translateY(4px)}
+.tpl-preview.rendered .tpl-preview-inner{opacity:1;transform:translateY(0)}
+.tpl-placeholder{width:100%;height:170px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:0.85rem;background:#f3f4f6}
+.tpl-info{padding:18px 22px 22px;flex:1;display:flex;flex-direction:column}
 .tpl-info h3{font-size:1.1rem;margin-bottom:5px;color:var(--text)}
 .tpl-info p{font-size:0.82rem;color:var(--muted);margin-bottom:14px;line-height:1.4}
+.tpl-meta{display:flex;gap:8px;align-items:center;margin-bottom:16px}
+.tpl-ats{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;background:#f0fdf4;border:1px solid #86efac;color:#065f46;font-size:0.72rem;font-weight:700;cursor:help}
+.tpl-ats:hover{background:#dcfce7}
+.tpl-ats i{font-size:0.75rem}
 .tpl-stars{display:flex;gap:3px}
 .tpl-stars i{color:#fbbf24;font-size:0.8rem}
-.btns{display:flex;gap:12px;justify-content:center}
-.btn{padding:14px 32px;border-radius:12px;border:none;font-weight:700;cursor:pointer;font:inherit;font-size:0.95rem;transition:all .2s;display:flex;align-items:center;gap:8px;justify-content:center}
-.btn-pr{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;box-shadow:0 8px 24px rgba(99,102,241,0.35)}
-.btn-pr:hover{filter:brightness(1.05);transform:translateY(-2px)}
+/* Actions */
+.tpl-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;padding:16px 22px;border-top:1px solid var(--border)}
+.tpl-btn{width:100%;padding:10px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer;font:inherit;font-size:0.88rem;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.tpl-btn-preview{background:#f8fafc;color:var(--text);border:1px solid var(--border)}
+.tpl-btn-preview:hover{background:#f3f4f6;color:var(--primary)}
+.tpl-btn-use{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;box-shadow:0 4px 14px rgba(99,102,241,0.3)}
+.tpl-btn-use:hover{filter:brightness(1.05);transform:translateY(-1px)}
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,0.45);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--white);border-radius:24px;max-width:900px;width:100%;max-height:95vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 25px 80px rgba(0,0,0,0.25);animation:modalIn .3s ease}
+@keyframes modalIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.modal-header{padding:20px 28px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-header h2{font-size:1.25rem;font-weight:700;color:var(--text);margin:0}
+.modal-close{background:none;border:none;font-size:1.5rem;color:var(--muted);cursor:pointer;border-radius:10px;width:36px;height:36px;display:flex;align-items:center;justify-content:center}
+.modal-close:hover{background:#f3f4f6;color:var(--text)}
+.modal-body{padding:28px;overflow-y:auto;flex:1}
+.modal-footer{padding:20px 28px;border-top:1px solid var(--border);display:flex;gap:12px;justify-content:flex-end}
+.btn{padding:12px 26px;border-radius:12px;border:none;font-weight:700;cursor:pointer;font:inherit;font-size:0.95rem;transition:all .2s;display:flex;align-items:center;gap:8px;justify-content:center}
+.btn-pr{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff}
+.btn-pr:hover{filter:brightness(1.05)}
 .btn-ob{background:transparent;color:var(--text);border:1px solid var(--border)}
 .btn-ob:hover{background:#f3f4f6}
-@media(max-width:768px){.container{padding:16px}.templates-grid{grid-template-columns:1fr}}
+.btn:active{transform:translateY(0)}
+/* Tooltip */
+[data-tooltip]{position:relative}
+[data-tooltip]:hover::after{content:attr(data-tooltip);position:absolute;bottom:120%;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:6px 10px;border-radius:6px;font-size:0.78rem;white-space:nowrap;z-index:10;margin-bottom:6px}
+@media(max-width:768px){.container{padding:16px}.templates-grid{grid-template-columns:1fr}.filters{flex-direction:column;align-items:stretch}.search-box{margin-left:0;margin-top:10px}.modal-body{padding:20px}}
 </style>
 </head>
 <body>
@@ -50,41 +89,184 @@ header p{color:var(--muted);font-size:1rem}
 <p>Pick a style, then build your resume step by step</p>
 </header>
 
-<div class="tpl-count">20 resume templates available</div>
+<div class="tpl-count" id="tpl-count">Loading templates…</div>
 
-<div class="templates-grid">
-<div class="tpl-card" onclick="selectTpl('modern')"><div class="tpl-badge">Most Popular</div><div class="tpl-preview" style="--a1:#6366f1;--a2:#a855f7;--t:#1e293b;--tm:#64748b"><div style="text-align:center"><div class="m-name">Alex Rivera</div><div class="m-role">Senior Product Designer</div></div></div><div class="tpl-info"><h3>Modern</h3><p>Clean, colorful, centered layout with rounded accents and vibrant gradient headers.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-regular fa-star"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('classic')"><div class="tpl-badge">Formal</div><div class="tpl-preview" style="--a1:#1e3a8a;--a2:#3b82f6;--t:#111827;--tm:#6b7280"><div style="text-align:left;padding:18px"><div class="m-name" style="color:var(--a1)">Alex Rivera</div><div class="m-role">Senior Product Designer</div></div></div><div class="tpl-info"><h3>Classic</h3><p>Formal left-aligned design with serif typography. Traditional for corporate roles.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('creative')"><div class="tpl-badge">Creative</div><div class="tpl-preview" style="--a1:#f43f5e;--a2:#ec4899;--t:#ffffff;--tm:#fbcfe8;background:linear-gradient(135deg,#f43f5e,#db2777);color:#fff"><div style="text-align:center;padding:16px"><div class="m-name">Alex Rivera</div><div class="m-role">Senior Product Designer</div></div></div><div class="tpl-info"><h3>Creative</h3><p>Vibrant gradient header with bold colors. Stand out in design and marketing.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('minimal')"><div class="tpl-badge">Elegant</div><div class="tpl-preview" style="--a1:#374151;--a2:#6b7280;--t:#111827;--tm:#6b7280"><div style="text-align:center;padding:16px"><div class="m-name">Alex Rivera</div><div class="m-role">Senior Product Designer</div></div></div><div class="tpl-info"><h3>Minimal</h3><p>Elegant whitespace, thin borders. Clean and understated for any industry.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('executive')"><div class="tpl-badge">Executive</div><div class="tpl-preview" style="--a1:#60a5fa;--a2:#3b82f6;--t:#ffffff;--tm:#94a3b8;background:#0f172a;color:#fff"><div style="text-align:center;padding:16px"><div class="m-name">Alex Rivera</div><div class="m-role">Senior Product Designer</div></div></div><div class="tpl-info"><h3>Executive</h3><p>Dark, sophisticated theme for C-level, management, and senior leadership.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('tech')"><div class="tpl-badge">Developer</div><div class="tpl-preview" style="--a1:#22d3ee;--a2:#06b6d4;--t:#0f172a;--tm:#64748b;background:#f8fafc"><div style="text-align:center;padding:16px"><div class="m-name" style="color:#0f172a">Alex Rivera</div><div class="m-role">Senior Product Designer</div></div></div><div class="tpl-info"><h3>Tech</h3><p>Developer-focused with skill bars and modern dark header. Ideal for engineers.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('vintage')"><div class="tpl-badge">Vintage</div><div class="tpl-preview" style="--a1:#db2777;--a2:#be185d;--t:#831843;--tm:#9d174d;background:linear-gradient(135deg,#fdf2f8,#fce7f3)"><div style="text-align:center;padding:16px"><div class="m-name" style="font-family:'Playfair Display',serif">Alex Rivera</div><div class="m-role">Senior Product Designer</div></div></div><div class="tpl-info"><h3>Vintage</h3><p>Soft pink tones with classic serif fonts. Nostalgic feel for creative portfolios.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('nature')"><div class="tpl-badge">Fresh</div><div class="tpl-preview" style="--a1:#10b981;--a2:#34d399;--t:#14532d;--tm:#166534;background:linear-gradient(135deg,#dcfce7,#bbf7d0)"><div style="text-align:center;padding:16px"><div class="m-name">Alex Rivera</div><div class="m-role">Senior Product Designer</div></div></div><div class="tpl-info"><h3>Nature</h3><p>Green, earthy tones with fresh organic feel. Great for environmental careers.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('ocean')"><div class="tpl-badge">Calm</div><div class="tpl-preview" style="--a1:#0ea5e9;--a2:#38bdf8;--t:#0c4a6e;--tm:#075985;background:linear-gradient(135deg,#e0f2fe,#bae6fd)"><div style="text-align:center;padding:16px"><div class="m-name">Alex Rivera</div><div class="m-role">Senior Product Designer</div></div></div><div class="tpl-info"><h3>Ocean</h3><p>Blue ocean theme, calm and trustworthy. Perfect for healthcare and finance.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('academic')"><div class="tpl-badge">Academic</div><div class="tpl-preview" style="--a1:#4f46e5;--a2:#7c3aed;--t:#1e1b4b;--tm:#4338ca;background:linear-gradient(135deg,#f5f3ff,#ede9fe)"><div style="text-align:center;padding:16px"><div class="m-name" style="font-family:'Playfair Display',serif">Alex Rivera</div><div class="m-role">PhD Candidate</div></div></div><div class="tpl-info"><h3>Academic</h3><p>Serif-heavy formal layout for researchers, professors, and graduate applications.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('two-column')"><div class="tpl-badge">Layout</div><div class="tpl-preview" style="--a1:#059669;--a2:#10b981;--t:#064e3b;--tm:#14532d;background:#ecfdf5"><div style="display:flex;padding:16px"><div style="flex:0 0 35%;border-right:2px solid var(--a1);padding-right:14px"><div class="m-name" style="font-size:17px">Alex Rivera</div><div class="m-role">Product Designer</div></div><div style="flex:1;padding-left:14px"><div class="m-name" style="font-size:15px">Experience & Education</div><div class="m-role">Skills & Projects</div></div></div></div><div class="tpl-info"><h3>Two-Column</h3><p>Sidebar layout with contact/skills on left, experience on right. Space-efficient.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('onepage')"><div class="tpl-badge">Compact</div><div class="tpl-preview" style="--a1:#dc2626;--a2:#ef4444;--t:#7f1d1d;--tm:#991b1b;background:#fef2f2"><div style="text-align:center;padding:14px"><div class="m-name" style="font-size:16px">Alex Rivera</div><div class="m-role">Product Designer</div></div></div><div class="tpl-info"><h3>One-Page</h3><p>Compact, tight spacing. Ideal when you need to fit everything on a single page.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('corporate')"><div class="tpl-badge">Corporate</div><div class="tpl-preview" style="--a1:#1e40af;--a2:#3b82f6;--t:#111827;--tm:#4b5563;background:#eff6ff"><div style="text-align:center;padding:16px"><div class="m-name">Alex Rivera</div><div class="m-role">Senior Product Designer</div></div></div><div class="tpl-info"><h3>Corporate</h3><p>Professional blue/gray palette. Clean and trusted for business environments.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('fashion')"><div class="tpl-badge">Fashion</div><div class="tpl-preview" style="--a1:#111827;--a2:#374151;--t:#111827;--tm:#6b7280;background:#fff"><div style="text-align:center;padding:18px;border:1px solid #000"><div class="m-name" style="font-family:'Playfair Display',serif;letter-spacing:2px">ALEX RIVERA</div><div class="m-role">SENIOR PRODUCT DESIGNER</div></div></div><div class="tpl-info"><h3>Fashion</h3><p>High-contrast black and white with wide letterspacing. Editorial and chic.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('medical')"><div class="tpl-badge">Medical</div><div class="tpl-preview" style="--a1:#0891b2;--a2:#06b6d4;--t:#0c4a6e;--tm:#075985;background:#f0f9ff"><div style="text-align:center;padding:16px"><div class="m-name">Alex Rivera</div><div class="m-role">Senior Product Designer</div></div></div><div class="tpl-info"><h3>Medical</h3><p>Clean teal clinical palette. Great for healthcare, nursing, and wellness roles.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('legal')"><div class="tpl-badge">Legal</div><div class="tpl-preview" style="--a1:#78350f;--a2:#a16207;--t:#1c1917;--tm:#57534e;background:#fffbeb"><div style="text-align:center;padding:16px"><div class="m-name" style="font-family:'Playfair Display',serif;color:var(--a1)">Alex Rivera</div><div class="m-role">Senior Product Designer</div></div></div><div class="tpl-info"><h3>Legal</h3><p>Black and gold formal theme. Distinguished look for law and finance professionals.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('student')"><div class="tpl-badge">Entry Level</div><div class="tpl-preview" style="--a1:#2563eb;--a2:#3b82f6;--t:#1e3a8a;--tm:#1d4ed8;background:#dbeafe"><div style="text-align:center;padding:16px"><div class="m-name">Alex Rivera</div><div class="m-role">Product Designer</div></div></div><div class="tpl-info"><h3>Student</h3><p>Simple, friendly layout optimized for entry-level candidates and interns.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('freelancer')"><div class="tpl-badge">Freelancer</div><div class="tpl-preview" style="--a1:#7c3aed;--a2:#a855f7;--t:#4c1d95;--tm:#6b21a8;background:#faf5ff"><div style="text-align:center;padding:16px"><div class="m-name">Alex Rivera</div><div class="m-role">Freelance Designer</div></div></div><div class="tpl-info"><h3>Freelancer</h3><p>Project-focused layout highlighting clients and deliverables over job titles.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('artist')"><div class="tpl-badge">Artist</div><div class="tpl-preview" style="--a1:#ef4444;--a2:#f97316;--t:#7f1d1d;--tm:#991b1b;background:#fee2e2"><div style="text-align:center;padding:16px"><div class="m-name" style="font-family:'Playfair Display',serif">Alex Rivera</div><div class="m-role">Multimedia Artist</div></div></div><div class="tpl-info"><h3>Artist</h3><p>Bold, colorful, expressive. Built for portfolios and creative showcases.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div></div></div>
-<div class="tpl-card" onclick="selectTpl('engineer')"><div class="tpl-badge">Technical</div><div class="tpl-preview" style="--a1:#0f172a;--a2:#334155;--t:#0f172a;--tm:#475569;background:#f1f5f9"><div style="text-align:center;padding:16px;border:2px solid #0f172a"><div class="m-name">Alex Rivera</div><div class="m-role">Senior Product Designer</div></div></div><div class="tpl-info"><h3>Engineer</h3><p>Structured, technical layout with clear sections. Great for software and systems.</p><div class="tpl-stars"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div></div></div>
+<div class="filters">
+<div class="filter-chip active" data-cat="all">All</div>
+<div class="filter-chip" data-cat="ats">ATS-Friendly</div>
+<div class="filter-chip" data-cat="Creative">Creative</div>
+<div class="filter-chip" data-cat="Professional">Professional</div>
+<div class="filter-chip" data-cat="Academic">Academic</div>
+<div class="filter-chip" data-cat="Entry Level">Entry Level</div>
+<div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="tpl-search" placeholder="Search templates…"></div>
 </div>
 
-<div class="btns">
+<div class="templates-grid" id="tpl-grid"></div>
+
+<div class="btns" style="margin-top:20px">
 <button class="btn btn-ob" onclick="window.location.href='index.html'"><i class="fa-solid fa-arrow-left"></i> Back to Portfolio</button>
 </div>
+
+<!-- Preview Modal -->
+<div class="modal-overlay" id="tpl-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+<div class="modal">
+<div class="modal-header">
+<h2 id="modal-title">Template Preview</h2>
+<button class="modal-close" id="tpl-modal-close" aria-label="Close preview"><i class="fa-solid fa-xmark"></i></button>
+</div>
+<div class="modal-body" id="tpl-modal-body"></div>
+<div class="modal-footer">
+<button class="btn btn-ob" id="tpl-modal-close-btn">Close</button>
+<button class="btn btn-pr" id="tpl-modal-use"><i class="fa-solid fa-rocket"></i> Use this template</button>
+</div>
+</div>
 </div>
 
+<div id="toast"></div>
+
 <script>
-function selectTpl(tpl){
-localStorage.setItem('rb_template',tpl);
-window.location.href='resume-builder.html';
+let currentSelectedTplId = null;
+let modalSelectedTplId = null;
+
+function esc(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+
+function renderStars(rating){
+  let s='';
+  for(let i=1;i<=5;i++){s+=`<i class="fa-solid fa-star${i>rating?'-regular':''}"></i>`;}
+  return s;
 }
+
+function createCard(t){
+  const sample = window.SAMPLE_DATA && window.SAMPLE_DATA[t.id] || {};
+  const cats = t.category.split(',').map(c=>c.trim());
+  const atsBadge = t.atsFriendly ? `<div class="tpl-ats" data-tooltip="ATS-friendly: clean text, no skill bars — readable by applicant tracking systems"><i class="fa-solid fa-check-circle"></i> ATS-friendly</div>` : '';
+  const best = t.bestFor ? t.bestFor.join(', ') : '';
+  const card = document.createElement('div');
+  card.className='tpl-card';
+  card.setAttribute('data-id',t.id);
+  card.setAttribute('data-cat',cats.join(' '));
+  card.style.setProperty('--a1', t.css.match(/--accent:#([0-9a-f]+)/)? t.css.match(/--accent:#([0-9a-f]+)/)[1] : '#6366f1');
+  card.style.setProperty('--a2', t.css.match(/--primary-dark:#([0-9a-f]+)/)? t.css.match(/--primary-dark:#([0-9a-f]+)/)[1] : '#a855f7');
+  card.innerHTML = `
+    ${t.id==='modern'?'<div class="tpl-best">Most Popular</div>':''}
+    ${atsBadge}
+    <div class="tpl-preview" id="tpl-preview-${t.id}">
+      <div class="tpl-placeholder">Loading preview…</div>
+    </div>
+    <div class="tpl-info">
+      <div class="tpl-meta">
+        <span style="font-size:0.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px">${t.category}</span>
+        ${atsBadge}
+      </div>
+      <h3>${esc(t.name)}</h3>
+      <p>${esc(t.description)}</p>
+      <div class="tpl-stars">${renderStars(4)}</div>
+    </div>
+    <div class="tpl-actions">
+      <button class="tpl-btn tpl-btn-preview" onclick="event.stopPreviewClick=true;openModal('${t.id}')"><i class="fa-solid fa-eye"></i> Preview</button>
+      <button class="tpl-btn tpl-btn-use" onclick="useTpl('${t.id}')"><i class="fa-solid fa-rocket"></i> Use this template</button>
+    </div>
+  `;
+  return card;
+}
+
+function openModal(tplId){
+  const t = window.TEMPLATES.find(x=>x.id===tplId);
+  if(!t) return;
+  modalSelectedTplId = tplId;
+  document.getElementById('modal-title').textContent = t.name + ' Preview';
+  const body = document.getElementById('tpl-modal-body');
+  const sample = window.SAMPLE_DATA && window.SAMPLE_DATA[t.id] || {};
+  body.innerHTML = `<div class="tpl-preview" style="min-height:420px;background:#f8fafc;margin-bottom:16px">${t.render(sample)}</div>`;
+  document.getElementById('tpl-modal').classList.add('open');
+  document.getElementById('tpl-modal-close').focus();
+  // trap focus
+  document.addEventListener('keydown', trapModalKeys);
+}
+
+function trapModalKeys(e){
+  if(e.key==='Escape'){ closeModal(); }
+}
+
+function closeModal(){
+  document.getElementById('tpl-modal').classList.remove('open');
+  document.removeEventListener('keydown', trapModalKeys);
+}
+
+function useTpl(tplId){
+  if(!window.TEMPLATES.some(x=>x.id===tplId)) tplId='modern';
+  localStorage.setItem('rb_template',tplId);
+  window.location.href = 'resume-builder.html?template='+encodeURIComponent(tplId);
+}
+
+// Lazy render via IntersectionObserver
+function initLazyPreviews(){
+  const cards = document.querySelectorAll('.tpl-card');
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        const card = entry.target;
+        const id = card.getAttribute('data-id');
+        const preview = card.querySelector('.tpl-preview');
+        if(preview && !preview.classList.contains('rendered')){
+          const t = window.TEMPLATES.find(x=>x.id===id);
+          const sample = window.SAMPLE_DATA && window.SAMPLE_DATA[id] || {};
+          preview.innerHTML = t.render(sample);
+          preview.classList.add('rendered');
+        }
+        observer.unobserve(card);
+      }
+    });
+  },{rootMargin:'100px',threshold:0});
+  cards.forEach(c=>observer.observe(c));
+}
+
+function filterTemplates(){
+  const cat = document.querySelector('.filter-chip.active').getAttribute('data-cat');
+  const q = document.getElementById('tpl-search').value.toLowerCase();
+  const cards = document.querySelectorAll('.tpl-card');
+  let visible=0;
+  cards.forEach(card=>{
+    const id = card.getAttribute('data-id');
+    const t = window.TEMPLATES.find(x=>x.id===id);
+    const cats = card.getAttribute('data-cat').split(' ');
+    const matchCat = cat==='all' || cats.includes(cat);
+    const matchQ = t.name.toLowerCase().includes(q) || t.description.toLowerCase().includes(q) || (t.bestFor||[]).some(b=>b.toLowerCase().includes(q));
+    const show = matchCat && matchQ;
+    card.style.display = show?'':'none';
+    if(show) visible++;
+  });
+  document.getElementById('tpl-count').textContent = visible + ' template' + (visible!==1?'s':'') + ' available';
+}
+
+function init(){
+  const grid = document.getElementById('tpl-grid');
+  // inject base css if not already
+  if(!document.getElementById('templates-css') && window.injectTemplateCSS) window.injectTemplateCSS();
+  window.TEMPLATES.forEach(t=>{
+    grid.appendChild(createCard(t));
+  });
+  // filter events
+  document.querySelectorAll('.filter-chip').forEach(ch=>{
+    ch.addEventListener('click',()=>{
+      document.querySelectorAll('.filter-chip').forEach(c=>c.classList.remove('active'));
+      ch.classList.add('active');
+      filterTemplates();
+    });
+  });
+  document.getElementById('tpl-search').addEventListener('input',filterTemplates);
+  // modal events
+  document.getElementById('tpl-modal-close').addEventListener('click',closeModal);
+  document.getElementById('tpl-modal-close-btn').addEventListener('click',closeModal);
+  document.getElementById('tpl-modal').addEventListener('click',e=>{ if(e.target.id==='tpl-modal') closeModal(); });
+  // count
+  filterTemplates();
+  // lazy render
+  if(window.IntersectionObserver) initLazyPreviews();
+  else{ window.TEMPLATES.forEach(t=>{ const p=document.getElementById('tpl-preview-'+t.id); if(p){ const sample=window.SAMPLE_DATA&&window.SAMPLE_DATA[t.id]||{}; p.innerHTML=t.render(sample); p.classList.add('rendered'); } }); }
+}
+
+if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',init); } else { init(); }
 </script>
 </body>
 </html>
