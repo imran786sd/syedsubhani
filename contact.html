@@ -11,12 +11,15 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://syedsubhani.in/contact.html">
     <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Contact Syed Subhani">
+    <meta name="twitter:description" content="Get in touch for freelance data tool and dashboard work. Email projectaclassification@gmail.com or use the contact form.">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%236366f1' rx='20'/%3E%3Ctext x='50' y='60' font-family='Arial' font-size='40' fill='%23fff' text-anchor='middle' font-weight='bold'%3ES%3C/text%3E%3C/svg%3E">
     <!-- Privacy-friendly analytics placeholder (enable one option, then uncomment). No third-party scripts are active by default.
     GoatCounter: <script data-goatcounter="https://syedsubhani.gotc.at/count" async src="//gc.zgo.at/count.js"></script>
     Cloudflare Web Analytics: <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "YOUR_TOKEN"}'></script>
     Google Analytics: <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-XXXXXXXXXX");</script>
     -->
+
     <style>
         body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; line-height: 1.7; color: #1f2937; max-width: 650px; margin: 40px auto; padding: 0 18px; }
         h1 { font-size: 1.8rem; margin-bottom: 10px; }
@@ -28,18 +31,19 @@
         label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #374151; }
         input, textarea { width: 100%; padding: 10px; margin-bottom: 14px; border: 1px solid #d1d5db; border-radius: 6px; font-family: inherit; font-size: 0.95rem; box-sizing: border-box; }
         textarea { min-height: 120px; resize: vertical; }
-        button { background: #4361ee; color: #fff; border: none; padding: 12px 22px; border-radius: 6px; font-weight: 600; font-size: 1rem; cursor: pointer; }
+        button { background: #4361ee; color: #fff; border: none; padding: 12px 22px; border-radius: 6x; font-weight: 600; font-size: 1rem; cursor: pointer; }
         button:hover { background: #3a56d4; }
         .note { font-size: 0.85rem; color: #6b7280; margin-top: 12px; }
         .back { margin-top: 24px; }
     </style>
 </head>
+
 <body>
     <h1>Contact Syed Subhani</h1>
     <p>I'm a Team Lead building interactive data tools and dashboards. Whether you have a question about a tool or want to discuss a freelance project, the best way to reach me is by email.</p>
     <p class="mailto"><strong>Email:</strong> <a href="mailto:projectaclassification@gmail.com">projectaclassification@gmail.com</a></p>
     <p>Or send me a message using the form below.</p>
-    <form action="FORM_ENDPOINT_PLACEHOLDER" method="POST" role="form">
+    <form onsubmit="return handleSubmit(this)" style="max-width:500px">
         <label for="name">Name</label>
         <input type="text" id="name" name="name" placeholder="Your name" required>
         <label for="email">Email</label>
@@ -50,7 +54,22 @@
         <textarea id="message" name="message" placeholder="How can I help you?" required></textarea>
         <button type="submit">Send message</button>
     </form>
-    <p class="note">The form endpoint is a placeholder (FORM_ENDPOINT_PLACEHOLDER). A real form backend must be connected before submissions work. Until then, please email projectaclassification@gmail.com directly.</p>
+    <p class="note" id="form-note">Your message has been prepared in your email client. If it doesn't open automatically, email projectaclassification@gmail.com directly.</p>
     <p class="back"><a href="https://syedsubhani.in/">&larr; Back to homepage</a></p>
+
+    <script>
+    function handleSubmit(form) {
+      const name = form.name.value || '';
+      const email = form.email.value || '';
+      const subject = form.subject.value || 'Freelance dashboard project';
+      const message = form.message.value || '';
+      const body = 'Name: ' + name + '%0AEmail: ' + email + '%0AMessage: ' + message;
+      const mailtoLink = 'mailto:projectaclassification@gmail.com?subject=' + subject + '&body=' + body;
+      window.open(mailtoLink, '_blank');
+      form.reset();
+      document.getElementById('form-note').style.display = 'block';
+      return false;
+    }
+    </script>
 </body>
 </html>

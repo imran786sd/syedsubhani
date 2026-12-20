@@ -160,6 +160,7 @@ function createCard(t){
   const card = document.createElement('div');
   card.className='tpl-card';
   card.setAttribute('data-id',t.id || 'unknown');
+  card.setAttribute('data-cat',category || 'General');
   card.style.setProperty('--a1', a1);
   card.style.setProperty('--a2', a2);
   card.innerHTML = `
@@ -294,8 +295,9 @@ function init(){
   filterTemplates();
   // lazy render
   if(window.IntersectionObserver) initLazyPreviews();
-  else{ window.TEMPLATES.forEach(t=>{ const p=document.getElementById('tpl-preview-'+t.id); if(p){ const sample=window.SAMPLE_DATA&&window.SAMPLE_DATA[t.id]||{}; p.innerHTML='<div class="tpl-scaled">'+t.render(sample)+'</div>'; p.classList.add('rendered'); } } }
+  else{ window.TEMPLATES.forEach(t=>{ const p=document.getElementById('tpl-preview-'+t.id); if(p){ const sample=window.SAMPLE_DATA&&window.SAMPLE_DATA[t.id]||{}; p.innerHTML='<div class="tpl-scaled">'+t.render(sample)+'</div>'; p.classList.add('rendered'); } ) }
 }
+</div>
 
 document.addEventListener('DOMContentLoaded',init);
 </script>

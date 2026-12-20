@@ -16,6 +16,7 @@
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <div id="join-screen">
@@ -28,7 +29,6 @@
             <p>• <strong>Matching:</strong> Match the top card's color or number value.</p>
             <p>• <strong>Action Cards:</strong> <strong>Ø</strong> Skips the next turn, <strong>⇄</strong> Reverses direction.</p>
             <p>• <strong>Draw Powers:</strong> <strong>+2 / +4</strong> forces the next player to draw cards and skip their turn.</p>
-            <p>• <strong>Wild Card (W):</strong> Allows you to pick any new matching color.</p>
             <p style="border-top: 1px dashed #475569; padding-top: 8px; color: #ef4444; font-weight: bold;">
                 ⚠️ The UNO Penalty Rule:
             </p>
@@ -83,6 +83,8 @@
             <img src="https://gidd.io/wp-content/uploads/2022/08/notebook.svg" alt="Log" width="24" height="24">
         </button>
 
+    </div>
+
     <div style="max-width:650px; margin:22px auto; padding:0 16px; font-size:13px; color:#495057; border-top:1px dashed #cbd5e1;">
         <div style="font-weight:700; color:#1e293b; margin-bottom:8px;">Other free tools by Syed Subhani</div>
         <a href="https://syedsubhani.in/chart.html" style="margin:0 8px 6px 0; display:inline-block; color:#ef4444; text-decoration:none;">Sunburst Editor</a>
@@ -94,6 +96,7 @@
     </div>
 
     <div id="ad-slot-top" class="ad-slot" style="display:none; width:300px; height:250px; margin:16px auto; border:1px dashed #ccc; background:#fafafa;"></div>
+
     <section id="tool-landing" style="max-width:650px; margin:22px auto 0; padding:0 16px; font-size:14px; color:#374151; line-height:1.7; border-top:1px dashed #cbd5e1; text-align:left;">
         <h2 style="font-size:1.25rem; margin:0 0 10px; color:#111827;">How to play UNO online — free</h2>
         <p>Play UNO in your browser: match the top card's colour or number, use action cards to disrupt opponents, and remember to say "UNO!" when you have one card left.</p>
@@ -158,33 +161,6 @@
     -->
 
     <script src="game.js"></script>
-</body>
-</html>
 
-        <div id="side-panel">
-            <div id="panel-header">
-                Game Log <button onclick="toggleLog()">✖</button>
-            </div>
-            <div id="log-content"></div>
-            <div id="chat-input-area">
-                <input type="text" id="chat-input" placeholder="Say something..." onkeypress="if(event.key === 'Enter') sendChat()">
-                <button onclick="sendChat()">Send</button>
-            </div>
-        </div>
-    </div>
-
-    <div id="color-picker-modal" class="hidden">
-        <div class="color-picker-box">
-            <h2>Choose Color</h2>
-            <div style="display: flex;">
-                <div class="color-btn red" onclick="submitWildColor('red')"></div>
-                <div class="color-btn blue" onclick="submitWildColor('blue')"></div>
-                <div class="color-btn green" onclick="submitWildColor('green')"></div>
-                <div class="color-btn yellow" onclick="submitWildColor('yellow')"></div>
-            </div>
-        </div>
-    </div>
-
-    <script src="game.js"></script>
 </body>
 </html>
