@@ -66,7 +66,7 @@ header p{color:var(--muted);font-size:1rem}
 .modal-overlay.open{display:flex}
 .modal{background:var(--white);border-radius:24px;max-width:900px;width:100%;max-height:95vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 25px 80px rgba(0,0,0,0.25);animation:modalIn .3s ease}
 @keyframes modalIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-.modal-header{padding:20px 28px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.modal-header{padding:20px 28px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items-center}
 .modal-header h2{font-size:1.25rem;font-weight:700;color:var(--text);margin:0}
 .modal-close{background:none;border:none;font-size:1.5rem;color:var(--muted);cursor:pointer;border-radius:10px;width:36px;height:36px;display:flex;align-items:center;justify-content:center}
 .modal-close:hover{background:#f3f4f6;color:var(--text)}
@@ -135,7 +135,7 @@ header p{color:var(--muted);font-size:1rem}
 let currentSelectedTplId = null;
 let modalSelectedTplId = null;
 
-function esc(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+function esc(t){const d=document.createElement('div');d.textContent=t===undefined||t===null?'':t;return d.innerHTML;}
 
 function renderStars(rating){
   let s='';
@@ -144,32 +144,40 @@ function renderStars(rating){
 }
 
 function createCard(t){
-  const sample = window.SAMPLE_DATA && window.SAMPLE_DATA[t.id] || {};
-  const cats = t.category.split(',').map(c=>c.trim());
-  const atsBadge = t.atsFriendly ? `<div class="tpl-ats" data-tooltip="ATS-friendly: clean text, no skill bars — readable by applicant tracking systems"><i class="fa-solid fa-check-circle"></i> ATS-friendly</div>` : '';
-  const best = t.bestFor ? t.bestFor.join(', ') : '';
+  // Safe defaults for all properties
+  const name = t.name || 'Unnamed Template';
+  const category = t.category || 'General';
+  const description = t.description || 'Resume template';
+  const atsFriendly = !!(t.atsFriendly);
+  const bestFor = Array.isArray(t.bestFor) ? t.bestFor : (t.bestFor ? [t.bestFor] : []);
+  const css = t.css || '';
+  // Extract accent colors safely
+  const accentMatch = css.match(/--accent:#([0-9a-fA-F]+)/);
+  const primaryDarkMatch = css.match(/--primary-dark:#([0-9a-fA-F]+)/);
+  const a1 = accentMatch ? '#'+accentMatch[1] : '#6366f1';
+  const a2 = primaryDarkMatch ? '#'+primaryDarkMatch[1] : '#a855f7';
+  // Set CSS vars on the card
   const card = document.createElement('div');
   card.className='tpl-card';
-  card.setAttribute('data-id',t.id);
-  card.setAttribute('data-cat',cats.join(' '));
-  card.style.setProperty('--a1', t.css.match(/--accent:#([0-9a-f]+)/)? t.css.match(/--accent:#([0-9a-f]+)/)[1] : '#6366f1');
-  card.style.setProperty('--a2', t.css.match(/--primary-dark:#([0-9a-f]+)/)? t.css.match(/--primary-dark:#([0-9a-f]+)/)[1] : '#a855f7');
+  card.setAttribute('data-id',t.id || 'unknown');
+  card.style.setProperty('--a1', a1);
+  card.style.setProperty('--a2', a2);
   card.innerHTML = `
-    ${t.id==='modern'?'<div class="tpl-best">Most Popular</div>':''}
+    ${t.id===('modern')?'<div class="tpl-best">Most Popular</div>':''}
     <div class="tpl-preview" id="tpl-preview-${t.id}">
-      ${atsBadge.replace('class="tpl-ats"','class="tpl-ats-card"')}
-      <div class="tpl-placeholder">Loading preview…</div>
+      ${atsFriendly ? `<div class="tpl-ats-card" data-tooltip="ATS-friendly: clean text, no skill bars — readable by applicant tracking systems"><i class="fa-solid fa-check-circle"></i> ATS-friendly</div>` : ''}
+      <div class="tpl-placeholder">Preview loading…</div>
     </div>
     <div class="tpl-info">
       <div class="tpl-meta">
-        <span style="font-size:0.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px">${t.category}</span>
+        <span style="font-size:0.72rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.5px">${category}</span>
       </div>
-      <h3>${esc(t.name)}</h3>
-      <p>${esc(t.description)}</p>
+      <h3>${esc(name)}</h3>
+      <p>${esc(description)}</p>
       <div class="tpl-stars">${renderStars(4)}</div>
     </div>
     <div class="tpl-actions">
-      <button class="tpl-btn tpl-btn-preview" onclick="event.stopPreviewClick=true;openModal('${t.id}')"><i class="fa-solid fa-eye"></i> Preview</button>
+      <button class="tpl-btn tpl-btn-preview" onclick="event.stopPropagation();openModal('${t.id}')"><i class="fa-solid fa-eye"></i> Preview</button>
       <button class="tpl-btn tpl-btn-use" onclick="useTpl('${t.id}')"><i class="fa-solid fa-rocket"></i> Use this template</button>
     </div>
   `;
@@ -225,7 +233,7 @@ function initLazyPreviews(){
         if(preview && !preview.classList.contains('rendered')){
           const t = window.TEMPLATES.find(x=>x.id===id);
           const sample = window.SAMPLE_DATA && window.SAMPLE_DATA[id] || {};
-          preview.innerHTML = '<div class="tpl-scaled">' + t.render(sample) + '</div>';
+          preview.innerHTML = '<div class="tpl-scaled">'+t.render(sample)+'</div>';
           preview.classList.add('rendered');
         }
         observer.unobserve(card);
@@ -235,6 +243,7 @@ function initLazyPreviews(){
   cards.forEach(c=>observer.observe(c));
 }
 
+// Filter templates
 function filterTemplates(){
   const cat = document.querySelector('.filter-chip.active').getAttribute('data-cat');
   const q = document.getElementById('tpl-search').value.toLowerCase();
@@ -244,7 +253,7 @@ function filterTemplates(){
     const id = card.getAttribute('data-id');
     const t = window.TEMPLATES.find(x=>x.id===id);
     const cats = card.getAttribute('data-cat').split(' ');
-    const matchCat = cat==='all' || cats.includes(cat) || (cat==='ats' && t.atsFriendly);
+    const matchCat = cat==='all' || cats.includes(cat) || (cat==='ats' && (t.atsFriendly||false));
     const matchQ = t.name.toLowerCase().includes(q) || t.description.toLowerCase().includes(q) || (t.bestFor||[]).some(b=>b.toLowerCase().includes(q));
     const show = matchCat && matchQ;
     card.style.display = show?'':'none';
@@ -285,7 +294,7 @@ function init(){
   filterTemplates();
   // lazy render
   if(window.IntersectionObserver) initLazyPreviews();
-  else{ window.TEMPLATES.forEach(t=>{ const p=document.getElementById('tpl-preview-'+t.id); if(p){ const sample=window.SAMPLE_DATA&&window.SAMPLE_DATA[t.id]||{}; p.innerHTML='<div class="tpl-scaled">'+t.render(sample)+'</div>'; p.classList.add('rendered'); } }); }
+  else{ window.TEMPLATES.forEach(t=>{ const p=document.getElementById('tpl-preview-'+t.id); if(p){ const sample=window.SAMPLE_DATA&&window.SAMPLE_DATA[t.id]||{}; p.innerHTML='<div class="tpl-scaled">'+t.render(sample)+'</div>'; p.classList.add('rendered'); } } }
 }
 
 document.addEventListener('DOMContentLoaded',init);
