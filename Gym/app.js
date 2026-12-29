@@ -2037,6 +2037,30 @@ function sanitizeSettings(raw){
         .map(pl=>({id:str(pl.id,64)||String(Date.now()),name:str(pl.name,120).trim(),duration:pl.duration,price:Number(pl.price)})):[];
     return out;
 }
+function renderGymProfileSummary(){
+    const el=document.getElementById('gym-profile-summary'); if(!el) return;
+    el.innerHTML='';
+    const lg=safeLogoSrc(gymSettings.logo);
+    const img=document.createElement('img'); img.src=lg||'logo.png'; img.alt='Gym logo';
+    img.style.cssText='width:72px;height:72px;object-fit:contain;border-radius:14px;flex:0 0 auto;';
+    const box=document.createElement('div'); box.style.cssText='min-width:0;';
+    const name=document.createElement('div'); name.style.cssText='font-size:1.25rem;font-weight:800;';
+    name.textContent=gymSettings.name||'Your Gym';
+    const lines=[
+        [gymSettings.address,gymSettings.city].filter(Boolean).join(', '),
+        [gymSettings.phone,gymSettings.email].filter(Boolean).join(' • '),
+        gymSettings.timings?('Timings: '+gymSettings.timings):'',
+        'Currency: '+(gymSettings.currency||'INR')+' • Plans: '+((gymSettings.plans||[]).length||0)+' • Theme: '+((GYM_THEMES[gymSettings.theme]||{}).label||gymSettings.theme||'')
+    ].filter(Boolean);
+    box.appendChild(name);
+    lines.forEach(t=>{ const d=document.createElement('div');
+        d.style.cssText='color:var(--text-muted);margin-top:3px;overflow-wrap:anywhere;'; d.textContent=t; box.appendChild(d); });
+    const note=document.createElement('div');
+    note.style.cssText='color:var(--text-muted);margin-top:8px;font-size:.88rem;';
+    note.textContent='Change anything below — name, logo, address, location, phone, email, timings, currency, plans & prices, theme — then tap Save Changes. Setup is asked only the first time.';
+    box.appendChild(note);
+    el.append(img,box);
+}
 function populateSettingsUI(){
     const set=(id,v)=>{const e=document.getElementById(id); if(e)e.value=v||'';};
     set('set-gym-name',gymSettings.name); set('set-gym-phone',gymSettings.phone);
@@ -2046,7 +2070,7 @@ function populateSettingsUI(){
     setLogoPreview('set-logo-preview','set-logo-remove',gymSettings.logo);
     const sig=document.getElementById('set-sign-preview');
     if(sig) sig.src=safeImgSrc(gymSettings.signature,'Sign.jpeg');
-    applyGymProfileToUI(); if(window.renderThemePicker)window.renderThemePicker(); if(gymSettings.theme)window.setTheme(gymSettings.theme,false);
+    applyGymProfileToUI(); renderGymProfileSummary(); if(window.renderThemePicker)window.renderThemePicker(); if(gymSettings.theme)window.setTheme(gymSettings.theme,false);
 }
 function updateSettingsUI(){ populateSettingsUI(); }
 async function saveSettingsToCloud(){
@@ -2073,6 +2097,8 @@ window.previewSignature = async (input) => {
         catch(e){ alert(e.message); } }
 };
 // --- FIRST-RUN SETUP WIZARD ---
+// Wizard shows ONLY until profileSetupComplete is saved (cloud + local).
+// Skip hides it for this browser session only, so it returns next sign-in.
 function needsSetupWizard(){
     if(window.isDemoMode||!currentUser||gymSettings.profileSetupComplete) return false;
     const n=String(gymSettings.name||'').trim();
