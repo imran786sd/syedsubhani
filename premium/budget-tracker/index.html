@@ -51,6 +51,14 @@ h2{font-size:clamp(1.5rem,4vw,2.1rem);text-align:center;margin-bottom:12px}
 .faq p{color:var(--muted);margin-top:10px}
 footer{padding:36px 0 48px;text-align:center;color:var(--muted);font-size:.9rem}
 footer a{color:var(--muted)}
+.qr-box{background:#fff;border-radius:18px;padding:18px;width:fit-content;margin:8px auto 18px;line-height:0}
+.qr-box img,.qr-box canvas,.qr-box table{margin:0 auto}
+.upi-id{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:14px 0}
+.upi-id code{background:rgba(255,255,255,.1);border:1px solid var(--border);padding:10px 16px;border-radius:10px;font-size:1.05rem;word-break:break-all}
+.copy-btn{cursor:pointer;border:1px solid var(--border);background:var(--card);color:var(--text);padding:10px 18px;border-radius:10px;font-weight:700}
+.copy-btn:hover{border-color:var(--accent)}
+.after-pay{text-align:left;max-width:520px;margin:24px auto 0;color:var(--muted)}
+.after-pay li{margin-bottom:8px}
 @media(prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
 </head>
@@ -73,7 +81,7 @@ footer a{color:var(--muted)}
 <p>Know where every rupee goes — income, expenses, bills, accounts and savings goals in one clean dashboard, synced safely to your Google account. Try the demo first, then make it yours.</p>
 <div class="cta">
 <a class="btn btn-ghost" href="#demo">▶ Watch / Try the Demo</a>
-<a class="btn btn-primary buy-btn" href="#pricing">Buy / Get Premium — <span class="price-inline">₹10</span></a>
+<a class="btn btn-primary buy-btn" href="#payment">Buy / Get Premium — <span class="price-inline">₹10</span></a>
 </div>
 </header>
 
@@ -107,12 +115,24 @@ footer a{color:var(--muted)}
 </section>
 
 <section id="pricing">
-<div class="pricing">
+<div class="pricing" id="payment">
 <h2>Simple launch pricing</h2>
 <div class="price"><span class="price-inline">₹10</span></div>
 <p class="price-note">One-time launch price. No subscription surprises.</p>
-<a class="btn btn-primary buy-btn" href="mailto:projectaclassification@gmail.com?subject=Budget%20Tracker%20Premium%20%E2%80%94%20I%20want%20to%20buy">Buy / Get Premium</a>
-<p class="price-note" style="margin-top:18px">Online payment link is being set up — for now, tap Buy to email us and we'll get you started right away.</p>
+<h3 style="margin-bottom:6px">Pay <span class="price-inline">₹10</span> with PhonePe / any UPI app</h3>
+<p class="price-note">Scan this QR code with PhonePe, Google Pay, Paytm or any UPI app:</p>
+<div class="qr-box" id="upi-qr" role="img" aria-label="UPI QR code to pay 10 rupees for Budget Tracker Premium"></div>
+<div class="upi-id">
+<code id="upi-id-text">9533357614@ybl</code>
+<button type="button" class="copy-btn" id="copy-upi">Copy UPI ID</button>
+</div>
+<p class="price-note" id="copy-status" aria-live="polite"></p>
+<a class="btn btn-primary" id="upi-pay-btn" href="upi://pay?pa=9533357614@ybl&amp;pn=Syed%20Subhani&amp;am=10&amp;cu=INR&amp;tn=Budget%20Tracker%20Premium">Open UPI App &amp; Pay <span class="price-inline">₹10</span></a>
+<ol class="after-pay">
+<li>Pay <strong><span class="price-inline">₹10</span></strong> using the QR code, the button above, or the UPI ID.</li>
+<li>After paying, email your payment screenshot or UTR/reference number to <a href="mailto:projectaclassification@gmail.com?subject=Budget%20Tracker%20Premium%20%E2%80%94%20payment%20done">projectaclassification@gmail.com</a>.</li>
+<li>We'll confirm and get your Premium setup/access started.</li>
+</ol>
 </div>
 </section>
 
@@ -125,6 +145,8 @@ footer a{color:var(--muted)}
 <p>Yes. Data is stored under your own account ID with security rules that allow only you to read or write it. We don't sell data, and you can export or delete everything at any time.</p></details>
 <details><summary>Do I need to install anything?</summary>
 <p>No. It runs in your browser on phone and computer, and can be added to your home screen like an app.</p></details>
+<details><summary>How do I pay?</summary>
+<p>Pay <span class="price-inline">₹10</span> by UPI — scan the QR code above with PhonePe or any UPI app, or pay to the UPI ID shown there. Then email your payment screenshot or UTR number to us so we can confirm and set up your access.</p></details>
 <details><summary>What about refunds and terms?</summary>
 <p>Full terms, including refund details, are shared with you before you complete any purchase — nothing is charged until you've seen them.</p></details>
 <details><summary>Is there a free version?</summary>
@@ -137,28 +159,52 @@ footer a{color:var(--muted)}
 </footer>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 // ============================================================
 // PREMIUM CONFIG — Syed: edit ONLY this block.
-// 1) Paste your Razorpay Payment Link URL into BUY_LINK.
-// 2) Change PRICE if the launch price changes.
-// While BUY_LINK is empty, Buy buttons fall back to email.
+// UPI_ID: your PhonePe/UPI ID shown publicly for payment.
+// PRICE_AMOUNT: amount in rupees (number). PRICE: display text.
 // ============================================================
-const BUY_LINK = "";
+const UPI_ID = "9533357614@ybl";
+const PRICE_AMOUNT = 10;
 const PRICE = "₹10";
+const PAYEE_NAME = "Syed Subhani";
 const CONTACT_EMAIL = "projectaclassification@gmail.com";
 // ============================================================
+const UPI_PAYLOAD = "upi://pay?pa=" + UPI_ID +
+  "&pn=" + encodeURIComponent(PAYEE_NAME) +
+  "&am=" + PRICE_AMOUNT +
+  "&cu=INR&tn=" + encodeURIComponent("Budget Tracker Premium");
 document.querySelectorAll(".price-inline").forEach(function(el){ el.textContent = PRICE; });
-document.querySelectorAll(".buy-btn").forEach(function(btn){
-  if (BUY_LINK) {
-    btn.href = BUY_LINK;
-    btn.target = "_blank";
-    btn.rel = "noopener noreferrer";
-  } else if (btn.getAttribute("href") === "#pricing") {
-    /* hero button scrolls to pricing; pricing button uses mailto */
+document.getElementById("upi-id-text").textContent = UPI_ID;
+document.getElementById("upi-pay-btn").href = UPI_PAYLOAD;
+if (window.QRCode) {
+  new QRCode(document.getElementById("upi-qr"), {
+    text: UPI_PAYLOAD,
+    width: 220,
+    height: 220,
+    correctLevel: QRCode.CorrectLevel.M
+  });
+} else {
+  document.getElementById("upi-qr").innerHTML =
+    "<p style=\"color:#111;line-height:1.5;padding:12px\">QR could not load — please pay to the UPI ID below.</p>";
+}
+document.getElementById("copy-upi").addEventListener("click", function(){
+  const status = document.getElementById("copy-status");
+  function done(){ status.textContent = "UPI ID copied: " + UPI_ID; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(UPI_ID).then(done, function(){
+      status.textContent = "Copy failed — UPI ID: " + UPI_ID;
+    });
   } else {
-    btn.href = "mailto:" + CONTACT_EMAIL + "?subject=" +
-      encodeURIComponent("Budget Tracker Premium — I want to buy (" + PRICE + ")");
+    const ta = document.createElement("textarea");
+    ta.value = UPI_ID;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { status.textContent = "Copy failed — UPI ID: " + UPI_ID; }
+    document.body.removeChild(ta);
   }
 });
 </script>
