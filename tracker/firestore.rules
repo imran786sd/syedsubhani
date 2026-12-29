@@ -1,21 +1,50 @@
 rules_version = '2';
 
-// Budget Tracker — Firestore Security Rules (premium lock)
-// - entitlements/{uid}: a user may READ only their own entitlement.
-//   Nobody can write entitlements from the app (write: if false);
-//   the owner approves buyers in the Firebase console, which bypasses rules.
-// - users/{uid}: read/write ONLY their own document AND only when a
-//   premium entitlement exists for them.
+// Budget Tracker — Firestore Security Rules (premium lock + activation requests)
+// Owner accounts (Google sign-in, verified email) can approve buyers from
+// tracker/admin.html. Everyone else is locked to their own documents only.
+// - entitlements/{uid}: user reads own; ONLY owner writes (approve/revoke).
+// - activationRequests/{uid}: user creates/updates ONLY own request and
+//   only with status 'pending' (cannot self-approve, cannot read others);
+//   owner reads all requests and approves/rejects.
+// - users/{uid}: read/write ONLY own document AND only with premium entitlement.
 // - Everything else is denied.
-// Deploy with:  firebase deploy --only firestore:rules
-// (or paste into Firebase console -> Firestore -> Rules -> Publish)
+// Deploy: Firebase console -> Firestore -> Rules -> paste -> Publish
+// (or: firebase deploy --only firestore:rules)
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+             'subhanisyed440@gmail.com',
+             'projectaclassification@gmail.com'
+           ];
+    }
+
     match /entitlements/{userId} {
-      allow read: if request.auth != null
-                  && request.auth.uid == userId;
-      allow write: if false;
+      allow read: if isOwner()
+                  || (request.auth != null && request.auth.uid == userId);
+      allow write: if isOwner();
+    }
+
+    match /activationRequests/{userId} {
+      allow read: if isOwner()
+                  || (request.auth != null && request.auth.uid == userId);
+      // Buyer submits/updates own request — status must stay 'pending',
+      // email must be their own, UTR required. They can never approve.
+      allow create, update: if isOwner()
+        || (request.auth != null
+            && request.auth.uid == userId
+            && request.resource.data.status == 'pending'
+            && request.resource.data.email == request.auth.token.email
+            && request.resource.data.utr is string
+            && request.resource.data.utr.size() >= 6
+            && request.resource.data.utr.size() <= 64
+            && request.resource.data.keys().hasOnly(
+                 ['email', 'utr', 'note', 'status', 'createdAt']));
+      allow delete: if isOwner();
     }
 
     match /users/{userId} {

@@ -8,9 +8,10 @@ There are two ways to use Budget Tracker. Pick **one**.
 
 Open the hosted Budget Tracker page. The free demo (sample data only,
 nothing saved) needs no payment. The full tracker is **Premium —
-₹10 one-time**: pay by UPI QR on the Premium page, email your payment
-screenshot **and your UID** (shown on the lock screen after Google
-sign-in, with a Copy button), and the owner approves your account.
+₹10 one-time**: sign in with Google, pay by UPI QR on the Premium page,
+then on the tracker lock screen enter your UTR/transaction ID and tap
+**“I have paid — request activation”**. The owner verifies the payment
+and approves your account (email is only a backup).
 
 - You never touch Firebase, databases, or rules.
 - Your data is stored in the owner's Firebase project, in your own
@@ -126,28 +127,29 @@ complains about the domain.
 
 ## Owner only — approving a Premium buyer (hosted version)
 
-When a buyer emails their payment screenshot/UTR **and their UID**:
+Semi-automatic flow (no payment gateway needed):
 
-1. Open https://console.firebase.google.com → your hosted project
-   (Mahira) → **Build → Firestore Database → Data**.
-2. If there is no `entitlements` collection yet: **Start collection** →
-   Collection ID `entitlements`.
-3. **Add document** → Document ID: paste the buyer's **UID** exactly.
-4. Add field: name `premium`, type **boolean**, value **true**.
-   (Optional extra fields: `email`, `paidAt`, `utr` — for your records.)
-5. Save. Tell the buyer to sign in again — the full tracker unlocks.
-   Their existing `users/{uid}` data was never touched.
+1. Buyer signs in with Google, pays ₹10 by UPI QR, then submits
+   **“I have paid — request activation”** with their UTR on the lock
+   screen. This writes `activationRequests/{their-uid}` (status
+   `pending`). Buyers can only create/update their own request with
+   status `pending` — they cannot approve themselves or read others'.
+2. Owner opens **`tracker/admin.html`**, signs in with the owner Google
+   account (`subhanisyed440@gmail.com` or
+   `projectaclassification@gmail.com`), checks the UTR against PhonePe,
+   and taps **Approve** (writes `entitlements/{uid}` `premium: true`)
+   or **Reject**. Only a verified owner email can do this — enforced by
+   `firestore.rules` (`isOwner()`), not just by the page.
+3. Buyer signs in again — full tracker unlocks. Revoke any time by
+   setting `premium` to `false` / deleting the entitlement in console.
 
-To revoke: set `premium` to `false` or delete the entitlement document.
+Email backup: if a buyer emails screenshot/UTR + UID instead, approve
+manually in the console: Firestore → Data → `entitlements` → Add
+document, ID = buyer UID, field `premium` boolean `true`.
 
-> ⚠️ **Before publishing the new rules, create an entitlement for
-> YOURSELF first** (same steps, your own UID — sign in to the tracker,
-> the lock screen shows your UID with a Copy button). Otherwise the
-> new `users` rule locks you out of your own data in the app.
-> Firebase console access is unaffected either way — the console
-> bypasses Security Rules, so you can always fix entitlements there.
->
-> Also publish the updated `firestore.rules` (Firestore → Rules →
-> paste → Publish) so the lock is enforced server-side, not just in
-> the app UI. Until you publish, signed-in users could still reach
-> their own document directly even though the app shows the lock.
+> ⚠️ **Publish the rules in `firestore.rules`** (Firestore → Rules →
+> paste → Publish) — until then activation requests and owner approval
+> will fail with permission errors, and the premium lock is UI-only.
+> Create an entitlement for YOURSELF first (console, your own UID) so
+> the `users` rule does not lock you out of your own data. Console
+> access bypasses rules, so you can always fix things there.
