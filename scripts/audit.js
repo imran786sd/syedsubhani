@@ -46,6 +46,16 @@ const sitemapUrls = new Set([...sitemapText.matchAll(/<loc>([^<]+)<\/loc>/g)].ma
 const errors = [];
 const infos = [];
 
+// Pages intentionally kept out of the sitemap (soft-404 cleanup, Phase 1):
+// test/backup/stub/thank-you pages, redirect stubs, the 404 page, and the
+// placeholder services page. Do not re-add these to sitemap.xml;
+// noindexed pages must stay out too.
+const SITEMAP_EXCLUDED = new Set([
+  '404.html', 'thanks.html', 'test.html', 'test1.html',
+  'chart.backup.html', 'sunburst.html', 'resume-contact.html', 'bingo/index.html',
+  'frequency/I.html', 'frequency/testing.html', 'services/index.html',
+]);
+
 for (const file of htmlFiles) {
   const url = toUrl(file);
   const rel = path.relative(ROOT, file);
@@ -76,13 +86,16 @@ for (const file of htmlFiles) {
     else if (desc.length > 155) infos.push(`${rel}: meta description ${desc.length} chars (>155)`);
   }
 
+  const isNoindex = /<meta[^>]+name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
+  const sitemapExcluded = SITEMAP_EXCLUDED.has(rel.replace(/\\/g, '/')) || isNoindex;
+
   // --- canonical ---
   const canonMatch = html.match(/<link[^>]+rel=["']canonical["'][^>]*href=["']([^"']+)["']/i);
   if (!canonMatch) {
     errors.push(`${rel}: missing canonical`);
   } else {
     const canon = canonMatch[1];
-    if (!sitemapUrls.has(canon)) errors.push(`${rel}: canonical (${canon}) not in sitemap.xml`);
+    if (!sitemapExcluded && !sitemapUrls.has(canon)) errors.push(`${rel}: canonical (${canon}) not in sitemap.xml`);
     else if (canon !== url) infos.push(`${rel}: canonical (${canon}) differs from page URL (${url})`);
   }
 
@@ -96,7 +109,8 @@ for (const file of htmlFiles) {
   }
 
   // --- in sitemap? ---
-  if (!sitemapUrls.has(url)) errors.push(`${rel}: ${url} not in sitemap.xml`);
+  if (sitemapExcluded && sitemapUrls.has(url)) errors.push(`${rel}: ${url} is excluded/noindex but still in sitemap.xml`);
+  if (!sitemapExcluded && !sitemapUrls.has(url)) errors.push(`${rel}: ${url} not in sitemap.xml`);
 
   // --- broken internal links ---
   for (const m of html.matchAll(attrRe)) {
