@@ -46,7 +46,7 @@
             
             <div class="layout-grid header-row">
                 <div class="header-card brand-card">
-                    <img src="logo.png" alt="Logo" style="width: 45px; height: auto; margin-right: 15px;">
+                    <img id="gym-header-logo" src="logo.png" alt="Gym logo" style="width:45px; height:45px; object-fit:contain; margin-right:15px; border-radius:10px;">
                     <div>
                         <h2 id="gym-header-name">Your Gym</h2>
                         <small id="gym-header-sub" style="color:#666; font-size:0.7rem;">Dashboard & Analytics</small>
@@ -524,6 +524,19 @@
 
                         <div class="grid-item" style="background:var(--bg-card); padding:20px; border-radius:12px; border:1px solid var(--border); height:auto;">
                             <h3 style="margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:10px;">
+                                <i class="fa-solid fa-image accent-icon"></i> Gym Logo
+                            </h3>
+                            <p style="color:#888; font-size:0.9rem; margin-bottom:15px;">Shown on your dashboard header, invoices and ID cards. PNG with transparent background looks best; it is resized automatically.</p>
+                            <div style="text-align:center; padding:20px; border:2px dashed #444; border-radius:8px;">
+                                <img id="set-logo-preview" src="logo.png" data-logo-value="" style="max-width:120px; max-height:90px; object-fit:contain; margin:0 auto 10px; display:block;" alt="Gym logo preview">
+                                <input type="file" id="set-logo-file" accept="image/png,image/jpeg,image/webp,image/gif" style="margin-top:10px; color:#888;" onchange="previewLogo(this,'set-logo-preview','set-logo-remove')">
+                                <button type="button" id="set-logo-remove" class="btn-sm" style="display:none; margin-top:10px; background:#7f1d1d;" onclick="removeLogo('set-logo-preview','set-logo-remove')">Remove logo</button>
+                                <p style="color:#888; font-size:0.82rem; margin:10px 0 0;">Choose a file to replace, then tap Save Changes.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid-item" style="background:var(--bg-card); padding:20px; border-radius:12px; border:1px solid var(--border); height:auto;">
+                            <h3 style="margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:10px;">
                                 <i class="fa-solid fa-file-signature accent-icon"></i> Authorized Signature
                             </h3>
                             <p style="color:#888; font-size:0.9rem; margin-bottom:15px;">Upload a generic signature image to auto-sign all generated ID Cards and Invoices.</p>
@@ -866,6 +879,14 @@
                     <option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option>
                     <option value="AED">AED</option>
                 </select></div>
+            </div>
+            <label style="display:block; margin-bottom:5px; color:#aaa;">Gym Logo (optional)</label>
+            <div style="display:flex; align-items:center; gap:14px; border:2px dashed #444; border-radius:10px; padding:12px; margin-bottom:12px;">
+                <img id="wiz-logo-preview" src="logo.png" data-logo-value="" alt="Gym logo preview" style="width:64px; height:64px; object-fit:contain; border-radius:10px; flex:0 0 auto;">
+                <div style="flex:1; min-width:0;">
+                    <input type="file" id="wiz-logo-file" accept="image/png,image/jpeg,image/webp,image/gif" style="width:100%; margin:0; color:#aaa;" onchange="previewLogo(this,'wiz-logo-preview','wiz-logo-remove')">
+                    <button type="button" id="wiz-logo-remove" class="btn-sm" style="display:none; margin-top:8px; background:#7f1d1d;" onclick="removeLogo('wiz-logo-preview','wiz-logo-remove')">Remove logo</button>
+                </div>
             </div>
             <label style="display:block; margin-bottom:5px; color:#aaa;">Colour Theme</label>
             <select id="wiz-theme" class="input-select" style="width:100%; margin-bottom:12px;" onchange="setTheme(this.value)">
