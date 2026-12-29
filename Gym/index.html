@@ -75,7 +75,7 @@
                         <span onclick="switchTab('fitness')" id="tab-fitness" class="nav-item">Fitness / BMI</span> 
                         <span onclick="switchTab('records')" id="tab-records" class="nav-item">Records</span>
                         <span onclick="switchTab('data')" id="tab-data" class="nav-item">Data IO</span>
-                        <span onclick="switchTab('settings')" id="tab-settings" class="nav-item">Settings</span>                        
+                        <span onclick="switchTab('settings')" id="tab-settings" class="nav-item">Gym Profile</span>                        
                         <span onclick="handleLogout()" class="nav-icon" title="Logout"><i class="fa-solid fa-right-from-bracket"></i></span>
                     </div>
                 </div>
@@ -474,10 +474,13 @@
 
             <div id="view-settings" class="view-section" style="display:none;">
                 <div class="section-top">
-                    <h2>Gym Configuration</h2>
+                    <h2>🏋️ Gym Profile</h2>
                     <button class="btn-save" onclick="saveGymSettings()" style="width:auto;">Save Changes</button>
                 </div>
 
+                <div class="grid-item" style="height:auto;min-height:0;margin-bottom:20px;">
+                    <div id="gym-profile-summary" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;"></div>
+                </div>
                 <div class="layout-grid body-row" style="grid-template-columns: 1fr; height: auto;">
                     
                     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
@@ -627,6 +630,10 @@
         <div class="nav-btn" id="mob-records" onclick="switchTab('records')">
             <i class="fa-solid fa-list"></i>
             <span>Records</span>
+        </div>
+        <div class="nav-btn" id="mob-settings" onclick="switchTab('settings')">
+            <i class="fa-solid fa-building"></i>
+            <span>Profile</span>
         </div>
     </div>
 
