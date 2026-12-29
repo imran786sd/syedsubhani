@@ -1,941 +1,270 @@
+// templates.js — 50 original resume templates for syedsubhani.in (recreated fresh)
+// Single source of truth: registry + one parametric renderer that ALWAYS
+// returns a string, for full, empty, null or partial data. No third-party assets.
+(function (global) {
+  'use strict';
 
-// templates.js — 50 original resume templates (single source of truth)
-// Designs are original CSS created for syedsubhani.in. No third-party assets.
-const TEMPLATE_DEFS = [
- {
-  "id": "classic",
-  "name": "Classic Navy",
-  "category": "Professional",
-  "layout": "rule",
-  "c1": "#1e3a8a",
-  "c2": "#3b82f6",
-  "font": "serif",
-  "atsFriendly": true,
-  "bestFor": [
-   "Corporate",
-   "Finance",
-   "Law"
-  ],
-  "description": "Timeless navy serif with crisp rules \u2014 boardroom-ready."
- },
- {
-  "id": "corporate",
-  "name": "Corporate",
-  "category": "Professional",
-  "layout": "timeline",
-  "c1": "#1e40af",
-  "c2": "#60a5fa",
-  "font": "sans",
-  "atsFriendly": true,
-  "bestFor": [
-   "Business",
-   "Operations"
-  ],
-  "description": "Structured blue timeline recruiters scan in seconds."
- },
- {
-  "id": "executive",
-  "name": "Executive",
-  "category": "Professional",
-  "layout": "sidebarL",
-  "c1": "#111827",
-  "c2": "#b45309",
-  "font": "serif",
-  "atsFriendly": true,
-  "bestFor": [
-   "C-level",
-   "Directors"
-  ],
-  "description": "Dark sidebar with gold accents for senior leadership."
- },
- {
-  "id": "boardroom",
-  "name": "Boardroom",
-  "category": "Professional",
-  "layout": "split",
-  "c1": "#0f2a43",
-  "c2": "#c9a227",
-  "font": "serif",
-  "atsFriendly": true,
-  "bestFor": [
-   "Executives",
-   "Consultants"
-  ],
-  "description": "Deep navy and gold split header, quietly powerful."
- },
- {
-  "id": "navy-pro",
-  "name": "Navy Pro",
-  "category": "Professional",
-  "layout": "band",
-  "c1": "#172554",
-  "c2": "#2563eb",
-  "font": "sans",
-  "atsFriendly": true,
-  "bestFor": [
-   "Managers",
-   "Analysts"
-  ],
-  "description": "Bold navy band with clean white body."
- },
- {
-  "id": "slate-pro",
-  "name": "Slate Pro",
-  "category": "Professional",
-  "layout": "rule",
-  "c1": "#334155",
-  "c2": "#0ea5e9",
-  "font": "sans",
-  "atsFriendly": true,
-  "bestFor": [
-   "General",
-   "Admin"
-  ],
-  "description": "Cool slate with a sky accent line."
- },
- {
-  "id": "ivory",
-  "name": "Ivory",
-  "category": "Professional",
-  "layout": "centered",
-  "c1": "#7c5c2e",
-  "c2": "#d6b25e",
-  "font": "serif",
-  "atsFriendly": true,
-  "bestFor": [
-   "Law",
-   "Finance",
-   "HR"
-  ],
-  "description": "Warm ivory elegance with centered serif type."
- },
- {
-  "id": "charcoal",
-  "name": "Charcoal",
-  "category": "Professional",
-  "layout": "sidebarR",
-  "c1": "#1f2937",
-  "c2": "#9ca3af",
-  "font": "sans",
-  "atsFriendly": false,
-  "bestFor": [
-   "Consultants",
-   "Sales"
-  ],
-  "description": "Charcoal rail, monochrome and confident."
- },
- {
-  "id": "burgundy",
-  "name": "Burgundy",
-  "category": "Professional",
-  "layout": "band",
-  "c1": "#5b1220",
-  "c2": "#b91c3f",
-  "font": "serif",
-  "atsFriendly": true,
-  "bestFor": [
-   "Legal",
-   "Academia"
-  ],
-  "description": "Rich burgundy band with classic serif."
- },
- {
-  "id": "forest-pro",
-  "name": "Forest Pro",
-  "category": "Professional",
-  "layout": "timeline",
-  "c1": "#14532d",
-  "c2": "#22c55e",
-  "font": "sans",
-  "atsFriendly": true,
-  "bestFor": [
-   "Operations",
-   "Non-profit"
-  ],
-  "description": "Deep green timeline, grounded and fresh."
- },
- {
-  "id": "royal",
-  "name": "Royal",
-  "category": "Professional",
-  "layout": "centered",
-  "c1": "#3b0764",
-  "c2": "#9333ea",
-  "font": "serif",
-  "atsFriendly": true,
-  "bestFor": [
-   "Leadership",
-   "PR"
-  ],
-  "description": "Regal purple centered layout."
- },
- {
-  "id": "graphite",
-  "name": "Graphite",
-  "category": "Professional",
-  "layout": "cards",
-  "c1": "#27272a",
-  "c2": "#f59e0b",
-  "font": "sans",
-  "atsFriendly": false,
-  "bestFor": [
-   "Product",
-   "Operations"
-  ],
-  "description": "Graphite cards with amber highlights."
- },
- {
-  "id": "pearl",
-  "name": "Pearl",
-  "category": "Professional",
-  "layout": "minimal",
-  "c1": "#57534e",
-  "c2": "#a8a29e",
-  "font": "serif",
-  "atsFriendly": true,
-  "bestFor": [
-   "HR",
-   "Education"
-  ],
-  "description": "Soft pearl minimalism, lots of air."
- },
- {
-  "id": "summit",
-  "name": "Summit",
-  "category": "Professional",
-  "layout": "split",
-  "c1": "#0c4a6e",
-  "c2": "#38bdf8",
-  "font": "sans",
-  "atsFriendly": true,
-  "bestFor": [
-   "Engineering Managers"
-  ],
-  "description": "Alpine blue split header."
- },
- {
-  "id": "meridian",
-  "name": "Meridian",
-  "category": "Professional",
-  "layout": "sidebarL",
-  "c1": "#134e4a",
-  "c2": "#2dd4bf",
-  "font": "sans",
-  "atsFriendly": false,
-  "bestFor": [
-   "Healthcare Admin",
-   "Ops"
-  ],
-  "description": "Teal sidebar with bright accent."
- },
- {
-  "id": "sterling",
-  "name": "Sterling",
-  "category": "Professional",
-  "layout": "rule",
-  "c1": "#44403c",
-  "c2": "#b45309",
-  "font": "serif",
-  "atsFriendly": true,
-  "bestFor": [
-   "Banking",
-   "Insurance"
-  ],
-  "description": "Sterling gray and bronze rules."
- },
- {
-  "id": "modern",
-  "name": "Modern Aurora",
-  "category": "Modern",
-  "layout": "band",
-  "c1": "#6366f1",
-  "c2": "#a855f7",
-  "font": "sans",
-  "atsFriendly": false,
-  "bestFor": [
-   "Designers",
-   "Marketers"
-  ],
-  "description": "Violet gradient band, rounded and bright."
- },
- {
-  "id": "ocean",
-  "name": "Ocean",
-  "category": "Modern",
-  "layout": "sidebarR",
-  "c1": "#0284c7",
-  "c2": "#22d3ee",
-  "font": "sans",
-  "atsFriendly": false,
-  "bestFor": [
-   "Healthcare",
-   "Support"
-  ],
-  "description": "Calm ocean sidebar."
- },
- {
-  "id": "two-column",
-  "name": "Two-Column",
-  "category": "Modern",
-  "layout": "sidebarL",
-  "c1": "#059669",
-  "c2": "#34d399",
-  "font": "sans",
-  "atsFriendly": false,
-  "bestFor": [
-   "General",
-   "Consultants"
-  ],
-  "description": "Emerald two-column classic."
- },
- {
-  "id": "aurora",
-  "name": "Aurora",
-  "category": "Modern",
-  "layout": "dark",
-  "c1": "#312e81",
-  "c2": "#22d3ee",
-  "font": "sans",
-  "atsFriendly": false,
-  "bestFor": [
-   "Product",
-   "Design"
-  ],
-  "description": "Northern-lights dark header glow."
- },
- {
-  "id": "pulse",
-  "name": "Pulse",
-  "category": "Modern",
-  "layout": "cards",
-  "c1": "#e11d48",
-  "c2": "#fb923c",
-  "font": "sans",
-  "atsFriendly": false,
-  "bestFor": [
-   "Marketing",
-   "Media"
-  ],
-  "description": "Energetic rose-orange cards."
- },
- {
-  "id": "nova",
-  "name": "Nova",
-  "category": "Modern",
-  "layout": "split",
-  "c1": "#7c3aed",
-  "c2": "#ec4899",
-  "font": "sans",
-  "atsFriendly": false,
-  "bestFor": [
-   "Startups",
-   "Product"
-  ],
-  "description": "Violet-pink split, startup energy."
- },
- {
-  "id": "orbit",
-  "name": "Orbit",
-  "category": "Modern",
-  "layout": "timeline",
-  "c1": "#0369a1",
-  "c2": "#818cf8",
-  "font": "sans",
-  "atsFriendly": true,
-  "bestFor": [
-   "Analysts",
-   "PMs"
-  ],
-  "description": "Orbital blue timeline."
- },
- {
-  "id": "vertex",
-  "name": "Vertex",
-  "category": "Modern",
-  "layout": "editorial",
-  "c1": "#0f766e",
-  "c2": "#a3e635",
-  "font": "sans",
-  "atsFriendly": false,
-  "bestFor": [
-   "Designers",
-   "Architects"
-  ],
-  "description": "Sharp editorial angles in teal-lime."
- },
- {
-  "id": "creative",
-  "name": "Creative Pop",
-  "category": "Creative",
-  "layout": "band",
-  "c1": "#f43f5e",
-  "c2": "#f97316",
-  "font": "display",
-  "atsFriendly": false,
-  "bestFor": [
-   "Artists",
-   "Marketers"
-  ],
-  "description": "Sunset gradient statement header."
- },
- {
-  "id": "artist",
-  "name": "Artist",
-  "category": "Creative",
-  "layout": "editorial",
-  "c1": "#dc2626",
-  "c2": "#111827",
-  "font": "display",
-  "atsFriendly": false,
-  "bestFor": [
-   "Artists",
-   "Musicians"
-  ],
-  "description": "Gallery-style red and black editorial."
- },
- {
-  "id": "fashion",
-  "name": "Fashion",
-  "category": "Creative",
-  "layout": "centered",
-  "c1": "#111827",
-  "c2": "#d4d4d8",
-  "font": "serif",
-  "atsFriendly": false,
-  "bestFor": [
-   "Fashion",
-   "Editorial"
-  ],
-  "description": "High-contrast magazine masthead."
- },
- {
-  "id": "vintage",
-  "name": "Vintage Rose",
-  "category": "Creative",
-  "layout": "timeline",
-  "c1": "#9d174d",
-  "c2": "#f9a8d4",
-  "font": "serif",
-  "atsFriendly": false,
-  "bestFor": [
-   "Writers",
-   "Creatives"
-  ],
-  "description": "Soft rose vintage serif timeline."
- },
- {
-  "id": "nature",
-  "name": "Nature",
-  "category": "Creative",
-  "layout": "timeline",
-  "c1": "#166534",
-  "c2": "#84cc16",
-  "font": "serif",
-  "atsFriendly": true,
-  "bestFor": [
-   "Wellness",
-   "Environment"
-  ],
-  "description": "Earthy greens with serif warmth."
- },
- {
-  "id": "freelancer",
-  "name": "Freelancer",
-  "category": "Creative",
-  "layout": "cards",
-  "c1": "#7c3aed",
-  "c2": "#38bdf8",
-  "font": "sans",
-  "atsFriendly": false,
-  "bestFor": [
-   "Freelancers",
-   "Contractors"
-  ],
-  "description": "Project-card layout that sells your work."
- },
- {
-  "id": "sunset",
-  "name": "Sunset",
-  "category": "Creative",
-  "layout": "dark",
-  "c1": "#7c2d12",
-  "c2": "#fb7185",
-  "font": "display",
-  "atsFriendly": false,
-  "bestFor": [
-   "Creators",
-   "Media"
-  ],
-  "description": "Warm dusk gradient, bold type."
- },
- {
-  "id": "bloom",
-  "name": "Bloom",
-  "category": "Creative",
-  "layout": "cards",
-  "c1": "#be185d",
-  "c2": "#fbbf24",
-  "font": "display",
-  "atsFriendly": false,
-  "bestFor": [
-   "Design",
-   "Social Media"
-  ],
-  "description": "Playful pink-gold blooming cards."
- },
- {
-  "id": "minimal",
-  "name": "Minimal",
-  "category": "ATS & Minimal",
-  "layout": "minimal",
-  "c1": "#374151",
-  "c2": "#9ca3af",
-  "font": "sans",
-  "atsFriendly": true,
-  "bestFor": [
-   "Everyone"
-  ],
-  "description": "Pure whitespace, zero distractions."
- },
- {
-  "id": "onepage",
-  "name": "One-Page",
-  "category": "ATS & Minimal",
-  "layout": "compact",
-  "c1": "#b91c1c",
-  "c2": "#ef4444",
-  "font": "sans",
-  "atsFriendly": true,
-  "bestFor": [
-   "Entry Level",
-   "General"
-  ],
-  "description": "Compact one-pager that fits it all."
- },
- {
-  "id": "ats-clean",
-  "name": "ATS Clean",
-  "category": "ATS & Minimal",
-  "layout": "rule",
-  "c1": "#111827",
-  "c2": "#4b5563",
-  "font": "sans",
-  "atsFriendly": true,
-  "bestFor": [
-   "ATS applications"
-  ],
-  "description": "Single column, parser-perfect."
- },
- {
-  "id": "ats-pro",
-  "name": "ATS Pro",
-  "category": "ATS & Minimal",
-  "layout": "minimal",
-  "c1": "#1e40af",
-  "c2": "#93c5fd",
-  "font": "sans",
-  "atsFriendly": true,
-  "bestFor": [
-   "ATS applications"
-  ],
-  "description": "ATS-safe with a hint of blue."
- },
- {
-  "id": "plain",
-  "name": "Plain & Simple",
-  "category": "ATS & Minimal",
-  "layout": "compact",
-  "c1": "#111827",
-  "c2": "#6b7280",
-  "font": "serif",
-  "atsFriendly": true,
-  "bestFor": [
-   "Government",
-   "ATS"
-  ],
-  "description": "No-frills formal simplicity."
- },
- {
-  "id": "focus",
-  "name": "Focus",
-  "category": "ATS & Minimal",
-  "layout": "split",
-  "c1": "#065f46",
-  "c2": "#6ee7b7",
-  "font": "sans",
-  "atsFriendly": true,
-  "bestFor": [
-   "General"
-  ],
-  "description": "Calm green focus, ATS-safe."
- },
- {
-  "id": "tech",
-  "name": "Tech",
-  "category": "Tech",
-  "layout": "sidebarR",
-  "c1": "#0f172a",
-  "c2": "#22d3ee",
-  "font": "mono",
-  "atsFriendly": false,
-  "bestFor": [
-   "Developers",
-   "IT"
-  ],
-  "description": "Dark terminal sidebar, cyan glow."
- },
- {
-  "id": "engineer",
-  "name": "Engineer",
-  "category": "Tech",
-  "layout": "cards",
-  "c1": "#0f172a",
-  "c2": "#38bdf8",
-  "font": "mono",
-  "atsFriendly": true,
-  "bestFor": [
-   "Engineers",
-   "Systems"
-  ],
-  "description": "Blueprint cards, structured and precise."
- },
- {
-  "id": "terminal",
-  "name": "Terminal",
-  "category": "Tech",
-  "layout": "dark",
-  "c1": "#052e16",
-  "c2": "#4ade80",
-  "font": "mono",
-  "atsFriendly": false,
-  "bestFor": [
-   "Developers",
-   "DevOps"
-  ],
-  "description": "Retro terminal green on black."
- },
- {
-  "id": "circuit",
-  "name": "Circuit",
-  "category": "Tech",
-  "layout": "timeline",
-  "c1": "#1e3a8a",
-  "c2": "#22d3ee",
-  "font": "mono",
-  "atsFriendly": true,
-  "bestFor": [
-   "Hardware",
-   "IT"
-  ],
-  "description": "Circuit-blue technical timeline."
- },
- {
-  "id": "academic",
-  "name": "Academic",
-  "category": "Academic",
-  "layout": "rule",
-  "c1": "#4338ca",
-  "c2": "#818cf8",
-  "font": "serif",
-  "atsFriendly": true,
-  "bestFor": [
-   "Professors",
-   "Researchers"
-  ],
-  "description": "Formal indigo serif for academia."
- },
- {
-  "id": "scholar",
-  "name": "Scholar",
-  "category": "Academic",
-  "layout": "centered",
-  "c1": "#713f12",
-  "c2": "#ca8a04",
-  "font": "serif",
-  "atsFriendly": true,
-  "bestFor": [
-   "PhD",
-   "Research"
-  ],
-  "description": "Old-library gold and brown."
- },
- {
-  "id": "research",
-  "name": "Research",
-  "category": "Academic",
-  "layout": "sidebarL",
-  "c1": "#365314",
-  "c2": "#a3e635",
-  "font": "serif",
-  "atsFriendly": false,
-  "bestFor": [
-   "Scientists",
-   "Labs"
-  ],
-  "description": "Lab-green sidebar for researchers."
- },
- {
-  "id": "student",
-  "name": "Student",
-  "category": "Entry Level",
-  "layout": "cards",
-  "c1": "#2563eb",
-  "c2": "#93c5fd",
-  "font": "sans",
-  "atsFriendly": true,
-  "bestFor": [
-   "Students",
-   "Interns"
-  ],
-  "description": "Friendly blue cards for first jobs."
- },
- {
-  "id": "graduate",
-  "name": "Graduate",
-  "category": "Entry Level",
-  "layout": "band",
-  "c1": "#0d9488",
-  "c2": "#5eead4",
-  "font": "sans",
-  "atsFriendly": true,
-  "bestFor": [
-   "Recent Graduates"
-  ],
-  "description": "Fresh teal band, confident start."
- },
- {
-  "id": "starter",
-  "name": "Starter",
-  "category": "Entry Level",
-  "layout": "minimal",
-  "c1": "#ea580c",
-  "c2": "#fdba74",
-  "font": "sans",
-  "atsFriendly": true,
-  "bestFor": [
-   "First Job",
-   "Interns"
-  ],
-  "description": "Warm orange minimal starter."
- },
- {
-  "id": "medical",
-  "name": "Medical",
-  "category": "Specialist",
-  "layout": "rule",
-  "c1": "#0e7490",
-  "c2": "#22d3ee",
-  "font": "sans",
-  "atsFriendly": true,
-  "bestFor": [
-   "Nurses",
-   "Doctors"
-  ],
-  "description": "Clinical teal, clean and trusted."
- },
- {
-  "id": "legal",
-  "name": "Legal",
-  "category": "Specialist",
-  "layout": "centered",
-  "c1": "#78350f",
-  "c2": "#d97706",
-  "font": "serif",
-  "atsFriendly": true,
-  "bestFor": [
-   "Lawyers",
-   "Paralegals"
-  ],
-  "description": "Black-gold formal legal style."
- }
-];
+  // [id, name, category, layout, primary, accent, font, atsFriendly]
+  var DEFS = [
+    // Professional (16)
+    ['classic-navy','Classic Navy','Professional','rule','#1e3a8a','#3b82f6','serif',1],
+    ['corporate','Corporate','Professional','band','#0f2a44','#c9a227','sans',1],
+    ['executive','Executive','Professional','split','#111827','#b45309','serif',1],
+    ['boardroom','Boardroom','Professional','editorial','#1f2937','#7c2d12','serif',1],
+    ['navy-pro','Navy Pro','Professional','sidebar','#16294d','#38bdf8','sans',0],
+    ['slate-pro','Slate Pro','Professional','rule','#334155','#0ea5e9','sans',1],
+    ['ivory','Ivory','Professional','centered','#44403c','#a16207','serif',1],
+    ['charcoal','Charcoal','Professional','band','#18181b','#e4e4e7','sans',1],
+    ['burgundy','Burgundy','Professional','split','#4c0519','#e11d48','serif',0],
+    ['forest-pro','Forest Pro','Professional','sidebar','#052e22','#34d399','sans',0],
+    ['royal','Royal','Professional','editorial','#2e1065','#f59e0b','serif',0],
+    ['graphite','Graphite','Professional','minimal','#27272a','#71717a','sans',1],
+    ['pearl','Pearl','Professional','centered','#3f3f46','#d4af37','serif',1],
+    ['summit','Summit','Professional','band','#082f49','#22d3ee','sans',1],
+    ['meridian','Meridian','Professional','timeline','#134e4a','#2dd4bf','sans',0],
+    ['sterling','Sterling','Professional','rule','#3b0764','#a78bfa','serif',1],
+    // Modern (8)
+    ['aurora','Modern Aurora','Modern','band','#4f46e5','#ec4899','sans',0],
+    ['ocean','Ocean','Modern','sidebar','#075985','#22d3ee','sans',0],
+    ['pulse','Pulse','Modern','cards','#be123c','#fb923c','sans',0],
+    ['nova','Nova','Modern','split','#312e81','#818cf8','sans',0],
+    ['orbit','Orbit','Modern','timeline','#0c4a6e','#facc15','sans',0],
+    ['vertex','Vertex','Modern','cards','#065f46','#a3e635','sans',0],
+    ['prism','Prism','Modern','band','#7c3aed','#06b6d4','sans',0],
+    ['metro','Metro','Modern','editorial','#111827','#ef4444','sans',1],
+    // Creative (8)
+    ['creative','Creative Pop','Creative','cards','#db2777','#f59e0b','sans',0],
+    ['artist','Artist','Creative','editorial','#581c87','#f472b6','serif',0],
+    ['fashion','Fashion','Creative','centered','#09090b','#d6d3d1','serif',0],
+    ['vintage-rose','Vintage Rose','Creative','split','#881337','#fda4af','serif',0],
+    ['nature','Nature','Creative','sidebar','#14532d','#84cc16','sans',0],
+    ['freelancer','Freelancer','Creative','cards','#9a3412','#fbbf24','sans',0],
+    ['sunset','Sunset','Creative','band','#7c2d12','#fb7185','sans',0],
+    ['bloom','Bloom','Creative','timeline','#831843','#f9a8d4','serif',0],
+    // ATS & Minimal (6)
+    ['ats-clean','ATS Clean','ATS & Minimal','minimal','#111827','#111827','sans',1],
+    ['ats-pro','ATS Pro','ATS & Minimal','rule','#1f2937','#2563eb','sans',1],
+    ['minimal','Minimal','ATS & Minimal','minimal','#27272a','#a1a1aa','sans',1],
+    ['one-page','One-Page','ATS & Minimal','minimal','#0f172a','#0ea5e9','sans',1],
+    ['plain-simple','Plain & Simple','ATS & Minimal','rule','#333333','#666666','serif',1],
+    ['focus','Focus','ATS & Minimal','split','#172554','#60a5fa','sans',1],
+    // Tech (4)
+    ['tech','Tech','Tech','band','#0f172a','#22c55e','mono',0],
+    ['engineer','Engineer','Tech','sidebar','#111827','#38bdf8','sans',1],
+    ['terminal','Terminal','Tech','terminal','#052e16','#4ade80','mono',0],
+    ['circuit','Circuit','Tech','cards','#082f49','#2dd4bf','mono',0],
+    // Academic (3)
+    ['academic','Academic','Academic','centered','#1e293b','#b45309','serif',1],
+    ['scholar','Scholar','Academic','rule','#3b0764','#7c3aed','serif',1],
+    ['campus','Campus','Academic','split','#713f12','#eab308','sans',1],
+    // Entry Level (3)
+    ['student','Student (Entry Level)','Entry Level','cards','#0369a1','#38bdf8','sans',1],
+    ['starter','Starter','Entry Level','minimal','#065f46','#34d399','sans',1],
+    ['graduate','Graduate','Entry Level','band','#5b21b6','#c4b5fd','sans',1],
+    // Specialist (2)
+    ['medical','Medical','Specialist','sidebar','#155e75','#22d3ee','sans',1],
+    ['legal','Legal','Specialist','editorial','#111827','#92400e','serif',1]
+  ];
 
-const SAMPLE_BASE = {
-  name:"Aarav Sharma", role:"Senior Product Manager", email:"aarav.sharma@email.com",
-  phone:"+91 98765 43210", location:"Bengaluru, India",
-  website:"https://aaravsharma.in", linkedin:"https://linkedin.com/in/aaravsharma",
-  photo:"", expDesc:"",
-  summary:"Product leader with 8+ years turning ambiguous problems into shipped products used by millions. Known for crisp strategy, data-led roadmaps and calm cross-functional leadership.",
-  experience:[
-    {job:"Senior Product Manager",co:"NovaFin",loc:"Bengaluru",start:"2022",end:"Present",bullets:"Grew activation 38% with a redesigned onboarding funnel\nLed a squad of 9 across design, data and engineering"},
-    {job:"Product Manager",co:"CloudKart",loc:"Hyderabad",start:"2019",end:"2022",bullets:"Launched seller analytics used by 40k merchants\nCut checkout drop-off by 17% through A/B testing"}
-  ],
-  education:[{deg:"MBA, Product & Strategy",sch:"Indian Institute of Management",loc:"Bengaluru",start:"2017",end:"2019"}],
-  skills:[{name:"Product Strategy",lvl:95},{name:"SQL & Analytics",lvl:88},{name:"Roadmapping",lvl:92},{name:"A/B Testing",lvl:85},{name:"Stakeholder Mgmt",lvl:90},{name:"Figma",lvl:78}]
-};
-const SAMPLE_DATA = {};
-TEMPLATE_DEFS.forEach(t=>{ SAMPLE_DATA[t.id]=JSON.parse(JSON.stringify(SAMPLE_BASE)); });
+  var TEMPLATES = DEFS.map(function (d) {
+    return { id: d[0], name: d[1], category: d[2], layout: d[3], c1: d[4], c2: d[5], font: d[6], atsFriendly: !!d[7] };
+  });
 
-function esc(t){ return String(t===undefined||t===null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-function s(v){ return v===undefined||v===null?'':String(v).trim(); }
-function norm(d){
-  d=d||{};
-  const skills=(Array.isArray(d.skills)?d.skills:[]).map(x=>typeof x==='string'?{name:x,lvl:80}:{name:s(x&&x.name),lvl:(x&&x.lvl!==undefined&&x.lvl!==null&&x.lvl!=='')?Math.max(0,Math.min(100,+x.lvl||0)):80}).filter(x=>x.name);
-  const exp=(Array.isArray(d.experience)?d.experience:[]).filter(e=>e&&(s(e.job)||s(e.co))).map(e=>({
-    job:s(e.job)||'Position',co:s(e.co),loc:s(e.loc),
-    date:s(e.date)||[s(e.start),s(e.end)||(s(e.start)?'Present':'')].filter(Boolean).join(' – '),
-    desc:s(e.desc),bullets:s(e.bullets).split('\n').map(b=>b.trim()).filter(Boolean)}));
-  const edu=(Array.isArray(d.education)?d.education:[]).filter(e=>e&&(s(e.deg)||s(e.sch))).map(e=>({
-    deg:s(e.deg)||'Degree',sch:s(e.sch),loc:s(e.loc),
-    date:s(e.date)||s(e.yr)||[s(e.start),s(e.end)].filter(Boolean).join(' – ')}));
-  return {name:s(d.name),role:s(d.role),email:s(d.email),phone:s(d.phone),location:s(d.location),
-    website:s(d.website),linkedin:s(d.linkedin),photo:s(d.photo),summary:s(d.summary),
-    expDesc:s(d.expDesc),experience:exp,education:edu,skills};
-}
-function contactItems(d){
-  return [d.email,d.phone,d.location,d.website.replace(/^https?:\/\//,''),d.linkedin.replace(/^https?:\/\/(www\.)?/,'')].filter(Boolean);
-}
-function contactHtml(d,cls){ const c=contactItems(d); return c.length?'<div class="rt-contact '+(cls||'')+'">'+c.map(x=>'<span>'+esc(x)+'</span>').join('<i>·</i>')+'</div>':''; }
-function photoHtml(d,cls){ return d.photo?'<img class="rt-photo '+(cls||'')+'" src="'+esc(d.photo)+'" alt="">':''; }
-function sec(title,inner){ return inner?'<section class="rt-sec"><h2>'+title+'</h2>'+inner+'</section>':''; }
-function expHtml(d){
-  if(!d.experience.length) return '';
-  return d.experience.map((e,i)=>'<div class="rt-entry"><div class="rt-entry-top"><h3>'+esc(e.job)+'</h3>'+(e.date?'<span class="rt-date">'+esc(e.date)+'</span>':'')+'</div>'
-    +((e.co||e.loc)?'<div class="rt-meta">'+esc([e.co,e.loc].filter(Boolean).join(' · '))+'</div>':'')
-    +(e.desc?'<p>'+esc(e.desc)+'</p>':'')+(i===0&&d.expDesc?'<p>'+esc(d.expDesc)+'</p>':'')
-    +(e.bullets.length?'<ul class="rt-bullets">'+e.bullets.map(b=>'<li>'+esc(b)+'</li>').join('')+'</ul>':'')+'</div>').join('');
-}
-function eduHtml(d){
-  if(!d.education.length) return '';
-  return d.education.map(e=>'<div class="rt-entry"><div class="rt-entry-top"><h3>'+esc(e.deg)+'</h3>'+(e.date?'<span class="rt-date">'+esc(e.date)+'</span>':'')+'</div>'
-    +((e.sch||e.loc)?'<div class="rt-meta">'+esc([e.sch,e.loc].filter(Boolean).join(' · '))+'</div>':'')+'</div>').join('');
-}
-function skillsHtml(d,mode){
-  if(!d.skills.length) return '';
-  if(mode==='bars') return d.skills.map(x=>'<div class="rt-bar"><div class="rt-bar-top"><span>'+esc(x.name)+'</span><span>'+x.lvl+'%</span></div><div class="rt-track"><div class="rt-fill" style="width:'+x.lvl+'%"></div></div></div>').join('');
-  if(mode==='list') return '<ul class="rt-skill-list">'+d.skills.map(x=>'<li>'+esc(x.name)+'</li>').join('')+'</ul>';
-  return '<ul class="rt-chips">'+d.skills.map(x=>'<li>'+esc(x.name)+'</li>').join('')+'</ul>';
-}
-function mainSections(d,skillMode){
-  return sec('Summary',d.summary?'<p class="rt-summary">'+esc(d.summary)+'</p>':'')
-    +sec('Experience',expHtml(d))+sec('Education',eduHtml(d))+sec('Skills',skillsHtml(d,skillMode||'chips'));
-}
-function headBlock(d,extra){
-  return photoHtml(d)+'<div class="resume-name">'+esc(d.name||'Your Name')+'</div>'
-    +(d.role?'<div class="rt-role">'+esc(d.role)+'</div>':'<div class="rt-role">Professional Title</div>')+(extra||'');
-}
-function renderTemplate(t,data){
-  const d=norm(data), L=t.layout;
-  let inner='';
-  if(L==='sidebarL'||L==='sidebarR'){
-    const side='<aside class="rt-side">'+photoHtml(d,'rt-photo-lg')+'<div class="resume-name">'+esc(d.name||'Your Name')+'</div>'
-      +'<div class="rt-role">'+esc(d.role||'Professional Title')+'</div>'
-      +(contactItems(d).length?'<div class="rt-side-sec"><h2>Contact</h2>'+contactItems(d).map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>':'')
-      +(d.skills.length?'<div class="rt-side-sec"><h2>Skills</h2>'+skillsHtml(d,'bars')+'</div>':'')+'</aside>';
-    const main='<div class="rt-main">'+sec('Summary',d.summary?'<p class="rt-summary">'+esc(d.summary)+'</p>':'')
-      +sec('Experience',expHtml(d))+sec('Education',eduHtml(d))+'</div>';
-    inner='<div class="rt-cols '+(L==='sidebarR'?'rt-cols-rev':'')+'">'+side+main+'</div>';
-  } else if(L==='band'||L==='dark'){
-    inner='<header class="rt-band">'+headBlock(d,contactHtml(d,'rt-contact-light'))+'</header><div class="rt-body">'+mainSections(d)+'</div>';
-  } else if(L==='split'){
-    inner='<header class="rt-split"><div>'+photoHtml(d)+'<div class="resume-name">'+esc(d.name||'Your Name')+'</div><div class="rt-role">'+esc(d.role||'Professional Title')+'</div></div>'
-      +'<div class="rt-split-contact">'+contactItems(d).map(x=>'<p>'+esc(x)+'</p>').join('')+'</div></header><div class="rt-body">'+mainSections(d)+'</div>';
-  } else if(L==='centered'||L==='editorial'){
-    inner='<header class="rt-center">'+headBlock(d,contactHtml(d))+'</header><div class="rt-body">'+mainSections(d)+'</div>';
-  } else {
-    inner='<header class="rt-head">'+headBlock(d,contactHtml(d))+'</header><div class="rt-body">'+mainSections(d, L==='compact'?'chips':'chips')+'</div>';
+  // Old ids from earlier versions keep working.
+  var ALIASES = { classic: 'classic-navy', modern: 'aurora', 'two-column': 'navy-pro', vintage: 'vintage-rose' };
+
+  function find(id) {
+    id = ALIASES[id] || id;
+    for (var i = 0; i < TEMPLATES.length; i++) if (TEMPLATES[i].id === id) return TEMPLATES[i];
+    return TEMPLATES[0];
   }
-  return '<div class="rt rt-'+L+' rt-font-'+t.font+'" style="--a:'+t.c1+';--b:'+t.c2+'">'+inner+'</div>';
-}
 
-const BASE_CSS = `
-.rt{--ink:#1f2937;--muted:#64748b;background:#fff;color:var(--ink);font-family:'Inter',system-ui,sans-serif;font-size:13px;line-height:1.55;text-align:left;overflow:hidden;border-radius:6px}
-.rt *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.rt-font-serif .resume-name,.rt-font-serif .rt-sec h2{font-family:'Playfair Display',Georgia,serif}
-.rt-font-display .resume-name{font-family:'Poppins',sans-serif;font-weight:800;letter-spacing:-.5px}
-.rt-font-mono{font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace}
-.rt-font-mono .resume-name{letter-spacing:-.5px}
-.resume-name{font-size:30px;font-weight:800;line-height:1.12;color:var(--ink)}
-.rt-role{color:var(--a);font-weight:700;font-size:13px;letter-spacing:2.2px;text-transform:uppercase;margin-top:5px}
-.rt-contact{display:flex;flex-wrap:wrap;gap:6px 9px;font-size:11px;color:var(--muted);margin-top:9px}
-.rt-contact i{font-style:normal;opacity:.55}
-.rt-contact-light{color:rgba(255,255,255,.92)}
-.rt-photo{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid var(--b);margin-bottom:12px}
-.rt-body{padding:26px 34px 30px}
-.rt-sec{margin-bottom:20px}
-.rt-sec h2{font-size:12.5px;letter-spacing:2.4px;text-transform:uppercase;color:var(--a);margin:0 0 11px;display:flex;align-items:center;gap:10px}
-.rt-sec h2::after{content:'';flex:1;height:2px;background:linear-gradient(90deg,var(--b),transparent);border-radius:2px;opacity:.75}
-.rt-summary{margin:0;color:#374151}
-.rt-entry{margin-bottom:14px}
-.rt-entry-top{display:flex;justify-content:space-between;align-items:baseline;gap:14px}
-.rt-entry h3{font-size:14.5px;margin:0;color:var(--ink)}
-.rt-date{font-size:10.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,var(--a),var(--b));padding:2px 9px;border-radius:20px;white-space:nowrap}
-.rt-meta{font-size:11.5px;color:var(--a);font-weight:600;margin:1px 0 4px}
-.rt-entry p{margin:3px 0;color:#4b5563;font-size:12px}
-.rt-bullets{margin:5px 0 0;padding-left:17px;color:#4b5563;font-size:12px}
-.rt-bullets li{margin:2px 0}
-.rt-chips{list-style:none;display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0}
-.rt-chips li{background:color-mix(in srgb,var(--a) 10%,#fff);color:var(--a);border:1px solid color-mix(in srgb,var(--a) 28%,#fff);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:650}
-.rt-skill-list{margin:0;padding-left:17px}
-.rt-bar{margin-bottom:11px}
-.rt-bar-top{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;margin-bottom:4px}
-.rt-track{height:6px;background:rgba(127,127,127,.25);border-radius:4px;overflow:hidden}
-.rt-fill{height:100%;background:linear-gradient(90deg,var(--a),var(--b));border-radius:4px}
-/* band / dark */
-.rt-band{background:linear-gradient(120deg,var(--a),var(--b));color:#fff;padding:36px 38px 30px;position:relative}
-.rt-band::after{content:'';position:absolute;right:-60px;top:-60px;width:190px;height:190px;border-radius:50%;background:rgba(255,255,255,.14)}
-.rt-band .resume-name{color:#fff;font-size:34px;position:relative;z-index:1}
-.rt-band .rt-role{color:rgba(255,255,255,.88);position:relative;z-index:1}
-.rt-band .rt-contact{position:relative;z-index:1}
-.rt-dark .rt-band{background:radial-gradient(600px 240px at 85% -40%,var(--b),transparent 60%),linear-gradient(120deg,#0b1120,var(--a))}
-.rt-dark{background:#f8fafc}
-/* sidebar */
-.rt-cols{display:flex;align-items:stretch}
-.rt-cols-rev{flex-direction:row-reverse}
-.rt-side{width:33%;flex:0 0 33%;background:linear-gradient(180deg,var(--a),color-mix(in srgb,var(--a) 72%,#000));color:#fff;padding:34px 26px}
-.rt-side .resume-name{color:#fff;font-size:25px}
-.rt-side .rt-role{color:var(--b);filter:brightness(1.5)}
-.rt-side-sec{margin-top:26px}
-.rt-side-sec h2{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:#fff;opacity:.92;border-bottom:1px solid rgba(255,255,255,.35);padding-bottom:7px;margin:0 0 12px}
-.rt-side-sec p{font-size:11px;margin:5px 0;word-break:break-word;color:rgba(255,255,255,.92)}
-.rt-side .rt-bar-top{color:#fff}
-.rt-main{flex:1;padding:30px 32px;min-width:0}
-.rt-photo-lg{width:96px;height:96px}
-/* split */
-.rt-split{display:flex;justify-content:space-between;gap:24px;padding:34px 38px 24px;border-top:10px solid var(--a);background:linear-gradient(180deg,color-mix(in srgb,var(--a) 6%,#fff),#fff)}
-.rt-split-contact{text-align:right;font-size:11px;color:var(--muted);padding-top:8px}
-.rt-split-contact p{margin:3px 0}
-/* centered / editorial */
-.rt-center{text-align:center;padding:38px 38px 8px}
-.rt-center .rt-photo{margin-left:auto;margin-right:auto}
-.rt-center .rt-contact{justify-content:center}
-.rt-center .resume-name{font-size:36px}
-.rt-editorial .rt-center{text-align:left;padding:38px 38px 4px;border-left:14px solid var(--a)}
-.rt-editorial .rt-center .rt-contact{justify-content:flex-start}
-.rt-editorial .resume-name{font-size:42px;text-transform:uppercase;line-height:1.02}
-.rt-editorial .rt-sec h2{color:#111}
-/* rule / minimal / compact / timeline / cards / mono heads */
-.rt-head{padding:34px 38px 18px}
-.rt-rule .rt-head{border-bottom:3px solid var(--a);margin:0 38px;padding-left:0;padding-right:0}
-.rt-rule .rt-body{padding-top:22px}
-.rt-minimal .rt-head{padding-bottom:6px}
-.rt-minimal .resume-name{font-weight:500;font-size:32px}
-.rt-minimal .rt-sec h2::after{display:none}
-.rt-minimal .rt-date{background:none;color:var(--muted);padding:0}
-.rt-compact{font-size:11.5px;line-height:1.42}
-.rt-compact .rt-head{padding:24px 30px 10px;text-align:center}
-.rt-compact .rt-contact{justify-content:center}
-.rt-compact .resume-name{font-size:24px}
-.rt-compact .rt-body{padding:14px 30px 20px}
-.rt-compact .rt-sec{margin-bottom:12px}
-.rt-compact .rt-entry{margin-bottom:8px}
-.rt-timeline .rt-entry{position:relative;padding-left:22px;border-left:2px solid color-mix(in srgb,var(--a) 30%,#fff)}
-.rt-timeline .rt-entry::before{content:'';position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b))}
-.rt-cards .rt-sec{background:color-mix(in srgb,var(--a) 4%,#fff);border:1px solid color-mix(in srgb,var(--a) 16%,#fff);border-radius:16px;padding:18px 20px 8px}
-.rt-cards .rt-head{background:linear-gradient(120deg,color-mix(in srgb,var(--a) 12%,#fff),color-mix(in srgb,var(--b) 14%,#fff));border-radius:0 0 26px 26px}
-@media(max-width:640px){.rt-cols{flex-direction:column}.rt-side{width:auto;flex:none}.rt-body,.rt-main{padding:22px 20px}.rt-band,.rt-head,.rt-split{padding-left:22px;padding-right:22px}.rt-split{flex-direction:column}.rt-split-contact{text-align:left}.resume-name{font-size:25px}.rt-editorial .resume-name{font-size:30px}}
-@media print{.rt{border-radius:0}.rt-sec,.rt-entry{break-inside:avoid}}
-`;
+  function esc(v) {
+    return String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function arr(v) { return Array.isArray(v) ? v : []; }
+  function str(v) { return v == null ? '' : String(v).trim(); }
 
-const TEMPLATES = TEMPLATE_DEFS.map(t=>Object.assign({},t,{
-  css:'.theme-'+t.id+'{--accent:'+t.c1+';--primary-dark:'+t.c2+'}',
-  render:function(data){ return renderTemplate(t,data); }
-}));
-function injectTemplateCSS(){
-  if(typeof document==='undefined'||document.getElementById('templates-css')) return;
-  const st=document.createElement('style'); st.id='templates-css'; st.textContent=BASE_CSS;
-  document.head.appendChild(st);
-}
-if(typeof document!=='undefined'&&document.head) injectTemplateCSS();
-if(typeof window!=='undefined'){ window.TEMPLATES=TEMPLATES; window.SAMPLE_DATA=SAMPLE_DATA; window.injectTemplateCSS=injectTemplateCSS; }
-if(typeof module!=='undefined'&&module.exports){ module.exports={TEMPLATES,SAMPLE_DATA,renderTemplate}; }
+  function normalize(data) {
+    var d = (data && typeof data === 'object') ? data : {};
+    return {
+      name: str(d.name), title: str(d.title), email: str(d.email), phone: str(d.phone),
+      location: str(d.location), website: str(d.website), linkedin: str(d.linkedin),
+      summary: str(d.summary), photo: str(d.photo),
+      experience: arr(d.experience).map(function (e) {
+        e = (e && typeof e === 'object') ? e : {};
+        var bullets = arr(e.bullets).map(str).filter(Boolean);
+        if (!bullets.length && str(e.description)) bullets = str(e.description).split(/\n+/).map(str).filter(Boolean);
+        return { role: str(e.role || e.title), company: str(e.company), location: str(e.location),
+                 start: str(e.start), end: str(e.end), bullets: bullets };
+      }).filter(function (e) { return e.role || e.company || e.bullets.length; }),
+      education: arr(d.education).map(function (e) {
+        e = (e && typeof e === 'object') ? e : {};
+        return { degree: str(e.degree), school: str(e.school), location: str(e.location),
+                 start: str(e.start), end: str(e.end) };
+      }).filter(function (e) { return e.degree || e.school; }),
+      skills: arr(d.skills).map(function (s) {
+        if (s && typeof s === 'object') {
+          var lvl = Number(s.level);
+          return { name: str(s.name), level: isFinite(lvl) ? Math.max(0, Math.min(100, lvl)) : 80 };
+        }
+        return { name: str(s), level: 80 };
+      }).filter(function (s) { return s.name; })
+    };
+  }
+
+  var FONTS = {
+    serif: "Georgia,'Times New Roman',serif",
+    sans: "'Segoe UI',system-ui,-apple-system,Arial,sans-serif",
+    mono: "'SF Mono',Consolas,'Courier New',monospace"
+  };
+
+  function contactLine(d) {
+    return [d.email, d.phone, d.location, d.website, d.linkedin].filter(Boolean).map(esc).join(' &nbsp;·&nbsp; ');
+  }
+  function dates(e) {
+    return [e.start, e.end].filter(Boolean).map(esc).join(' – ');
+  }
+
+  function section(t, title, inner, dark) {
+    if (!inner) return '';
+    var col = dark ? '#fff' : t.c1;
+    return '<div style="margin-top:18px"><div style="font-size:12px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:' + col + ';border-bottom:2px solid ' + t.c2 + ';padding-bottom:4px;margin-bottom:10px">' + esc(title) + '</div>' + inner + '</div>';
+  }
+  function expHtml(d, t, dark) {
+    return d.experience.map(function (e) {
+      var head = '<div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong style="font-size:15px">' + esc(e.role || 'Role') + '</strong><span style="font-size:12px;opacity:.75">' + dates(e) + '</span></div>';
+      var sub = [e.company, e.location].filter(Boolean).map(esc).join(' · ');
+      if (sub) head += '<div style="font-size:13px;color:' + (dark ? '#e0e7ff' : t.c2) + ';font-weight:600">' + sub + '</div>';
+      if (e.bullets.length) head += '<ul style="margin:6px 0 0 18px;padding:0;font-size:13.5px;line-height:1.55">' +
+        e.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>';
+      return '<div style="margin-bottom:14px">' + head + '</div>';
+    }).join('');
+  }
+  function eduHtml(d) {
+    return d.education.map(function (e) {
+      return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap"><strong style="font-size:14.5px">' + esc(e.degree || 'Degree') + '</strong><span style="font-size:12px;opacity:.75">' + dates(e) + '</span></div>' +
+        ([e.school, e.location].filter(Boolean).length ? '<div style="font-size:13px;opacity:.85">' + [e.school, e.location].filter(Boolean).map(esc).join(' · ') + '</div>' : '') + '</div>';
+    }).join('');
+  }
+  function skillsHtml(d, t, bars, dark) {
+    if (!d.skills.length) return '';
+    if (!bars) return '<div style="display:flex;flex-wrap:wrap;gap:7px">' + d.skills.map(function (s) {
+      return '<span style="font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:999px;border:1.5px solid ' + t.c2 + ';color:' + (dark ? '#fff' : t.c1) + '">' + esc(s.name) + '</span>';
+    }).join('') + '</div>';
+    return d.skills.map(function (s) {
+      return '<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600"><span>' + esc(s.name) + '</span><span>' + s.level + '%</span></div>' +
+        '<div style="height:6px;border-radius:99px;background:rgba(127,127,127,.25);margin-top:3px"><div style="height:6px;border-radius:99px;width:' + s.level + '%;background:linear-gradient(90deg,' + t.c1 + ',' + t.c2 + ')"></div></div></div>';
+    }).join('');
+  }
+  function summaryHtml(d) {
+    return d.summary ? '<p style="font-size:14px;line-height:1.65;margin:0">' + esc(d.summary) + '</p>' : '';
+  }
+  function photoHtml(d, size, ring) {
+    return d.photo ? '<img src="' + esc(d.photo) + '" alt="" style="width:' + size + 'px;height:' + size + 'px;border-radius:50%;object-fit:cover;border:3px solid ' + ring + ';flex:none">' : '';
+  }
+  function nameBlock(d, color, align, big) {
+    return '<div style="text-align:' + align + '">' +
+      '<div class="resume-name" style="font-size:' + (big || 34) + 'px;font-weight:800;line-height:1.1;color:' + color + ';letter-spacing:.2px">' + esc(d.name || 'Your Name') + '</div>' +
+      (d.title ? '<div style="font-size:15px;font-weight:600;letter-spacing:1.6px;text-transform:uppercase;margin-top:5px;opacity:.9;color:' + color + '">' + esc(d.title) + '</div>' : '') +
+      (contactLine(d) ? '<div style="font-size:12.5px;margin-top:8px;opacity:.85;color:' + color + '">' + contactLine(d) + '</div>' : '') +
+      '</div>';
+  }
+  function bodySections(d, t, opts) {
+    opts = opts || {};
+    return section(t, 'Summary', summaryHtml(d), opts.dark) +
+      section(t, 'Experience', expHtml(d, t, opts.dark), opts.dark) +
+      section(t, 'Education', eduHtml(d), opts.dark) +
+      section(t, 'Skills', skillsHtml(d, t, opts.bars, opts.dark), opts.dark);
+  }
+
+  function render(id, data) {
+    var t = find(id);
+    var d = normalize(data);
+    var font = FONTS[t.font] || FONTS.sans;
+    var page = 'width:794px;min-height:1123px;background:#fff;color:#1f2937;font-family:' + font + ';box-sizing:border-box;overflow:hidden';
+    var inner = '';
+
+    if (t.layout === 'sidebar') {
+      inner = '<div style="display:flex;min-height:1123px">' +
+        '<div style="width:262px;flex:none;background:linear-gradient(180deg,' + t.c1 + ',#0b1220);color:#fff;padding:38px 26px;box-sizing:border-box">' +
+          photoHtml(d, 104, t.c2) +
+          '<div style="margin-top:16px">' + nameBlock(d, '#fff', 'left', 27) + '</div>' +
+          section(t, 'Skills', skillsHtml(d, t, true, true), true) +
+        '</div>' +
+        '<div style="flex:1;padding:38px 36px;box-sizing:border-box">' +
+          section(t, 'Summary', summaryHtml(d)) + section(t, 'Experience', expHtml(d, t)) + section(t, 'Education', eduHtml(d)) +
+        '</div></div>';
+    } else if (t.layout === 'band' || t.layout === 'terminal') {
+      var term = t.layout === 'terminal';
+      inner = '<div style="background:linear-gradient(120deg,' + t.c1 + ',' + t.c2 + ');color:#fff;padding:40px 46px;box-shadow:0 10px 30px rgba(0,0,0,.18)">' +
+          '<div style="display:flex;gap:20px;align-items:center">' + photoHtml(d, 92, 'rgba(255,255,255,.7)') + nameBlock(d, '#fff', 'left') + '</div>' +
+          (term ? '<div style="font-size:12px;margin-top:14px;opacity:.85">$ whoami &nbsp;→&nbsp; ' + esc((d.name || 'your-name').toLowerCase().replace(/\s+/g, '-')) + '</div>' : '') +
+        '</div><div style="padding:8px 46px 42px">' + bodySections(d, t, { bars: true }) + '</div>';
+    } else if (t.layout === 'split') {
+      inner = '<div style="padding:42px 46px 8px"><div style="display:flex;gap:22px;align-items:center;border-left:8px solid ' + t.c2 + ';padding-left:22px">' +
+          photoHtml(d, 88, t.c2) + nameBlock(d, t.c1, 'left') + '</div></div>' +
+        '<div style="padding:8px 46px 42px">' + bodySections(d, t, {}) + '</div>';
+    } else if (t.layout === 'editorial') {
+      inner = '<div style="padding:48px 52px 6px;text-align:left">' +
+          '<div style="font-size:11px;letter-spacing:4px;text-transform:uppercase;color:' + t.c2 + ';font-weight:800">Curriculum Vitae</div>' +
+          '<div style="margin-top:10px">' + nameBlock(d, t.c1, 'left', 44) + '</div>' +
+          '<div style="height:4px;background:linear-gradient(90deg,' + t.c1 + ',' + t.c2 + ',transparent);margin-top:20px;border-radius:99px"></div></div>' +
+        '<div style="padding:8px 52px 44px">' + bodySections(d, t, {}) + '</div>';
+    } else if (t.layout === 'centered') {
+      inner = '<div style="padding:46px 52px 6px;text-align:center">' +
+          (d.photo ? '<div style="display:flex;justify-content:center;margin-bottom:14px">' + photoHtml(d, 96, t.c2) + '</div>' : '') +
+          nameBlock(d, t.c1, 'center', 38) +
+          '<div style="width:90px;height:3px;background:' + t.c2 + ';margin:18px auto 0;border-radius:99px"></div></div>' +
+        '<div style="padding:8px 52px 44px">' + bodySections(d, t, {}) + '</div>';
+    } else if (t.layout === 'cards') {
+      var card = function (title, html) {
+        return html ? '<div style="background:#fff;border:1px solid #e5e7eb;border-top:4px solid ' + t.c2 + ';border-radius:14px;padding:20px 24px;margin-top:18px;box-shadow:0 8px 24px rgba(15,23,42,.07)">' +
+          '<div style="font-size:12px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:' + t.c1 + ';margin-bottom:10px">' + esc(title) + '</div>' + html + '</div>' : '';
+      };
+      inner = '<div style="background:linear-gradient(135deg,' + t.c1 + '14,' + t.c2 + '22);padding:38px 42px 46px;min-height:1123px;box-sizing:border-box">' +
+        '<div style="display:flex;gap:20px;align-items:center">' + photoHtml(d, 92, t.c2) + nameBlock(d, t.c1, 'left') + '</div>' +
+        card('Summary', summaryHtml(d)) + card('Experience', expHtml(d, t)) + card('Education', eduHtml(d)) + card('Skills', skillsHtml(d, t, true)) + '</div>';
+    } else if (t.layout === 'timeline') {
+      var tl = d.experience.map(function (e) {
+        return '<div style="position:relative;padding-left:26px;margin-bottom:18px"><span style="position:absolute;left:0;top:5px;width:11px;height:11px;border-radius:50%;background:linear-gradient(135deg,' + t.c1 + ',' + t.c2 + ');box-shadow:0 0 0 4px ' + t.c2 + '33"></span>' +
+          '<strong style="font-size:15px">' + esc(e.role || 'Role') + '</strong> <span style="font-size:12px;opacity:.7">' + dates(e) + '</span>' +
+          ([e.company, e.location].filter(Boolean).length ? '<div style="font-size:13px;color:' + t.c2 + ';font-weight:600">' + [e.company, e.location].filter(Boolean).map(esc).join(' · ') + '</div>' : '') +
+          (e.bullets.length ? '<ul style="margin:6px 0 0 18px;padding:0;font-size:13.5px;line-height:1.55">' + e.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>' : '') + '</div>';
+      }).join('');
+      inner = '<div style="padding:42px 46px 6px"><div style="display:flex;gap:20px;align-items:center">' + photoHtml(d, 88, t.c2) + nameBlock(d, t.c1, 'left') + '</div></div>' +
+        '<div style="padding:8px 46px 42px">' + section(t, 'Summary', summaryHtml(d)) +
+        section(t, 'Experience', tl ? '<div style="border-left:2px solid ' + t.c2 + '55;margin-left:5px;padding-top:2px">' + tl + '</div>' : '') +
+        section(t, 'Education', eduHtml(d)) + section(t, 'Skills', skillsHtml(d, t, true)) + '</div>';
+    } else { // rule / minimal
+      inner = '<div style="padding:44px 50px 6px">' + nameBlock(d, t.c1, t.layout === 'minimal' ? 'left' : 'center', 36) +
+          '<div style="height:2px;background:' + t.c2 + ';margin-top:18px"></div></div>' +
+        '<div style="padding:8px 50px 44px">' + bodySections(d, t, {}) + '</div>';
+    }
+
+    var out = '<div class="resume-page" style="' + page + '">' + inner + '</div>';
+    return typeof out === 'string' && out ? out : '<div class="resume-page" style="' + page + '"></div>';
+  }
+
+  var SAMPLE = {
+    name: 'Jordan Meyer', title: 'Product Designer', email: 'jordan@example.com', phone: '+91 98765 43210',
+    location: 'Bengaluru, India', website: '', linkedin: '',
+    summary: 'Designer with 6 years crafting web and mobile products used by millions.',
+    photo: '',
+    experience: [{ role: 'Senior Product Designer', company: 'Acme Studio', location: 'Bengaluru', start: '2021', end: 'Present',
+      bullets: ['Led redesign that lifted activation by 32%', 'Built a design system used by 4 teams'] },
+      { role: 'UI Designer', company: 'PixelWorks', location: 'Remote', start: '2018', end: '2021', bullets: ['Shipped 20+ marketing sites'] }],
+    education: [{ degree: 'B.Des, Communication Design', school: 'Example Institute', location: '', start: '2014', end: '2018' }],
+    skills: [{ name: 'UI Design', level: 95 }, { name: 'Figma', level: 92 }, { name: 'Prototyping', level: 88 }, { name: 'HTML/CSS', level: 80 }]
+  };
+
+  global.RESUME_TEMPLATES = TEMPLATES;
+  global.TEMPLATES = TEMPLATES;
+  global.renderResumeTemplate = render;
+  global.RESUME_SAMPLE = SAMPLE;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { TEMPLATES: TEMPLATES, renderResumeTemplate: render, SAMPLE: SAMPLE };
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
