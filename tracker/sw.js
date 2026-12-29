@@ -4,7 +4,7 @@
 // caches, never other tools' caches on the same origin.
 // ==========================================
 
-const CACHE_NAME = 'tracker-budget-v2';
+const CACHE_NAME = 'tracker-budget-v3';
 const CACHE_PREFIX = 'tracker-budget-';
 
 // Files to cache immediately on install
