@@ -341,6 +341,7 @@ document.addEventListener("click", function(event) {
                 "&body=" + encodeURIComponent(body);
         }
         lock.style.display = 'flex';
+        showExistingActivationRequest(user.uid);
     }
 
     window.copyLockUid = async function() {
@@ -348,6 +349,46 @@ document.addEventListener("click", function(event) {
         try { await navigator.clipboard.writeText(uid); toast("User ID copied — email it with your payment screenshot or UTR number."); }
         catch (e) { toast("Copy failed — long-press the User ID to copy it manually."); }
     };
+
+    window.requestActivation = async function() {
+        const utrEl = document.getElementById('activation-utr');
+        const noteEl = document.getElementById('activation-note');
+        const statusEl = document.getElementById('activation-status');
+        const btn = document.getElementById('activation-submit');
+        const utr = (utrEl.value || "").trim();
+        if (!currentUserUID || window.currentUserAnonymous) { statusEl.textContent = "Please sign in with Google first."; return; }
+        if (utr.length < 6) { statusEl.textContent = "Please enter your UTR / transaction ID from your UPI app (at least 6 characters)."; utrEl.focus(); return; }
+        btn.disabled = true; statusEl.textContent = "Sending your activation request…";
+        try {
+            const fm = window.firebaseModules;
+            await fm.setDoc(fm.doc(db, "activationRequests", currentUserUID), {
+                email: currentUserEmail || "",
+                utr: utr.slice(0, 64),
+                note: (noteEl.value || "").trim().slice(0, 500),
+                status: "pending",
+                createdAt: fm.serverTimestamp ? fm.serverTimestamp() : new Date().toISOString()
+            });
+            statusEl.textContent = "✅ Request received! We will verify your payment and activate your account. Then sign in again with this Google account. Please do not pay again.";
+            toast("Activation request sent — we will verify and unlock your account.");
+        } catch (e) {
+            console.warn("Activation request failed:", e);
+            statusEl.textContent = "Could not send the request (" + (e.code || e.message || "error") + "). Please use the email backup button below with your UTR and User ID.";
+        } finally { btn.disabled = false; }
+    };
+
+    async function showExistingActivationRequest(uid) {
+        try {
+            const fm = window.firebaseModules;
+            const snap = await fm.getDoc(fm.doc(db, "activationRequests", uid));
+            if (!snap.exists()) return;
+            const d = snap.data() || {};
+            const statusEl = document.getElementById('activation-status');
+            if (!statusEl) return;
+            if (d.status === "pending") statusEl.textContent = "⏳ Your activation request (UTR " + (d.utr || "") + ") is pending verification. Please do not pay again.";
+            else if (d.status === "rejected") statusEl.textContent = "Your last activation request could not be verified. Check your UTR and submit again, or email us — please do not pay again until we reply.";
+            else if (d.status === "approved") statusEl.textContent = "✅ Approved! Sign out and sign in again to unlock.";
+        } catch (e) { /* rules may not be published yet; email backup still works */ }
+    }
 
     window.enterDemoFromLock = function() {
         document.getElementById('premium-lock').style.display = 'none';

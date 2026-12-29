@@ -97,10 +97,9 @@
             <div style="margin:16px 0; font-size:0.9rem; color:var(--text-muted); line-height:1.6; text-align:left;">
                 <p>You're signed in, but this account isn't Premium yet. Payment alone does not unlock it automatically — follow these steps:</p>
                 <ol style="margin:10px 0 0 18px; padding:0;">
-                    <li><strong>Copy your User ID</strong> below.</li>
                     <li><strong>Pay ₹10</strong> by scanning the UPI QR on the Premium page (button below).</li>
-                    <li><strong>Email us</strong> your payment screenshot or UTR number <strong>together with your User ID</strong> — use the email button below, it fills in the details for you.</li>
-                    <li>Access is activated after we verify your payment. Then sign in again with this same Google account.</li>
+                    <li>Come back here, enter your <strong>UTR / transaction ID</strong> below and tap <strong>“I have paid — request activation”</strong>.</li>
+                    <li>Access is activated after we verify your payment. Then sign in again with this same Google account. (Email is only a backup — see below.)</li>
                 </ol>
                 <p style="margin-top:10px;">Already paid? Please do <strong>not</strong> pay again — just email us your UTR/screenshot and User ID. Your existing data is untouched.</p>
             </div>
@@ -112,8 +111,18 @@
             <a class="google-btn" href="../premium/budget-tracker/" style="margin-top:10px; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:8px;">
                 <i class="fa-solid fa-qrcode"></i> Buy Premium — ₹10 (UPI QR)
             </a>
+            <div style="text-align:left; margin-top:16px;">
+                <label for="activation-utr" style="font-size:0.85rem;"><strong>UTR / transaction ID</strong> (from your UPI app, required)</label>
+                <input id="activation-utr" type="text" autocomplete="off" placeholder="e.g. 412345678901" style="width:100%; box-sizing:border-box; margin-top:6px; padding:10px; border-radius:8px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.06); color:var(--text-main);">
+                <label for="activation-note" style="font-size:0.85rem; display:block; margin-top:10px;">Note (optional)</label>
+                <input id="activation-note" type="text" autocomplete="off" placeholder="Anything we should know?" style="width:100%; box-sizing:border-box; margin-top:6px; padding:10px; border-radius:8px; border:1px solid var(--glass-border); background:rgba(255,255,255,0.06); color:var(--text-main);">
+                <button class="google-btn" id="activation-submit" onclick="requestActivation()" style="margin-top:12px; width:100%;">
+                    <i class="fa-solid fa-paper-plane"></i> I have paid — request activation
+                </button>
+                <p id="activation-status" role="status" aria-live="polite" style="font-size:0.85rem; margin-top:8px;"></p>
+            </div>
             <a class="google-btn" id="lock-activate-mail" href="mailto:projectaclassification@gmail.com?subject=Budget%20Tracker%20Premium%20%E2%80%94%20activate%20my%20access" style="margin-top:10px; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:8px; background:rgba(255,255,255,0.1); color:var(--text-main); border:1px solid var(--glass-border);">
-                <i class="fa-solid fa-envelope"></i> Email us to activate access
+                <i class="fa-solid fa-envelope"></i> Email us instead (backup)
             </a>
             <button class="google-btn" onclick="enterDemoFromLock()" style="margin-top:10px; background:rgba(255,255,255,0.1); color:var(--text-main); border:1px solid var(--glass-border);">
                 <i class="fa-solid fa-play"></i> Continue to Free Demo
@@ -580,7 +589,7 @@
 
     <script src="config.js"></script>
     <script type="module" src="firebase-init.js"></script>
-    <script src="app.js?v=payment-flow-1" defer></script>
+    <script src="app.js?v=activation-1" defer></script>
 
 </body>
 </html>
