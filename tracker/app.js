@@ -329,13 +329,24 @@ document.addEventListener("click", function(event) {
         const lock = document.getElementById('premium-lock');
         document.getElementById('lock-email').textContent = user.email || "(no email on account)";
         document.getElementById('lock-uid').textContent = user.uid;
+        const mailBtn = document.getElementById('lock-activate-mail');
+        if (mailBtn) {
+            const body = "Hi,\n\nI paid \u20B910 for Budget Tracker Premium. Please activate my access.\n\n" +
+                "My User ID (from the tracker lock screen): " + user.uid + "\n" +
+                "UTR / reference number: \n" +
+                "Google email I signed in with: " + (user.email || "") + "\n\n" +
+                "I have attached the payment screenshot.\n";
+            mailBtn.href = "mailto:projectaclassification@gmail.com" +
+                "?subject=" + encodeURIComponent("Budget Tracker Premium \u2014 activate my access") +
+                "&body=" + encodeURIComponent(body);
+        }
         lock.style.display = 'flex';
     }
 
     window.copyLockUid = async function() {
         const uid = document.getElementById('lock-uid').textContent;
-        try { await navigator.clipboard.writeText(uid); toast("UID copied — email it with your payment screenshot."); }
-        catch (e) { toast("Copy failed — long-press the UID to copy it manually."); }
+        try { await navigator.clipboard.writeText(uid); toast("User ID copied — email it with your payment screenshot or UTR number."); }
+        catch (e) { toast("Copy failed — long-press the User ID to copy it manually."); }
     };
 
     window.enterDemoFromLock = function() {
