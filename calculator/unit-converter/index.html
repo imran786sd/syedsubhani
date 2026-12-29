@@ -138,28 +138,28 @@
                     </select>
                 </div>
                 <div class="input-group">
-                    <label id="lblFrom">From</label>
+                    <label id="lblFrom" for="unitFrom">From</label>
                     <select id="unitFrom"></select>
                 </div>
                 <div class="input-group">
-                    <label id="lblTo">To</label>
+                    <label id="lblTo" for="unitTo">To</label>
                     <select id="unitTo"></select>
                 </div>
                 <div class="input-group">
                     <label for="unitAmount">Value</label>
                     <input type="number" id="unitAmount" value="1" min="0" step="any">
                 </div>
-                <div class="swap-btn" onclick="swapUnits()">⇄ Swap</div>
+                <button type="button" class="swap-btn" onclick="swapUnits()">⇄ Swap</button>
                 <button class="btn-calc" onclick="convertUnits()">Convert</button>
             </div>
             <div class="card">
                 <h2>Result</h2>
-                <div class="result-card" id="resultArea" style="display:none;">
+                <div class="result-card" id="resultArea" style="display:none;" aria-live="polite">
                     <h3 id="resUnitTitle"></h3>
                     <div class="result-value" id="resUnitVal"></div>
                     <div class="result-sub" id="resUnitRate"></div>
                 </div>
-                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+                <div id="errorMsg" role="alert" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
             </div>
         </div>
         <div class="landing">
@@ -224,6 +224,7 @@
                 const o2 = o1.cloneNode(true);
                 toSel.appendChild(o2);
             });
+            if (keys.length > 1) toSel.value = keys[1];
             document.getElementById('lblFrom').textContent = 'From (' + (cat === 'temperature' ? '°C/°F/K' : cat) + ')';
             document.getElementById('lblTo').textContent = 'To (' + (cat === 'temperature' ? '°C/°F/K' : cat) + ')';
         }
@@ -240,13 +241,13 @@
             return val * UNITS[cat][from] / UNITS[cat][to];
         }
         function convertUnits() {
-            const amount = parseFloat(document.getElementById('unitAmount').value) || 0;
+            const amount = parseFloat(document.getElementById('unitAmount').value);
             const cat = document.getElementById('unitCategory').value;
             const from = document.getElementById('unitFrom').value;
             const to = document.getElementById('unitTo').value;
             const errorEl = document.getElementById('errorMsg');
             const resArea = document.getElementById('resultArea');
-            if (amount <= 0 || !from || !to) {
+            if (isNaN(amount) || (cat !== 'temperature' && amount < 0) || !from || !to) {
                 errorEl.textContent = 'Please enter a valid value.';
                 errorEl.style.display = 'block';
                 resArea.style.display = 'none';
@@ -257,8 +258,8 @@
             const fromLabel = from.charAt(0).toUpperCase() + from.slice(1);
             const toLabel = to.charAt(0).toUpperCase() + to.slice(1);
             document.getElementById('resUnitTitle').textContent = amount + ' ' + fromLabel + ' =';
-            document.getElementById('resUnitVal').textContent = result.toLocaleString(undefined, { minimumFractionDigits: 4, maximumFractionDigits: 6 }) + ' ' + toLabel;
-            document.getElementById('resUnitRate').textContent = '1 ' + fromLabel + ' = ' + convertValue(1, from, to, cat).toFixed(6) + ' ' + toLabel;
+            document.getElementById('resUnitVal').textContent = result.toLocaleString('en-IN', { minimumFractionDigits: 4, maximumFractionDigits: 6 }) + ' ' + toLabel;
+            document.getElementById('resUnitRate').textContent = cat === 'temperature' ? '' : '1 ' + fromLabel + ' = ' + convertValue(1, from, to, cat).toFixed(6) + ' ' + toLabel;
             resArea.style.display = 'block';
             resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
@@ -268,6 +269,7 @@
             const temp = from.value;
             from.value = to.value;
             to.value = temp;
+            if (document.getElementById('resultArea').style.display === 'block') convertUnits();
         }
         document.getElementById('unitCategory').addEventListener('change', updateUnits);
         document.querySelectorAll('#unitAmount, #unitFrom, #unitTo').forEach(el => {

@@ -4,26 +4,29 @@
     <meta charset="UTF-8">
     
     
-    <link rel="canonical" href="https://syedsubhani.in/frequency/"><meta name="description" content="Syed Subhani — The Frequency - Main Menu. Free browser tool."><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="canonical" href="https://syedsubhani.in/frequency/"><meta name="description" content="The Frequency — a free browser platformer. Run, jump, pulse and shoot through five levels. Keyboard and touch controls, no signup."><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta property="og:title" content="The Frequency - Main Menu"><meta property="og:description" content="A free browser platformer: five levels, keyboard and touch controls, no signup."><meta property="og:type" content="website"><meta property="og:url" content="https://syedsubhani.in/frequency/"><meta property="og:image" content="https://syedsubhani.in/syed-profile.jpg"><meta name="twitter:card" content="summary">
     <title>The Frequency - Main Menu</title>
     <style>
         body {
             margin: 0;
             background-color: #050505;
-            height: 100vh;
+            min-height: 100vh;
+            box-sizing: border-box;
             display: flex;
             justify-content: center;
             align-items: center;
             font-family: 'Courier New', monospace;
             color: #fff;
-            overflow: hidden;
+            overflow-x: hidden;
             text-align: center;
             user-select: none;
         }
 
         #container {
             width: 800px;
-            max-width: 90%;
+            max-width: 92%;
+            box-sizing: border-box;
             padding: 40px;
             border: 2px solid #00ffff;
             box-shadow: 0 0 50px rgba(0, 255, 255, 0.1);
@@ -32,7 +35,7 @@
         }
 
         h1 {
-            font-size: 60px;
+            font-size: clamp(32px, 9vw, 60px);
             margin: 0;
             color: #00ffff;
             text-shadow: 0 0 20px #00ffff;
@@ -140,21 +143,21 @@
         <h1>The Frequency</h1>
         <div class="subtitle">SIGNAL DETECTED // SYSTEM READY</div>
 
-        <button class="btn-main" onclick="loadLevel(1)">INITIATE LINK</button>
+        <button type="button" class="btn-main" onclick="loadLevel(1)">INITIATE LINK</button>
 
         <div class="level-select">
             <span class="level-label">JUMP TO FREQUENCY:</span>
-            <button class="btn-level" onclick="loadLevel(1)">1</button>
-            <button class="btn-level" onclick="loadLevel(2)">2</button>
-            <button class="btn-level" onclick="loadLevel(3)">3</button>
-            <button class="btn-level" onclick="loadLevel(4)">4</button>
-            <button class="btn-level" onclick="loadLevel(5)">5</button>
+            <button type="button" class="btn-level" aria-label="Play level 1" onclick="loadLevel(1)">1</button>
+            <button type="button" class="btn-level" aria-label="Play level 2" onclick="loadLevel(2)">2</button>
+            <button type="button" class="btn-level" aria-label="Play level 3" onclick="loadLevel(3)">3</button>
+            <button type="button" class="btn-level" aria-label="Play level 4" onclick="loadLevel(4)">4</button>
+            <button type="button" class="btn-level" aria-label="Play level 5" onclick="loadLevel(5)">5</button>
         </div>
 
         <div class="controls">
             CONTROLS<br>
             [ARROWS] Move &nbsp; | &nbsp; [SPACE] Jump<br>
-            [G] Fire Weapon &nbsp; | &nbsp; [F] Pulse Wave
+            [G] Fire Weapon &nbsp; | &nbsp; [F] Pulse Wave<br>Touch controls appear in-game on mobile
         </div>
     </div>
 

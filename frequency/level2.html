@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     
     
-    <link rel="canonical" href="https://syedsubhani.in/frequency/level2.html"><meta name="description" content="Syed Subhani — The Frequency - Final Boss Fix. Free browser tool."><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>The Frequency - Final Boss Fix</title>
+    <link rel="canonical" href="https://syedsubhani.in/frequency/level2.html"><meta name="description" content="Level 2 of The Frequency, a free browser platformer. Shoot and pulse your way to the Core. Touch and keyboard controls."><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta property="og:title" content="The Frequency - Level 2: The Core"><meta property="og:description" content="Level 2 of The Frequency, a free browser platformer. Shoot and pulse your way to the Core. Touch and keyboard controls."><meta property="og:type" content="website"><meta property="og:url" content="https://syedsubhani.in/frequency/level2.html"><meta property="og:image" content="https://syedsubhani.in/syed-profile.jpg"><meta name="twitter:card" content="summary">
+    <title>The Frequency - Level 2: The Core</title>
     <style>
         body {
             margin: 0;
@@ -96,12 +97,12 @@
     <div id="boss-bar-frame"><div id="boss-hp"></div></div>
 </div>
 
-<div id="start-msg">TAP / PRESS ANY KEY TO START<br><span style="font-size:14px; color:#fff;">'G' to Shoot - 'F' for Pulse</span><br><span style="font-size:12px; color:yellow;">DEV MODE: BOSS FIGHT</span></div>
+<div id="start-msg">TAP / PRESS ANY KEY TO START<br><span style="font-size:14px; color:#fff;">'G' to Shoot - 'F' for Pulse</span></div>
 
 <div id="win-msg">
     <h2>TARGET ELIMINATED</h2>
     <p>The Core has been destroyed.</p>
-    <button onclick="location.reload()" style="margin-top:20px; padding:10px 20px; background:transparent; border:1px solid cyan; color:cyan; cursor:pointer;">REPLAY</button>
+    <button type="button" onclick="location.href='level3.html'" style="margin-top:20px; padding:10px 20px; background:transparent; border:1px solid cyan; color:cyan; cursor:pointer;">NEXT LEVEL</button>
 </div>
 
 <div id="mobile-controls">
@@ -219,13 +220,13 @@
 
     function activateAudio() { Audio.init(); }
 
-    function handleTouch(btnId, keyName, isPressed) {
+    function handleTouch(btnId, keyName) {
         const btn = document.getElementById(btnId);
         const startAction = (e) => {
             e.preventDefault(); activateAudio();
-            if (keyName === 'f' && !keys.f && isPressed) createPulse();
-            if (keyName === 'g' && !keys.g && isPressed) fireLaser();
-            if (keyName === 'up' && !keys.up && isPressed && player.coyoteTimer > 0) {
+            if (keyName === 'f' && !keys.f) createPulse();
+            if (keyName === 'g' && !keys.g) fireLaser();
+            if (keyName === 'up' && !keys.up && player.coyoteTimer > 0) {
                  player.velY = -JUMP_FORCE; player.grounded = false; player.coyoteTimer = 0; Audio.jump();
             }
             keys[keyName] = true;
@@ -233,13 +234,17 @@
         const endAction = (e) => { e.preventDefault(); keys[keyName] = false; };
         btn.addEventListener('touchstart', startAction, {passive: false});
         btn.addEventListener('touchend', endAction, {passive: false});
+        btn.addEventListener('touchcancel', endAction, {passive: false});
+        btn.addEventListener('mouseleave', endAction);
         btn.addEventListener('mousedown', startAction); btn.addEventListener('mouseup', endAction);
     }
     handleTouch('btn-left', 'left'); handleTouch('btn-right', 'right');
     handleTouch('btn-jump', 'up'); handleTouch('btn-pulse', 'f');
     handleTouch('btn-shoot', 'g');
 
+    window.addEventListener('blur', () => { Object.keys(keys).forEach(k => keys[k] = false); });
     window.addEventListener('keydown', (e) => {
+        if (['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
         activateAudio();
         if(gameState === "WON") return;
         if(e.code === 'ArrowRight') keys.right = true;

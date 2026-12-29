@@ -10,6 +10,7 @@
     <meta property="og:description" content="Get in touch for freelance data tool and dashboard work. Email projectaclassification@gmail.com or use the contact form.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://syedsubhani.in/contact.html">
+    <meta property="og:image" content="https://syedsubhani.in/syed-profile.jpg">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Contact Syed Subhani">
     <meta name="twitter:description" content="Get in touch for freelance data tool and dashboard work. Email projectaclassification@gmail.com or use the contact form.">
@@ -31,7 +32,7 @@
         label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #374151; }
         input, textarea { width: 100%; padding: 10px; margin-bottom: 14px; border: 1px solid #d1d5db; border-radius: 6px; font-family: inherit; font-size: 0.95rem; box-sizing: border-box; }
         textarea { min-height: 120px; resize: vertical; }
-        button { background: #4361ee; color: #fff; border: none; padding: 12px 22px; border-radius: 6x; font-weight: 600; font-size: 1rem; cursor: pointer; }
+        button { background: #4361ee; color: #fff; border: none; padding: 12px 22px; border-radius: 6px; font-weight: 600; font-size: 1rem; cursor: pointer; }
         button:hover { background: #3a56d4; }
         .note { font-size: 0.85rem; color: #6b7280; margin-top: 12px; }
         .back { margin-top: 24px; }
@@ -45,29 +46,28 @@
     <p>Or send me a message using the form below.</p>
     <form onsubmit="return handleSubmit(this)" style="max-width:500px">
         <label for="name">Name</label>
-        <input type="text" id="name" name="name" placeholder="Your name" required>
+        <input type="text" id="name" name="name" placeholder="Your name" autocomplete="name" required>
         <label for="email">Email</label>
-        <input type="email" id="email" name="email" placeholder="you@example.com" required>
+        <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
         <label for="subject">Subject</label>
         <input type="text" id="subject" name="subject" placeholder="e.g. Freelance dashboard project">
         <label for="message">Message</label>
         <textarea id="message" name="message" placeholder="How can I help you?" required></textarea>
         <button type="submit">Send message</button>
     </form>
-    <p class="note" id="form-note">Your message has been prepared in your email client. If it doesn't open automatically, email projectaclassification@gmail.com directly.</p>
+    <p class="note" id="form-note" style="display:none" role="status">Your message has been prepared in your email client. If it doesn't open automatically, email projectaclassification@gmail.com directly.</p>
     <p class="back"><a href="https://syedsubhani.in/">&larr; Back to homepage</a></p>
 
     <script>
     function handleSubmit(form) {
-      const name = form.name.value || '';
-      const email = form.email.value || '';
-      const subject = form.subject.value || 'Freelance dashboard project';
-      const message = form.message.value || '';
-      const body = 'Name: ' + name + '%0AEmail: ' + email + '%0AMessage: ' + message;
-      const mailtoLink = 'mailto:projectaclassification@gmail.com?subject=' + subject + '&body=' + body;
-      window.open(mailtoLink, '_blank');
-      form.reset();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const subject = document.getElementById('subject').value.trim() || 'Freelance dashboard project';
+      const message = document.getElementById('message').value.trim();
+      const body = 'Name: ' + name + '\nEmail: ' + email + '\nMessage: ' + message;
+      const mailtoLink = 'mailto:projectaclassification@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
       document.getElementById('form-note').style.display = 'block';
+      window.location.href = mailtoLink;
       return false;
     }
     </script>

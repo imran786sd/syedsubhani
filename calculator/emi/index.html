@@ -256,7 +256,7 @@
             </div>
             <div class="card">
                 <h2>Results</h2>
-                <div class="result-card" id="resultArea" style="display:none;">
+                <div class="result-card" id="resultArea" style="display:none;" aria-live="polite">
                     <h3>Monthly EMI</h3>
                     <div class="result-value">&#x20B9;<span id="resEmi"></span></div>
                     <div class="breakdown">
@@ -265,7 +265,7 @@
                         <div class="breakdown-item"><span class="breakdown-label">Total Payment</span><span class="breakdown-value" id="resTotalPayment">&#x20B9;0</span></div>
                     </div>
                 </div>
-                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+                <div id="errorMsg" role="alert" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
             </div>
         </div>
 
@@ -318,12 +318,12 @@
     <script>
         function calculateEMI() {
             const P = parseFloat(document.getElementById('loanAmount').value) || 0;
-            const R = parseFloat(document.getElementById('interestRate').value) || 0;
+            const R = parseFloat(document.getElementById('interestRate').value);
             const Y = parseFloat(document.getElementById('loanTenure').value) || 0;
             const errorEl = document.getElementById('errorMsg');
             const resArea = document.getElementById('resultArea');
 
-            if (P <= 0 || R < 0 || Y <= 0) {
+            if (P <= 0 || isNaN(R) || R < 0 || R > 100 || Y <= 0 || Y > 50) {
                 errorEl.textContent = 'Please enter valid positive values for all fields.';
                 errorEl.style.display = 'block';
                 resArea.style.display = 'none';
@@ -333,7 +333,7 @@
             errorEl.style.display = 'none';
 
             const monthlyRate = R / 100 / 12;
-            const n = Y * 12;
+            const n = Math.round(Y * 12);
 
             let emi;
             if (monthlyRate === 0) {
@@ -345,10 +345,10 @@
             const totalPayment = emi * n;
             const totalInterest = totalPayment - P;
 
-            document.getElementById('resEmi').textContent = emi.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-            document.getElementById('resEmiVal').textContent = '&#x20B9;' + emi.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-            document.getElementById('resTotalInterest').textContent = '&#x20B9;' + totalInterest.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-            document.getElementById('resTotalPayment').textContent = '&#x20B9;' + totalPayment.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resEmi').textContent = emi.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resEmiVal').textContent = '₹' + emi.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resTotalInterest').textContent = '₹' + totalInterest.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resTotalPayment').textContent = '₹' + totalPayment.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
             resArea.style.display = 'block';
             resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });

@@ -145,7 +145,7 @@
             </div>
             <div class="card">
                 <h2>Results</h2>
-                <div class="result-card" id="resultArea" style="display:none;">
+                <div class="result-card" id="resultArea" style="display:none;" aria-live="polite">
                     <h3>Daily water intake</h3>
                     <div class="result-value"><span id="resWater"></span> ml/day</div>
                     <div class="breakdown">
@@ -154,7 +154,7 @@
                         <div class="breakdown-item"><span class="breakdown-label">Liters</span><span class="breakdown-value" id="resLiters">0 L</span></div>
                     </div>
                 </div>
-                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+                <div id="errorMsg" role="alert" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
             </div>
         </div>
         <div class="landing">
@@ -194,7 +194,7 @@
             const activity = parseFloat(document.getElementById('wlActivity').value) || 35;
             const errorEl = document.getElementById('errorMsg');
             const resArea = document.getElementById('resultArea');
-            if (weight <= 0) {
+            if (weight <= 0 || weight > 500) {
                 errorEl.textContent = 'Please enter a valid weight.';
                 errorEl.style.display = 'block';
                 resArea.style.display = 'none';

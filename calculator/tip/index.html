@@ -145,7 +145,7 @@
             </div>
             <div class="card">
                 <h2>Results</h2>
-                <div class="result-card" id="resultArea" style="display:none;">
+                <div class="result-card" id="resultArea" style="display:none;" aria-live="polite">
                     <h3>Per person</h3>
                     <div class="result-value">&#x20B9;<span id="resPerPerson"></span></div>
                     <div class="breakdown">
@@ -155,7 +155,7 @@
                         <div class="breakdown-item"><span class="breakdown-label">Grand total</span><span class="breakdown-value" id="resGrand">&#x20B9;0</span></div>
                     </div>
                 </div>
-                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+                <div id="errorMsg" role="alert" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
             </div>
         </div>
         <div class="landing">
@@ -191,11 +191,11 @@
     <script>
         function calculateTip() {
             const bill = parseFloat(document.getElementById('tipBill').value) || 0;
-            const pct = parseFloat(document.getElementById('tipPercent').value) || 0;
-            const people = parseFloat(document.getElementById('tipPeople').value) || 1;
+            const pct = parseFloat(document.getElementById('tipPercent').value);
+            const people = parseFloat(document.getElementById('tipPeople').value);
             const errorEl = document.getElementById('errorMsg');
             const resArea = document.getElementById('resultArea');
-            if (bill <= 0 || people <= 0) {
+            if (bill <= 0 || isNaN(pct) || pct < 0 || isNaN(people) || people < 1 || !Number.isInteger(people)) {
                 errorEl.textContent = 'Please enter valid bill amount and people count.';
                 errorEl.style.display = 'block';
                 resArea.style.display = 'none';
@@ -207,11 +207,11 @@
             const perPerson = grandTotal / people;
             const billPerPerson = bill / people;
             const tipPerPerson = tipAmount / people;
-            document.getElementById('resPerPerson').textContent = perPerson.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            document.getElementById('resBill').textContent = '&#x20B9;' + billPerPerson.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            document.getElementById('resTip').textContent = '&#x20B9;' + tipPerPerson.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            document.getElementById('resTotalTip').textContent = '&#x20B9;' + tipAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            document.getElementById('resGrand').textContent = '&#x20B9;' + grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('resPerPerson').textContent = perPerson.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('resBill').textContent = '₹' + billPerPerson.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('resTip').textContent = '₹' + tipPerPerson.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('resTotalTip').textContent = '₹' + tipAmount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('resGrand').textContent = '₹' + grandTotal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             resArea.style.display = 'block';
             resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }

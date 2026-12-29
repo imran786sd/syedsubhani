@@ -138,7 +138,7 @@
             </div>
             <div class="card">
                 <h2>Your Age</h2>
-                <div class="result-card" id="resultArea" style="display:none;">
+                <div class="result-card" id="resultArea" style="display:none;" aria-live="polite">
                     <h3 id="resAgeTitle"></h3>
                     <div class="result-value"><span id="resAgeYears"></span> years <span id="resAgeMonths"></span> months <span id="resAgeDays"></span> days</div>
                     <div class="breakdown">
@@ -147,7 +147,7 @@
                         <div class="breakdown-item"><span class="breakdown-label">Hours Lived</span><span class="breakdown-value" id="resHoursLived">0 hours</span></div>
                     </div>
                 </div>
-                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+                <div id="errorMsg" role="alert" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
             </div>
         </div>
         <div class="landing">
@@ -191,7 +191,7 @@
                 return;
             }
             errorEl.style.display = 'none';
-            const dob = new Date(dobInput);
+            const _p = dobInput.split('-').map(Number); const dob = new Date(_p[0], _p[1]-1, _p[2]);
             const today = new Date();
             dob.setHours(0, 0, 0, 0);
             today.setHours(0, 0, 0, 0);
@@ -207,7 +207,9 @@
             if (days < 0) {
                 months--;
                 const daysInPrevMonth = new Date(today.getFullYear(), today.getMonth(), 0).getDate();
-                days += daysInPrevMonth;
+                // Clamp for month-end births (e.g. Jan 31 -> Mar 1) so days never go negative
+                days += Math.max(daysInPrevMonth, dob.getDate());
+                if (days < 0) days = 0;
             }
             if (months < 0) {
                 years--;

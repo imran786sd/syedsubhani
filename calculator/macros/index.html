@@ -149,7 +149,7 @@
             </div>
             <div class="card">
                 <h2>Results</h2>
-                <div class="result-card" id="resultArea" style="display:none;">
+                <div class="result-card" id="resultArea" style="display:none;" aria-live="polite">
                     <h3>Daily macros</h3>
                     <div class="breakdown">
                         <div class="breakdown-item"><span class="breakdown-label">Protein</span><span class="breakdown-value" id="resProtein">0 g</span></div>
@@ -157,7 +157,7 @@
                         <div class="breakdown-item"><span class="breakdown-label">Fat</span><span class="breakdown-value" id="resFat">0 g</span></div>
                     </div>
                 </div>
-                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+                <div id="errorMsg" role="alert" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
             </div>
         </div>
         <div class="landing">
@@ -199,7 +199,7 @@
             const fPct = parseFloat(document.getElementById('mcFat').value) || 0;
             const errorEl = document.getElementById('errorMsg');
             const resArea = document.getElementById('resultArea');
-            if (calories <= 0) {
+            if (calories <= 0 || pPct < 0 || pPct > 100 || cPct < 0 || cPct > 100 || fPct < 0 || fPct > 100) {
                 errorEl.textContent = 'Please enter valid calories.';
                 errorEl.style.display = 'block';
                 resArea.style.display = 'none';

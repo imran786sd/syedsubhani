@@ -10,6 +10,7 @@
     <meta property="og:description" content="A practical guide to sales funnel charts: stages, conversion rates, area-accurate layers, and when a pyramid or bar chart is a better choice.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://syedsubhani.in/guides/when-to-use-a-funnel-chart/">
+    <meta property="og:image" content="https://syedsubhani.in/syed-profile.jpg">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="When to Use a Funnel Chart (and How to Build One) | Syed Subhani">
     <meta name="twitter:description" content="A practical guide to sales funnel charts: stages, conversion rates, area-accurate layers, and when a pyramid or bar chart is a better choice.">
@@ -89,6 +90,9 @@
         li { margin-bottom: 6px; }
         blockquote { border-left: 3px solid #4361ee; background: #f3f4f6; padding: 10px 16px; margin: 14px 0; font-style: italic; }
         code { background: #eef2ff; padding: 1px 6px; border-radius: 4px; font-size: 0.9em; }
+        table { border-collapse: collapse; margin: 14px 0; width: 100%; font-size: 0.92rem; }
+        th, td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; }
+        th { background: #f3f4f6; }
         .meta { font-size: 0.85rem; color: #6b7280; margin-bottom: 18px; display: flex; gap: 12px; align-items: center; }
         .meta strong { color: #111827; }
         .tool-link { background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 8px; padding: 12px 16px; margin: 18px 0; }
@@ -117,49 +121,63 @@
 <li><strong>A sequential process</strong> with a clear order of stages.</li>
 <li><strong>Drop-off between stages</strong> — you want to show where people fall out.</li>
 <li><strong>A single starting population</strong> that gets filtered, not multiple independent categories.</li>
+</ul>
 <p>Good examples:</p>
+<ul>
 <li>Sales: visitors → trials → quotes → closed deals.</li>
 <li>Recruiting: applicants → phone screens → interviews → offers → hires.</li>
 <li>Marketing: impressions → clicks → landing-page visits → sign-ups.</li>
 <li>Support: tickets opened → triaged → resolved → closed.</li>
+</ul>
 <p><strong>Don't use a funnel</strong> when your categories aren't ordered (use a bar chart), when you're showing parts of a static whole without flow (use a donut or treemap), or when you have more than about 6–8 stages (the bottom layers get too thin to read).</p>
 <h2>How to read a funnel chart</h2>
+<ul>
 <li><strong>Top layer:</strong> the starting number (e.g., all website visitors).</li>
 <li><strong>Each lower layer:</strong> the subset that reached that stage.</li>
 <li><strong>Layer width:</strong> proportional to the value at that stage.</li>
 <li><strong>Conversion rate between stages:</strong> (next stage ÷ current stage) × 100.</li>
+</ul>
 <p>If a layer drops sharply, that's your biggest leak — the stage to fix first.</p>
 <h2>Build one free (4 steps)</h2>
-</ul>
 <ol>
 <li>Open the <a href="https://syedsubhani.in/pyramid.html">Pyramid & Funnel Editor</a>.</li>
 <li>Enter each stage name and its value in the grid (for example, "Website Visits, 1000").</li>
 <li>Turn on <strong>Inverted (Funnel Mode)</strong> so the chart narrows at the top.</li>
 <li>Choose <strong>Proportional (Area)</strong> sizing so each layer's area matches its share. Adjust "Apex Width (Neck)" if you want a flat top instead of a point.</li>
 <li>Export SVG or PNG from the top-right menu.</li>
+</ol>
 <h2>Worked example: sales funnel</h2>
-<p>| Stage | Value | Conversion from previous | |-------|-------|--------------------------| | Website visits | 10,000 | — | | Sign-ups | 1,000 | 10% | | Quotes sent | 300 | 30% | | Deals closed | 50 | 17% |</p>
+<table>
+<thead><tr><th>Stage</th><th>Value</th><th>Conversion from previous</th></tr></thead>
+<tbody>
+<tr><td>Website visits</td><td>10,000</td><td>—</td></tr>
+<tr><td>Sign-ups</td><td>1,000</td><td>10%</td></tr>
+<tr><td>Quotes sent</td><td>300</td><td>30%</td></tr>
+<tr><td>Deals closed</td><td>50</td><td>17%</td></tr>
+</tbody>
+</table>
 <p>Here the sharpest drop is from visits to sign-ups (90% lost), so the landing page or offer is the priority — not the sales close rate.</p>
 <h2>Funnel vs pyramid vs bar chart</h2>
-</ol>
 <ul>
 <li><strong>Funnel:</strong> ordered, sequential, drop-off matters.</li>
 <li><strong>Pyramid:</strong> hierarchy or parts of a whole, widest at the base (e.g., Maslow's needs, organisation levels).</li>
 <li><strong>Bar chart:</strong> comparing independent categories where order doesn't imply flow.</li>
+</ul>
 <h2>Tips</h2>
+<ul>
 <li>Use consistent units (all counts, or all revenue). Don't mix visits and dollars in one funnel.</li>
 <li>Label each layer with the value and percentage so the chart stands alone.</li>
 <li>If the bottom layer is tiny, consider grouping the last few stages into "Other" so the chart stays readable.</li>
+</ul>
 <h2>Not professional advice</h2>
 <p>This guide is for general information only. It is not business, sales, or financial advice. Metrics and conversion targets vary by industry.</p>
 <h2>Related tool</h2>
 <p>Build your own: <a href="https://syedsubhani.in/pyramid.html" style="color:#e67e22; text-decoration:none; font-weight:600;">Pyramid & Funnel Editor &rarr;</a></p>
-<p>---</p>
+<hr>
 <p><em>Last updated: 2026-12-13</em></p>
-</ul>
 
     <p style="margin:10px 0;"><strong>Related tool:</strong> <a href="https://syedsubhani.in/pyramid.html" style="color:#4361ee; text-decoration:none; font-weight:600;">Open Pyramid & Funnel &rarr;</a></p>
-    <div class="ad-slot" id="ad-slot-top" style="width:300px;height:250px;border:1px dashed #ccc;display:inline-block;background:#fafafa;"></div>
+    <div class="ad-slot" id="ad-slot-top" style="display:none;width:300px;height:250px;border:1px dashed #ccc;background:#fafafa;"></div>
     <footer>
         <p>Free browser tools: <a href="https://syedsubhani.in/chart.html">Sunburst Editor</a> &bull; <a href="https://syedsubhani.in/donut.html">Pie &amp; Donut Editor</a> &bull; <a href="https://syedsubhani.in/pyramid.html">Pyramid &amp; Funnel</a> &bull; <a href="https://syedsubhani.in/tracker/">Budget Tracker</a> &bull; <a href="https://syedsubhani.in/The_Ultimate_Gym_2.0/">Gym Dashboard</a> &bull; <a href="https://syedsubhani.in/bingo/ticket.html">Bingo Ticket</a> &bull; <a href="https://syedsubhani.in/Cards/">UNO Game</a></p>
         <p><a href="https://syedsubhani.in/privacy.html">Privacy</a> &bull; <a href="https://syedsubhani.in/contact.html">Contact</a></p>

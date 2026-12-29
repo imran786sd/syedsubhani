@@ -10,10 +10,12 @@
     <meta property="og:description" content="Generate and print bingo tickets online. Tap numbers to cross them off. Free bingo card generator for bingo night and housie games.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://syedsubhani.in/bingo/ticket.html">
+    <meta property="og:image" content="https://syedsubhani.in/syed-profile.jpg">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Free Online Bingo Ticket Generator — Printable Bingo Cards">
     <meta name="twitter:description" content="Generate and print bingo tickets online. Tap numbers to cross them off. Free bingo card generator for bingo night and housie games.">
     <style>
+        * { box-sizing: border-box; }
         :root {
             --primary: #4f46e5;
             --primary-hover: #4338ca;
@@ -40,7 +42,7 @@
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
         }
 
-        h2 {
+        h1, h2 {
             text-align: center;
             color: #111827;
             margin-top: 0;
@@ -110,6 +112,11 @@
         button.main-btn:hover {
             background-color: var(--primary-hover);
         }
+        @media print {
+            body { padding: 0; background: #fff; }
+            .game-panel { box-shadow: none; max-width: none; }
+            .main-btn, #tool-landing, #ad-slot-top, body > div:not(.game-panel) { display: none !important; }
+        }
     </style>
 </head>
 <body>
@@ -120,7 +127,7 @@
         
         <table class="ticket-table" id="ticket-table"></table>
 
-        <button class="main-btn" onclick="generateNewTicket()">Get New Ticket</button>
+        <button type="button" class="main-btn" onclick="generateNewTicket()">Get New Ticket</button>
     </div>
 
     <div style="max-width:600px; margin:22px auto; padding:0 20px; font-size:13px; color:#495057; border-top:1px solid #e5e7eb;">
@@ -149,7 +156,7 @@
             <li style="margin-bottom:6px;"><strong>Is this bingo card generator free?</strong> Yes. No sign-up, no ads watermark, unlimited tickets.</li>
             <li style="margin-bottom:6px;"><strong>How many numbers per ticket?</strong> Each ticket has 15 numbers across 3 rows and 9 columns, per standard housie rules.</li>
             <li style="margin-bottom:6px;"><strong>Can I print the tickets?</strong> Yes — print from your browser; each generated ticket is unique.</li>
-            <li style="margin-bottom:6px;"><strong>Does it call numbers for me?</strong> Not in this version. Pair it with the Housie Number Generator if you want a caller.</li>
+            <li style="margin-bottom:6px;"><strong>Does it call numbers for me?</strong> Pair it with the Housie Number Generator below if you want a caller.</li>
         </ul>
         <h3 style="font-size:1.05rem; margin:14px 0 6px; color:#111827;">Tips &amp; examples</h3>
         <ul style="margin:4px 0 10px 0; padding:0; list-style:none;">
@@ -259,8 +266,17 @@
                         td.className = 'empty';
                     } else {
                         td.innerText = grid[r][c];
-                        td.onclick = function() {
-                            this.classList.toggle('marked');
+                        td.tabIndex = 0;
+                        td.setAttribute('role', 'button');
+                        td.setAttribute('aria-pressed', 'false');
+                        td.setAttribute('aria-label', 'Number ' + grid[r][c]);
+                        const toggle = function() {
+                            const marked = td.classList.toggle('marked');
+                            td.setAttribute('aria-pressed', marked ? 'true' : 'false');
+                        };
+                        td.onclick = toggle;
+                        td.onkeydown = function(e) {
+                            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
                         };
                     }
                     tr.appendChild(td);

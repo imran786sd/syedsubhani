@@ -170,7 +170,7 @@
             </div>
             <div class="card">
                 <h2>Results</h2>
-                <div class="result-card" id="resultArea" style="display:none;">
+                <div class="result-card" id="resultArea" style="display:none;" aria-live="polite">
                     <h3>Daily calorie target</h3>
                     <div class="result-value">&#x20B9;<span id="resTarget"></span> kcal/day</div>
                     <div class="breakdown">
@@ -179,7 +179,7 @@
                         <div class="breakdown-item"><span class="breakdown-label">Est. weight loss/week</span><span class="breakdown-value" id="resWlLoss">0 kg</span></div>
                     </div>
                 </div>
-                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+                <div id="errorMsg" role="alert" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
             </div>
         </div>
         <div class="landing">
@@ -226,7 +226,7 @@
             const goal = document.getElementById('wlGoal').value;
             const errorEl = document.getElementById('errorMsg');
             const resArea = document.getElementById('resultArea');
-            if (weight <= 0 || height <= 0 || age <= 0) {
+            if (weight <= 0 || weight > 500 || height <= 0 || height > 300 || age <= 0 || age > 120) {
                 errorEl.textContent = 'Please enter valid positive weight, height, and age.';
                 errorEl.style.display = 'block';
                 resArea.style.display = 'none';
@@ -239,16 +239,17 @@
             } else {
                 bmr = 10 * weight + 6.25 * height - 5 * age - 161;
             }
+            if (bmr <= 0) { errorEl.textContent = 'These values give an invalid BMR. Please check weight, height, and age.'; errorEl.style.display = 'block'; resArea.style.display = 'none'; return; }
             const tdee = bmr * activity;
             let target = tdee;
             if (goal === 'lose') target = tdee - 500;
             else if (goal === 'gain') target = tdee + 500;
-            if (target < 1200) target = 1200;
-            const lossPerWeek = goal === 'lose' ? 0.5 : goal === 'gain' ? 0.5 : 0;
-            document.getElementById('resTarget').textContent = Math.round(target).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-            document.getElementById('resWlBmr').textContent = Math.round(bmr).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-            document.getElementById('resWlTdee').textContent = Math.round(tdee).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-            document.getElementById('resWlLoss').textContent = lossPerWeek + ' kg';
+            if (goal === 'lose' && target < 1200) target = 1200;
+            const lossPerWeek = Math.abs(tdee - target) * 7 / 7700;
+            document.getElementById('resTarget').textContent = Math.round(target).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resWlBmr').textContent = Math.round(bmr).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resWlTdee').textContent = Math.round(tdee).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resWlLoss').textContent = lossPerWeek.toFixed(2) + ' kg';
             resArea.style.display = 'block';
             resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }

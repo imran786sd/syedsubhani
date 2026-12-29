@@ -245,7 +245,7 @@
             </div>
             <div class="card">
                 <h2>Results</h2>
-                <div class="result-card" id="resultArea" style="display:none;">
+                <div class="result-card" id="resultArea" style="display:none;" aria-live="polite">
                     <h3>Projected value after <span id="resYears"></span> years</h3>
                     <div class="result-value">&#x20B9;<span id="resTotal"></span></div>
                     <div class="breakdown">
@@ -254,7 +254,7 @@
                         <div class="breakdown-item"><span class="breakdown-label">Interest earned</span><span class="breakdown-value" id="resInterest">&#x20B9;0</span></div>
                     </div>
                 </div>
-                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+                <div id="errorMsg" role="alert" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
             </div>
         </div>
 
@@ -289,6 +289,30 @@
         </div>
 
         <div class="other-tools">
+            <h4>All free calculators</h4>
+            <a href="https://syedsubhani.in/calculator/age/">Age Calculator</a>
+            <a href="https://syedsubhani.in/calculator/bmi/">BMI Calculator</a>
+            <a href="https://syedsubhani.in/calculator/bmr-tdee/">BMR &amp; TDEE Calculator</a>
+            <a href="https://syedsubhani.in/calculator/body-fat/">Body Fat Calculator</a>
+            <a href="https://syedsubhani.in/calculator/countdown/">Countdown</a>
+            <a href="https://syedsubhani.in/calculator/currency/">Currency Converter</a>
+            <a href="https://syedsubhani.in/calculator/date-diff/">Date Difference Calculator</a>
+            <a href="https://syedsubhani.in/calculator/discount/">Discount Calculator</a>
+            <a href="https://syedsubhani.in/calculator/emi/">EMI Calculator</a>
+            <a href="https://syedsubhani.in/calculator/gst/">GST Calculator</a>
+            <a href="https://syedsubhani.in/calculator/heart-rate/">Heart Rate Zones Calculator</a>
+            <a href="https://syedsubhani.in/calculator/ideal-weight/">Ideal Weight Calculator</a>
+            <a href="https://syedsubhani.in/calculator/macros/">Macros Calculator</a>
+            <a href="https://syedsubhani.in/calculator/retirement/">Retirement Calculator</a>
+            <a href="https://syedsubhani.in/calculator/sip/">SIP Calculator</a>
+            <a href="https://syedsubhani.in/calculator/tax/">Income Tax Calculator</a>
+            <a href="https://syedsubhani.in/calculator/tip/">Tip &amp; Bill Split Calculator</a>
+            <a href="https://syedsubhani.in/calculator/unit-converter/">Unit Converter Calculator</a>
+            <a href="https://syedsubhani.in/calculator/water/">Water Intake Calculator</a>
+            <a href="https://syedsubhani.in/calculator/weight-loss/">Weight Loss Calculator</a>
+        </div>
+
+        <div class="other-tools">
             <h4>Other free tools by Syed Subhani</h4>
             <a href="https://syedsubhani.in/chart.html">Sunburst Editor</a>
             <a href="https://syedsubhani.in/donut.html">Pie &amp; Donut Editor</a>
@@ -308,12 +332,12 @@
         function calculate() {
             const principal = parseFloat(document.getElementById('principal').value) || 0;
             const monthly = parseFloat(document.getElementById('monthly').value) || 0;
-            const rate = parseFloat(document.getElementById('rate').value) || 0;
+            const rate = parseFloat(document.getElementById('rate').value);
             const years = parseFloat(document.getElementById('years').value) || 0;
             const errorEl = document.getElementById('errorMsg');
             const resArea = document.getElementById('resultArea');
 
-            if (principal < 0 || monthly < 0 || rate < 0 || years < 0) {
+            if (principal < 0 || monthly < 0 || isNaN(rate) || rate < 0 || rate > 100 || years < 0 || years > 100) {
                 errorEl.textContent = 'Please enter non-negative values.';
                 errorEl.style.display = 'block';
                 resArea.style.display = 'none';
@@ -329,7 +353,7 @@
             errorEl.style.display = 'none';
 
             const monthlyRate = rate / 100 / 12;
-            const months = years * 12;
+            const months = Math.round(years * 12);
 
             // Future value of lump sum
             const fvLump = principal * Math.pow(1 + monthlyRate, months);
@@ -347,10 +371,10 @@
             const interestEarned = totalValue - totalContributions;
 
             document.getElementById('resYears').textContent = years;
-            document.getElementById('resTotal').textContent = totalValue.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-            document.getElementById('resFinal').textContent = '&#x20B9;' + totalValue.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-            document.getElementById('resContrib').textContent = '&#x20B9;' + totalContributions.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-            document.getElementById('resInterest').textContent = '&#x20B9;' + Math.max(0, interestEarned).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resTotal').textContent = totalValue.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resFinal').textContent = '₹' + totalValue.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resContrib').textContent = '₹' + totalContributions.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resInterest').textContent = '₹' + Math.max(0, interestEarned).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 
             resArea.style.display = 'block';
             resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });

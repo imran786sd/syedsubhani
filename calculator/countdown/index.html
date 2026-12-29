@@ -70,13 +70,13 @@
             </div>
             <div class="card">
                 <h2>Time Remaining</h2>
-                <div class="result-card" id="resultArea" style="display:none;">
+                <div class="result-card" id="resultArea" style="display:none;" aria-live="polite">
                     <div class="result-value" id="resDays">00</div>
                     <div style="display:flex;justify-content:center;gap:8px;font-size:.9rem;opacity:.9;">
                         <span id="resDaysLabel">Days</span><span id="resHoursLabel">Hours</span><span id="resMinsLabel">Minutes</span><span id="resSecsLabel">Seconds</span>
                     </div>
                 </div>
-                <div id="errorMsg" style="color:#dc2626;font-size:.9rem;margin-top:10px;display:none;"></div>
+                <div id="errorMsg" role="alert" style="color:#dc2626;font-size:.9rem;margin-top:10px;display:none;"></div>
             </div>
         </div>
         <div class="landing">
@@ -108,7 +108,7 @@
     <script>
         let countdownInterval=null;
         function startCountdown(){
-            const target=new Date(document.getElementById('cdDate').value+'T'+document.getElementById('cdTime').value||'00:00');
+            const _d=document.getElementById('cdDate').value; const _t=document.getElementById('cdTime').value||'00:00'; const target=_d?new Date(_d+'T'+_t):new Date(NaN);
             const errorEl=document.getElementById('errorMsg');
             const resArea=document.getElementById('resultArea');
             if(!target||isNaN(target.getTime())){errorEl.textContent='Please select a valid date and time.';errorEl.style.display='block';resArea.style.display='none';return;}
@@ -133,8 +133,9 @@
                 document.getElementById('resMinsLabel').textContent=m.toString().padStart(2,'0');
                 document.getElementById('resSecsLabel').textContent=s.toString().padStart(2,'0');
             }
-            update();
             if(countdownInterval)clearInterval(countdownInterval);
+            if(target<=new Date()){errorEl.textContent='That date and time has already passed.';errorEl.style.display='block';}
+            update();
             countdownInterval=setInterval(update,1000);
             resArea.style.display='block';resArea.scrollIntoView({behavior:'smooth',block:'center'});
         }

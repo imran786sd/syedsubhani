@@ -145,7 +145,7 @@
             </div>
             <div class="card">
                 <h2>Tax Comparison</h2>
-                <div class="result-card" id="resultArea" style="display:none;">
+                <div class="result-card" id="resultArea" style="display:none;" aria-live="polite">
                     <h3>Tax Liability</h3>
                     <div class="breakdown">
                         <div class="breakdown-item"><span class="breakdown-label">Old Regime Tax</span><span class="breakdown-value" id="resOld">&#x20B9;0</span></div>
@@ -153,7 +153,7 @@
                         <div class="breakdown-item"><span class="breakdown-label">Save with</span><span class="breakdown-value" id="resSave">—</span></div>
                     </div>
                 </div>
-                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+                <div id="errorMsg" role="alert" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
             </div>
         </div>
         <div class="landing">
@@ -161,7 +161,7 @@
             <ul style="list-style:none; margin:4px 0 10px 0; padding:0;">
                 <li style="margin-bottom:5px;"><strong>Old Regime:</strong> Higher slab rates but allows deductions (80C, HRA, LTA, home loan interest, etc.).</li>
                 <li style="margin-bottom:5px;"><strong>New Regime:</strong> Lower slab rates, no deductions/exemptions. Simpler filing.</li>
-                <li style="margin-bottom:5px;"><strong>Standard deduction:</strong> ₹50,000 available in both regimes.</li>
+                <li style="margin-bottom:5px;"><strong>Standard deduction:</strong> ₹50,000 (old regime) / ₹75,000 (new regime) for salaried taxpayers in FY 2024-25. Enter your taxable income after deductions — this calculator applies slab rates, the Section 87A rebate, and 4% cess, but not surcharge.</li>
             </ul>
             <h3>Frequently asked questions</h3>
             <ul style="list-style:none; margin:4px 0 10px 0; padding:0;">
@@ -202,48 +202,33 @@
             const newTax = calcNewRegime(income);
             const better = oldTax < newTax ? 'Old Regime' : newTax < oldTax ? 'New Regime' : 'Both Equal';
             const save = Math.abs(oldTax - newTax);
-            document.getElementById('resOld').textContent = '&#x20B9;' + oldTax.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-            document.getElementById('resNew').textContent = '&#x20B9;' + newTax.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-            document.getElementById('resSave').textContent = better + ' saves &#x20B9;' + save.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resOld').textContent = '₹' + oldTax.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resNew').textContent = '₹' + newTax.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resSave').textContent = better + ' saves ₹' + save.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
             resArea.style.display = 'block';
             resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
+        function slabTax(income, slabs) {
+            // slabs: [upperLimit, rate] pairs, last limit Infinity
+            let tax = 0, prev = 0;
+            for (const [limit, rate] of slabs) {
+                if (income <= prev) break;
+                tax += (Math.min(income, limit) - prev) * rate;
+                prev = limit;
+            }
+            return tax;
+        }
         function calcOldRegime(income, ageCat) {
             const basicLimit = ageCat === 'above80' ? 500000 : ageCat === '60to80' ? 300000 : 250000;
-            const slabs = [
-                { limit: 250000, rate: 0 },
-                { limit: 250000, rate: 0.05 },
-                { limit: 500000, rate: 0.20 },
-                { limit: Infinity, rate: 0.30 }
-            ];
-            let tax = 0, remaining = income - basicLimit;
-            if (remaining <= 0) return 0;
-            for (const s of slabs) {
-                const taxable = Math.min(remaining, s.limit);
-                tax += taxable * s.rate;
-                remaining -= taxable;
-                if (remaining <= 0) break;
-            }
+            let tax = slabTax(income, [[basicLimit, 0], [500000, 0.05], [1000000, 0.20], [Infinity, 0.30]]);
+            if (income <= 500000) tax = Math.max(0, tax - 12500); // Section 87A rebate
             return tax * 1.04; // 4% cess
         }
         function calcNewRegime(income) {
-            const slabs = [
-                { limit: 300000, rate: 0 },
-                { limit: 300000, rate: 0.05 },
-                { limit: 300000, rate: 0.10 },
-                { limit: 300000, rate: 0.15 },
-                { limit: 300000, rate: 0.20 },
-                { limit: 300000, rate: 0.25 },
-                { limit: Infinity, rate: 0.30 }
-            ];
-            let tax = 0, remaining = income - 300000;
-            if (remaining <= 0) return 0;
-            for (const s of slabs) {
-                const taxable = Math.min(remaining, s.limit);
-                tax += taxable * s.rate;
-                remaining -= taxable;
-                if (remaining <= 0) break;
-            }
+            // FY 2024-25 new regime slabs
+            let tax = slabTax(income, [[300000, 0], [700000, 0.05], [1000000, 0.10], [1200000, 0.15], [1500000, 0.20], [Infinity, 0.30]]);
+            if (income <= 700000) tax = Math.max(0, tax - 25000); // Section 87A rebate
+            else tax = Math.min(tax, income - 700000); // marginal relief just above Rs 7 lakh
             return tax * 1.04;
         }
     </script>

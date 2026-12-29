@@ -137,7 +137,7 @@
             </div>
             <div class="card">
                 <h2>Results</h2>
-                <div class="result-card" id="resultArea" style="display:none;">
+                <div class="result-card" id="resultArea" style="display:none;" aria-live="polite">
                     <h3>Max Heart Rate</h3>
                     <div class="result-value"><span id="resMaxHr"></span> bpm</div>
                     <div class="breakdown">
@@ -148,7 +148,7 @@
                         <div class="breakdown-item"><span class="breakdown-label">Maximum (90–100%)</span><span class="breakdown-value" id="resMax">0–0 bpm</span></div>
                     </div>
                 </div>
-                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+                <div id="errorMsg" role="alert" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
             </div>
         </div>
         <div class="landing">
