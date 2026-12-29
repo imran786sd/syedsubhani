@@ -115,6 +115,73 @@ function toast(msg, ms) {
     } catch (e) { console.warn(msg); }
 }
 window.toast = toast;
+// In-app confirmation dialog. Native confirm() is silently suppressed in some
+// embedded/PWA/automation browsers (returns false with no dialog shown), which
+// made every Delete button appear dead. Never use confirm() in this app.
+function confirmAction(message, confirmLabel) {
+    return new Promise(function(resolve) {
+        let settled = false;
+        const overlay = document.createElement("div");
+        overlay.className = "app-confirm-overlay";
+        overlay.innerHTML = '<div class="app-confirm-box" role="alertdialog" aria-modal="true" aria-label="Confirm">' +
+            '<p class="app-confirm-msg"></p>' +
+            '<div class="app-confirm-btns">' +
+            '<button type="button" class="app-confirm-cancel">Cancel</button>' +
+            '<button type="button" class="app-confirm-ok"></button>' +
+            '</div></div>';
+        overlay.querySelector(".app-confirm-msg").textContent = message;
+        const okBtn = overlay.querySelector(".app-confirm-ok");
+        const cancelBtn = overlay.querySelector(".app-confirm-cancel");
+        okBtn.textContent = confirmLabel || "Delete";
+        function done(v) {
+            if (settled) return; settled = true;
+            document.removeEventListener("keydown", onKey, true);
+            overlay.remove();
+            resolve(v);
+        }
+        function onKey(e) {
+            if (e.key === "Escape") { e.preventDefault(); done(false); }
+            else if (e.key === "Enter") { e.preventDefault(); done(true); }
+        }
+        okBtn.addEventListener("click", function() { done(true); });
+        cancelBtn.addEventListener("click", function() { done(false); });
+        overlay.addEventListener("click", function(e) { if (e.target === overlay) done(false); });
+        document.addEventListener("keydown", onKey, true);
+        document.body.appendChild(overlay);
+        cancelBtn.focus();
+    });
+}
+window.confirmAction = confirmAction;
+// Toast with an Undo button (toast box is pointer-events:none; opt back in).
+function toastUndo(message, undoFn) {
+    try {
+        let box = document.getElementById("app-toast-box");
+        if (!box) {
+            box = document.createElement("div");
+            box.id = "app-toast-box";
+            box.setAttribute("aria-live", "polite");
+            document.body.appendChild(box);
+        }
+        const el = document.createElement("div");
+        el.className = "app-toast app-toast-undo";
+        const span = document.createElement("span");
+        span.textContent = message;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "app-toast-undo-btn";
+        btn.textContent = "Undo";
+        let used = false;
+        btn.addEventListener("click", function() {
+            if (used) return; used = true;
+            el.remove();
+            try { undoFn(); } catch (e) { console.error("Undo failed:", e); }
+        });
+        el.appendChild(span); el.appendChild(btn);
+        box.appendChild(el);
+        setTimeout(function() { el.remove(); }, 8000);
+    } catch (e) { console.warn(message); }
+}
+window.toastUndo = toastUndo;
 // Delegated clicks for dynamically rendered rows: user strings never enter inline handlers.
 document.addEventListener("click", function(event) {
     const el = event.target.closest ? event.target.closest("[data-action]") : null;
@@ -233,7 +300,7 @@ document.addEventListener("click", function(event) {
     }
 
     window.handleLogout = async function() {
-        if(confirm("Logout? Your data stays saved under your account; this device keeps only your own cached copy, keyed to your account.")) {
+        if(await confirmAction("Logout? Your data stays saved under your account; this device keeps only your own cached copy, keyed to your account.", "Logout")) {
             clearInMemoryData();
             try { await window.firebaseModules.signOut(auth); } catch (e) { console.warn(e); }
             location.reload();
@@ -269,12 +336,12 @@ document.addEventListener("click", function(event) {
 
     // Sample data is opt-in only, only into an empty account, and clearly flagged.
     // Clear it any time with Profile > Clear All Data.
-    window.loadSampleData = function() {
+    window.loadSampleData = async function() {
         if ((window.transactions || []).length || (window.goals || []).length || (window.bills || []).length) {
             toast("Sample data is only loaded into an empty account, so nothing was overwritten.");
             return;
         }
-        if (!confirm("Load sample data? It is marked as sample and can be removed with Profile > Clear All Data.")) return;
+        if (!(await confirmAction("Load sample data? It is marked as sample and can be removed with Profile > Clear All Data.", "Load sample"))) return;
         const now = Date.now();
         window.goals = [
             {name: "Sample: New Laptop", target: 80000, saved: 25000, sample: true, updatedAt: now},
@@ -464,7 +531,7 @@ document.addEventListener("click", function(event) {
     window.saveData = saveData;
 
     window.resetData = async function() {
-        if(confirm("Are you sure? This deletes ALL data from Cloud & Device.")) {
+        if(await confirmAction("Are you sure? This deletes ALL data from Cloud & Device.", "Delete all")) {
             // Tombstone everything so another device's copy can't resurrect it on merge.
             (window.transactions || []).forEach(t => addTombstone('tx', t.id));
             (window.goals || []).forEach(g => addTombstone('goals', g.name));
@@ -579,11 +646,20 @@ document.addEventListener("click", function(event) {
         updateUI();
     }
 
-    window.deleteTx = function(id) {
-        if(!confirm("Delete entry?")) return;
-        addTombstone('tx', id);
-        window.transactions = window.transactions.filter(t => String(t.id) !== String(id));
-        saveData();
+    window.deleteTx = async function(id) {
+        const idx = window.transactions.findIndex(t => String(t.id) === String(id));
+        if (idx === -1) { toast("That entry was already removed."); return; }
+        const removed = window.transactions[idx];
+        if (!(await confirmAction("Delete entry? " + (removed.desc || "") + " (" + formatMoney(removed.amount) + ")", "Delete"))) return;
+        addTombstone('tx', removed.id);
+        window.transactions = window.transactions.filter(t => String(t.id) !== String(removed.id));
+        await saveData();
+        toastUndo("Entry deleted.", function() {
+            clearTombstone('tx', removed.id);
+            window.transactions.splice(Math.min(idx, window.transactions.length), 0, removed);
+            saveData();
+            toast("Entry restored.");
+        });
     }
 
     // --- EDIT FUNCTION ---
@@ -1411,12 +1487,19 @@ document.addEventListener("click", function(event) {
         }
     }
     
-    window.deleteGoal = function(index) {
-        if(confirm("Delete this goal?")) {
-            if (window.goals[index]) addTombstone('goals', window.goals[index].name);
+    window.deleteGoal = async function(index) {
+        const goal = window.goals[index];
+        if (!goal) return;
+        if (await confirmAction("Delete this goal? " + (goal.name || ""), "Delete")) {
+            addTombstone('goals', goal.name);
             window.goals.splice(index, 1);
-            saveData(); 
+            await saveData();
             renderGoals();
+            toastUndo("Goal deleted.", function() {
+                clearTombstone('goals', goal.name);
+                window.goals.splice(Math.min(index, window.goals.length), 0, goal);
+                saveData(); renderGoals(); toast("Goal restored.");
+            });
         }
     }
 
@@ -1705,12 +1788,19 @@ document.addEventListener("click", function(event) {
         updateCalcDisplay();
     };
 
-    window.deleteBill = function(name, skipConfirm = false) {
-        if(skipConfirm || confirm("Delete subscription?")) {
+    window.deleteBill = async function(name, skipConfirm = false) {
+        const idx = window.bills.findIndex(b => String(b.name) === String(name));
+        const removed = idx >= 0 ? window.bills[idx] : null;
+        if (skipConfirm || await confirmAction("Delete subscription? " + name, "Delete")) {
             addTombstone('bills', name);
             window.bills = window.bills.filter(b => String(b.name) !== String(name));
-            saveData();
+            await saveData();
             window.renderBills();
+            if (removed && !skipConfirm) toastUndo("Subscription deleted.", function() {
+                clearTombstone('bills', name);
+                window.bills.splice(Math.min(idx, window.bills.length), 0, removed);
+                saveData(); window.renderBills(); toast("Subscription restored.");
+            });
         }
     };
 
@@ -1772,12 +1862,18 @@ document.addEventListener("click", function(event) {
         document.getElementById('acct-name').value = "";
     };
 
-    window.deleteAccount = function(name) {
-        if(confirm(`Delete "${name}"?`)) {
+    window.deleteAccount = async function(name) {
+        const idx = window.accounts.findIndex(a => String(a) === String(name));
+        if (await confirmAction('Delete "' + name + '"?', "Delete")) {
             addTombstone('accounts', name);
             window.accounts = window.accounts.filter(a => String(a) !== String(name));
-            saveData();
+            await saveData();
             renderAccounts();
+            toastUndo("Account deleted.", function() {
+                clearTombstone('accounts', name);
+                window.accounts.splice(idx >= 0 ? Math.min(idx, window.accounts.length) : window.accounts.length, 0, name);
+                saveData(); renderAccounts(); toast("Account restored.");
+            });
         }
     };
 
