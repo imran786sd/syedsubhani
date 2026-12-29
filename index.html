@@ -164,6 +164,43 @@
         .btn-launch i{transition:transform .25s}
         .project-card:hover .btn-launch i{transform:translateX(4px)}
 
+
+        /* PREMIUM SOFTWARE */
+        #premium-software{margin-top:54px}
+        .premium-card{display:grid;grid-template-columns:minmax(240px,340px) 1fr;overflow:hidden;border-radius:26px;
+            background:linear-gradient(155deg,rgba(99,102,241,.24),rgba(192,132,252,.12) 55%,rgba(34,211,238,.12));
+            border:1px solid rgba(192,132,252,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+            box-shadow:0 28px 70px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.04) inset;position:relative;
+            transition:transform .35s cubic-bezier(.2,.8,.25,1.2),box-shadow .35s,border-color .35s}
+        .premium-card:hover{transform:translateY(-6px);border-color:rgba(232,121,249,.75);
+            box-shadow:0 34px 80px rgba(99,102,241,.45)}
+        .premium-preview{min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+            text-align:center;padding:34px 24px;position:relative;overflow:hidden;color:#fff;
+            background:linear-gradient(150deg,#0f766e,#16a34a 45%,#6366f1)}
+        .premium-preview::before{content:"";position:absolute;width:150%;height:150%;left:-25%;top:-25%;
+            background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.45),transparent 45%);animation:cardGlow 7s ease-in-out infinite alternate}
+        .premium-preview>*{position:relative;z-index:1}
+        .premium-preview .fa-wallet{font-size:4.2rem;filter:drop-shadow(0 12px 24px rgba(0,0,0,.35))}
+        .premium-badge{padding:7px 16px;border-radius:999px;background:rgba(7,7,20,.55);border:1px solid rgba(255,255,255,.45);
+            font-size:.78rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+        .premium-price{font-size:2.5rem;font-weight:700;line-height:1;text-shadow:0 8px 24px rgba(0,0,0,.35)}
+        .premium-price small{display:block;margin-top:7px;font-size:.85rem;font-weight:500;letter-spacing:.04em;color:#e0e7ff}
+        .premium-info{padding:34px 36px;display:flex;flex-direction:column;justify-content:center}
+        .premium-info h3{font-size:1.55rem;font-weight:700;margin-bottom:10px}
+        .premium-info>p{color:#c7d2fe;line-height:1.7;margin-bottom:20px}
+        .premium-features{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));
+            gap:10px 22px;margin-bottom:28px;color:#e0e7ff;font-size:.94rem}
+        .premium-features li{display:flex;gap:10px;align-items:flex-start;line-height:1.45}
+        .premium-features i{color:var(--accent);margin-top:3px}
+        .premium-actions{display:flex;flex-wrap:wrap;gap:14px}
+        .premium-actions a{text-decoration:none;padding:13px 26px;border-radius:12px;font-weight:600;font-size:.95rem;
+            transition:transform .25s,filter .25s,background .25s}
+        .btn-buy{background:linear-gradient(92deg,#6366f1,#a855f7);color:#fff;box-shadow:0 12px 30px rgba(99,102,241,.5)}
+        .btn-buy:hover{transform:translateY(-3px);filter:brightness(1.16)}
+        .btn-demo{background:rgba(255,255,255,.08);color:var(--text-main);border:1px solid var(--glass-border)}
+        .btn-demo:hover{transform:translateY(-3px);background:rgba(99,102,241,.22);color:#fff}
+        .premium-note{margin-top:16px;font-size:.88rem;color:var(--text-muted)}
+
         /* HIRE ME (inline styles overridden) */
         #hire-me{margin-top:44px!important;padding:38px!important;background:linear-gradient(150deg,rgba(99,102,241,.22),rgba(34,211,238,.10))!important;
             border:1px solid rgba(129,140,248,.45)!important;border-radius:26px!important;backdrop-filter:blur(16px);
@@ -196,6 +233,10 @@
             .profile-card{padding:38px 20px;border-radius:26px}
             .profile-img{width:128px;height:128px}
             #hire-me{padding:28px 22px!important}
+            .premium-card{grid-template-columns:1fr}
+            .premium-preview{min-height:220px;padding:28px 20px}
+            .premium-info{padding:28px 22px}
+            .premium-actions a{flex:1 1 140px;text-align:center}
         }
 
         @media (prefers-reduced-motion:reduce){
@@ -425,6 +466,33 @@
 
 </div>
             </div>
+        </section>
+
+
+        <section id="premium-software" class="reveal" aria-labelledby="premium-software-title">
+            <h2 class="section-title" id="premium-software-title">Premium Software</h2>
+            <article class="premium-card">
+                <div class="premium-preview" aria-hidden="true">
+                    <span class="premium-badge">Premium</span>
+                    <i class="fa-solid fa-wallet"></i>
+                    <p class="premium-price">&#8377;10<small>one-time launch price</small></p>
+                </div>
+                <div class="premium-info">
+                    <h3>Budget Tracker Premium</h3>
+                    <p>Try the demo first, then get the full Budget Tracker for just &#8377;10 — pay easily with PhonePe or any UPI app by scanning the QR code.</p>
+                    <ul class="premium-features">
+                        <li><i class="fa-solid fa-cloud"></i><span>Cloud sync with Google sign-in</span></li>
+                        <li><i class="fa-solid fa-file-invoice-dollar"></i><span>Bills, accounts &amp; savings goals</span></li>
+                        <li><i class="fa-solid fa-chart-line"></i><span>Reports, charts &amp; CSV export</span></li>
+                        <li><i class="fa-solid fa-database"></i><span>Own-database self-host option with one-click setup</span></li>
+                    </ul>
+                    <div class="premium-actions">
+                        <a class="btn-buy" href="premium/budget-tracker/">Buy Premium — &#8377;10 <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+                        <a class="btn-demo" href="tracker/">Try the Demo</a>
+                    </div>
+                    <p class="premium-note">Demo uses sample data. Payment is via PhonePe / UPI QR on the premium page.</p>
+                </div>
+            </article>
         </section>
 
         <section id="hire-me" class="reveal" style="margin-top:50px; padding:30px; background:rgba(255,255,255,0.35); border:1px solid var(--glass-border); border-radius:20px; backdrop-filter:blur(10px);">
