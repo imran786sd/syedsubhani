@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 
     
-    <link rel="canonical" href="https://syedsubhani.in/resume-builder.html"><meta name="description" content="Syed Subhani — Resume Builder | Syed Subhani. Free browser tool."><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="canonical" href="https://syedsubhani.in/resume-builder.html"><meta name="description" content="Free online resume builder with 20 templates. Fill in your details, preview live, and download as PDF, DOCX or TXT. No signup; your data stays in your browser."><meta property="og:title" content="Free Resume Builder | Syed Subhani"><meta property="og:description" content="Build a resume free with 20 templates, live preview, and PDF/DOCX/TXT download. No signup."><meta property="og:type" content="website"><meta property="og:url" content="https://syedsubhani.in/resume-builder.html"><meta name="twitter:card" content="summary"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Resume Builder | Syed Subhani</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -111,7 +111,7 @@ header p{color:var(--muted);font-size:1rem}
 .theme-corporate{--accent:#1e40af;--primary-dark:#1d4ed8}
 .theme-fashion{--accent:#111827;--primary-dark:#1f2937}
 .theme-fashion .resume-head{border-bottom:none;text-transform:uppercase;letter-spacing:2px}
-.theme-fashion .resume-head h1{letter-spacing:3px}
+.theme-fashion .resume-head h1,.resume-head .resume-name{letter-spacing:3px}
 .theme-fashion .resume-sec h2{letter-spacing:2px;color:var(--accent)}
 .theme-medical{--accent:#0891b2;--primary-dark:#0e7490}
 .theme-legal{--accent:#78350f;--primary-dark:#a16207}
@@ -121,7 +121,7 @@ header p{color:var(--muted);font-size:1rem}
 .theme-freelancer{--accent:#7c3aed;--primary-dark:#6b21a8}
 .theme-artist{--accent:#ef4444;--primary-dark:#dc2626}
 .theme-artist .resume-head{background:linear-gradient(135deg,var(--accent),#f97316);color:#fff;padding:24px;border-radius:14px;margin-bottom:22px;text-align:center}
-.theme-artist .resume-head h1{color:#fff}
+.theme-artist .resume-head h1,.resume-head .resume-name{color:#fff}
 .theme-artist .resume-head .role{color:rgba(255,255,255,0.9)}
 .theme-artist .resume-head .contact{color:rgba(255,255,255,0.9);justify-content:center}
 .theme-artist .resume-head .contact span i{color:#fff}
@@ -131,7 +131,7 @@ header p{color:var(--muted);font-size:1rem}
 .theme-engineer ul.skills li{background:#e2e8f0;color:#0f172a;border:1px solid #cbd5e1}
 .resume-head{text-align:center;border-bottom:3px solid var(--accent,var(--primary));padding-bottom:20px;margin-bottom:22px}
 .resume-head .photo{width:70px;height:70px;border-radius:50%;margin:0 auto 12px;object-fit:cover;border:3px solid var(--accent,var(--primary))}
-.resume-head h1{font-family:'Playfair Display',serif;font-size:26px;color:var(--text);margin-bottom:4px}
+.resume-head h1,.resume-head .resume-name{font-family:'Playfair Display',serif;font-size:26px;color:var(--text);margin-bottom:4px}
 .resume-head .role{color:var(--accent,var(--primary));font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase}
 .resume-head .contact{font-size:11px;color:var(--muted);margin-top:6px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
 .resume-sec{margin-bottom:22px}
@@ -242,7 +242,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <div class="builder-wrap">
 <!-- Form Panel -->
 <div class="form-panel">
-<div class="section">
+<div class="section" id="sec-1">
 <div class="section-head"><i class="fa-solid fa-user"></i> Contact Info</div>
 <div class="photo-row">
 <div class="photo-preview" id="photo-preview"><i class="fa-regular fa-image"></i></div>
@@ -263,25 +263,25 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <div class="field"><label for="linkedin"><i class="fa-solid fa-linkedin"></i> LinkedIn</label><input type="url" id="linkedin" name="linkedin" placeholder="https://linkedin.com/in/username" oninput="autosave();gen()"><div class="error-msg" id="err-linkedin">Valid URL required</div></div>
 </div>
 
-<div class="section">
+<div class="section" id="sec-2">
 <div class="section-head"><i class="fa-solid fa-pen-nib"></i> Summary</div>
-<div class="field"><textarea id="summary" rows="3" placeholder="Write a brief professional summary..." oninput="autosave();gen()"></textarea></div>
+<div class="field"><label for="summary"><i class="fa-solid fa-pen-nib"></i> Professional Summary</label><textarea id="summary" rows="3" placeholder="Write a brief professional summary..." oninput="autosave();gen()"></textarea></div>
 </div>
 
-<div class="section">
+<div class="section" id="sec-3">
 <div class="section-head"><i class="fa-solid fa-briefcase"></i> Experience</div>
 <div id="exp-list"></div>
 <button class="btn-add" onclick="addExp();autosave();gen()"><i class="fa-solid fa-plus"></i> Add Experience</button>
-<div class="field" style="margin-top:14px"><label><i class="fa-solid fa-align-left"></i> Description</label><textarea id="exp-desc" rows="2" placeholder="Key achievements..." oninput="autosave();gen()"></textarea></div>
+<div class="field" style="margin-top:14px"><label for="exp-desc"><i class="fa-solid fa-align-left"></i> Description</label><textarea id="exp-desc" rows="2" placeholder="Key achievements..." oninput="autosave();gen()"></textarea></div>
 </div>
 
-<div class="section">
+<div class="section" id="sec-4">
 <div class="section-head"><i class="fa-solid fa-graduation-cap"></i> Education</div>
 <div id="edu-list"></div>
 <button class="btn-add" onclick="addEdu();autosave();gen()"><i class="fa-solid fa-plus"></i> Add Education</button>
 </div>
 
-<div class="section">
+<div class="section" id="sec-5">
 <div class="section-head"><i class="fa-solid fa-layer-group"></i> Skills</div>
 <div id="skill-list"></div>
 <button class="btn-add" onclick="addSkill();autosave();gen()"><i class="fa-solid fa-plus"></i> Add Skill</button>
@@ -290,17 +290,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <div class="section">
 <div class="section-head"><i class="fa-solid fa-paint-brush"></i> Template</div>
 <div class="tpl-switch" id="tpl-switch" role="group" aria-label="Choose resume template"></div>
-<div class="clear-all" onclick="clearAll()"><i class="fa-solid fa-trash"></i> Clear all data</div>
+<button type="button" class="clear-all" onclick="clearAll()"><i class="fa-solid fa-trash"></i> Clear all data</button>
 </div>
 </div>
 
 <!-- Preview Panel -->
-<div class="preview-panel">
+<div class="preview-panel" id="sec-6">
 <div class="preview-wrap">
 <div class="resume-preview theme-modern" id="resume-preview">
 <div class="resume-head">
 <img id="d-photo" class="photo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23e5e7eb'/%3E%3Ctext x='20' y='25' font-family='sans-serif' font-size='15' fill='%6b7280' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E" alt="Photo">
-<h1 id="d-name">Your Name</h1>
+<div class="resume-name" id="d-name">Your Name</div>
 <div class="role" id="d-role">Professional Title</div>
 <div class="contact" id="d-contact">Email | Phone | Location</div>
 </div>
@@ -341,11 +341,25 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 </div>
 </div>
 
+<section class="no-print" style="max-width:900px;margin:28px auto 0;background:#fff;border:1px solid var(--border);border-radius:24px;padding:28px;box-shadow:var(--shadow)">
+<h2 style="margin-bottom:12px">How to build your resume</h2>
+<ol style="margin:0 0 18px 20px;line-height:1.7">
+<li>Pick a template — switch styles any time with the template buttons; your details carry over.</li>
+<li>Fill in contact info, summary, experience, education and skills. The preview updates as you type, and everything autosaves in your browser.</li>
+<li>Add or remove entries with the Add buttons, and reorder them with the arrow buttons.</li>
+<li>Download as PDF (choose “Save as PDF” in the print dialog), DOCX, or plain TXT.</li>
+</ol>
+<h2 style="margin-bottom:12px">Frequently asked questions</h2>
+<p style="line-height:1.7;margin-bottom:10px"><strong>Is it free?</strong> Yes — all 20 templates and every download format are free, with no signup.</p>
+<p style="line-height:1.7;margin-bottom:10px"><strong>Where is my data stored?</strong> Only in your own browser (localStorage). Nothing is uploaded, and your draft is restored when you come back on the same device.</p>
+<p style="line-height:1.7;margin-bottom:10px"><strong>Which format should I send employers?</strong> PDF keeps the layout exactly as previewed. DOCX is useful when an employer or recruiter wants to edit the file. TXT suits plain-text application forms.</p>
+<p style="line-height:1.7"><strong>More templates:</strong> browse all styles on the <a href="resume-templates.html">resume templates page</a>.</p>
+</section>
 <!-- Sticky footer actions (REMOVED - moved inside preview wrap) -->
 
 </div>
 
-<div id="toast"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 // ==================== STATE ====================
@@ -358,6 +372,7 @@ let state = {
 };
 
 const STEPS = ['Contact','Summary','Experience','Education','Skills','Preview'];
+function safeSave(){ try{ safeSave(); }catch(e){ /* storage full/blocked: keep editing in memory */ } }
 
 // ==================== INIT ====================
 function init(){
@@ -379,17 +394,19 @@ function init(){
   if(saved){
     try{ state = {...state,...JSON.parse(saved)}; }catch(e){ showToast('Saved state could not be restored'); }
   }
+  ['experience','education','skills'].forEach(k=>{ if(!Array.isArray(state[k])) state[k]=[]; });
   if(urlTpl){
     const valid = window.TEMPLATES && window.TEMPLATES.some(t=>t.id===urlTpl);
     state.template = valid ? urlTpl : 'modern';
   }
-  localStorage.setItem('resumeBuilderState',JSON.stringify(state));
+  safeSave();
 
   // Fill form fields
-  ['name','role','email','phone','location','website','linkedin','summary','expDesc'].forEach(k=>{
+  ['name','role','email','phone','location','website','linkedin','summary'].forEach(k=>{
     const el=document.getElementById(k);
     if(el) el.value=state[k]||'';
   });
+  const expDescEl=document.getElementById('exp-desc'); if(expDescEl) expDescEl.value=state.expDesc||'';
   // Restore photo preview from saved state
   if(state.photo){
     document.getElementById('photo-preview').innerHTML='<img src="'+state.photo+'" alt="Photo" style="width:100%;height:100%;object-fit:cover">';
@@ -415,7 +432,7 @@ function autosave(){
   state.summary=document.getElementById('summary').value;
   state.expDesc=document.getElementById('exp-desc')?.value||'';
   state.template=state.template||'modern';
-  localStorage.setItem('resumeBuilderState',JSON.stringify(state));
+  safeSave();
 }
 
 // ==================== VALIDATION ====================
@@ -435,8 +452,13 @@ function validateField(fieldId, type){
 function validateStep(step){
   let ok=true;
   if(step===1){
-    ok=validateField('name','required') && validateField('email','email') && validateField('phone','phone') && validateField('website','url') && validateField('linkedin','url') && validateField('photo','url');
-    if(document.getElementById('email').value.trim() && !validateField('email','email')) ok=false;
+    const checks=[validateField('name','required'),
+      document.getElementById('email').value.trim().length>0 && validateField('email','email'),
+      document.getElementById('phone').value.trim().length>0 && validateField('phone','phone'),
+      validateField('website','url'), validateField('linkedin','url')];
+    if(!document.getElementById('email').value.trim()) document.getElementById('email').classList.add('error');
+    if(!document.getElementById('phone').value.trim()) document.getElementById('phone').classList.add('error');
+    ok=checks.every(Boolean);
   }
   return ok;
 }
@@ -456,11 +478,17 @@ function updateStepper(step){
   autosave();
 }
 
+function goToStep(step){
+  updateStepper(step);
+  const el=document.getElementById('sec-'+step);
+  if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}
 function nextStep(){
   if(!validateStep(state.step||1)){ showToast('Please fix the highlighted fields'); return; }
-  if(state.step<6) updateStepper(state.step+1);
+  if(state.step<6) goToStep(state.step+1);
 }
-function prevStep(){ if(state.step>1) updateStepper(state.step-1); }
+function prevStep(){ if(state.step>1) goToStep(state.step-1); }
+document.querySelectorAll('.step').forEach((el,i)=>{ el.style.cursor='pointer'; el.setAttribute('role','button'); el.setAttribute('tabindex','0'); el.addEventListener('click',()=>goToStep(i+1)); el.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); goToStep(i+1); } }); });
 
 // ==================== TEMPLATE SWITCHER ====================
 function applyTemplate(id){
@@ -471,7 +499,7 @@ function applyTemplate(id){
   if(t){
     document.getElementById('tpl-name-display').textContent=t.name+' — building your resume';
   }
-  localStorage.setItem('resumeBuilderState',JSON.stringify(state));
+  safeSave();
   document.querySelectorAll('.tpl-chip').forEach(ch=>ch.classList.toggle('active',ch.dataset.tpl===id));
   gen();
 }
@@ -493,7 +521,7 @@ function renderTemplateSwitcher(){
 }
 
 // ==================== ENTRIES ====================
-function esc(t){const d=document.createElement('div');d.textContent=t;return d.innerHTML;}
+function esc(t){const d=document.createElement('div');d.textContent=t===undefined||t===null?'':t;return d.innerHTML.replace(/"/g,'&quot;');}
 function toTitleCase(s){
   if(!s) return s;
   return s.toLowerCase().split(' ').map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ');
@@ -539,18 +567,18 @@ function renderEntries(){
       state.experience.forEach((e,i)=>{
         const en=document.createElement('div'); en.className='entry';
         en.innerHTML=`
-          <input placeholder="Job Title" value="${esc(e.job||'')}" onchange="updateExp(${i},'job',this.value)">
-          <input placeholder="Company" value="${esc(e.co||'')}" onchange="updateExp(${i},'co',this.value)">
-          <input placeholder="Location" value="${esc(e.loc||'')}" onchange="updateExp(${i},'loc',this.value)">
-          <input placeholder="Start" value="${esc(e.start||'')}" onchange="updateExp(${i},'start',this.value)">
-          <input placeholder="End (or Present)" value="${esc(e.end||'')}" onchange="updateExp(${i},'end',this.value)">
+          <input aria-label="Job Title" placeholder="Job Title" value="${esc(e.job||'')}" oninput="updateExp(${i},'job',this.value)">
+          <input aria-label="Company" placeholder="Company" value="${esc(e.co||'')}" oninput="updateExp(${i},'co',this.value)">
+          <input aria-label="Location" placeholder="Location" value="${esc(e.loc||'')}" oninput="updateExp(${i},'loc',this.value)">
+          <input aria-label="Start" placeholder="Start" value="${esc(e.start||'')}" oninput="updateExp(${i},'start',this.value)">
+          <input aria-label="End (or Present)" placeholder="End (or Present)" value="${esc(e.end||'')}" oninput="updateExp(${i},'end',this.value)">
           <button type="button" class="btn-move" onclick="moveEntry('experience',${i},-1)" aria-label="Move up"><i class="fa-solid fa-arrow-up"></i></button>
           <button type="button" class="btn-move" onclick="moveEntry('experience',${i},1)" aria-label="Move down"><i class="fa-solid fa-arrow-down"></i></button>
           <button type="button" class="btn-rem" onclick="removeEntry('experience',${i})" aria-label="Remove"><i class="fa-solid fa-trash"></i></button>`;
         exp.appendChild(en);
         // Bullets textarea below entry
         const b=document.createElement('div'); b.className='field'; b.style.marginLeft='0'; b.style.marginBottom='10px';
-        b.innerHTML=`<label style="font-size:0.8rem;margin-bottom:4px">Bullet points (one per line)</label><textarea rows="2" placeholder="• Led team of 5..." onchange="updateExpBullets(${i},this.value)">${esc(e.bullets||'')}</textarea>`;
+        b.innerHTML=`<label style="font-size:0.8rem;margin-bottom:4px">Bullet points (one per line)</label><textarea rows="2" placeholder="• Led team of 5..." oninput="updateExpBullets(${i},this.value)">${esc(e.bullets||'')}</textarea>`;
         exp.appendChild(b);
       });
     }
@@ -565,11 +593,11 @@ function renderEntries(){
       state.education.forEach((e,i)=>{
         const en=document.createElement('div'); en.className='entry';
         en.innerHTML=`
-          <input placeholder="Degree" value="${esc(e.deg||'')}" onchange="updateEdu(${i},'deg',this.value)">
-          <input placeholder="Institution" value="${esc(e.sch||'')}" onchange="updateEdu(${i},'sch',this.value)">
-          <input placeholder="Location" value="${esc(e.loc||'')}" onchange="updateEdu(${i},'loc',this.value)">
-          <input placeholder="Start" value="${esc(e.start||'')}" onchange="updateEdu(${i},'start',this.value)">
-          <input placeholder="End (or Present)" value="${esc(e.end||'')}" onchange="updateEdu(${i},'end',this.value)">
+          <input aria-label="Degree" placeholder="Degree" value="${esc(e.deg||'')}" oninput="updateEdu(${i},'deg',this.value)">
+          <input aria-label="Institution" placeholder="Institution" value="${esc(e.sch||'')}" oninput="updateEdu(${i},'sch',this.value)">
+          <input aria-label="Location" placeholder="Location" value="${esc(e.loc||'')}" oninput="updateEdu(${i},'loc',this.value)">
+          <input aria-label="Start" placeholder="Start" value="${esc(e.start||'')}" oninput="updateEdu(${i},'start',this.value)">
+          <input aria-label="End (or Present)" placeholder="End (or Present)" value="${esc(e.end||'')}" oninput="updateEdu(${i},'end',this.value)">
           <button type="button" class="btn-move" onclick="moveEntry('education',${i},-1)" aria-label="Move up"><i class="fa-solid fa-arrow-up"></i></button>
           <button type="button" class="btn-move" onclick="moveEntry('education',${i},1)" aria-label="Move down"><i class="fa-solid fa-arrow-down"></i></button>
           <button type="button" class="btn-rem" onclick="removeEntry('education',${i})" aria-label="Remove"><i class="fa-solid fa-trash"></i></button>`;
@@ -586,7 +614,7 @@ function renderEntries(){
     }else{
       state.skills.forEach((s,i)=>{
         const en=document.createElement('div'); en.className='entry';
-        en.innerHTML=`<input class="skill" placeholder="Skill" value="${esc(s.name||'')}" onchange="updateSkill(${i},'name',this.value)"><input class="lvl" type="number" min="0" max="100" placeholder="0-100" value="${s.lvl||80}" onchange="updateSkill(${i},'lvl',parseInt(this.value)||80)">
+        en.innerHTML=`<input class="skill" placeholder="Skill" value="${esc(s.name||'')}" oninput="updateSkill(${i},'name',this.value)"><input class="lvl" aria-label="Skill level 0 to 100" type="number" min="0" max="100" placeholder="0-100" value="${(s.lvl===undefined||s.lvl===null)?80:s.lvl}" oninput="updateSkill(${i},'lvl',Math.max(0,Math.min(100,parseInt(this.value)||0)))">
         <button type="button" class="btn-move" onclick="moveEntry('skills',${i},-1)" aria-label="Move up"><i class="fa-solid fa-arrow-up"></i></button>
         <button type="button" class="btn-move" onclick="moveEntry('skills',${i},1)" aria-label="Move down"><i class="fa-solid fa-arrow-down"></i></button>
         <button type="button" class="btn-rem" onclick="removeEntry('skills',${i})" aria-label="Remove"><i class="fa-solid fa-trash"></i></button>`;
@@ -608,7 +636,7 @@ function gen(){
   if(!t) return;
   const rawName=document.getElementById('name')?.value||'';
   const data={
-    name:toTitleCase(rawName),
+    name:rawName.trim(),
     role:document.getElementById('role')?.value||'',
     email:document.getElementById('email')?.value||'',
     phone:document.getElementById('phone')?.value||'',
@@ -660,9 +688,12 @@ function handlePhotoUpload(input){
         showToast('Could not save photo (storage full or unsupported image).');
       }
     };
+    img.onerror=function(){ showToast('That image could not be read. Try a JPG or PNG.'); };
     img.src=e.target.result;
   };
+  reader.onerror=function(){ showToast('That file could not be read.'); };
   reader.readAsDataURL(file);
+  input.value='';
 }
 
 function removePhoto(){
@@ -678,7 +709,10 @@ function clearAll(){
   if(!confirm('Clear all resume data? This cannot be undone.')) return;
   state={template:'modern',step:1,name:'',role:'',email:'',phone:'',location:'',website:'',linkedin:'',photo:'',summary:'',expDesc:'',experience:[],education:[],skills:[]};
   localStorage.removeItem('resumeBuilderState');
-  ['name','role','email','phone','location','website','linkedin','photo','summary','expDesc'].forEach(k=>{const el=document.getElementById(k);if(el)el.value='';});
+  ['name','role','email','phone','location','website','linkedin','summary','exp-desc'].forEach(k=>{const el=document.getElementById(k);if(el)el.value='';});
+  document.getElementById('photo-preview').innerHTML='<i class="fa-regular fa-image"></i>';
+  document.getElementById('photo-remove').style.display='none';
+  const pf=document.getElementById('photo-file'); if(pf) pf.value='';
   renderEntries(); applyTemplate('modern'); updateStepper(1); gen(); showToast('All data cleared');
 }
 
@@ -713,7 +747,7 @@ function downloadTxt(){
         if(e.loc) text += ' | ' + e.loc;
         if(e.start||e.end) text += ' | ' + e.start + (e.end?' – '+e.end : ' – Present');
         text += '\n';
-        if(d.expDesc) text += d.expDesc + '\n';
+        if(e.bullets) e.bullets.split('\n').filter(b=>b.trim()).forEach(b=>{ text += '• ' + b.trim().replace(/^•\s*/,'') + '\n'; });
         text += '\n';
       }
     });
@@ -730,7 +764,8 @@ function downloadTxt(){
     });
   }
   if(state.skills && state.skills.length){
-    text += 'SKILLS\n' + state.skills.map(s=>s.name).join(', ') + '\n';
+    const skillNames=state.skills.map(s=>(s.name||'').trim()).filter(Boolean);
+    if(skillNames.length) text += 'SKILLS\n' + skillNames.join(', ') + '\n';
   }
   const first = d.name.split(' ')[0] || 'Resume';
   const last = d.name.split(' ').slice(-1)[0] || 'Resume';
@@ -740,7 +775,8 @@ function downloadTxt(){
 function downloadDocx(){
   gen();
   if(!validateStep(1)){ showToast('Please complete required contact fields'); return; }
-  const { Document, Packer, Paragraph, TextRun, HeadingLevel, Alignment, Table, TableRow, TableCell, WidthType } = window.docx;
+  if(!window.docx){ showToast('DOCX library failed to load. Check your connection and refresh, or use Download PDF.'); return; }
+  const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType } = window.docx;
   const d = {
     name:document.getElementById('name')?.value||'',
     role:document.getElementById('role')?.value||'',
@@ -759,16 +795,20 @@ function downloadDocx(){
         d.name ? new Paragraph({
           text: d.name,
           heading: HeadingLevel.TITLE,
-          alignment: Alignment.CENTER
+          alignment: AlignmentType.CENTER
         }) : null,
         d.role ? new Paragraph({
           text: d.role,
           heading: HeadingLevel.HEADING_1,
-          alignment: Alignment.CENTER
+          alignment: AlignmentType.CENTER
         }) : null,
         ...([d.email,d.phone,d.location].filter(Boolean).length > 0 ? [new Paragraph({
           text: [d.email,d.phone,d.location].filter(Boolean).join(' | '),
-          alignment: Alignment.CENTER
+          alignment: AlignmentType.CENTER
+        })] : []),
+        ...([d.website,d.linkedin].filter(Boolean).length > 0 ? [new Paragraph({
+          text: [d.website,d.linkedin].filter(Boolean).join(' | '),
+          alignment: AlignmentType.CENTER
         })] : []),
         d.summary ? new Paragraph({
           text: 'SUMMARY',
@@ -784,8 +824,10 @@ function downloadDocx(){
             ];
             if(e.loc) children.push(new TextRun({ text: ' | ' + e.loc }));
             if(e.start||e.end) children.push(new TextRun({ text: ' | ' + e.start + (e.end?' – '+e.end : ' – Present') }));
-            return new Paragraph({ children });
-          })
+            const paras=[new Paragraph({ children })];
+            if(e.bullets) e.bullets.split('\n').filter(b=>b.trim()).forEach(b=>paras.push(new Paragraph({ text:b.trim().replace(/^•\s*/,''), bullet:{level:0} })));
+            return paras;
+          }).flat()
         ] : []),
         ...(state.education && state.education.length ? [
           new Paragraph({ text: 'EDUCATION', heading: HeadingLevel.HEADING_1 }),
@@ -801,7 +843,7 @@ function downloadDocx(){
         ] : []),
         ...(state.skills && state.skills.length ? [
           new Paragraph({ text: 'SKILLS', heading: HeadingLevel.HEADING_1 }),
-          new Paragraph({ text: state.skills.map(s=>s.name).join(', ') })
+          new Paragraph({ text: state.skills.map(s=>(s.name||'').trim()).filter(Boolean).join(', ') })
         ] : [])
       ].filter(Boolean)
     }]
@@ -810,7 +852,7 @@ function downloadDocx(){
     const first = d.name.split(' ')[0] || 'Resume';
     const last = d.name.split(' ').slice(-1)[0] || 'Resume';
     downloadData(blob, first + '-' + last + '-Resume.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
-  });
+  }).catch(()=>showToast('DOCX export failed. Try Download PDF instead.'));
 }
 
 function downloadData(data, fileName, mimeType){
@@ -822,7 +864,7 @@ function downloadData(data, fileName, mimeType){
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
   showToast('Downloaded ' + fileName);
 }
 

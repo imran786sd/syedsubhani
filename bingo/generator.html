@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     
     
-    <link rel="canonical" href="https://syedsubhani.in/bingo/generator.html"><meta name="description" content="Syed Subhani — Housie Number Generator. Free browser tool."><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="canonical" href="https://syedsubhani.in/bingo/generator.html"><meta name="description" content="Free Housie (Tambola) number generator: call random numbers 1–90 with no repeats, see the last 5 called and track the full board."><meta property="og:title" content="Housie Number Generator | Syed Subhani"><meta property="og:description" content="Call Housie/Tambola numbers 1–90 randomly with no repeats. Free, no signup."><meta property="og:type" content="website"><meta property="og:url" content="https://syedsubhani.in/bingo/generator.html"><meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Housie Number Generator</title>
     <style>
         :root {
@@ -36,7 +36,7 @@
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
         }
 
-        h2 {
+        h1 {
             text-align: center;
             color: #111827;
             margin-top: 0;
@@ -150,9 +150,9 @@
 <body>
 
     <div class="game-panel">
-        <h2>Housie Number Generator</h2>
+        <h1>Housie Number Generator</h1>
         
-        <div class="current-number-box" id="current-number">-</div>
+        <div class="current-number-box" id="current-number" role="status" aria-live="polite" aria-label="Current number">-</div>
         
         <div><strong>Last 5 Numbers:</strong></div>
         <div class="recent-numbers" id="recent-numbers"></div>
@@ -167,6 +167,18 @@
         </div>
     </div>
 
+<section style="width:100%;max-width:650px;background:#fff;border-radius:12px;box-shadow:0 4px 6px -1px rgba(0,0,0,.1);padding:25px;margin-top:20px;line-height:1.7">
+<h2 style="text-align:left">How to call Housie numbers</h2>
+<ol style="margin:10px 0 10px 20px">
+<li>Tap “Get Next Number” to call a random number between 1 and 90.</li>
+<li>Numbers never repeat — each called number is marked green on the board, and the last 5 called stay visible at the top.</li>
+<li>Watch “numbers remaining” to know how far through the game you are, and use “Reset Game” to start a fresh round.</li>
+</ol>
+<h2 style="text-align:left;margin-top:18px">Frequently asked questions</h2>
+<p style="margin-top:8px"><strong>Can the same number come up twice?</strong> No. Each number is removed from the pool once called, just like drawing from a bag of Housie tokens.</p>
+<p style="margin-top:8px"><strong>Is this the same as Tambola or Bingo?</strong> Housie and Tambola are the same 90-number game. This generator calls the numbers; players mark them on their own tickets — try the <a href="ticket.html">Housie ticket generator</a> if you need tickets too.</p>
+<p style="margin-top:8px"><strong>Do I need to sign up?</strong> No. It is free and runs entirely in your browser.</p>
+</section>
     <script>
         let availableNumbers = [];
         let calledNumbers = [];
