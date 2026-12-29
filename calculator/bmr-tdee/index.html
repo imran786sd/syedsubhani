@@ -162,7 +162,7 @@
             </div>
             <div class="card">
                 <h2>Results</h2>
-                <div class="result-card" id="resultArea" style="display:none;">
+                <div class="result-card" id="resultArea" style="display:none;" aria-live="polite">
                     <h3>Daily Calorie Needs</h3>
                     <div class="breakdown">
                         <div class="breakdown-item"><span class="breakdown-label">BMR</span><span class="breakdown-value" id="resBmr">&#x20B9;0</span></div>
@@ -171,7 +171,7 @@
                         <div class="breakdown-item"><span class="breakdown-label">Mild surplus (+500)</span><span class="breakdown-value" id="resSurplus">&#x20B9;0</span></div>
                     </div>
                 </div>
-                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+                <div id="errorMsg" role="alert" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
             </div>
         </div>
         <div class="landing">
@@ -217,7 +217,7 @@
             const activity = parseFloat(document.getElementById('bmrActivity').value) || 1.2;
             const errorEl = document.getElementById('errorMsg');
             const resArea = document.getElementById('resultArea');
-            if (weight <= 0 || height <= 0 || age <= 0) {
+            if (weight <= 0 || weight > 500 || height <= 0 || height > 300 || age <= 0 || age > 120) {
                 errorEl.textContent = 'Please enter valid positive weight, height, and age.';
                 errorEl.style.display = 'block';
                 resArea.style.display = 'none';
@@ -231,11 +231,12 @@
             } else {
                 bmr = 10 * weight + 6.25 * height - 5 * age - 161;
             }
+            if (bmr <= 0) { errorEl.textContent = 'These values give an invalid BMR. Please check weight, height, and age.'; errorEl.style.display = 'block'; resArea.style.display = 'none'; return; }
             const tdee = bmr * activity;
-            document.getElementById('resBmr').textContent = bmr.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-            document.getElementById('resTdee').textContent = tdee.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-            document.getElementById('resDeficit').textContent = (tdee - 500).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-            document.getElementById('resSurplus').textContent = (tdee + 500).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resBmr').textContent = bmr.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resTdee').textContent = tdee.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resDeficit').textContent = Math.max(0, tdee - 500).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resSurplus').textContent = (tdee + 500).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
             resArea.style.display = 'block';
             resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }

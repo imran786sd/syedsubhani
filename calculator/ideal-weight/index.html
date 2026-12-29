@@ -144,7 +144,7 @@
             </div>
             <div class="card">
                 <h2>Results</h2>
-                <div class="result-card" id="resultArea" style="display:none;">
+                <div class="result-card" id="resultArea" style="display:none;" aria-live="polite">
                     <h3>Ideal body weight</h3>
                     <div class="breakdown">
                         <div class="breakdown-item"><span class="breakdown-label">Hamwi formula</span><span class="breakdown-value" id="resHamwi">0 kg</span></div>
@@ -152,7 +152,7 @@
                         <div class="breakdown-item"><span class="breakdown-label">Average</span><span class="breakdown-value" id="resAvg">0 kg</span></div>
                     </div>
                 </div>
-                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+                <div id="errorMsg" role="alert" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
             </div>
         </div>
         <div class="landing">
@@ -191,8 +191,8 @@
             const gender = document.getElementById('iwGender').value;
             const errorEl = document.getElementById('errorMsg');
             const resArea = document.getElementById('resultArea');
-            if (heightCm <= 0) {
-                errorEl.textContent = 'Please enter a valid height.';
+            if (heightCm < 100 || heightCm > 300) {
+                errorEl.textContent = 'Please enter a valid height (100–300 cm). These formulas are for adults.';
                 errorEl.style.display = 'block';
                 resArea.style.display = 'none';
                 return;

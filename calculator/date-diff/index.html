@@ -71,7 +71,7 @@
             </div>
             <div class="card">
                 <h2>Result</h2>
-                <div class="result-card" id="resultArea" style="display:none;">
+                <div class="result-card" id="resultArea" style="display:none;" aria-live="polite">
                     <h3>Days between dates</h3>
                     <div class="result-value" id="resDays"></div>
                     <div class="breakdown">
@@ -80,7 +80,7 @@
                         <div class="breakdown-item"><span class="breakdown-label">Days</span><span class="breakdown-value" id="resDays2">0 days</span></div>
                     </div>
                 </div>
-                <div id="errorMsg" style="color:#dc2626;font-size:.9rem;margin-top:10px;display:none;"></div>
+                <div id="errorMsg" role="alert" style="color:#dc2626;font-size:.9rem;margin-top:10px;display:none;"></div>
             </div>
         </div>
         <div class="landing">
@@ -111,19 +111,22 @@
     </div>
     <script>
         function calculateDateDiff(){
-            const from=new Date(document.getElementById('ddFrom').value);
-            const to=new Date(document.getElementById('ddTo').value);
+            const _fp=document.getElementById('ddFrom').value.split('-').map(Number);
+            const _tp=document.getElementById('ddTo').value.split('-').map(Number);
+            let from=_fp.length===3?new Date(_fp[0],_fp[1]-1,_fp[2]):new Date(NaN);
+            let to=_tp.length===3?new Date(_tp[0],_tp[1]-1,_tp[2]):new Date(NaN);
             const errorEl=document.getElementById('errorMsg');
             const resArea=document.getElementById('resultArea');
-            if(!from||!to){errorEl.textContent='Please select both dates.';errorEl.style.display='block';resArea.style.display='none';return;}
+            if(isNaN(from.getTime())||isNaN(to.getTime())){errorEl.textContent='Please select both dates.';errorEl.style.display='block';resArea.style.display='none';return;}
             errorEl.style.display='none';
+            if(to<from){const _tmp=from;from=to;to=_tmp;}
             const diffMs=to-from;
             const diffDays=Math.floor(diffMs/(1000*60*60*24));
-            document.getElementById('resDays').textContent=diffDays+' days';
+            document.getElementById('resDays').textContent=diffDays.toLocaleString('en-IN')+' days';
             let y=to.getFullYear()-from.getFullYear();
             let m=to.getMonth()-from.getMonth();
             let d=to.getDate()-from.getDate();
-            if(d<0){m--;d+=new Date(to.getFullYear(),to.getMonth(),0).getDate();}
+            if(d<0){m--;d+=Math.max(new Date(to.getFullYear(),to.getMonth(),0).getDate(),from.getDate());if(d<0)d=0;}
             if(m<0){y--;m+=12;}
             document.getElementById('resYears').textContent=y+' years';
             document.getElementById('resMonths').textContent=m+' months';

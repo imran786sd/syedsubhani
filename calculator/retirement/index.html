@@ -153,7 +153,7 @@
             </div>
             <div class="card">
                 <h2>Results</h2>
-                <div class="result-card" id="resultArea" style="display:none;">
+                <div class="result-card" id="resultArea" style="display:none;" aria-live="polite">
                     <h3>Retirement corpus needed</h3>
                     <div class="result-value">&#x20B9;<span id="resCorpus"></span></div>
                     <div class="breakdown">
@@ -162,7 +162,7 @@
                         <div class="breakdown-item"><span class="breakdown-label">Monthly SIP needed</span><span class="breakdown-value" id="resSip">&#x20B9;0</span></div>
                     </div>
                 </div>
-                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+                <div id="errorMsg" role="alert" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
             </div>
         </div>
         <div class="landing">
@@ -203,11 +203,11 @@
             const age = parseFloat(document.getElementById('retAge').value) || 0;
             const retire = parseFloat(document.getElementById('retRetire').value) || 0;
             const exp = parseFloat(document.getElementById('retExp').value) || 0;
-            const inf = parseFloat(document.getElementById('retInflation').value) || 0;
-            const retRate = parseFloat(document.getElementById('retReturn').value) || 0;
+            const inf = parseFloat(document.getElementById('retInflation').value);
+            const retRate = parseFloat(document.getElementById('retReturn').value);
             const errorEl = document.getElementById('errorMsg');
             const resArea = document.getElementById('resultArea');
-            if (age <= 0 || retire <= age || exp <= 0) {
+            if (age <= 0 || age > 100 || retire <= age || retire > 100 || exp <= 0 || isNaN(inf) || inf < 0 || inf > 50 || isNaN(retRate) || retRate < 0 || retRate > 50) {
                 errorEl.textContent = 'Please enter valid age, retirement age, and expenses.';
                 errorEl.style.display = 'block';
                 resArea.style.display = 'none';
@@ -237,10 +237,10 @@
             } else {
                 sip = corpus / ((Math.pow(1 + monthlyRate, n) - 1) / monthlyRate);
             }
-            document.getElementById('resCorpus').textContent = corpus.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-            document.getElementById('resExp').textContent = '&#x20B9;' + monthlyExpAtRetire.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resCorpus').textContent = corpus.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resExp').textContent = '₹' + monthlyExpAtRetire.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
             document.getElementById('resYears').textContent = yearsInRet;
-            document.getElementById('resSip').textContent = '&#x20B9;' + sip.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+            document.getElementById('resSip').textContent = '₹' + sip.toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
             resArea.style.display = 'block';
             resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }

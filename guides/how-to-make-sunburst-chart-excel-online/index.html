@@ -10,6 +10,7 @@
     <meta property="og:description" content="Step-by-step guide to building a sunburst chart in Excel and with the free online Sunburst Editor, plus when to use a sunburst vs a treemap or donut.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://syedsubhani.in/guides/how-to-make-sunburst-chart-excel-online/">
+    <meta property="og:image" content="https://syedsubhani.in/syed-profile.jpg">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="How to Make a Sunburst Chart in Excel and Online | Syed Subhani">
     <meta name="twitter:description" content="Step-by-step guide to building a sunburst chart in Excel and with the free online Sunburst Editor, plus when to use a sunburst vs a treemap or donut.">
@@ -89,6 +90,9 @@
         li { margin-bottom: 6px; }
         blockquote { border-left: 3px solid #4361ee; background: #f3f4f6; padding: 10px 16px; margin: 14px 0; font-style: italic; }
         code { background: #eef2ff; padding: 1px 6px; border-radius: 4px; font-size: 0.9em; }
+        table { border-collapse: collapse; margin: 14px 0; width: 100%; font-size: 0.92rem; }
+        th, td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; }
+        th { background: #f3f4f6; }
         .meta { font-size: 0.85rem; color: #6b7280; margin-bottom: 18px; display: flex; gap: 12px; align-items: center; }
         .meta strong { color: #111827; }
         .tool-link { background: #eef2ff; border: 1px solid #c7d2fe; border-radius: 8px; padding: 12px 16px; margin: 18px 0; }
@@ -115,43 +119,60 @@
 <p>Excel supports sunburst charts in newer versions (Office 365 and Excel 2016+). If your version doesn't show the option, use the online editor below instead.</p>
 <h3>Step 1 — Organise your data in columns</h3>
 <p>Arrange your data so each level of the hierarchy has its own column, with values in the last column.</p>
-<p>| Level 1 | Level 2 | Level 3 | Value | |---------|---------|---------|-------| | Marketing | Social | Facebook | 500 | | Marketing | Social | Instagram | 300 | | Sales | Direct | | 400 | | Sales | Channel | | 200 |</p>
+<table>
+<thead><tr><th>Level 1</th><th>Level 2</th><th>Level 3</th><th>Value</th></tr></thead>
+<tbody>
+<tr><td>Marketing</td><td>Social</td><td>Facebook</td><td>500</td></tr>
+<tr><td>Marketing</td><td>Social</td><td>Instagram</td><td>300</td></tr>
+<tr><td>Sales</td><td>Direct</td><td></td><td>400</td></tr>
+<tr><td>Sales</td><td>Channel</td><td></td><td>200</td></tr>
+</tbody>
+</table>
 <p>Leave deeper cells blank when a branch ends early (for example, "Sales / Direct" has no Level 3).</p>
 <h3>Step 2 — Insert the chart</h3>
 <ol>
 <li>Select your data, including headers.</li>
 <li>Go to <strong>Insert</strong> ▸ <strong>Insert Hierarchy Chart</strong> ▸ <strong>Sunburst</strong>.</li>
 <li>Excel draws the chart automatically.</li>
+</ol>
 <h3>Step 3 — Format it</h3>
 <p>Use <strong>Chart Design</strong> and <strong>Format</strong> to change colours, add data labels, and adjust the legend. Right-click the chart to <strong>Add Data Labels</strong> so values show on each slice.</p>
 <p><strong>Limit:</strong> Excel sunbursts are static images. You can't zoom into a branch, edit colours per node interactively, or export SVG easily. For that, use the online editor.</p>
 <h2>Method 2: Make a sunburst chart online (free)</h2>
 <p>The <a href="https://syedsubhani.in/chart.html">Sunburst Editor</a> runs entirely in your browser and needs no install or sign-up.</p>
+<ul>
 <li>Open the editor.</li>
 <li>Type Level 1–4 names and a Value for each row in the grid.</li>
 <li>Pick colours per branch or leave them on "auto" to use the theme.</li>
 <li>The chart updates live as you type.</li>
 <li>Click a slice to zoom into that branch; use the breadcrumb to reset.</li>
 <li>Export SVG, PNG or JPEG from the top-right menu.</li>
+</ul>
 <p>You can also paste CSV/Excel data into "Bulk Import (Excel / CSV)" using tab- or comma-separated rows: Level1, Level2, Level3, Level4, Value.</p>
 <h2>Sunburst vs treemap vs donut</h2>
-<p>| Chart | Best for | Hierarchy | Levels | |-------|----------|-----------|--------| | <strong>Sunburst</strong> | Hierarchy with drill-down | Yes | Multi-level rings | | <strong>Treemap</strong> | Comparing many rectangles, space efficiency | Yes | Nested boxes | | <strong>Donut</strong> | Single-level parts of a whole | No | One ring |</p>
+<table>
+<thead><tr><th>Chart</th><th>Best for</th><th>Hierarchy</th><th>Levels</th></tr></thead>
+<tbody>
+<tr><td><strong>Sunburst</strong></td><td>Hierarchy with drill-down</td><td>Yes</td><td>Multi-level rings</td></tr>
+<tr><td><strong>Treemap</strong></td><td>Comparing many rectangles, space efficiency</td><td>Yes</td><td>Nested boxes</td></tr>
+<tr><td><strong>Donut</strong></td><td>Single-level parts of a whole</td><td>No</td><td>One ring</td></tr>
+</tbody>
+</table>
 <p>Use a sunburst when you have two or more levels and want to show how sub-categories roll up into parents. Use a treemap when you have many items and want to compare absolute size efficiently. Use a donut for a simple single-level breakdown like traffic sources or budget categories.</p>
 <h2>Tips and examples</h2>
-</ol>
 <ul>
 <li><strong>Sales by region:</strong> Region → Channel → Product → Revenue.</li>
 <li><strong>Website structure:</strong> Section → Page → Sub-page → Page views.</li>
 <li><strong>Organisation:</strong> Department → Team → Role → Headcount.</li>
+</ul>
 <p>Keep values positive numbers. Zero or blank values won't render a slice.</p>
 <h2>Related tool</h2>
 <p>Try it yourself: <a href="https://syedsubhani.in/chart.html" style="color:#4361ee; text-decoration:none; font-weight:600;">Sunburst Editor &rarr;</a></p>
-<p>---</p>
+<hr>
 <p><em>Last updated: 2026-12-13</em></p>
-</ul>
 
     <p style="margin:10px 0;"><strong>Related tool:</strong> <a href="https://syedsubhani.in/chart.html" style="color:#4361ee; text-decoration:none; font-weight:600;">Open Sunburst Editor &rarr;</a></p>
-    <div class="ad-slot" id="ad-slot-top" style="width:300px;height:250px;border:1px dashed #ccc;display:inline-block;background:#fafafa;"></div>
+    <div class="ad-slot" id="ad-slot-top" style="display:none;width:300px;height:250px;border:1px dashed #ccc;background:#fafafa;"></div>
     <footer>
         <p>Free browser tools: <a href="https://syedsubhani.in/chart.html">Sunburst Editor</a> &bull; <a href="https://syedsubhani.in/donut.html">Pie &amp; Donut Editor</a> &bull; <a href="https://syedsubhani.in/pyramid.html">Pyramid &amp; Funnel</a> &bull; <a href="https://syedsubhani.in/tracker/">Budget Tracker</a> &bull; <a href="https://syedsubhani.in/The_Ultimate_Gym_2.0/">Gym Dashboard</a> &bull; <a href="https://syedsubhani.in/bingo/ticket.html">Bingo Ticket</a> &bull; <a href="https://syedsubhani.in/Cards/">UNO Game</a></p>
         <p><a href="https://syedsubhani.in/privacy.html">Privacy</a> &bull; <a href="https://syedsubhani.in/contact.html">Contact</a></p>

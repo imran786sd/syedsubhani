@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Free currency converter — INR to USD, EUR, GBP and more. Live rates, no signup required.">
+    <meta name="description" content="Free currency converter — INR to USD, EUR, GBP and more. Indicative rates, no signup required.">
     <title>Free Currency Converter — INR to USD, EUR, GBP</title>
     <link rel="canonical" href="https://syedsubhani.in/calculator/currency/">
     <meta property="og:title" content="Free Currency Converter — INR to USD">
@@ -132,7 +132,7 @@
                     <input type="number" id="currAmount" value="1000" min="0" step="1">
                 </div>
                 <div class="input-group">
-                    <label>From</label>
+                    <label for="currFrom">From</label>
                     <select id="currFrom">
                         <option value="INR">INR — Indian Rupee</option>
                         <option value="USD">USD — US Dollar</option>
@@ -145,7 +145,7 @@
                     </select>
                 </div>
                 <div class="input-group">
-                    <label>To</label>
+                    <label for="currTo">To</label>
                     <select id="currTo">
                         <option value="USD">USD — US Dollar</option>
                         <option value="INR">INR — Indian Rupee</option>
@@ -162,12 +162,12 @@
             </div>
             <div class="card">
                 <h2>Result</h2>
-                <div class="result-card" id="resultArea" style="display:none;">
+                <div class="result-card" id="resultArea" style="display:none;" aria-live="polite">
                     <h3 id="resCurrTitle"></h3>
                     <div class="result-value" id="resCurrVal"></div>
                     <div class="result-sub" id="resCurrRate"></div>
                 </div>
-                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+                <div id="errorMsg" role="alert" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
             </div>
         </div>
         <div class="landing">
@@ -227,9 +227,9 @@
             errorEl.style.display = 'none';
             const inInr = amount * RATES[from];
             const result = inInr / RATES[to];
-            const rate = (RATES[to] / RATES[from]).toFixed(4);
+            const rate = (RATES[from] / RATES[to]).toFixed(4);
             document.getElementById('resCurrTitle').textContent = amount + ' ' + from + ' =';
-            document.getElementById('resCurrVal').textContent = result.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + to;
+            document.getElementById('resCurrVal').textContent = result.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + to;
             document.getElementById('resCurrRate').textContent = '1 ' + from + ' = ' + rate + ' ' + to;
             resArea.style.display = 'block';
             resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -240,6 +240,7 @@
             const temp = from.value;
             from.value = to.value;
             to.value = temp;
+            if (document.getElementById('resultArea').style.display === 'block') convertCurrency();
         }
         document.querySelectorAll('input, select').forEach(el => {
             el.addEventListener('input', () => {

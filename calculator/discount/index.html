@@ -141,7 +141,7 @@
             </div>
             <div class="card">
                 <h2>Results</h2>
-                <div class="result-card" id="resultArea" style="display:none;">
+                <div class="result-card" id="resultArea" style="display:none;" aria-live="polite">
                     <h3>Sale price</h3>
                     <div class="result-value">&#x20B9;<span id="resSale"></span></div>
                     <div class="breakdown">
@@ -150,7 +150,7 @@
                         <div class="breakdown-item"><span class="breakdown-label">Amount saved</span><span class="breakdown-value" id="resSaved">&#x20B9;0</span></div>
                     </div>
                 </div>
-                <div id="errorMsg" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
+                <div id="errorMsg" role="alert" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
             </div>
         </div>
         <div class="landing">
@@ -185,11 +185,11 @@
     <script>
         function calculateDiscount() {
             const original = parseFloat(document.getElementById('discOriginal').value) || 0;
-            const pct = parseFloat(document.getElementById('discPercent').value) || 0;
+            const pct = parseFloat(document.getElementById('discPercent').value);
             const errorEl = document.getElementById('errorMsg');
             const resArea = document.getElementById('resultArea');
-            if (original <= 0) {
-                errorEl.textContent = 'Please enter a valid original price.';
+            if (original <= 0 || isNaN(pct) || pct < 0 || pct > 100) {
+                errorEl.textContent = 'Please enter a valid original price and a discount between 0% and 100%.';
                 errorEl.style.display = 'block';
                 resArea.style.display = 'none';
                 return;
@@ -197,10 +197,10 @@
             errorEl.style.display = 'none';
             const discount = original * (pct / 100);
             const sale = original - discount;
-            document.getElementById('resSale').textContent = sale.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            document.getElementById('resOriginal').textContent = '&#x20B9;' + original.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            document.getElementById('resDiscount').textContent = pct.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
-            document.getElementById('resSaved').textContent = '&#x20B9;' + discount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('resSale').textContent = sale.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('resOriginal').textContent = '₹' + original.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('resDiscount').textContent = pct.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+            document.getElementById('resSaved').textContent = '₹' + discount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
             resArea.style.display = 'block';
             resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
