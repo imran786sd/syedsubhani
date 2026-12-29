@@ -47,6 +47,26 @@ function applyGymProfileToUI(){
     const h=document.getElementById('gym-header-name'); if(h) h.textContent = gymSettings.name || 'Your Gym';
     const sub=document.getElementById('gym-header-sub'); if(sub) sub.textContent = [gymSettings.city, gymSettings.timings].filter(Boolean).join(' • ') || 'Dashboard & Analytics';
     const banner=document.getElementById('demo-banner'); if(banner) banner.style.display = window.isDemoMode ? 'flex' : 'none';
+    renderDashboardPlans();
+}
+
+function planDurationText(d){ const m=/^(\d+)([dmy])$/.exec(d||''); if(!m) return String(d||''); const n=+m[1];
+    if(m[2]==='d') return n+(n===1?' Day':' Days'); if(m[2]==='y') return n+(n===1?' Year':' Years'); return n+(n===1?' Month':' Months'); }
+function renderDashboardPlans(){
+    const list=document.getElementById('dash-plans-list'); if(!list) return;
+    const title=document.getElementById('dash-plans-title');
+    if(title) title.textContent=(gymSettings.name?gymSettings.name+' — ':'')+'Membership Plans & Prices';
+    const plans=Array.isArray(gymSettings.plans)?gymSettings.plans:[];
+    list.innerHTML='';
+    if(!plans.length){ const p=document.createElement('p'); p.style.cssText='color:#888;margin:4px 0;';
+        p.textContent='No plans yet — add your plans & prices in Settings.'; list.appendChild(p); return; }
+    plans.forEach(pl=>{ const card=document.createElement('div');
+        card.style.cssText='border:1px solid var(--border,#333);border-radius:12px;padding:12px 16px;min-width:140px;';
+        const n=document.createElement('div'); n.style.cssText='font-weight:bold;'; n.textContent=pl.name;
+        const pr=document.createElement('div'); pr.style.cssText='color:#22c55e;font-size:1.15rem;font-weight:bold;margin:4px 0;';
+        pr.textContent=curSym()+Number(pl.price).toLocaleString('en-IN');
+        const du=document.createElement('div'); du.style.cssText='color:#aaa;font-size:0.85rem;'; du.textContent=planDurationText(pl.duration);
+        card.append(n,pr,du); list.appendChild(card); });
 }
 function clearSessionState(){
     unsubscribeHandles.forEach(u=>{try{u();}catch(e){}}); unsubscribeHandles=[];
@@ -95,7 +115,7 @@ window.startDemoMode = () => {
     clearSessionState();
     window.isDemoMode = true;
     currentUser = { uid: "demo-user", displayName: "Demo Gym Owner" };
-    gymSettings = { ...DEFAULT_GYM_SETTINGS, name:"Demo Gym (Sample)", phone:"+91 90000 00000", address:"Sample Address", city:"Sample City", email:"demo@example.com", timings:"6 AM - 10 PM", currency:"INR", profileSetupComplete:true, plans:[{id:'demo-plan',name:'Monthly (Sample)',duration:'1m',price:1000}] };
+    gymSettings = { ...DEFAULT_GYM_SETTINGS, name:"Demo Gym (Sample)", phone:"+91 90000 00000", address:"Sample Address", city:"Sample City", email:"demo@example.com", timings:"6 AM - 10 PM", currency:"INR", profileSetupComplete:true, plans:[{id:'demo-plan-1',name:'Monthly (Sample)',duration:'1m',price:1000},{id:'demo-plan-2',name:'Quarterly (Sample)',duration:'3m',price:2500},{id:'demo-plan-3',name:'Yearly (Sample)',duration:'1y',price:8000}] };
     
     document.getElementById("auth-wrapper").style.display = "none";
     document.getElementById("app-wrapper").style.display = "flex";
@@ -1951,11 +1971,67 @@ window.maybeShowSetupWizard = () => {
     set('wiz-name',gymSettings.name); set('wiz-address',gymSettings.address); set('wiz-city',gymSettings.city);
     set('wiz-phone',gymSettings.phone); set('wiz-email',gymSettings.email||currentUser.email||'');
     set('wiz-timings',gymSettings.timings); set('wiz-currency',gymSettings.currency||'INR');
+    if(window.wizardBack) window.wizardBack();
     modal.style.display='flex';
 };
 window.skipSetupWizard = () => { // skip for this session only; shown again next sign-in until saved
     if(currentUser) sessionStorage.setItem('gymWizardSkipped:'+currentUser.uid,'1');
     document.getElementById('modal-setup-wizard').style.display='none';
+};
+
+window.addWizardPlanRow = (plan) => {
+    const wrap=document.getElementById('wiz-plans-rows'); if(!wrap) return;
+    const row=document.createElement('div'); row.className='wiz-plan-row';
+    row.style.cssText='display:grid;grid-template-columns:2fr 1fr 1fr 34px;gap:8px;margin-bottom:8px;align-items:center;';
+    const months=plan?(/^(\d+)y$/.test(plan.duration||'')?parseInt(plan.duration)*12:parseInt(plan.duration)||1):'';
+    const mk=(type,val,ph,cls)=>{ const i=document.createElement('input'); i.type=type; i.value=val??''; i.placeholder=ph; i.className=cls; i.style.width='100%'; return i; };
+    const del=document.createElement('button'); del.type='button'; del.textContent='✕'; del.title='Remove plan';
+    del.style.cssText='background:transparent;border:1px solid #555;color:#f87171;border-radius:8px;height:38px;cursor:pointer;';
+    del.onclick=()=>row.remove();
+    row.append(mk('text',plan?plan.name:'','e.g. Monthly','wiz-plan-name'),
+               mk('number',plan?plan.price:'','1000','wiz-plan-price'),
+               mk('number',months,'1','wiz-plan-months'), del);
+    wrap.appendChild(row);
+};
+function buildWizardPlanRows(){
+    const wrap=document.getElementById('wiz-plans-rows'); if(!wrap) return; wrap.innerHTML='';
+    const existing=Array.isArray(gymSettings.plans)?gymSettings.plans:[];
+    if(existing.length) existing.forEach(p=>window.addWizardPlanRow(p));
+    else [{name:'Monthly',duration:'1m',price:''},{name:'Quarterly',duration:'3m',price:''},{name:'Yearly',duration:'1y',price:''}]
+        .forEach(p=>window.addWizardPlanRow(p));
+}
+function readWizardPlans(){
+    const rows=[...document.querySelectorAll('.wiz-plan-row')]; const plans=[];
+    for(const r of rows){
+        const name=r.querySelector('.wiz-plan-name').value.trim();
+        const priceRaw=r.querySelector('.wiz-plan-price').value.trim();
+        const monthsRaw=r.querySelector('.wiz-plan-months').value.trim();
+        if(!name&&!priceRaw&&!monthsRaw) continue; // blank row ignored
+        if(!name) return {error:'Every plan needs a name (or clear the row).'};
+        if(!validAmount(priceRaw)) return {error:'Plan "'+name+'": price must be greater than 0.'};
+        const months=Number(monthsRaw);
+        if(!Number.isInteger(months)||months<1||months>60) return {error:'Plan "'+name+'": duration must be 1–60 months.'};
+        plans.push({id:'plan-'+Date.now().toString(36)+'-'+plans.length,name:name.slice(0,120),
+            duration:months===12?'1y':months+'m',price:Number(priceRaw)});
+    }
+    return {plans};
+}
+window.wizardNext = () => {
+    const get=id=>document.getElementById(id)?.value.trim()||'';
+    if(!get('wiz-name')) return alert('Gym name is required.');
+    if(!validPhone(get('wiz-phone'))) return alert('A valid gym phone number is required.');
+    if(!validEmail(get('wiz-email'))) return alert('Please enter a valid email address, or leave it blank.');
+    buildWizardPlanRows();
+    document.getElementById('wiz-step2').style.display='block';
+    document.getElementById('wiz-next-btn').style.display='none';
+    document.getElementById('wiz-back-btn').style.display='block';
+    document.getElementById('wiz-save-btn').style.display='block';
+};
+window.wizardBack = () => {
+    document.getElementById('wiz-step2').style.display='none';
+    document.getElementById('wiz-next-btn').style.display='block';
+    document.getElementById('wiz-back-btn').style.display='none';
+    document.getElementById('wiz-save-btn').style.display='none';
 };
 window.saveSetupWizard = async () => {
     if(window.isDemoMode) return alert('Nothing is saved in Demo Mode.');
@@ -1964,8 +2040,9 @@ window.saveSetupWizard = async () => {
     if(!name) return alert('Gym name is required.');
     if(!validPhone(phone)) return alert('A valid gym phone number is required.');
     if(!validEmail(email)) return alert('Please enter a valid email address, or leave it blank.');
+    const wp=readWizardPlans(); if(wp.error) return alert(wp.error);
     gymSettings={...gymSettings,name,phone,address:get('wiz-address'),city:get('wiz-city'),email,
-        timings:get('wiz-timings'),currency:get('wiz-currency')||'INR',profileSetupComplete:true};
+        timings:get('wiz-timings'),currency:get('wiz-currency')||'INR',plans:wp.plans,profileSetupComplete:true};
     try{ await saveSettingsToCloud(); document.getElementById('modal-setup-wizard').style.display='none';
         if(window.renderSettingsPlans)window.renderSettingsPlans(); if(window.updatePlanDropdowns)window.updatePlanDropdowns();
         alert('🎉 Gym profile saved! You can edit it anytime in Settings.');
@@ -2330,6 +2407,7 @@ window.addPlan = async () => {
 
 // 2. RENDER PLANS: Shows them in Settings Table
 window.renderSettingsPlans = () => {
+    renderDashboardPlans();
     const list = document.getElementById('settings-plan-list');
     if (!list) return;
     list.innerHTML = "";
@@ -2343,7 +2421,7 @@ window.renderSettingsPlans = () => {
 
     plans.forEach(p => {
         // Format duration text (e.g., "1m" -> "1 Month")
-        const durText = p.duration === '1m' ? '1 Month' : p.duration === '3m' ? '3 Months' : p.duration === '6m' ? '6 Months' : '1 Year';
+        const durText = planDurationText(p.duration);
         
         list.innerHTML += `
             <tr style="border-bottom:1px solid #333;">
@@ -2406,6 +2484,8 @@ window.applyQuickPlan = () => {
     // A. Auto-fill Duration
     const planEl = document.getElementById('inp-plan');
     if (planEl) {
+        if(![...planEl.options].some(o=>o.value===data.dur)){ const o=document.createElement('option');
+            o.value=data.dur; o.textContent=planDurationText(data.dur); planEl.appendChild(o); }
         planEl.value = data.dur;
         // Trigger calculation of expiry date
         if (window.calcExpiry) window.calcExpiry(); 
