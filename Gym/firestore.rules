@@ -1,0 +1,73 @@
+rules_version = '2';
+
+// Gym — Firestore Security Rules (self-host package + future premium lock)
+// Owner accounts (Google sign-in, verified email) can approve buyers.
+// Everyone else is locked to their own documents only.
+// - gyms/{userId}/** : read/write ONLY own gym document and everything
+//   under it (members, plans, payments, attendance, ...).
+// - entitlements/{uid}: user reads own; ONLY owner writes (approve/revoke).
+// - activationRequests/{uid}: user creates/updates ONLY own request and
+//   only with status 'pending' (cannot self-approve, cannot read others);
+//   owner reads all requests and approves/rejects.
+// - Everything else is denied.
+//
+// IMPORTANT — do NOT publish entitlement-gating on gyms yet: the premium
+// lock for Gym is not built, so the gyms rule below is own-UID only
+// WITHOUT an entitlement check. Adding an entitlements/premium check to
+// gyms now would lock every gym owner (including you) out of their data.
+// Add that check only together with the premium lock + activation flow,
+// and create an entitlement for yourself first.
+//
+// Deploy: Firebase console -> Firestore -> Rules -> paste -> Publish
+// (or: firebase deploy --only firestore:rules  — see setup.sh / setup.bat)
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+             'subhanisyed440@gmail.com',
+             'projectaclassification@gmail.com'
+           ];
+    }
+
+    function isSelf(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    // Gym data: own-UID only, no entitlement gate yet (see note above).
+    match /gyms/{userId} {
+      allow read, write: if isSelf(userId);
+
+      match /{document=**} {
+        allow read, write: if isSelf(userId);
+      }
+    }
+
+    match /entitlements/{userId} {
+      allow read: if isOwner() || isSelf(userId);
+      allow write: if isOwner();
+    }
+
+    match /activationRequests/{userId} {
+      allow read: if isOwner() || isSelf(userId);
+      // Buyer submits/updates own request — status must stay 'pending',
+      // email must be their own, UTR required. They can never approve.
+      allow create, update: if isOwner()
+        || (isSelf(userId)
+            && request.resource.data.status == 'pending'
+            && request.resource.data.email == request.auth.token.email
+            && request.resource.data.utr is string
+            && request.resource.data.utr.size() >= 6
+            && request.resource.data.utr.size() <= 64
+            && request.resource.data.keys().hasOnly(
+                 ['email', 'utr', 'note', 'status', 'createdAt']));
+      allow delete: if isOwner();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
