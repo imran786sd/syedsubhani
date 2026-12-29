@@ -16,7 +16,7 @@
     
     <link rel="stylesheet" href="style.css">
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
 </head>
@@ -39,13 +39,17 @@
 
     <div id="app-wrapper" style="display:none;">
         <main id="main-content">
+            <div id="demo-banner" style="display:none; align-items:center; justify-content:space-between; gap:12px; background:#854d0e; color:#fff; padding:10px 16px; border-radius:10px; margin-bottom:14px;">
+                <span><b>Demo Mode</b> — sample gym profile & data. Nothing you change here is saved.</span>
+                <button class="btn-sm" onclick="exitDemoMode()" style="background:#fff; color:#000;">Exit Demo</button>
+            </div>
             
             <div class="layout-grid header-row">
                 <div class="header-card brand-card">
                     <img src="logo.png" alt="Logo" style="width: 45px; height: auto; margin-right: 15px;">
                     <div>
-                        <h2>The Ultimate Gym 2.0</h2>
-                        <small style="color:#666; font-size:0.7rem;">Dashboard & Analytics</small>
+                        <h2 id="gym-header-name">Your Gym</h2>
+                        <small id="gym-header-sub" style="color:#666; font-size:0.7rem;">Dashboard & Analytics</small>
                     </div>
                 </div>
 
@@ -471,6 +475,20 @@
                                 <label style="display:block; margin-bottom:5px; color:#aaa;">GST / Tax ID</label>
                                 <input type="text" id="set-gym-tax" placeholder="GSTIN...">
                             </div>
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:15px; margin-top:15px;">
+                                <div><label style="display:block; margin-bottom:5px; color:#aaa;">City / Location</label>
+                                <input type="text" id="set-gym-city" placeholder="e.g. Hyderabad"></div>
+                                <div><label style="display:block; margin-bottom:5px; color:#aaa;">Email</label>
+                                <input type="email" id="set-gym-email" placeholder="gym@example.com"></div>
+                                <div><label style="display:block; margin-bottom:5px; color:#aaa;">Timings</label>
+                                <input type="text" id="set-gym-timings" placeholder="e.g. 5 AM - 10 PM"></div>
+                                <div><label style="display:block; margin-bottom:5px; color:#aaa;">Currency</label>
+                                <select id="set-gym-currency" class="input-select">
+                                    <option value="INR">INR (₹)</option><option value="USD">USD ($)</option>
+                                    <option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option>
+                                    <option value="AED">AED</option>
+                                </select></div>
+                            </div>
                         </div>
 
                         <div class="grid-item" style="background:var(--bg-card); padding:20px; border-radius:12px; border:1px solid var(--border); height:auto;">
@@ -778,7 +796,36 @@
         </div>
     </div>
 
-    <script src="demo.js"></script>
+
+    <!-- FIRST-RUN SETUP WIZARD -->
+    <div id="modal-setup-wizard" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+        <div style="background:var(--bg-card,#1e293b); color:var(--text-main,#fff); max-width:520px; width:100%; max-height:92vh; overflow-y:auto; border-radius:16px; padding:26px; border:1px solid var(--border,#333);">
+            <h2 style="margin:0 0 6px;">🏋️ Set up your gym</h2>
+            <p style="color:#aaa; margin:0 0 18px; font-size:0.92rem;">Tell us about your gym — this appears on your dashboard, ID cards and invoices. Gym name and phone are required; the rest can be skipped and added later in Settings.</p>
+            <label style="display:block; margin-bottom:5px; color:#aaa;">Gym Name *</label>
+            <input type="text" id="wiz-name" placeholder="e.g. PowerHouse Fitness" style="width:100%; margin-bottom:12px;">
+            <label style="display:block; margin-bottom:5px; color:#aaa;">Phone *</label>
+            <input type="tel" id="wiz-phone" placeholder="+91 98765 43210" style="width:100%; margin-bottom:12px;">
+            <label style="display:block; margin-bottom:5px; color:#aaa;">Address</label>
+            <textarea id="wiz-address" rows="2" placeholder="Street, area..." style="width:100%; margin-bottom:12px;"></textarea>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <div><label style="display:block; margin-bottom:5px; color:#aaa;">City / Location</label>
+                <input type="text" id="wiz-city" placeholder="City" style="width:100%; margin-bottom:12px;"></div>
+                <div><label style="display:block; margin-bottom:5px; color:#aaa;">Email</label>
+                <input type="email" id="wiz-email" placeholder="gym@example.com" style="width:100%; margin-bottom:12px;"></div>
+                <div><label style="display:block; margin-bottom:5px; color:#aaa;">Timings</label>
+                <input type="text" id="wiz-timings" placeholder="5 AM - 10 PM" style="width:100%; margin-bottom:12px;"></div>
+                <div><label style="display:block; margin-bottom:5px; color:#aaa;">Currency</label>
+                <select id="wiz-currency" class="input-select" style="width:100%; margin-bottom:12px;">
+                    <option value="INR">INR (₹)</option><option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option><option value="GBP">GBP (£)</option>
+                    <option value="AED">AED</option>
+                </select></div>
+            </div>
+            <button class="btn-save" onclick="saveSetupWizard()" style="width:100%;">Save & Start</button>
+            <button class="btn-sm" onclick="skipSetupWizard()" style="width:100%; margin-top:10px; background:transparent; border:1px solid #555;">Skip for now</button>
+        </div>
+    </div>
     <script type="module" src="app.js"></script>
     <script>
         // Register Service Worker for Offline Support
