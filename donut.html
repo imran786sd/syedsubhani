@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Free Pie & Donut Chart Maker — create, customize and export pie and donut charts online. Smart labels, exploding slices, themes and image export.">
+    <meta name="description" content="Free Pie & Donut Chart Maker — create, customize and export pie and donut charts online. Smart labels, hover-highlighted slices, themes and image export.">
     <title>Free Pie & Donut Chart Maker — Online Editor</title>
     <link rel="canonical" href="https://syedsubhani.in/donut.html">
     <meta property="og:title" content="Free Pie & Donut Chart Maker — Online Editor">
-    <meta property="og:description" content="Create, customize and export pie and donut charts online. Free chart maker with smart labels, exploding slices and image export.">
+    <meta property="og:description" content="Create, customize and export pie and donut charts online. Free chart maker with smart labels, hover-highlighted slices and image export.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://syedsubhani.in/donut.html">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Free Pie & Donut Chart Maker — Online Editor">
-    <meta name="twitter:description" content="Create, customize and export pie and donut charts online. Free chart maker with smart labels, exploding slices and image export.">
+    <meta name="twitter:description" content="Create, customize and export pie and donut charts online. Free chart maker with smart labels, hover-highlighted slices and image export.">
     <style>
         :root {
             --primary: #8e44ad; /* Purple theme to differentiate from Sunburst */
@@ -130,8 +130,9 @@
         .polyline { opacity: 0.4; stroke: black; stroke-width: 1px; fill: none; pointer-events: none; }
         text { font-family: 'Segoe UI', sans-serif; pointer-events: none; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
-    </style>
-    <script src="https://d3js.org/d3.v7.min.js"></script>
+    #chart [tabindex]:focus{outline:2px solid #4361ee;outline-offset:2px}
+</style>
+    <script src="https://d3js.org/d3.v7.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -152,7 +153,7 @@
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
           "author": { "@id": "https://syedsubhani.in/#person" },
           "url": "https://syedsubhani.in/donut.html",
-          "description": "Create, customize and export pie and donut charts online. Free chart maker with smart labels, exploding slices, themes and image export."
+          "description": "Create, customize and export pie and donut charts online. Free chart maker with smart labels, hover-highlighted slices, themes and image export."
         },
         {
           "@type": "BreadcrumbList",
@@ -164,11 +165,7 @@
       ]
     }
     </script>
-    <!-- Privacy-friendly analytics placeholder (enable one option, then uncomment). No third-party scripts are active by default.
-    GoatCounter: <script data-goatcounter="https://syedsubhani.gotc.at/count" async src="//gc.zgo.at/count.js"></script>
-    Cloudflare Web Analytics: <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "YOUR_TOKEN"}'></script>
-    Google Analytics: <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-XXXXXXXXXX");</script>
-    -->
+    <!-- Analytics: add GA4 measurement ID here (gtag.js) when ready -->
 <style>
 #page-title{font-size:20px;line-height:1.25;padding:16px 18px 10px;margin:0;color:var(--text-main)}
 body{flex-wrap:wrap;height:auto;min-height:100vh;overflow:auto}
@@ -334,6 +331,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             <div class="menu-separator"></div>
             <button type="button" class="menu-item" onclick="downloadImage('svg')">📷 Export SVG</button>
             <button type="button" class="menu-item" onclick="downloadImage('png')">📷 Export PNG</button>
+            <button type="button" class="menu-item" onclick="downloadCSV()">⬇ Download CSV</button>
             <div class="menu-separator"></div>
             <button type="button" class="menu-item" style="color:#e03131" onclick="clearStorage()">⚠️ Reset</button>
         </div>
@@ -352,7 +350,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         <a href="https://syedsubhani.in/bingo/ticket.html" style="margin:0 6px 4px; display:inline-block; color:var(--primary); text-decoration:none;">Bingo Ticket</a>
         <a href="https://syedsubhani.in/Cards/" style="margin:0 6px 4px; display:inline-block; color:var(--primary); text-decoration:none;">UNO Game</a>
     </div>
-    <div id="ad-slot-top" class="ad-slot" style="display:none; width:300px; height:250px; margin:16px auto; border:1px dashed #ccc; background:#fafafa;"></div>
     <div style="max-width:760px; margin:18px auto 10px; padding:0 16px; font-size:14px; color:#374151; line-height:1.7; border-top:1px solid #e9ecef; text-align:left;">
         <h2 style="font-size:1.25rem; margin:0 0 10px; color:#111827;">How to make a pie or donut chart online — free</h2>
         <p>A pie or donut chart breaks a whole into proportional slices. The donut (a pie with a hole in the centre) is great for showing a single-level breakdown such as traffic sources, budget categories or survey responses. Build one free in your browser below.</p>
@@ -407,6 +404,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     function sanitizeRows(rows){return rows.filter(r=>r&&typeof r==='object').map(r=>{const n=parseNum(r.val);return{name:String(r.name==null?'':r.name).trim()||'Category',val:Number.isNaN(n)?0:Math.max(0,n),color:validColor(r.color)||'#4361ee'}})}
     function parseCsvRows(text){const rows=[];let row=[],cur='',q=false;const s=String(text).replace(/\r\n?/g,'\n');for(let i=0;i<s.length;i++){const ch=s[i];if(q){if(ch==='"'){if(s[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"'&&cur.trim()===''){q=true;cur=''}else if(ch===','){row.push(cur);cur=''}else if(ch==='\n'){row.push(cur);rows.push(row);row=[];cur=''}else cur+=ch}row.push(cur);rows.push(row);return rows.filter(r=>r.some(c=>c.trim()!==''))}
     function fileSlug(){const t=(document.getElementById('chartTitle').value||'chart').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');return t||'chart'}
+
+    function truncText(t,max){t=String(t==null?'':t);return t.length>max?t.slice(0,Math.max(1,max-1))+'\u2026':t}
+    function csvCell(v){const s=String(v==null?'':v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+    function downloadCsvFile(rows,name){const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
+    function tipAt(html,x,y){if(typeof d3==='undefined')return;d3.select('#tooltip').style('opacity',1).html(html).style('left',x+'px').style('top',y+'px')}
+    function tipHide(){if(typeof d3!=='undefined')d3.select('#tooltip').style('opacity',0)}
+    function tipForEl(el,html){const r=el.getBoundingClientRect();tipAt(html,r.left+r.width/2,Math.max(8,r.top))}
 
     function getSettings() {
         const ids = ['chartWidth', 'chartHeight', 'chartTitle', 'innerRadius', 'cornerRadius', 'padAngle',
@@ -542,7 +546,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         const s = getSettings();
         const width = clampNum(s.chartWidth,200,4000,800), height = clampNum(s.chartHeight,200,4000,600);
         s.fontSize = clampNum(s.fontSize,8,72,12);
-        const radius = Math.max(10, Math.min(width, height) / 2 - (s.legendPos !== 'none' ? 60 : 20));
+        // Reserve room for outside labels so long names don't clip at the edges
+        const longestLabel = data.reduce((m,d) => Math.max(m, String(d.name).length), 0);
+        const labelReserve = s.labelPos === 'outside' ? Math.min(width * 0.30, Math.max(70, Math.min(longestLabel, 28) * (s.fontSize * 0.62) + 36)) : 20;
+        const radius = Math.max(10, Math.min(width / 2 - labelReserve, height / 2 - (s.legendPos !== 'none' ? 60 : 30)));
         const innerR = radius * (parseInt(s.innerRadius) / 100);
         
         const svg = d3.select("#chart").append("svg")
@@ -584,7 +591,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         // Title
         if(s.chartTitle) {
             svg.append("text").attr("x", width/2).attr("y", 40).attr("text-anchor", "middle")
-               .style("font-size", "24px").style("font-weight", "bold").style("fill", "#333").text(s.chartTitle);
+               .style("font-size", "24px").style("font-weight", "bold").style("fill", "#333").text(truncText(s.chartTitle, Math.max(8, Math.floor((width - 40) / 14)))).append("title").text(s.chartTitle);
         }
 
         const pie = d3.pie().value(d => d.val).sort(null);
@@ -602,6 +609,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             .attr("stroke", s.strokeColor)
             .attr("stroke-width", s.strokeWidth)
             .style("filter", filter)
+            .attr("tabindex", 0)
+            .attr("role", "img")
+            .attr("aria-label", d => d.data.name + ": " + d.value + " (" + ((d.value/total)*100).toFixed(1) + "%)")
+            .on("focus click", function(e, d) {
+                const pct = ((d.value / total)*100).toFixed(1);
+                tipForEl(this, `<strong>${escapeHtml(d.data.name)}</strong><br>${escapeHtml(d.value)} (${pct}%)`);
+            })
+            .on("blur", function() { tipHide(); })
             .on("mouseover", function(e, d) {
                 d3.select(this).transition().duration(200).attr("d", arcHover);
                 const pct = ((d.value / total)*100).toFixed(1);
@@ -646,7 +661,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 
                 // Text
                 slices.append("text")
-                    .text(getText)
+                    .text(d => truncText(getText(d), 32))
                     .attr("transform", d => {
                         const pos = outerArc.centroid(d);
                         const midAngle = d.startAngle + (d.endAngle - d.startAngle) / 2;
@@ -674,11 +689,14 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             const legendG = svg.append("g");
             if(s.legendPos === 'right') {
                 legendG.attr("transform", `translate(${width - 120}, 50)`);
-                data.forEach((d, i) => {
+                const maxRows = Math.max(1, Math.floor((height - 80) / 25));
+                const shown = data.slice(0, data.length > maxRows ? Math.max(0, maxRows - 1) : maxRows);
+                shown.forEach((d, i) => {
                     const row = legendG.append("g").attr("transform", `translate(0, ${i * 25})`);
                     row.append("rect").attr("width",15).attr("height",15).attr("fill", d.color).attr("rx",3);
-                    row.append("text").attr("x", 20).attr("y", 12).text(d.name.length>16?d.name.slice(0,15)+'…':d.name).style("font-size","12px").style("font-weight","600");
+                    row.append("text").attr("x", 20).attr("y", 12).text(truncText(d.name, 16)).style("font-size","12px").style("font-weight","600").append("title").text(d.name);
                 });
+                if(data.length > shown.length) legendG.append("text").attr("x", 0).attr("y", shown.length * 25 + 12).text("+" + (data.length - shown.length) + " more").style("font-size","12px").style("fill","#666");
             } else {
                 legendG.attr("transform", `translate(20, ${height - 40})`);
                 let xOff = 0, yOff = 0;
@@ -699,6 +717,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     function toggleMenu() { const open=document.getElementById('main-menu').classList.toggle('show'); const b=document.getElementById('menu-btn'); if(b) b.setAttribute('aria-expanded', open?'true':'false'); }
     document.addEventListener('click', e => { if (!document.getElementById('menu-container').contains(e.target)) { document.getElementById('main-menu').classList.remove('show'); const b=document.getElementById('menu-btn'); if(b) b.setAttribute('aria-expanded','false'); } });
     
+    function downloadCSV() {
+        const rows = [['Name','Value','Color']];
+        sanitizeRows(gridData).forEach(r => rows.push([r.name, r.val, r.color]));
+        downloadCsvFile(rows, fileSlug() + '_data.csv');
+    }
     function exportProject() {
         const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ gridData, settings: getSettings() }, null, 2));
         const a = document.createElement('a'); a.href = dataStr; a.download = fileSlug() + "_project.json"; document.body.appendChild(a); a.click(); a.remove();
