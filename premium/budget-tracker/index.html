@@ -120,16 +120,20 @@ footer a{color:var(--muted)}
 <div class="price"><span class="price-inline">₹10</span></div>
 <p class="price-note">One-time launch price. No subscription surprises.</p>
 <h3 style="margin-bottom:6px">Pay <span class="price-inline">₹10</span> with PhonePe / any UPI app</h3>
-<p class="price-note">Scan this QR code with PhonePe, Google Pay, Paytm or any UPI app:</p>
-<div class="qr-box" id="upi-qr" role="img" aria-label="UPI QR code to pay 10 rupees for Budget Tracker Premium"></div>
+<p class="price-note">Scan this QR code with PhonePe, Google Pay, Paytm or any UPI app, then <strong>enter <span class="price-inline">₹10</span> yourself</strong> and check the name shown in your app before paying. On the same phone, take a screenshot of the QR, open your UPI app's Scan option and upload it from your gallery.</p>
+<div class="qr-box" id="upi-qr" role="img" aria-label="UPI QR code for Budget Tracker Premium payment"></div>
 <div class="upi-id">
 <code id="upi-id-text">9533357614@ybl</code>
 <button type="button" class="copy-btn" id="copy-upi">Copy UPI ID</button>
 </div>
+<div class="upi-id">
+<code id="mobile-text">9533357614</code>
+<button type="button" class="copy-btn" id="copy-mobile">Copy Mobile Number</button>
+</div>
+<p class="price-note">Or pay to the UPI ID or mobile number above in your UPI app — enter <span class="price-inline">₹10</span> manually and verify the name shown before paying.</p>
 <p class="price-note" id="copy-status" aria-live="polite"></p>
-<a class="btn btn-primary" id="upi-pay-btn" href="upi://pay?pa=9533357614@ybl&amp;pn=Syed%20Subhani&amp;am=10&amp;cu=INR&amp;tn=Budget%20Tracker%20Premium">Open UPI App &amp; Pay <span class="price-inline">₹10</span></a>
 <ol class="after-pay">
-<li>Pay <strong><span class="price-inline">₹10</span></strong> using the QR code, the button above, or the UPI ID.</li>
+<li>Scan the QR code (or use the UPI ID / mobile number above), enter <strong><span class="price-inline">₹10</span></strong> manually, verify the name shown in your UPI app, and pay.</li>
 <li>Open the tracker and <strong>sign in with Google</strong> — you'll see a “Premium required” lock screen showing <strong>your UID</strong> with a Copy button.</li>
 <li>Email your payment screenshot or UTR/reference number <strong>and your UID</strong> to <a href="mailto:projectaclassification@gmail.com?subject=Budget%20Tracker%20Premium%20%E2%80%94%20payment%20done">projectaclassification@gmail.com</a>.</li>
 <li>We'll approve your account; sign in again and the full tracker unlocks.</li>
@@ -147,7 +151,7 @@ footer a{color:var(--muted)}
 <details><summary>Do I need to install anything?</summary>
 <p>No. It runs in your browser on phone and computer, and can be added to your home screen like an app.</p></details>
 <details><summary>How do I pay?</summary>
-<p>Pay <span class="price-inline">₹10</span> by UPI — scan the QR code above with PhonePe or any UPI app, or pay to the UPI ID shown there. Then sign in to the tracker with Google, copy your UID from the lock screen, and email it with your payment screenshot or UTR number so we can approve and unlock your account.</p></details>
+<p>Pay <span class="price-inline">₹10</span> by UPI — scan the QR code above with PhonePe, Google Pay or any UPI app (on the same phone, screenshot the QR and upload it from your gallery in the app's Scan option), or pay to the UPI ID / mobile number shown there. Enter the amount manually and verify the name shown before paying. Then sign in to the tracker with Google, copy your UID from the lock screen, and email it with your payment screenshot or UTR number so we can approve and unlock your account.</p></details>
 <details><summary>What about refunds and terms?</summary>
 <p>Full terms, including refund details, are shared with you before you complete any purchase — nothing is charged until you've seen them.</p></details>
 <details><summary>Is there a free version?</summary>
@@ -165,21 +169,20 @@ footer a{color:var(--muted)}
 // ============================================================
 // PREMIUM CONFIG — Syed: edit ONLY this block.
 // UPI_ID: your PhonePe/UPI ID shown publicly for payment.
-// PRICE_AMOUNT: amount in rupees (number). PRICE: display text.
+// MOBILE_NUMBER: mobile number shown as a pay-to alternative.
+// PRICE: display text. The QR is a plain static QR (UPI ID only,
+// no prefilled amount) because UPI apps often decline intent
+// links with a prefilled amount to a personal VPA for security.
 // ============================================================
 const UPI_ID = "9533357614@ybl";
-const PRICE_AMOUNT = 10;
+const MOBILE_NUMBER = "9533357614";
 const PRICE = "₹10";
-const PAYEE_NAME = "Syed Subhani";
 const CONTACT_EMAIL = "projectaclassification@gmail.com";
 // ============================================================
-const UPI_PAYLOAD = "upi://pay?pa=" + UPI_ID +
-  "&pn=" + encodeURIComponent(PAYEE_NAME) +
-  "&am=" + PRICE_AMOUNT +
-  "&cu=INR&tn=" + encodeURIComponent("Budget Tracker Premium");
+const UPI_PAYLOAD = "upi://pay?pa=" + UPI_ID;
 document.querySelectorAll(".price-inline").forEach(function(el){ el.textContent = PRICE; });
 document.getElementById("upi-id-text").textContent = UPI_ID;
-document.getElementById("upi-pay-btn").href = UPI_PAYLOAD;
+document.getElementById("mobile-text").textContent = MOBILE_NUMBER;
 if (window.QRCode) {
   new QRCode(document.getElementById("upi-qr"), {
     text: UPI_PAYLOAD,
@@ -191,22 +194,28 @@ if (window.QRCode) {
   document.getElementById("upi-qr").innerHTML =
     "<p style=\"color:#111;line-height:1.5;padding:12px\">QR could not load — please pay to the UPI ID below.</p>";
 }
-document.getElementById("copy-upi").addEventListener("click", function(){
+function copyText(value, label) {
   const status = document.getElementById("copy-status");
-  function done(){ status.textContent = "UPI ID copied: " + UPI_ID; }
+  function done(){ status.textContent = label + " copied: " + value; }
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(UPI_ID).then(done, function(){
-      status.textContent = "Copy failed — UPI ID: " + UPI_ID;
+    navigator.clipboard.writeText(value).then(done, function(){
+      status.textContent = "Copy failed — " + label + ": " + value;
     });
   } else {
     const ta = document.createElement("textarea");
-    ta.value = UPI_ID;
+    ta.value = value;
     document.body.appendChild(ta);
     ta.select();
     try { document.execCommand("copy"); done(); }
-    catch (e) { status.textContent = "Copy failed — UPI ID: " + UPI_ID; }
+    catch (e) { status.textContent = "Copy failed — " + label + ": " + value; }
     document.body.removeChild(ta);
   }
+}
+document.getElementById("copy-upi").addEventListener("click", function(){
+  copyText(UPI_ID, "UPI ID");
+});
+document.getElementById("copy-mobile").addEventListener("click", function(){
+  copyText(MOBILE_NUMBER, "Mobile number");
 });
 </script>
 </body>
