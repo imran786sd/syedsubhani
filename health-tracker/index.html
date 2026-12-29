@@ -55,7 +55,7 @@ footer{margin-top:30px}
 #sheet{display:none;width:100%;border-collapse:collapse}
 #sheet th,#sheet td{border:1px solid #888;padding:6px;text-align:left}
 @media(max-width:700px){.day{grid-template-columns:1fr;gap:18px}}
-@media print{body{background:#fff;color:#000}.day,#week,.tools,.back,header p,h3,.note{display:none}#sheet{display:table}}
+@media print{body{background:#fff;color:#000}.day,#week,.tools,.back,header p,h3,.note,section[aria-label="How to use this tracker"]{display:none}#sheet{display:table}}
 </style>
 </head>
 <body>
@@ -81,6 +81,20 @@ footer{margin-top:30px}
 <div class="tools"><button id="print">Print weekly sheet</button><button id="reset">Clear all data</button></div>
 <table id="sheet"><thead><tr><th>Day</th><th>Water</th><th>Sleep (h)</th><th>Steps</th><th>Workout (min)</th></tr></thead><tbody></tbody></table>
 
+<section aria-label="How to use this tracker" style="line-height:1.7;margin-top:28px">
+<h2>How to use this habit tracker</h2>
+<ol style="margin:10px 0 10px 20px">
+<li>Use the + and − buttons (or type a value) to log today’s water, sleep, steps and workout minutes. The rings fill as you approach each goal.</li>
+<li>Set your own daily goals next to each habit — the defaults (8 glasses, 8 hours, 8,000 steps, 30 minutes) are only a starting point.</li>
+<li>Use the arrows or the Last 7 days row to view and edit previous days. Meet at least 3 of 4 goals to keep your streak going.</li>
+<li>Print the weekly sheet for a paper copy. Everything is stored only in this browser — no signup, nothing uploaded.</li>
+</ol>
+<h2 style="margin-top:20px">Frequently asked questions</h2>
+<p style="margin-top:8px"><strong>Where is my data stored?</strong> In your browser’s local storage on this device. Clearing site data, or “Clear all data” above, removes it.</p>
+<p style="margin-top:8px"><strong>What counts as a good day?</strong> Meeting at least 3 of your 4 goals. Your streak counts consecutive good days.</p>
+<p style="margin-top:8px"><strong>Can I change the goals?</strong> Yes — edit the daily goal beside each habit any time; past days are scored against the goals you set.</p>
+<p style="margin-top:8px"><strong>Is this medical advice?</strong> No. It is a simple habit log. For personal health advice, talk to a doctor or other qualified professional.</p>
+</section>
 <p class="note">A good day here means at least 3 of your 4 goals met. The default goals are only a starting point. Set targets that suit you, and talk to a doctor or other qualified professional for personal health advice. This tracker doesn’t give medical advice.</p>
 <footer>Also try the <a href="https://syedsubhani.in/The_Ultimate_Gym_2.0/">Ultimate Gym workout log</a>.</footer>
 </main>

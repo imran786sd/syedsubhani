@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 
     
-    <link rel="canonical" href="https://syedsubhani.in/resume-templates.html"><meta name="description" content="Syed Subhani — Resume Templates | Syed Subhani. Free browser tool."><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="canonical" href="https://syedsubhani.in/resume-templates.html"><meta name="description" content="Browse 20 free resume templates — ATS-friendly, creative, professional and academic styles. Preview each one, then build and download your resume free."><meta property="og:title" content="Free Resume Templates | Syed Subhani"><meta property="og:description" content="20 free resume templates with live previews. Pick a style and build your resume — no signup."><meta property="og:type" content="website"><meta property="og:url" content="https://syedsubhani.in/resume-templates.html"><meta name="twitter:card" content="summary"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Resume Templates | Syed Subhani</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -105,11 +105,26 @@ header p{color:var(--muted);font-size:1rem}
 <div class="filter-chip" data-cat="Professional">Professional</div>
 <div class="filter-chip" data-cat="Academic">Academic</div>
 <div class="filter-chip" data-cat="Entry Level">Entry Level</div>
-<div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="tpl-search" placeholder="Search templates…"></div>
+<div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="search" id="tpl-search" aria-label="Search templates" placeholder="Search templates…"></div>
 </div>
 
 <div class="templates-grid" id="tpl-grid"></div>
 
+<section style="max-width:900px;margin:28px auto 0;line-height:1.7">
+<h2 style="margin-bottom:12px">Free resume templates for every kind of job</h2>
+<p style="margin-bottom:12px">Choose from 20 templates across Creative, Professional, Academic and Entry Level styles — including Modern, Classic, Minimal, Executive, Tech, Corporate, Medical, Legal, Student and Freelancer designs. Use the filters above to show only ATS-friendly layouts, or search by name. Every card has a live preview with sample content, so you can see exactly how your resume will look before you start.</p>
+<h2 style="margin:20px 0 12px">How it works</h2>
+<ol style="margin:0 0 12px 20px">
+<li>Preview a template, then tap “Use this template”.</li>
+<li>Fill in your contact details, summary, experience, education and skills in the <a href="resume-builder.html">resume builder</a> — the preview updates as you type.</li>
+<li>Switch templates at any time without losing your details, then download as PDF, DOCX or TXT.</li>
+</ol>
+<h2 style="margin:20px 0 12px">Frequently asked questions</h2>
+<p style="margin-bottom:10px"><strong>Are the templates really free?</strong> Yes. All 20 templates and all download formats are free, with no signup and no watermark.</p>
+<p style="margin-bottom:10px"><strong>Which template is best for ATS?</strong> Templates marked “ATS-friendly” use clean single-column text that applicant tracking systems read reliably. Classic, Minimal and Corporate are safe choices for large employers.</p>
+<p style="margin-bottom:10px"><strong>Can I change template later?</strong> Yes — your details are saved in your browser, so switching styles in the builder keeps everything you typed.</p>
+<p><strong>Is my data private?</strong> Your resume data stays on your device in your browser’s local storage. Nothing is uploaded to a server.</p>
+</section>
 <div class="btns" style="margin-top:20px">
 <button class="btn btn-ob" onclick="window.location.href='index.html'"><i class="fa-solid fa-arrow-left"></i> Back to Portfolio</button>
 </div>
@@ -295,9 +310,8 @@ function init(){
   filterTemplates();
   // lazy render
   if(window.IntersectionObserver) initLazyPreviews();
-  else{ window.TEMPLATES.forEach(t=>{ const p=document.getElementById('tpl-preview-'+t.id); if(p){ const sample=window.SAMPLE_DATA&&window.SAMPLE_DATA[t.id]||{}; p.innerHTML='<div class="tpl-scaled">'+t.render(sample)+'</div>'; p.classList.add('rendered'); } ) }
+  else{ window.TEMPLATES.forEach(t=>{ const p=document.getElementById('tpl-preview-'+t.id); if(p){ const sample=window.SAMPLE_DATA&&window.SAMPLE_DATA[t.id]||{}; p.innerHTML='<div class="tpl-scaled">'+t.render(sample)+'</div>'; p.classList.add('rendered'); } }); }
 }
-</div>
 
 document.addEventListener('DOMContentLoaded',init);
 </script>

@@ -386,7 +386,7 @@ const TEMPLATES = [
     description: 'Single column with rounded accents, vibrant gradient accent bar, and spacious typography.',
     atsFriendly: true,
     bestFor: ['Designers', 'Marketers', 'General'],
-    css: `.theme-modern{--accent:#6366f1;--primary-dark:#4f46e5}.theme-modern .resume-head{border-bottom:none;padding:30px;border-radius:20px;background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;margin-bottom:0}.theme-modern .resume-head h1{color:#fff}.theme-modern .resume-head .role{color:#c7d2fe}.theme-modern .resume-head .contact{color:#e0e7ff}.theme-modern .resume-head .contact span i{color:#fff}.theme-modern .resume-sec{border-top:1px solid #e5e7eb;border-bottom:none;padding-top:16px}.theme-modern .resume-sec h2{border-bottom:2px solid #6366f1;color:#4f46e5}`
+    css: `.theme-modern{--accent:#6366f1;--primary-dark:#4f46e5}.theme-modern .resume-head{border-bottom:none;padding:30px;border-radius:20px;background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;margin-bottom:0}.theme-modern .resume-head h1,.resume-head .resume-name{color:#fff}.theme-modern .resume-head .role{color:#c7d2fe}.theme-modern .resume-head .contact{color:#e0e7ff}.theme-modern .resume-head .contact span i{color:#fff}.theme-modern .resume-sec{border-top:1px solid #e5e7eb;border-bottom:none;padding-top:16px}.theme-modern .resume-sec h2{border-bottom:2px solid #6366f1;color:#4f46e5}`
   },
   {
     id: 'classic',
@@ -395,7 +395,7 @@ const TEMPLATES = [
     description: 'Left-aligned header with serif typography, horizontal rules, and formal structure.',
     atsFriendly: true,
     bestFor: ['Corporate', 'Finance', 'Law'],
-    css: `.theme-classic{--accent:#1e3a8a;--primary-dark:#1e3a8a;--font-serif:'Playfair Display',serif}.theme-classic .resume-head{text-align:left;border-bottom:none;padding:0 0 20px 0;margin-bottom:24px}.theme-classic .resume-head h1{color:#1e3a8a;font-size:30px}.theme-classic .resume-head .role{color:#4b5563;text-transform:none;letter-spacing:normal}.theme-classic .resume-head .contact{justify-content:flex-start;margin-top:8px}.theme-classic .resume-head .contact span i{color:#1e3a8a}.theme-classic .resume-sec{border-top:2px solid #1e3a8a;border-bottom:none;padding-top:12px;margin-top:16px}.theme-classic .resume-sec h2{border-bottom:1px solid #d1d5db;color:#1e3a8a}`
+    css: `.theme-classic{--accent:#1e3a8a;--primary-dark:#1e3a8a;--font-serif:'Playfair Display',serif}.theme-classic .resume-head{text-align:left;border-bottom:none;padding:0 0 20px 0;margin-bottom:24px}.theme-classic .resume-head h1,.resume-head .resume-name{color:#1e3a8a;font-size:30px}.theme-classic .resume-head .role{color:#4b5563;text-transform:none;letter-spacing:normal}.theme-classic .resume-head .contact{justify-content:flex-start;margin-top:8px}.theme-classic .resume-head .contact span i{color:#1e3a8a}.theme-classic .resume-sec{border-top:2px solid #1e3a8a;border-bottom:none;padding-top:12px;margin-top:16px}.theme-classic .resume-sec h2{border-bottom:1px solid #d1d5db;color:#1e3a8a}`
   },
   {
     id: 'creative',
@@ -404,7 +404,7 @@ const TEMPLATES = [
     description: 'Full-width vibrant gradient header band with bold typography and rounded section accents.',
     atsFriendly: false,
     bestFor: ['Artists', 'Designers', 'Marketers'],
-    css: `.theme-creative{--accent:#f43f5e;--primary-dark:#db2777}.theme-creative .resume-head{background:linear-gradient(135deg,#f43f5e,#db2777);color:#fff;padding:32px;border-radius:0;border-bottom:none;margin-bottom:24px;text-align:center}.theme-creative .resume-head h1{color:#fff}.theme-creative .resume-head .role{color:rgba(255,255,255,0.95)}.theme-creative .resume-head .contact{color:rgba(255,255,255,0.9);justify-content:center}.theme-creative .resume-head .contact span i{color:#fff}.theme-creative .resume-sec{border-left:4px solid #f43f5e;padding-left:16px}.theme-creative .resume-sec h2{color:#f43f5e;border-bottom:none}`
+    css: `.theme-creative{--accent:#f43f5e;--primary-dark:#db2777}.theme-creative .resume-head{background:linear-gradient(135deg,#f43f5e,#db2777);color:#fff;padding:32px;border-radius:0;border-bottom:none;margin-bottom:24px;text-align:center}.theme-creative .resume-head h1,.resume-head .resume-name{color:#fff}.theme-creative .resume-head .role{color:rgba(255,255,255,0.95)}.theme-creative .resume-head .contact{color:rgba(255,255,255,0.9);justify-content:center}.theme-creative .resume-head .contact span i{color:#fff}.theme-creative .resume-sec{border-left:4px solid #f43f5e;padding-left:16px}.theme-creative .resume-sec h2{color:#f43f5e;border-bottom:none}`
   },
   {
     id: 'minimal',
@@ -413,7 +413,7 @@ const TEMPLATES = [
     description: 'Single column with no borders, elegant whitespace, and refined typography.',
     atsFriendly: true,
     bestFor: ['General', 'Consultants'],
-    css: `.theme-minimal{--accent:#374151;--primary-dark:#4b5563}.theme-minimal .resume-head{text-align:center;border-bottom:none;padding:0 0 24px 0;margin-bottom:28px}.theme-minimal .resume-head h1{color:#111827;font-weight:400;font-size:28px}.theme-minimal .resume-head .role{color:#6b7280;font-weight:400;font-size:14px;text-transform:none;letter-spacing:normal}.theme-minimal .resume-head .contact{color:#6b7280}.theme-minimal .resume-sec{border:none;padding:0}.theme-minimal .resume-sec h2{color:#374151;font-weight:500;letter-spacing:.5px}`
+    css: `.theme-minimal{--accent:#374151;--primary-dark:#4b5563}.theme-minimal .resume-head{text-align:center;border-bottom:none;padding:0 0 24px 0;margin-bottom:28px}.theme-minimal .resume-head h1,.resume-head .resume-name{color:#111827;font-weight:400;font-size:28px}.theme-minimal .resume-head .role{color:#6b7280;font-weight:400;font-size:14px;text-transform:none;letter-spacing:normal}.theme-minimal .resume-head .contact{color:#6b7280}.theme-minimal .resume-sec{border:none;padding:0}.theme-minimal .resume-sec h2{color:#374151;font-weight:500;letter-spacing:.5px}`
   },
   {
     id: 'executive',
@@ -422,7 +422,7 @@ const TEMPLATES = [
     description: 'Left sidebar with contact and skills, dark sophisticated theme for C-level leadership.',
     atsFriendly: true,
     bestFor: ['Executives', 'Directors', 'Senior Leadership'],
-    css: `.theme-executive{--accent:#111827;--primary-dark:#1f2937}.theme-executive .resume-preview{background:#f3f4f6;color:#111}.theme-executive .resume-head{background:#111827;color:#fff;padding:24px;border-radius:12px;margin-bottom:0;text-align:center;border-bottom:none}.theme-executive .resume-head h1{color:#fff}.theme-executive .resume-head .role{color:#93c5fd}.theme-executive .resume-head .contact{color:#d1d5db;justify-content:center}.theme-executive .resume-head .contact span i{color:#60a5fa}.theme-executive .preview-wrap{display:flex;flex-wrap:nowrap;gap:0}.theme-executive .resume-preview{width:100%;max-width:none;padding:0}.theme-executive .sidebar{width:34%;background:#111827;color:#f3f4f6;padding:24px;border-radius:12px 0 0 12px;box-sizing:border-box}.theme-executive .main{width:66%;padding:24px;box-sizing:border-box}.theme-executive .sidebar h3{color:#93c5fd;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;border-bottom:1px solid #374151;padding-bottom:6px}.theme-executive .sidebar p, .theme-executive .sidebar li{color:#d1d5db;font-size:12px}.theme-executive .main .resume-sec{color:#111;border-bottom:1px solid #e5e7eb;padding-bottom:16px}.theme-executive .main .resume-sec h2{color:#111827;border-bottom-color:#e5e7eb}.theme-executive .main .entry-blk h3{color:#111827}.theme-executive .main .entry-blk p{color:#4b5563}.theme-executive .main ul.skills li{background:#e5e7eb;color:#111827}`
+    css: `.theme-executive{--accent:#111827;--primary-dark:#1f2937}.theme-executive .resume-preview{background:#f3f4f6;color:#111}.theme-executive .resume-head{background:#111827;color:#fff;padding:24px;border-radius:12px;margin-bottom:0;text-align:center;border-bottom:none}.theme-executive .resume-head h1,.resume-head .resume-name{color:#fff}.theme-executive .resume-head .role{color:#93c5fd}.theme-executive .resume-head .contact{color:#d1d5db;justify-content:center}.theme-executive .resume-head .contact span i{color:#60a5fa}.theme-executive .preview-wrap{display:flex;flex-wrap:nowrap;gap:0}.theme-executive .resume-preview{width:100%;max-width:none;padding:0}.theme-executive .sidebar{width:34%;background:#111827;color:#f3f4f6;padding:24px;border-radius:12px 0 0 12px;box-sizing:border-box}.theme-executive .main{width:66%;padding:24px;box-sizing:border-box}.theme-executive .sidebar h3{color:#93c5fd;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;border-bottom:1px solid #374151;padding-bottom:6px}.theme-executive .sidebar p, .theme-executive .sidebar li{color:#d1d5db;font-size:12px}.theme-executive .main .resume-sec{color:#111;border-bottom:1px solid #e5e7eb;padding-bottom:16px}.theme-executive .main .resume-sec h2{color:#111827;border-bottom-color:#e5e7eb}.theme-executive .main .entry-blk h3{color:#111827}.theme-executive .main .entry-blk p{color:#4b5563}.theme-executive .main ul.skills li{background:#e5e7eb;color:#111827}`
   },
   {
     id: 'tech',
@@ -431,7 +431,7 @@ const TEMPLATES = [
     description: 'Right sidebar with contact and skills, dark header, developer-focused layout.',
     atsFriendly: true,
     bestFor: ['Engineers', 'Developers', 'IT'],
-    css: `.theme-tech{--accent:#06b6d4;--primary-dark:#0891b2}.theme-tech .resume-preview{background:#f8fafc}.theme-tech .resume-head{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:30px;border-radius:16px;margin-bottom:24px;text-align:center;border-bottom:none}.theme-tech .resume-head h1{color:#fff}.theme-tech .resume-head .role{color:#22d3ee}.theme-tech .resume-head .contact{color:#cbd5e1}.theme-tech .preview-wrap{display:flex;flex-wrap:nowrap;gap:0}.theme-tech .resume-preview{width:100%;max-width:none;padding:0}.theme-tech .main{width:66%;padding:30px;box-sizing:border-box}.theme-tech .sidebar{width:34%;background:#0f172a;color:#f8fafc;padding:24px;border-radius:0 12px 12px 0;box-sizing:border-box}.theme-tech .main .resume-sec{color:#0f172a;border-bottom:1px solid #e2e8f0;padding-bottom:20px}.theme-tech .main .resume-sec h2{color:#0f172a;border-bottom-color:#cbd5e1}.theme-tech .main .entry-blk h3{color:#0f172a}.theme-tech .main .entry-blk p{color:#475569}.theme-tech .main ul.skills li{background:#e2e8f0;color:#0f172a;border:1px solid #cbd5e1}.theme-tech .sidebar h3{color:#22d3ee;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;border-bottom:1px solid #334155;padding-bottom:6px}.theme-tech .sidebar p, .theme-tech .sidebar li{color:#cbd5e1;font-size:12px}`
+    css: `.theme-tech{--accent:#06b6d4;--primary-dark:#0891b2}.theme-tech .resume-preview{background:#f8fafc}.theme-tech .resume-head{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:30px;border-radius:16px;margin-bottom:24px;text-align:center;border-bottom:none}.theme-tech .resume-head h1,.resume-head .resume-name{color:#fff}.theme-tech .resume-head .role{color:#22d3ee}.theme-tech .resume-head .contact{color:#cbd5e1}.theme-tech .preview-wrap{display:flex;flex-wrap:nowrap;gap:0}.theme-tech .resume-preview{width:100%;max-width:none;padding:0}.theme-tech .main{width:66%;padding:30px;box-sizing:border-box}.theme-tech .sidebar{width:34%;background:#0f172a;color:#f8fafc;padding:24px;border-radius:0 12px 12px 0;box-sizing:border-box}.theme-tech .main .resume-sec{color:#0f172a;border-bottom:1px solid #e2e8f0;padding-bottom:20px}.theme-tech .main .resume-sec h2{color:#0f172a;border-bottom-color:#cbd5e1}.theme-tech .main .entry-blk h3{color:#0f172a}.theme-tech .main .entry-blk p{color:#475569}.theme-tech .main ul.skills li{background:#e2e8f0;color:#0f172a;border:1px solid #cbd5e1}.theme-tech .sidebar h3{color:#22d3ee;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;border-bottom:1px solid #334155;padding-bottom:6px}.theme-tech .sidebar p, .theme-tech .sidebar li{color:#cbd5e1;font-size:12px}`
   },
   {
     id: 'vintage',
@@ -440,7 +440,7 @@ const TEMPLATES = [
     description: 'Left-aligned timeline with dates on the left, soft pink serif typography.',
     atsFriendly: true,
     bestFor: ['Writers', 'Artists', 'Creatives'],
-    css: `.theme-vintage{--accent:#db2777;--primary-dark:#be185d}.theme-vintage .resume-head{text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px}.theme-vintage .resume-head h1{font-family:'Playfair Display',serif;color:#831843}.theme-vintage .resume-head .role{color:#be185d;font-style:italic}.theme-vintage .resume-sec{border-left:3px solid #db2777;padding-left:20px}.theme-vintage .resume-sec h2{color:#831843;border-bottom:none;font-family:'Playfair Display',serif}.theme-vintage .entry-blk{border-left:2px solid #fbcfe8;padding-left:16px}.theme-vintage .entry-blk .meta{display:flex;flex-direction:column;align-items:flex-start}`
+    css: `.theme-vintage{--accent:#db2777;--primary-dark:#be185d}.theme-vintage .resume-head{text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px}.theme-vintage .resume-head h1,.resume-head .resume-name{font-family:'Playfair Display',serif;color:#831843}.theme-vintage .resume-head .role{color:#be185d;font-style:italic}.theme-vintage .resume-sec{border-left:3px solid #db2777;padding-left:20px}.theme-vintage .resume-sec h2{color:#831843;border-bottom:none;font-family:'Playfair Display',serif}.theme-vintage .entry-blk{border-left:2px solid #fbcfe8;padding-left:16px}.theme-vintage .entry-blk .meta{display:flex;flex-direction:column;align-items:flex-start}`
   },
   {
     id: 'nature',
@@ -449,7 +449,7 @@ const TEMPLATES = [
     description: 'Right-aligned timeline with dates on the right, green earthy tones.',
     atsFriendly: true,
     bestFor: ['Environmental', 'Wellness', 'Non-profit'],
-    css: `.theme-nature{--accent:#10b981;--primary-dark:#059669}.theme-nature .resume-head{text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px}.theme-nature .resume-head h1{font-family:'Playfair Display',serif;color:#14532d}.theme-nature .resume-head .role{color:#15803d;font-style:italic}.theme-nature .resume-sec{border-right:3px solid #10b981;padding-right:20px}.theme-nature .resume-sec h2{color:#14532d;border-bottom:none;font-family:'Playfair Display',serif}.theme-nature .entry-blk{border-right:2px solid #bbf7d0;padding-right:16px}.theme-nature .entry-blk .meta{display:flex;flex-direction:column;align-items:flex-end}`
+    css: `.theme-nature{--accent:#10b981;--primary-dark:#059669}.theme-nature .resume-head{text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px}.theme-nature .resume-head h1,.resume-head .resume-name{font-family:'Playfair Display',serif;color:#14532d}.theme-nature .resume-head .role{color:#15803d;font-style:italic}.theme-nature .resume-sec{border-right:3px solid #10b981;padding-right:20px}.theme-nature .resume-sec h2{color:#14532d;border-bottom:none;font-family:'Playfair Display',serif}.theme-nature .entry-blk{border-right:2px solid #bbf7d0;padding-right:16px}.theme-nature .entry-blk .meta{display:flex;flex-direction:column;align-items:flex-end}`
   },
   {
     id: 'ocean',
@@ -458,7 +458,7 @@ const TEMPLATES = [
     description: 'Right sidebar with contact and skills, calm blue theme for healthcare and finance.',
     atsFriendly: true,
     bestFor: ['Healthcare', 'Finance', 'Education'],
-    css: `.theme-ocean{--accent:#0ea5e9;--primary-dark:#0284c7}.theme-ocean .resume-preview{background:#f0f9ff}.theme-ocean .resume-head{background:#0ea5e9;color:#fff;padding:24px;border-radius:12px;margin-bottom:0;text-align:center;border-bottom:none}.theme-ocean .resume-head h1{color:#fff}.theme-ocean .resume-head .role{color:#bae6fd}.theme-ocean .resume-head .contact{color:#e0f2fe;justify-content:center}.theme-ocean .resume-head .contact span i{color:#fff}.theme-ocean .preview-wrap{display:flex;flex-wrap:nowrap;gap:0}.theme-ocean .resume-preview{width:100%;max-width:none;padding:0}.theme-ocean .main{width:66%;padding:24px;box-sizing:border-box}.theme-ocean .sidebar{width:34%;background:#0ea5e9;color:#fff;padding:24px;border-radius:0 12px 12px 0;box-sizing:border-box}.theme-ocean .sidebar h3{color:#bae6fd;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;border-bottom:1px solid #7dd3fc;padding-bottom:6px}.theme-ocean .sidebar p, .theme-ocean .sidebar li{color:#f0f9ff;font-size:12px}.theme-ocean .main .resume-sec{color:#0c4a6e;border-bottom:1px solid #bae6fd;padding-bottom:16px}.theme-ocean .main .resume-sec h2{color:#0c4a6e;border-bottom-color:#bae6fd}.theme-ocean .main .entry-blk h3{color:#0c4a6e}.theme-ocean .main .entry-blk p{color:#1e3a8a}.theme-ocean .main ul.skills li{background:#bae6fd;color:#0c4a6e}`
+    css: `.theme-ocean{--accent:#0ea5e9;--primary-dark:#0284c7}.theme-ocean .resume-preview{background:#f0f9ff}.theme-ocean .resume-head{background:#0ea5e9;color:#fff;padding:24px;border-radius:12px;margin-bottom:0;text-align:center;border-bottom:none}.theme-ocean .resume-head h1,.resume-head .resume-name{color:#fff}.theme-ocean .resume-head .role{color:#bae6fd}.theme-ocean .resume-head .contact{color:#e0f2fe;justify-content:center}.theme-ocean .resume-head .contact span i{color:#fff}.theme-ocean .preview-wrap{display:flex;flex-wrap:nowrap;gap:0}.theme-ocean .resume-preview{width:100%;max-width:none;padding:0}.theme-ocean .main{width:66%;padding:24px;box-sizing:border-box}.theme-ocean .sidebar{width:34%;background:#0ea5e9;color:#fff;padding:24px;border-radius:0 12px 12px 0;box-sizing:border-box}.theme-ocean .sidebar h3{color:#bae6fd;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;border-bottom:1px solid #7dd3fc;padding-bottom:6px}.theme-ocean .sidebar p, .theme-ocean .sidebar li{color:#f0f9ff;font-size:12px}.theme-ocean .main .resume-sec{color:#0c4a6e;border-bottom:1px solid #bae6fd;padding-bottom:16px}.theme-ocean .main .resume-sec h2{color:#0c4a6e;border-bottom-color:#bae6fd}.theme-ocean .main .entry-blk h3{color:#0c4a6e}.theme-ocean .main .entry-blk p{color:#1e3a8a}.theme-ocean .main ul.skills li{background:#bae6fd;color:#0c4a6e}`
   },
   {
     id: 'academic',
@@ -467,7 +467,7 @@ const TEMPLATES = [
     description: 'Left-aligned header with serif typography, formal structure for researchers and professors.',
     atsFriendly: true,
     bestFor: ['Academia', 'Research', 'Education'],
-    css: `.theme-academic{--accent:#4f46e5;--primary-dark:#4338ca;--font-serif:'Playfair Display',serif}.theme-academic .resume-head{text-align:left;border-bottom:none;padding:0 0 20px 0;margin-bottom:24px}.theme-academic .resume-head h1{font-family:'Playfair Display',serif;color:#4f46e5;font-size:30px}.theme-academic .resume-head .role{color:#4338ca;font-weight:600;text-transform:none}.theme-academic .resume-head .contact{justify-content:flex-start;margin-top:8px}.theme-academic .resume-head .contact span i{color:#4f46e5}.theme-academic .resume-sec{border-top:2px solid #4f46e5;border-bottom:none;padding-top:12px;margin-top:16px}.theme-academic .resume-sec h2{border-bottom:1px solid #c7d2fe;color:#4f46e5;font-family:'Playfair Display',serif}`
+    css: `.theme-academic{--accent:#4f46e5;--primary-dark:#4338ca;--font-serif:'Playfair Display',serif}.theme-academic .resume-head{text-align:left;border-bottom:none;padding:0 0 20px 0;margin-bottom:24px}.theme-academic .resume-head h1,.resume-head .resume-name{font-family:'Playfair Display',serif;color:#4f46e5;font-size:30px}.theme-academic .resume-head .role{color:#4338ca;font-weight:600;text-transform:none}.theme-academic .resume-head .contact{justify-content:flex-start;margin-top:8px}.theme-academic .resume-head .contact span i{color:#4f46e5}.theme-academic .resume-sec{border-top:2px solid #4f46e5;border-bottom:none;padding-top:12px;margin-top:16px}.theme-academic .resume-sec h2{border-bottom:1px solid #c7d2fe;color:#4f46e5;font-family:'Playfair Display',serif}`
   },
   {
     id: 'two-column',
@@ -476,7 +476,7 @@ const TEMPLATES = [
     description: 'Left sidebar with contact/skills, right column with experience/education.',
     atsFriendly: false,
     bestFor: ['General', 'Consultants'],
-    css: `.theme-two-column{--accent:#059669;--primary-dark:#047857}.theme-two-column .resume-preview{background:#f8fafc}.theme-two-column .resume-head{text-align:left;border-bottom:none;padding:0 0 20px 0;margin-bottom:20px}.theme-two-column .resume-head h1{color:#064e3b}.theme-two-column .resume-head .role{color:#059669}.theme-two-column .resume-head .contact{justify-content:flex-start}.theme-two-column .preview-wrap{display:flex;flex-wrap:nowrap;gap:0}.theme-two-column .resume-preview{width:100%;max-width:none;padding:0}.theme-two-column .main{width:66%;padding:30px;box-sizing:border-box}.theme-two-column .sidebar{width:34%;background:#059669;color:#ecfdf5;padding:24px;border-radius:12px 0 0 12px;box-sizing:border-box}.theme-two-column .sidebar h3{color:#a7f3d0;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;border-bottom:1px solid #34d399;padding-bottom:6px}.theme-two-column .sidebar p, .theme-two-column .sidebar li{color:#d1fae5;font-size:12px}.theme-two-column .main .resume-sec{color:#064e3b;border-bottom:1px solid #bbf7d0;padding-bottom:16px}.theme-two-column .main .resume-sec h2{color:#064e3b;border-bottom-color:#bbf7d0}.theme-two-column .main .entry-blk h3{color:#064e3b}.theme-two-column .main .entry-blk p{color:#14532d}.theme-two-column .main ul.skills li{background:#ecfdf5;color:#064e3b;border:1px solid #bbf7d0}`
+    css: `.theme-two-column{--accent:#059669;--primary-dark:#047857}.theme-two-column .resume-preview{background:#f8fafc}.theme-two-column .resume-head{text-align:left;border-bottom:none;padding:0 0 20px 0;margin-bottom:20px}.theme-two-column .resume-head h1,.resume-head .resume-name{color:#064e3b}.theme-two-column .resume-head .role{color:#059669}.theme-two-column .resume-head .contact{justify-content:flex-start}.theme-two-column .preview-wrap{display:flex;flex-wrap:nowrap;gap:0}.theme-two-column .resume-preview{width:100%;max-width:none;padding:0}.theme-two-column .main{width:66%;padding:30px;box-sizing:border-box}.theme-two-column .sidebar{width:34%;background:#059669;color:#ecfdf5;padding:24px;border-radius:12px 0 0 12px;box-sizing:border-box}.theme-two-column .sidebar h3{color:#a7f3d0;font-size:13px;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;border-bottom:1px solid #34d399;padding-bottom:6px}.theme-two-column .sidebar p, .theme-two-column .sidebar li{color:#d1fae5;font-size:12px}.theme-two-column .main .resume-sec{color:#064e3b;border-bottom:1px solid #bbf7d0;padding-bottom:16px}.theme-two-column .main .resume-sec h2{color:#064e3b;border-bottom-color:#bbf7d0}.theme-two-column .main .entry-blk h3{color:#064e3b}.theme-two-column .main .entry-blk p{color:#14532d}.theme-two-column .main ul.skills li{background:#ecfdf5;color:#064e3b;border:1px solid #bbf7d0}`
   },
   {
     id: 'onepage',
@@ -485,7 +485,7 @@ const TEMPLATES = [
     description: 'Compact multi-column layout with tight spacing for single-page resumes.',
     atsFriendly: true,
     bestFor: ['Entry Level', 'General'],
-    css: `.theme-onepage{--accent:#dc2626;--primary-dark:#b91c1c}.theme-onepage .resume-preview{font-size:11px;line-height:1.35;padding:16px;background:#fff}.theme-onepage .resume-head{text-align:center;border-bottom:2px solid #dc2626;padding-bottom:12px;margin-bottom:16px}.theme-onepage .resume-head h1{font-size:22px;margin-bottom:4px}.theme-onepage .resume-head .role{font-size:12px}.theme-onepage .resume-head .contact{font-size:10px;margin-top:4px}.theme-onepage .resume-sec{margin-bottom:14px}.theme-onepage .resume-sec h2{font-size:12px;margin-bottom:8px;letter-spacing:1px}.theme-onepage .entry-blk{margin-bottom:10px}.theme-onepage .entry-blk h3{font-size:13px;margin-bottom:1px}.theme-onepage .entry-blk .meta{font-size:9.5px;margin-bottom:2px}.theme-onepage .entry-blk p{font-size:10.5px;margin-bottom:1px}.theme-onepage ul.skills{margin-top:4px}.theme-onepage ul.skills li{font-size:9.5px;padding:2px 8px}`
+    css: `.theme-onepage{--accent:#dc2626;--primary-dark:#b91c1c}.theme-onepage .resume-preview{font-size:11px;line-height:1.35;padding:16px;background:#fff}.theme-onepage .resume-head{text-align:center;border-bottom:2px solid #dc2626;padding-bottom:12px;margin-bottom:16px}.theme-onepage .resume-head h1,.resume-head .resume-name{font-size:22px;margin-bottom:4px}.theme-onepage .resume-head .role{font-size:12px}.theme-onepage .resume-head .contact{font-size:10px;margin-top:4px}.theme-onepage .resume-sec{margin-bottom:14px}.theme-onepage .resume-sec h2{font-size:12px;margin-bottom:8px;letter-spacing:1px}.theme-onepage .entry-blk{margin-bottom:10px}.theme-onepage .entry-blk h3{font-size:13px;margin-bottom:1px}.theme-onepage .entry-blk .meta{font-size:9.5px;margin-bottom:2px}.theme-onepage .entry-blk p{font-size:10.5px;margin-bottom:1px}.theme-onepage ul.skills{margin-top:4px}.theme-onepage ul.skills li{font-size:9.5px;padding:2px 8px}`
   },
   {
     id: 'corporate',
@@ -494,7 +494,7 @@ const TEMPLATES = [
     description: 'Left-aligned timeline with dates on left, professional blue/gray palette for business.',
     atsFriendly: true,
     bestFor: ['Business', 'Finance', 'Corporate'],
-    css: `.theme-corporate{--accent:#1e40af;--primary-dark:#1d4ed8}.theme-corporate .resume-head{text-align:left;border-bottom:none;padding:0 0 20px 0;margin-bottom:24px}.theme-corporate .resume-head h1{color:#1e40af}.theme-corporate .resume-head .role{color:#4b5563}.theme-corporate .resume-head .contact{justify-content:flex-start}.theme-corporate .resume-sec{border-left:3px solid #1e40af;padding-left:20px}.theme-corporate .resume-sec h2{color:#1e40af;border-bottom:none}.theme-corporate .entry-blk{border-left:2px solid #bfdbfe;padding-left:16px}.theme-corporate .entry-blk .meta{display:flex;flex-direction:column;align-items:flex-start}`
+    css: `.theme-corporate{--accent:#1e40af;--primary-dark:#1d4ed8}.theme-corporate .resume-head{text-align:left;border-bottom:none;padding:0 0 20px 0;margin-bottom:24px}.theme-corporate .resume-head h1,.resume-head .resume-name{color:#1e40af}.theme-corporate .resume-head .role{color:#4b5563}.theme-corporate .resume-head .contact{justify-content:flex-start}.theme-corporate .resume-sec{border-left:3px solid #1e40af;padding-left:20px}.theme-corporate .resume-sec h2{color:#1e40af;border-bottom:none}.theme-corporate .entry-blk{border-left:2px solid #bfdbfe;padding-left:16px}.theme-corporate .entry-blk .meta{display:flex;flex-direction:column;align-items:flex-start}`
   },
   {
     id: 'fashion',
@@ -503,7 +503,7 @@ const TEMPLATES = [
     description: 'Right-aligned timeline with dates on right, high-contrast black and white editorial style.',
     atsFriendly: true,
     bestFor: ['Fashion', 'Editorial', 'Models'],
-    css: `.theme-fashion{--accent:#111827;--primary-dark:#1f2937}.theme-fashion .resume-head{text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px}.theme-fashion .resume-head h1{font-family:'Playfair Display',serif;color:#111827;letter-spacing:3px}.theme-fashion .resume-head .role{color:#374151;text-transform:uppercase;letter-spacing:2px}.theme-fashion .resume-sec{border-right:3px solid #111827;padding-right:20px}.theme-fashion .resume-sec h2{color:#111827;border-bottom:none;letter-spacing:2px}.theme-fashion .entry-blk{border-right:2px solid #e5e7eb;padding-right:16px}.theme-fashion .entry-blk .meta{display:flex;flex-direction:column;align-items:flex-end}`
+    css: `.theme-fashion{--accent:#111827;--primary-dark:#1f2937}.theme-fashion .resume-head{text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px}.theme-fashion .resume-head h1,.resume-head .resume-name{font-family:'Playfair Display',serif;color:#111827;letter-spacing:3px}.theme-fashion .resume-head .role{color:#374151;text-transform:uppercase;letter-spacing:2px}.theme-fashion .resume-sec{border-right:3px solid #111827;padding-right:20px}.theme-fashion .resume-sec h2{color:#111827;border-bottom:none;letter-spacing:2px}.theme-fashion .entry-blk{border-right:2px solid #e5e7eb;padding-right:16px}.theme-fashion .entry-blk .meta{display:flex;flex-direction:column;align-items:flex-end}`
   },
   {
     id: 'medical',
@@ -512,7 +512,7 @@ const TEMPLATES = [
     description: 'Left-aligned header with teal clinical palette, clean and trustworthy for healthcare.',
     atsFriendly: true,
     bestFor: ['Nurses', 'Doctors', 'Healthcare'],
-    css: `.theme-medical{--accent:#0891b2;--primary-dark:#0e7490}.theme-medical .resume-head{text-align:left;border-bottom:none;padding:0 0 20px 0;margin-bottom:24px}.theme-medical .resume-head h1{color:#0891b2;font-size:28px}.theme-medical .resume-head .role{color:#0e7490}.theme-medical .resume-head .contact{justify-content:flex-start}.theme-medical .resume-sec{border-top:2px solid #0891b2;border-bottom:none;padding-top:12px;margin-top:16px}.theme-medical .resume-sec h2{border-bottom:1px solid #bae6fd;color:#0891b2}`
+    css: `.theme-medical{--accent:#0891b2;--primary-dark:#0e7490}.theme-medical .resume-head{text-align:left;border-bottom:none;padding:0 0 20px 0;margin-bottom:24px}.theme-medical .resume-head h1,.resume-head .resume-name{color:#0891b2;font-size:28px}.theme-medical .resume-head .role{color:#0e7490}.theme-medical .resume-head .contact{justify-content:flex-start}.theme-medical .resume-sec{border-top:2px solid #0891b2;border-bottom:none;padding-top:12px;margin-top:16px}.theme-medical .resume-sec h2{border-bottom:1px solid #bae6fd;color:#0891b2}`
   },
   {
     id: 'legal',
@@ -521,7 +521,7 @@ const TEMPLATES = [
     description: 'Single column black and gold formal theme with clear typography for law professionals.',
     atsFriendly: true,
     bestFor: ['Lawyers', 'Legal', 'Finance'],
-    css: `.theme-legal{--accent:#78350f;--primary-dark:#a16207}.theme-legal .resume-head{text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px}.theme-legal .resume-head h1{font-family:'Playfair Display',serif;color:#78350f}.theme-legal .resume-head .role{color:#a16207;font-style:italic}.theme-legal .resume-sec{border-left:3px solid #78350f;padding-left:20px}.theme-legal .resume-sec h2{color:#78350f;border-bottom:none}.theme-legal .entry-blk{border-left:2px solid #fcd34d;padding-left:16px}.theme-legal .entry-blk .meta{display:flex;flex-direction:column;align-items:flex-start}`
+    css: `.theme-legal{--accent:#78350f;--primary-dark:#a16207}.theme-legal .resume-head{text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px}.theme-legal .resume-head h1,.resume-head .resume-name{font-family:'Playfair Display',serif;color:#78350f}.theme-legal .resume-head .role{color:#a16207;font-style:italic}.theme-legal .resume-sec{border-left:3px solid #78350f;padding-left:20px}.theme-legal .resume-sec h2{color:#78350f;border-bottom:none}.theme-legal .entry-blk{border-left:2px solid #fcd34d;padding-left:16px}.theme-legal .entry-blk .meta{display:flex;flex-direction:column;align-items:flex-start}`
   },
   {
     id: 'student',
@@ -530,7 +530,7 @@ const TEMPLATES = [
     description: 'Simple, friendly layout with rounded cards and approachable typography for new grads.',
     atsFriendly: true,
     bestFor: ['Students', 'Interns', 'Recent Grads'],
-    css: `.theme-student{--accent:#2563eb;--primary-dark:#1d4ed8}.theme-student .resume-head{text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px}.theme-student .resume-head h1{color:#2563eb;font-size:26px}.theme-student .resume-head .role{color:#1d4ed8}.theme-student .resume-sec{border:1px solid #dbeafe;border-radius:12px;padding:16px;margin-bottom:16px}.theme-student .resume-sec h2{color:#2563eb;border-bottom:none}.theme-student .entry-blk{background:#f0f9ff;border-radius:8px;padding:12px}.theme-student ul.skills li{background:#dbeafe;color:#1d4ed8}`
+    css: `.theme-student{--accent:#2563eb;--primary-dark:#1d4ed8}.theme-student .resume-head{text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px}.theme-student .resume-head h1,.resume-head .resume-name{color:#2563eb;font-size:26px}.theme-student .resume-head .role{color:#1d4ed8}.theme-student .resume-sec{border:1px solid #dbeafe;border-radius:12px;padding:16px;margin-bottom:16px}.theme-student .resume-sec h2{color:#2563eb;border-bottom:none}.theme-student .entry-blk{background:#f0f9ff;border-radius:8px;padding:12px}.theme-student ul.skills li{background:#dbeafe;color:#1d4ed8}`
   },
   {
     id: 'freelancer',
@@ -539,7 +539,7 @@ const TEMPLATES = [
     description: 'Project-focused layout with project cards highlighting clients and deliverables.',
     atsFriendly: true,
     bestFor: ['Freelancers', 'Contractors', 'Creatives'],
-    css: `.theme-freelancer{--accent:#7c3aed;--primary-dark:#6b21a8}.theme-freelancer .resume-head{text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px}.theme-freelancer .resume-head h1{color:#7c3aed}.theme-freelancer .resume-head .role{color:#6b21a8}.theme-freelancer .resume-sec{border-left:4px solid #7c3aed;padding-left:20px}.theme-freelancer .resume-sec h2{color:#7c3aed;border-bottom:none}.theme-freelancer .entry-blk{background:#faf5ff;border-radius:8px;padding:14px;margin-bottom:14px}.theme-freelancer .entry-blk h3{color:#4c1d95}.theme-freelancer .entry-blk p{color:#5b21b6}.theme-freelancer ul.skills li{background:#f0f9ff;color:#6b21a8;border:1px solid #c4b5fd}`
+    css: `.theme-freelancer{--accent:#7c3aed;--primary-dark:#6b21a8}.theme-freelancer .resume-head{text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px}.theme-freelancer .resume-head h1,.resume-head .resume-name{color:#7c3aed}.theme-freelancer .resume-head .role{color:#6b21a8}.theme-freelancer .resume-sec{border-left:4px solid #7c3aed;padding-left:20px}.theme-freelancer .resume-sec h2{color:#7c3aed;border-bottom:none}.theme-freelancer .entry-blk{background:#faf5ff;border-radius:8px;padding:14px;margin-bottom:14px}.theme-freelancer .entry-blk h3{color:#4c1d95}.theme-freelancer .entry-blk p{color:#5b21b6}.theme-freelancer ul.skills li{background:#f0f9ff;color:#6b21a8;border:1px solid #c4b5fd}`
   },
   {
     id: 'artist',
@@ -548,7 +548,7 @@ const TEMPLATES = [
     description: 'Photo-left header with bold colors and expressive typography for portfolios.',
     atsFriendly: false,
     bestFor: ['Artists', 'Musicians', 'Creatives'],
-    css: `.theme-artist{--accent:#ef4444;--primary-dark:#dc2626}.theme-artist .resume-head{background:#fff;color:#111827;padding:24px;border-radius:0;border-bottom:none;margin-bottom:24px;display:flex;flex-wrap:wrap;align-items:center;gap:24px}.theme-artist .resume-head .photo{margin:0}.theme-artist .resume-head h1{color:#111827;font-size:30px}.theme-artist .resume-head .role{color:#dc2626}.theme-artist .resume-head .contact{color:#374151;justify-content:flex-start}.theme-artist .resume-sec{border-left:4px solid #ef4444;padding-left:20px}.theme-artist .resume-sec h2{color:#ef4444;border-bottom:none}.theme-artist ul.skills li{background:#fee2e2;color:#dc2626}`
+    css: `.theme-artist{--accent:#ef4444;--primary-dark:#dc2626}.theme-artist .resume-head{background:#fff;color:#111827;padding:24px;border-radius:0;border-bottom:none;margin-bottom:24px;display:flex;flex-wrap:wrap;align-items:center;gap:24px}.theme-artist .resume-head .photo{margin:0}.theme-artist .resume-head h1,.theme-artist .resume-head .resume-name{color:#111827;font-size:30px}.theme-artist .resume-head .role{color:#dc2626}.theme-artist .resume-head .contact{color:#374151;justify-content:flex-start}.theme-artist .resume-sec{border-left:4px solid #ef4444;padding-left:20px}.theme-artist .resume-sec h2{color:#ef4444;border-bottom:none}.theme-artist ul.skills li{background:#fee2e2;color:#dc2626}`
   },
   {
     id: 'engineer',
@@ -557,7 +557,7 @@ const TEMPLATES = [
     description: 'Structured technical layout with code-block styling and clear sections.',
     atsFriendly: true,
     bestFor: ['Engineers', 'Technical', 'Systems'],
-    css: `.theme-engineer{--accent:#0f172a;--primary-dark:#1e293b}.theme-engineer .resume-head{border:2px solid #0f172a;border-radius:8px;padding:20px;text-align:center;margin-bottom:24px;background:#f8fafc}.theme-engineer .resume-head h1{color:#0f172a}.theme-engineer .resume-head .role{color:#334155}.theme-engineer .resume-sec{border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin-bottom:16px}.theme-engineer .resume-sec h2{color:#0f172a;border-bottom:none}.theme-engineer .entry-blk{background:#f1f5f9;border-radius:6px;padding:12px}.theme-engineer ul.skills li{background:#e2e8f0;color:#0f172a;border:1px solid #cbd5e1}`
+    css: `.theme-engineer{--accent:#0f172a;--primary-dark:#1e293b}.theme-engineer .resume-head{border:2px solid #0f172a;border-radius:8px;padding:20px;text-align:center;margin-bottom:24px;background:#f8fafc}.theme-engineer .resume-head h1,.resume-head .resume-name{color:#0f172a}.theme-engineer .resume-head .role{color:#334155}.theme-engineer .resume-sec{border:1px solid #e2e8f0;border-radius:8px;padding:16px;margin-bottom:16px}.theme-engineer .resume-sec h2{color:#0f172a;border-bottom:none}.theme-engineer .entry-blk{background:#f1f5f9;border-radius:6px;padding:12px}.theme-engineer ul.skills li{background:#e2e8f0;color:#0f172a;border:1px solid #cbd5e1}`
   }
 ];
 
@@ -569,7 +569,7 @@ const BASE_CSS = `
   .resume-preview{padding:40px;max-width:850px;margin:0 auto;font-size:13px;line-height:1.6;color:#333;background:var(--white)}
   .resume-head{text-align:center;border-bottom:3px solid var(--accent,var(--primary));padding-bottom:20px;margin-bottom:22px}
   .resume-head .photo{width:70px;height:70px;border-radius:50%;margin:0 auto 12px;object-fit:cover;border:3px solid var(--accent,var(--primary))}
-  .resume-head h1{font-family:'Playfair Display',serif;font-size:26px;color:var(--text);margin-bottom:4px}
+  .resume-head h1,.resume-head .resume-name{font-family:'Playfair Display',serif;font-size:26px;color:var(--text);margin-bottom:4px}
   .resume-head .role{color:var(--accent,var(--primary));font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase}
   .resume-head .contact{font-size:11px;color:var(--muted);margin-top:6px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap}
   .resume-sec{margin-bottom:22px}
@@ -603,12 +603,12 @@ const THEME_CSS = {
   'two-column': `.theme-two-column{--accent:#059669;--primary-dark:#047857}.theme-two-column .resume-head{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;border-bottom:none;padding-bottom:0;margin-bottom:20px}.theme-two-column .resume-head .photo{margin:0}.theme-two-column .resume-head .contact{justify-content:flex-start;margin-top:8px}.theme-two-column .resume-sec h2{border-bottom:2px solid var(--accent)}`,
   onepage: `.theme-onepage{--accent:#dc2626;--primary-dark:#b91c1c}.theme-onepage .resume-preview{font-size:11.5px;line-height:1.4;padding:24px}.theme-onepage .resume-head{padding-bottom:14px;margin-bottom:14px}.theme-onepage .resume-sec{margin-bottom:14px}.theme-onepage .resume-sec h2{font-size:12px;margin-bottom:10px}.theme-onepage .entry-blk{margin-bottom:10px}`,
   corporate: `.theme-corporate{--accent:#1e40af;--primary-dark:#1d4ed8}`,
-  fashion: `.theme-fashion{--accent:#111827;--primary-dark:#1f2937}.theme-fashion .resume-head{border-bottom:none;text-transform:uppercase;letter-spacing:2px}.theme-fashion .resume-head h1{letter-spacing:3px}.theme-fashion .resume-sec h2{letter-spacing:2px;color:var(--accent)}`,
+  fashion: `.theme-fashion{--accent:#111827;--primary-dark:#1f2937}.theme-fashion .resume-head{border-bottom:none;text-transform:uppercase;letter-spacing:2px}.theme-fashion .resume-head h1,.resume-head .resume-name{letter-spacing:3px}.theme-fashion .resume-sec h2{letter-spacing:2px;color:var(--accent)}`,
   medical: `.theme-medical{--accent:#0891b2;--primary-dark:#0e7490}`,
   legal: `.theme-legal{--accent:#78350f;--primary-dark:#a16207}.theme-legal .resume-head{border-bottom:3px solid var(--accent)}.theme-legal .resume-sec h2{color:var(--accent)}`,
   student: `.theme-student{--accent:#2563eb;--primary-dark:#1d4ed8}`,
   freelancer: `.theme-freelancer{--accent:#7c3aed;--primary-dark:#6b21a8}`,
-  artist: `.theme-artist{--accent:#ef4444;--primary-dark:#dc2626}.theme-artist .resume-head{background:linear-gradient(135deg,var(--accent),#f97316);color:#fff;padding:24px;border-radius:14px;margin-bottom:22px;text-align:center}.theme-artist .resume-head h1{color:#fff}.theme-artist .resume-head .role{color:rgba(255,255,255,0.9)}.theme-artist .resume-head .contact{color:rgba(255,255,255,0.9);justify-content:center}.theme-artist .resume-head .contact span i{color:#fff}`,
+  artist: `.theme-artist{--accent:#ef4444;--primary-dark:#dc2626}.theme-artist .resume-head{background:linear-gradient(135deg,var(--accent),#f97316);color:#fff;padding:24px;border-radius:14px;margin-bottom:22px;text-align:center}.theme-artist .resume-head h1,.theme-artist .resume-head .resume-name{color:#fff}.theme-artist .resume-head .role{color:rgba(255,255,255,0.9)}.theme-artist .resume-head .contact{color:rgba(255,255,255,0.9);justify-content:center}.theme-artist .resume-head .contact span i{color:#fff}`,
   engineer: `.theme-engineer{--accent:#0f172a;--primary-dark:#1e293b}.theme-engineer .resume-head{border:2px solid var(--accent);border-radius:12px;padding:20px;text-align:center;margin-bottom:22px}.theme-engineer .resume-sec h2{color:var(--accent)}.theme-engineer ul.skills li{background:#e2e8f0;color:#0f172a;border:1px solid #cbd5e1}`
 };
 
@@ -770,7 +770,7 @@ function headHtml(data, center) {
   if(!data.name && !data.role) return '';
   return `<div class="resume-head" style="${align};border-bottom:3px solid var(--accent,var(--primary));padding-bottom:20px;margin-bottom:22px">
     ${photo}
-    ${data.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:var(--text);margin-bottom:4px">${esc(data.name)}</h1>` : ''}
+    ${data.name ? `<div class="resume-name" style="font-family:'Playfair Display',serif;font-size:26px;color:var(--text);margin-bottom:4px;font-weight:700">${esc(data.name)}</div>` : ''}
     ${data.role ? `<div class="role" style="color:var(--accent,var(--primary));font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(data.role)}</div>` : ''}
     ${contact}
   </div>`;
@@ -785,7 +785,7 @@ TEMPLATES.forEach(t => {
       case 'modern':
         html = `<div class="resume-head" style="background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;padding:32px;border-radius:20px;margin-bottom:0;text-align:center">
           ${photoHtml(d)}
-          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:30px;color:#fff;margin-bottom:6px">${esc(d.name)}</h1>` : ''}
+          ${d.name ? `<div class="resume-name" style="font-family:'Playfair Display',serif;font-size:30px;color:#fff;margin-bottom:6px;font-weight:700">${esc(d.name)}</div>` : ''}
           ${d.role ? `<div class="role" style="color:#c7d2fe;font-weight:600;font-size:15px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
           ${contactLine(d, true, '#fff')}
         </div>`;
@@ -797,7 +797,7 @@ TEMPLATES.forEach(t => {
       case 'classic':
         html = `<div class="resume-head" style="text-align:left;border-bottom:2px solid #1e3a8a;padding:0 0 16px 0;margin-bottom:24px">
           ${photoHtml(d)}
-          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:30px;color:#1e3a8a;margin-bottom:6px">${esc(d.name)}</h1>` : ''}
+          ${d.name ? `<div class="resume-name" style="font-family:'Playfair Display',serif;font-size:30px;color:#1e3a8a;margin-bottom:6px;font-weight:700">${esc(d.name)}</div>` : ''}
           ${d.role ? `<div class="role" style="color:#4b5563;font-weight:600;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
           ${contactLine(d, false)}
         </div>`;
@@ -809,7 +809,7 @@ TEMPLATES.forEach(t => {
       case 'creative':
         html = `<div class="resume-head" style="background:linear-gradient(135deg,var(--accent,var(--primary)),#db2777);color:#fff;padding:24px;border-radius:14px;margin-bottom:22px;text-align:center">
           ${photoHtml(d)}
-          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:4px">${esc(d.name)}</h1>` : ''}
+          ${d.name ? `<div class="resume-name" style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:4px;font-weight:700">${esc(d.name)}</div>` : ''}
           ${d.role ? `<div class="role" style="color:rgba(255,255,255,0.9);font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
           ${contactLine(d, true, '#fff')}
         </div>`;
@@ -821,7 +821,7 @@ TEMPLATES.forEach(t => {
       case 'minimal':
         html = `<div class="resume-head" style="text-align:center;border-bottom:none;padding:0 0 24px 0;margin-bottom:28px">
           ${photoHtml(d)}
-          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:28px;color:#111827;font-weight:400;margin-bottom:6px">${esc(d.name)}</h1>` : ''}
+          ${d.name ? `<div class="resume-name" style="font-family:'Playfair Display',serif;font-size:28px;color:#111827;font-weight:400;margin-bottom:6px;font-weight:700">${esc(d.name)}</div>` : ''}
           ${d.role ? `<div class="role" style="color:#6b7280;font-weight:400;font-size:14px;text-transform:none;letter-spacing:normal">${esc(d.role)}</div>` : ''}
           ${contactLine(d, true)}
         </div>`;
@@ -833,7 +833,7 @@ TEMPLATES.forEach(t => {
       case 'executive':
         html = `<div class="resume-head" style="background:#111827;color:#fff;padding:24px;border-radius:12px;margin-bottom:0;text-align:center;border-bottom:none">
           ${photoHtml(d)}
-          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:6px">${esc(d.name)}</h1>` : ''}
+          ${d.name ? `<div class="resume-name" style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:6px;font-weight:700">${esc(d.name)}</div>` : ''}
           ${d.role ? `<div class="role" style="color:#93c5fd;font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
           ${contactLine(d, true, '#d1d5db')}
         </div>
@@ -851,7 +851,7 @@ TEMPLATES.forEach(t => {
       case 'tech':
         html = `<div class="resume-head" style="background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;padding:30px;border-radius:16px;margin-bottom:24px;text-align:center;border-bottom:none">
           ${photoHtml(d)}
-          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:6px">${esc(d.name)}</h1>` : ''}
+          ${d.name ? `<div class="resume-name" style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:6px;font-weight:700">${esc(d.name)}</div>` : ''}
           ${d.role ? `<div class="role" style="color:#22d3ee;font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
           ${contactLine(d, true, '#cbd5e1')}
         </div>
@@ -883,7 +883,7 @@ TEMPLATES.forEach(t => {
         if (this.id === 'artist') {
           html = `<div class="resume-head" style="background:linear-gradient(135deg,var(--accent,var(--primary)),#f97316);color:#fff;padding:24px;border-radius:14px;margin-bottom:22px;text-align:center">
             ${photoHtml(d)}
-            ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff">${esc(d.name)}</h1>` : ''}
+            ${d.name ? `<div class="resume-name" style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;font-weight:700">${esc(d.name)}</div>` : ''}
             ${d.role ? `<div class="role" style="color:rgba(255,255,255,0.9);font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
             ${contactLine(d, true, '#fff')}
           </div>`;
@@ -895,7 +895,7 @@ TEMPLATES.forEach(t => {
         } else if (this.id === 'two-column') {
           html = `<div class="resume-head" style="text-align:left;border-bottom:none;padding-bottom:0;margin-bottom:20px">
             ${photoHtml(d)}
-            ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:var(--text);margin-bottom:4px">${esc(d.name)}</h1>` : ''}
+            ${d.name ? `<div class="resume-name" style="font-family:'Playfair Display',serif;font-size:26px;color:var(--text);margin-bottom:4px;font-weight:700">${esc(d.name)}</div>` : ''}
             ${d.role ? `<div class="role" style="color:var(--accent,var(--primary));font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
             ${contactLine(d, false)}
           </div>`;
@@ -907,7 +907,7 @@ TEMPLATES.forEach(t => {
         } else if (this.id === 'vintage') {
           html = `<div class="resume-head" style="text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px">
             ${photoHtml(d)}
-            ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:28px;color:#831843">${esc(d.name)}</h1>` : ''}
+            ${d.name ? `<div class="resume-name" style="font-family:'Playfair Display',serif;font-size:28px;color:#831843;font-weight:700">${esc(d.name)}</div>` : ''}
             ${d.role ? `<div class="role" style="color:#be185d;font-style:italic;font-size:14px">${esc(d.role)}</div>` : ''}
           </div>
           ${d.summary ? `<div class="resume-sec" style="border-left:3px solid #db2777;padding-left:20px"><h2 style="color:#831843;border-bottom:none;font-family:'Playfair Display',serif">Summary</h2><p style="color:#4a2c3a">${esc(d.summary)}</p></div>` : ''}
@@ -918,7 +918,7 @@ TEMPLATES.forEach(t => {
         } else if (this.id === 'nature') {
           html = `<div class="resume-head" style="text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px">
             ${photoHtml(d)}
-            ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:28px;color:#14532d">${esc(d.name)}</h1>` : ''}
+            ${d.name ? `<div class="resume-name" style="font-family:'Playfair Display',serif;font-size:28px;color:#14532d;font-weight:700">${esc(d.name)}</div>` : ''}
             ${d.role ? `<div class="role" style="color:#15803d;font-style:italic;font-size:14px">${esc(d.role)}</div>` : ''}
           </div>
           ${d.summary ? `<div class="resume-sec" style="border-right:3px solid #10b981;padding-right:20px"><h2 style="color:#14532d;border-bottom:none;font-family:'Playfair Display',serif">Summary</h2><p style="color:#14532d">${esc(d.summary)}</p></div>` : ''}
@@ -929,7 +929,7 @@ TEMPLATES.forEach(t => {
         } else if (this.id === 'ocean') {
           html = `<div class="resume-head" style="background:#0ea5e9;color:#fff;padding:30px;border-radius:16px;margin-bottom:24px;text-align:center;border-bottom:none">
             ${photoHtml(d)}
-            ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:6px">${esc(d.name)}</h1>` : ''}
+            ${d.name ? `<div class="resume-name" style="font-family:'Playfair Display',serif;font-size:26px;color:#fff;margin-bottom:6px;font-weight:700">${esc(d.name)}</div>` : ''}
             ${d.role ? `<div class="role" style="color:#bae6fd;font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
             ${contactLine(d, true, '#e0f2fe')}
           </div>
@@ -947,7 +947,7 @@ TEMPLATES.forEach(t => {
         } else if (this.id === 'academic') {
           html = `<div class="resume-head" style="text-align:left;border-bottom:none;padding:0 0 20px 0;margin-bottom:24px">
             ${photoHtml(d)}
-            ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:30px;color:#4f46e5">${esc(d.name)}</h1>` : ''}
+            ${d.name ? `<div class="resume-name" style="font-family:'Playfair Display',serif;font-size:30px;color:#4f46e5;font-weight:700">${esc(d.name)}</div>` : ''}
             ${d.role ? `<div class="role" style="color:#4338ca;font-weight:600;text-transform:none">${esc(d.role)}</div>` : ''}
             ${contactLine(d, false)}
           </div>`;
@@ -967,7 +967,7 @@ TEMPLATES.forEach(t => {
       case 'two-column':
         html = `<div class="resume-head" style="text-align:left;border-bottom:none;padding:0 0 20px 0;margin-bottom:20px">
           ${photoHtml(d)}
-          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:28px;color:#064e3b">${esc(d.name)}</h1>` : ''}
+          ${d.name ? `<div class="resume-name" style="font-family:'Playfair Display',serif;font-size:28px;color:#064e3b;font-weight:700">${esc(d.name)}</div>` : ''}
           ${d.role ? `<div class="role" style="color:#059669;font-weight:700;font-size:14px;letter-spacing:.5px;text-transform:uppercase">${esc(d.role)}</div>` : ''}
           ${contactLine(d, false)}
         </div>
@@ -985,7 +985,7 @@ TEMPLATES.forEach(t => {
       case 'onepage':
         html = `<div class="resume-head" style="text-align:center;border-bottom:2px solid #dc2626;padding-bottom:12px;margin-bottom:16px">
           ${photoHtml(d)}
-          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:22px;color:#064e3b">${esc(d.name)}</h1>` : ''}
+          ${d.name ? `<div class="resume-name" style="font-family:'Playfair Display',serif;font-size:22px;color:#064e3b;font-weight:700">${esc(d.name)}</div>` : ''}
           ${d.role ? `<div class="role" style="color:#059669;font-size:12px">${esc(d.role)}</div>` : ''}
           ${contactLine(d, true)}
         </div>
@@ -997,7 +997,7 @@ TEMPLATES.forEach(t => {
       case 'corporate':
         html = `<div class="resume-head" style="text-align:left;border-bottom:none;padding:0 0 20px 0;margin-bottom:24px">
           ${photoHtml(d)}
-          ${d.name ? `<h1 style="font-size:28px;color:#1e40af">${esc(d.name)}</h1>` : ''}
+          ${d.name ? `<div class="resume-name" style="font-size:28px;color:#1e40af;font-weight:700">${esc(d.name)}</div>` : ''}
           ${d.role ? `<div class="role" style="color:#4b5563;font-size:14px">${esc(d.role)}</div>` : ''}
           ${contactLine(d, false)}
         </div>
@@ -1009,7 +1009,7 @@ TEMPLATES.forEach(t => {
       case 'fashion':
         html = `<div class="resume-head" style="text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px">
           ${photoHtml(d)}
-          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:28px;color:#111827;letter-spacing:3px">${esc(d.name)}</h1>` : ''}
+          ${d.name ? `<div class="resume-name" style="font-family:'Playfair Display',serif;font-size:28px;color:#111827;letter-spacing:3px;font-weight:700">${esc(d.name)}</div>` : ''}
           ${d.role ? `<div class="role" style="color:#374151;text-transform:uppercase;letter-spacing:2px;font-size:14px">${esc(d.role)}</div>` : ''}
           ${contactLine(d, true)}
         </div>
@@ -1021,7 +1021,7 @@ TEMPLATES.forEach(t => {
       case 'medical':
         html = `<div class="resume-head" style="text-align:left;border-bottom:none;padding:0 0 20px 0;margin-bottom:24px">
           ${photoHtml(d)}
-          ${d.name ? `<h1 style="font-size:28px;color:#0891b2">${esc(d.name)}</h1>` : ''}
+          ${d.name ? `<div class="resume-name" style="font-size:28px;color:#0891b2;font-weight:700">${esc(d.name)}</div>` : ''}
           ${d.role ? `<div class="role" style="color:#0e7490">${esc(d.role)}</div>` : ''}
           ${contactLine(d, false)}
         </div>
@@ -1033,7 +1033,7 @@ TEMPLATES.forEach(t => {
       case 'legal':
         html = `<div class="resume-head" style="text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px">
           ${photoHtml(d)}
-          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:28px;color:#78350f">${esc(d.name)}</h1>` : ''}
+          ${d.name ? `<div class="resume-name" style="font-family:'Playfair Display',serif;font-size:28px;color:#78350f;font-weight:700">${esc(d.name)}</div>` : ''}
           ${d.role ? `<div class="role" style="color:#a16207;font-style:italic;font-size:14px">${esc(d.role)}</div>` : ''}
           ${contactLine(d, true)}
         </div>
@@ -1045,7 +1045,7 @@ TEMPLATES.forEach(t => {
       case 'student':
         html = `<div class="resume-head" style="text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px">
           ${photoHtml(d)}
-          ${d.name ? `<h1 style="font-size:26px;color:#2563eb">${esc(d.name)}</h1>` : ''}
+          ${d.name ? `<div class="resume-name" style="font-size:26px;color:#2563eb;font-weight:700">${esc(d.name)}</div>` : ''}
           ${d.role ? `<div class="role" style="color:#1d4ed8">${esc(d.role)}</div>` : ''}
           ${contactLine(d, true)}
         </div>
@@ -1057,7 +1057,7 @@ TEMPLATES.forEach(t => {
       case 'freelancer':
         html = `<div class="resume-head" style="text-align:center;border-bottom:none;padding:24px 0;margin-bottom:24px">
           ${photoHtml(d)}
-          ${d.name ? `<h1 style="font-size:26px;color:#7c3aed">${esc(d.name)}</h1>` : ''}
+          ${d.name ? `<div class="resume-name" style="font-size:26px;color:#7c3aed;font-weight:700">${esc(d.name)}</div>` : ''}
           ${d.role ? `<div class="role" style="color:#6b21a8">${esc(d.role)}</div>` : ''}
           ${contactLine(d, true)}
         </div>
@@ -1069,7 +1069,7 @@ TEMPLATES.forEach(t => {
       case 'artist':
         html = `<div class="resume-head" style="background:#fff;color:#111827;padding:24px;border-radius:0;border-bottom:none;margin-bottom:24px;display:flex;flex-wrap:wrap;align-items:center;gap:24px">
           ${photoHtml(d)}
-          ${d.name ? `<h1 style="font-family:'Playfair Display',serif;font-size:30px;color:#111827">${esc(d.name)}</h1>` : ''}
+          ${d.name ? `<div class="resume-name" style="font-family:'Playfair Display',serif;font-size:30px;color:#111827;font-weight:700">${esc(d.name)}</div>` : ''}
           ${d.role ? `<div class="role" style="color:#dc2626">${esc(d.role)}</div>` : ''}
           ${contactLine(d, true)}
         </div>
@@ -1081,7 +1081,7 @@ TEMPLATES.forEach(t => {
       case 'engineer':
         html = `<div class="resume-head" style="border:2px solid #0f172a;border-radius:8px;padding:20px;text-align:center;margin-bottom:24px;background:#f1f5f9">
           ${photoHtml(d)}
-          ${d.name ? `<h1 style="color:#0f172a;font-size:26px">${esc(d.name)}</h1>` : ''}
+          ${d.name ? `<div class="resume-name" style="color:#0f172a;font-size:26px;font-weight:700">${esc(d.name)}</div>` : ''}
           ${d.role ? `<div class="role" style="color:#334155">${esc(d.role)}</div>` : ''}
           ${contactLine(d, true)}
         </div>
