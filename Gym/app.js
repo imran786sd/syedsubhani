@@ -4,6 +4,7 @@ import { auth, db, provider, signInWithPopup, signOut, onAuthStateChanged, colle
 let currentUser = null;
 let members = [];
 let transactions = [];
+let leads = [];
 let editingTxId = null;
 let editingMemberId = null;
 let financeChartInstance = null;
@@ -13,7 +14,7 @@ let ageStatusChartInstance = null;
 let memberFilterState = 'active';
 let currentTheme = localStorage.getItem('gymTheme') || 'red';
 let selectedFitnessMember = null;
-const DEFAULT_GYM_SETTINGS = { name:"", phone:"", address:"", city:"", email:"", timings:"", currency:"INR", taxId:"", signature:"Sign.jpeg", plans:[], profileSetupComplete:false };
+const DEFAULT_GYM_SETTINGS = { name:"", phone:"", address:"", city:"", email:"", timings:"", currency:"INR", taxId:"", signature:"Sign.jpeg", plans:[], theme:"violet", profileSetupComplete:false };
 let gymSettings = { ...DEFAULT_GYM_SETTINGS };
 let unsubscribeHandles = [];
 let clockInterval = null;
@@ -47,7 +48,7 @@ function applyGymProfileToUI(){
     const h=document.getElementById('gym-header-name'); if(h) h.textContent = gymSettings.name || 'Your Gym';
     const sub=document.getElementById('gym-header-sub'); if(sub) sub.textContent = [gymSettings.city, gymSettings.timings].filter(Boolean).join(' • ') || 'Dashboard & Analytics';
     const banner=document.getElementById('demo-banner'); if(banner) banner.style.display = window.isDemoMode ? 'flex' : 'none';
-    renderDashboardPlans();
+    renderDashboardPlans(); if(window.renderActionCenter)window.renderActionCenter(); if(window.renderMonthlyReport)window.renderMonthlyReport(); if(window.renderLeads)window.renderLeads();
 }
 
 function planDurationText(d){ const m=/^(\d+)([dmy])$/.exec(d||''); if(!m) return String(d||''); const n=+m[1];
@@ -103,7 +104,7 @@ document.addEventListener('click', (e)=>{
         'history':()=>window.toggleHistory(id), 'renew':()=>window.renewMember(id),
         'whatsapp':()=>{ if(m){ const days=Math.ceil((new Date(m.expiryDate)-new Date())/86400000); window.sendWhatsApp(m.phone,m.name,days<0?'expired':'reminder',days<0?m.expiryDate:days);} },
         'id-card':()=>{ if(m) window.generateIDCard(m); }, 'invoice':()=>{ if(m) window.generateInvoice(m); },
-        'delete-member':()=>window.deleteMember(id), 'edit-tx':()=>window.editTransaction(id),
+        'delete-member':()=>window.deleteMember(id), 'freeze':()=>window.toggleFreeze(id), 'delete-lead':()=>window.deleteLead(id), 'edit-tx':()=>window.editTransaction(id),
         'delete-tx':()=>window.deleteTransaction(id), 'delete-plan':()=>window.deletePlan(id),
         'print-history':()=>{ const t=transactions.find(x=>String(x.id)===String(el.dataset.txid)); if(t) window.printHistoryInvoice(id,t.amount,t.date,t.mode,t.category,t.snapshotPlan||'',t.snapshotExpiry||'',el.dataset.time||'-'); },
     };
@@ -126,6 +127,7 @@ window.startDemoMode = () => {
         { id: '2', name: 'Priya Singh', phone: '9988776655', gender: 'Female', planDuration: '3m', joinDate: '2023-09-01', expiryDate: '2023-10-01', lastPaidAmount: 4500, memberId: 'GYMPRIY002', attendance: [], photo: null, fitnessStats: { currentWeight: 60, startHeight: 165 } }
     ];
     
+    leads=[{id:'l1',name:'Arjun (Sample)',phone:'9000000001',interest:'Yearly',createdAt:'2026-12-29'}];
     transactions = [
         { id: 't1', type: 'income', category: 'Membership Fees', amount: 12000, date: '2023-01-01', mode: 'UPI' },
         { id: 't2', type: 'expense', category: 'Rent', amount: 15000, date: '2023-10-01', mode: 'Cash' }
@@ -282,27 +284,46 @@ window.toggleLightMode = () => {
     renderAgeCharts();
 };
 
-window.setTheme = (color) => {
-    currentTheme = color;
-    localStorage.setItem('gymTheme', color);
-    const root = document.documentElement;
-    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
-    const activeBtn = document.querySelector(`.theme-${color}`);
-    if(activeBtn) activeBtn.classList.add('active');
-    
-    const colors = {
-        red: ['#ef4444','239, 68, 68'],
-        blue: ['#3b82f6','59, 130, 246'],
-        green: ['#22c55e','34, 197, 94'],
-        orange: ['#f97316', '249, 115, 22']
-    };
-    if(colors[color]) {
-        root.style.setProperty('--accent', colors[color][0]);
-        root.style.setProperty('--accent-rgb', colors[color][1]);
-        document.getElementById('meta-theme-color').content = colors[color][0];
+const GYM_THEMES={
+ red:{label:'Classic Red',accent:'#ef4444',rgb:'239,68,68',bg:'#0a0a0a',card:'#141414',light:'#1f1f1f',text:'#ffffff',muted:'#a1a1aa',border:'#27272a'},
+ blue:{label:'Blue',accent:'#3b82f6',rgb:'59,130,246',bg:'#070d1a',card:'#0e1729',light:'#16233c',text:'#f8fafc',muted:'#a8bdd6',border:'#24365a'},
+ green:{label:'Green',accent:'#22c55e',rgb:'34,197,94',bg:'#06120b',card:'#0d2014',light:'#14301e',text:'#f0fdf4',muted:'#a7c4b0',border:'#1f4630'},
+ orange:{label:'Orange',accent:'#f97316',rgb:'249,115,22',bg:'#140b05',card:'#211307',light:'#301c0b',text:'#fff7ed',muted:'#d6bda8',border:'#4a2c14'},
+ violet:{label:'Midnight Violet',accent:'#a855f7',rgb:'168,85,247',bg:'#0d0718',card:'#1a1030',light:'#251744',text:'#faf5ff',muted:'#c4b5e0',border:'#3b2766'},
+ emerald:{label:'Emerald',accent:'#10b981',rgb:'16,185,129',bg:'#04120e',card:'#0a211a',light:'#103128',text:'#ecfdf5',muted:'#9fc9bb',border:'#1c4a3c'},
+ ocean:{label:'Ocean',accent:'#06b6d4',rgb:'6,182,212',bg:'#04121a',card:'#082231',light:'#0d3247',text:'#ecfeff',muted:'#9fc6d6',border:'#174a63'},
+ sunset:{label:'Sunset',accent:'#fb7185',rgb:'251,113,133',bg:'#180812',card:'#2a1020',light:'#3c1830',text:'#fff1f2',muted:'#e0b7c2',border:'#57263f'},
+ light:{label:'Light',accent:'#7c3aed',rgb:'124,58,237',bg:'#f3f4f6',card:'#ffffff',light:'#eef2ff',text:'#111827',muted:'#4b5563',border:'#d1d5db'}
+};
+window.setTheme = (color, save=true) => {
+    if(!GYM_THEMES[color]) color='violet';
+    currentTheme=color; const t=GYM_THEMES[color], root=document.documentElement;
+    localStorage.setItem('gymTheme',color);
+    if(currentUser&&currentUser.uid) localStorage.setItem('gymTheme:'+currentUser.uid,color);
+    root.style.setProperty('--accent',t.accent); root.style.setProperty('--accent-rgb',t.rgb);
+    root.style.setProperty('--bg',t.bg); root.style.setProperty('--card-bg',t.card);
+    root.style.setProperty('--card-light',t.light); root.style.setProperty('--text',t.text);
+    root.style.setProperty('--text-muted',t.muted); root.style.setProperty('--border',t.border);
+    document.body.classList.toggle('light-mode',color==='light');
+    const meta=document.getElementById('meta-theme-color'); if(meta) meta.content=t.accent;
+    document.querySelectorAll('.theme-btn').forEach(b=>b.classList.toggle('active',b.classList.contains('theme-'+color)));
+    document.querySelectorAll('.theme-tile').forEach(b=>b.classList.toggle('active',b.dataset.theme===color));
+    const wz=document.getElementById('wiz-theme'); if(wz) wz.value=color;
+    gymSettings.theme=color;
+    if(save&&!window.isDemoMode&&currentUser&&currentUser.uid!=='demo-user'){
+        persistSettingsLocal();
+        setDoc(doc(db,`gyms/${currentUser.uid}/settings`,'config'),{theme:color},{merge:true}).catch(()=>{});
     }
-    if(members.length > 0) renderDashboard();
-}
+    if(members.length>0){ renderDashboard(); }
+};
+window.renderThemePicker=()=>{
+    const wrap=document.getElementById('theme-picker'); if(!wrap||wrap.children.length) return;
+    Object.entries(GYM_THEMES).forEach(([key,t])=>{
+        const b=document.createElement('button'); b.type='button'; b.className='theme-tile'; b.dataset.theme=key;
+        b.innerHTML='<span class="theme-swatch" style="background:linear-gradient(135deg,'+t.accent+','+t.card+')"></span>'+esc(t.label);
+        b.onclick=()=>window.setTheme(key); wrap.appendChild(b);
+    });
+};
 
 function setupListeners() {
     // START FIX: Disable listeners in Demo Mode
@@ -322,6 +343,9 @@ function setupListeners() {
         renderAgeCharts();
         renderFitnessList();
     }));
+    try{ unsubscribeHandles.push(onSnapshot(collection(db, `gyms/${currentUser.uid}/leads`), (snap) => {
+        leads = snap.docs.map(d => ({id:d.id, ...d.data()})); if(window.renderLeads)window.renderLeads();
+    }, ()=>{})); }catch(e){}
     const txRef = collection(db, `gyms/${currentUser.uid}/transactions`);
     unsubscribeHandles.push(onSnapshot(query(txRef, orderBy("date", "desc")), (snap) => {
         transactions = snap.docs.map(d => ({id:d.id, ...d.data()}));
@@ -1057,8 +1081,11 @@ window.saveMember = async () => {
     }
 
     // 3. PREPARE DATA
+    const trainer=document.getElementById('inp-trainer')?.value.trim().slice(0,120)||'';
+    const dueRaw=Number(document.getElementById('inp-due')?.value||0);
+    if(!Number.isFinite(dueRaw)||dueRaw<0) return alert('Balance due cannot be negative.');
     const data = {
-        name, gender, phone, dob, joinDate,
+        name, gender, phone, dob, joinDate, trainer, dueAmount:dueRaw,
         expiryDate: expiryDate,
         planDuration: planDuration,
         lastPaidAmount: amtNum,
@@ -1191,13 +1218,13 @@ window.confirmRenewal = async () => {
     const todayStr = new Date().toISOString().split('T')[0];
     // --- DATE LOGIC END ---
 
+    const discPct=Math.min(90,Math.max(0,Number(document.getElementById('renew-discount')?.value||0)||0));
+    const payable=Math.round(parseFloat(amount)*(1-discPct/100)*100)/100;
+    if(!validAmount(payable)) return alert('Payable amount after discount must be greater than 0.');
     await updateDoc(doc(db, `gyms/${currentUser.uid}/members`, id), {
-        expiryDate: newExpiry,
-        lastPaidAmount: parseFloat(amount),
-        planDuration: duration // Store the code (e.g. '1m')
+        expiryDate: newExpiry, lastPaidAmount: payable, planDuration: duration, dueAmount:0
     });
-
-    await addFinanceEntry(`Renewal - ${m.name}`, amount, mode, todayStr, id, duration, newExpiry);
+    await addFinanceEntry(`Renewal - ${m.name}${discPct?` (${discPct}% discount)`:''}`, payable, mode, todayStr, id, duration, newExpiry);
 
     window.closeRenewModal();
     alert(`Membership Renewed!\nOld Expiry: ${m.expiryDate}\nNew Expiry: ${newExpiry}`);
@@ -1223,7 +1250,7 @@ window.toggleHistory = async (id) => {
         attendanceHTML = `
             <div style="margin-bottom:20px; border-bottom:1px solid #333; padding-bottom:15px;">
                 <h4 style="color:var(--accent); margin:0 0 10px 0; font-size:1rem; display:flex; align-items:center; gap:8px;">
-                    <i class="fa-solid fa-calendar-check"></i> Attendance Log <span style="font-size:0.8rem; color:#888; font-weight:normal;">(${attendanceList.length} Days)</span>
+                    <i class="fa-solid fa-calendar-check"></i> Attendance Log <span style="font-size:0.8rem; color:#888; font-weight:normal;">(${attendanceList.length} Days • 🔥 ${attendanceStreak(attendanceList)}-day streak • ${attendanceList.filter(d=>{const t=new Date();t.setDate(t.getDate()-30);return d>=t.toISOString().split('T')[0];}).length} in last 30 days)</span>
                 </h4>
                 <div style="max-height:100px; overflow-y:auto; display:flex; flex-wrap:wrap; gap:6px;">
                     ${attendanceList.map(date => `<span style="background:rgba(255,255,255,0.1); color:#fff; padding:4px 8px; border-radius:4px; font-size:0.8rem; border:1px solid #444;">${esc(date)}</span>`).join('')}
@@ -1446,6 +1473,8 @@ window.editMember = (id) => {
     document.getElementById('inp-join').value = m.joinDate; 
     document.getElementById('inp-expiry').value = m.expiryDate; 
     document.getElementById('inp-plan').value = m.planDuration || "1m";
+    const tr=document.getElementById('inp-trainer'); if(tr)tr.value=m.trainer||'';
+    const du=document.getElementById('inp-due'); if(du)du.value=m.dueAmount||'';
     document.getElementById('preview-img').src = safeImgSrc(m.photo);
     document.getElementById('modal-member').style.display = 'flex';
 };
@@ -1551,7 +1580,7 @@ window.renderMembersList = () => {
         const matchesSearch = 
             m.name.toLowerCase().includes(searchQ) || 
             (m.memberId && m.memberId.toLowerCase().includes(searchQ)) || 
-            m.phone.includes(searchQ);
+            m.phone.includes(searchQ) || (m.trainer&&m.trainer.toLowerCase().includes(searchQ));
 
         // B. Status Filter Check
         let matchesStatus = true;
@@ -1637,7 +1666,7 @@ window.renderMembersList = () => {
             
             <div class="info-block">
                 <div class="member-id-tag">${esc(m.memberId)}</div>
-                <div class="name-phone-row"><span class="info-main">${esc(m.name)}</span></div>
+                <div class="name-phone-row"><span class="info-main">${esc(m.name)}</span></div>${m.trainer?`<div class="info-sub">🏋️ Trainer: ${esc(m.trainer)}</div>`:``}${Number(m.dueAmount)>0?`<div class="info-sub" style="color:#f97316;">Balance due: ${esc(curSym())}${esc(m.dueAmount)}</div>`:``}${m.frozenFrom?`<div class="info-sub" style="color:#38bdf8;">❄️ Frozen since ${esc(m.frozenFrom)}</div>`:``}
             </div>
             
             <div class="info-block">
@@ -1672,6 +1701,9 @@ window.renderMembersList = () => {
                 </div>
                 <div class="icon-btn" data-action="invoice" data-id="${esc(m.id)}" title="Download Invoice">
                     <i class="fa-solid fa-file-invoice"></i>
+                </div>
+                <div class="icon-btn" data-action="freeze" data-id="${esc(m.id)}" title="${m.frozenFrom?'Unfreeze (extends expiry)':'Freeze / pause membership'}">
+                    <i class="fa-solid fa-snowflake"></i>
                 </div>
                 <div class="icon-btn" data-action="delete-member" data-id="${esc(m.id)}" title="Delete Member" style="color:#ef4444;">
                     <i class="fa-solid fa-trash"></i>
@@ -1920,6 +1952,7 @@ function sanitizeSettings(raw){
     out.currency=/^[A-Z]{3}$/.test(raw.currency||'')?raw.currency:'INR';
     out.signature=safeImgSrc(raw.signature,'Sign.jpeg');
     out.profileSetupComplete=raw.profileSetupComplete===true;
+    out.theme=['red','blue','green','orange','violet','emerald','ocean','sunset','light'].includes(raw.theme)?raw.theme:'violet';
     out.plans=Array.isArray(raw.plans)?raw.plans.filter(pl=>pl&&typeof pl==='object'&&str(pl.name).trim()&&/^\d+[dmy]$/.test(pl.duration||'')&&validAmount(pl.price))
         .map(pl=>({id:str(pl.id,64)||String(Date.now()),name:str(pl.name,120).trim(),duration:pl.duration,price:Number(pl.price)})):[];
     return out;
@@ -1932,7 +1965,7 @@ function populateSettingsUI(){
     set('set-gym-currency',gymSettings.currency||'INR'); set('set-gym-tax',gymSettings.taxId);
     const sig=document.getElementById('set-sign-preview');
     if(sig) sig.src=safeImgSrc(gymSettings.signature,'Sign.jpeg');
-    applyGymProfileToUI();
+    applyGymProfileToUI(); if(window.renderThemePicker)window.renderThemePicker(); if(gymSettings.theme)window.setTheme(gymSettings.theme,false);
 }
 function updateSettingsUI(){ populateSettingsUI(); }
 async function saveSettingsToCloud(){
@@ -2042,7 +2075,7 @@ window.saveSetupWizard = async () => {
     if(!validEmail(email)) return alert('Please enter a valid email address, or leave it blank.');
     const wp=readWizardPlans(); if(wp.error) return alert(wp.error);
     gymSettings={...gymSettings,name,phone,address:get('wiz-address'),city:get('wiz-city'),email,
-        timings:get('wiz-timings'),currency:get('wiz-currency')||'INR',plans:wp.plans,profileSetupComplete:true};
+        timings:get('wiz-timings'),currency:get('wiz-currency')||'INR',theme:get('wiz-theme')||currentTheme,plans:wp.plans,profileSetupComplete:true};
     try{ await saveSettingsToCloud(); document.getElementById('modal-setup-wizard').style.display='none';
         if(window.renderSettingsPlans)window.renderSettingsPlans(); if(window.updatePlanDropdowns)window.updatePlanDropdowns();
         alert('🎉 Gym profile saved! You can edit it anytime in Settings.');
@@ -2512,10 +2545,127 @@ window.applyRenewPlan = () => {
         
         // Target the "Amount to Pay" input
         const amtEl = document.getElementById('renew-amount');
-        if (amtEl) {
-            amtEl.value = data.price; // <--- Auto-fill happens here
-        }
+        if (amtEl) { amtEl.value = data.price; if(window.applyRenewDiscount)window.applyRenewDiscount(); }
     } catch(e) {
         console.error("Error parsing plan data", e);
     }
+};
+
+// ======================================================
+// ACTION CENTER / REPORT / LEADS / FREEZE / DISCOUNT
+// ======================================================
+const waLink=(phone,msg)=>{ let p=String(phone||'').replace(/\D/g,''); if(p.length===10)p='91'+p;
+    return p?`https://wa.me/${p}?text=${encodeURIComponent(msg)}`:null; };
+function attendanceStreak(list){
+    const set=new Set(list||[]); let streak=0; const d=new Date(); d.setHours(0,0,0,0);
+    if(!set.has(d.toISOString().split('T')[0])) d.setDate(d.getDate()-1);
+    while(set.has(d.toISOString().split('T')[0])){ streak++; d.setDate(d.getDate()-1); }
+    return streak;
+}
+window.renderActionCenter=()=>{
+    const wrap=document.getElementById('action-center-list'); if(!wrap) return; wrap.innerHTML='';
+    const today=new Date(); today.setHours(0,0,0,0);
+    const rows=[];
+    members.forEach(m=>{
+        const exp=parseDateOnly(m.expiryDate); const days=exp?Math.round((exp-today)/86400000):null;
+        if(days!==null&&days>=0&&days<=7) rows.push({icon:'⏰',text:`${m.name} — expires in ${days} day${days===1?'':'s'} (${m.expiryDate})`,
+            link:waLink(m.phone,`Hello ${m.name}, your ${gymSettings.name||'gym'} membership expires in ${days} days (${m.expiryDate}). Please renew to continue! 🏋️`)});
+        if(Number(m.dueAmount)>0) rows.push({icon:'💰',text:`${m.name} — balance due ${curSym()}${Number(m.dueAmount).toLocaleString('en-IN')}`,
+            link:waLink(m.phone,`Hello ${m.name}, a balance of ${curSym()}${m.dueAmount} is pending at ${gymSettings.name||'our gym'}. Please clear it at your convenience. Thank you!`)});
+        const dob=parseDateOnly(m.dob);
+        if(dob){ const next=new Date(today.getFullYear(),dob.getMonth(),dob.getDate());
+            if(next<today) next.setFullYear(next.getFullYear()+1);
+            const bd=Math.round((next-today)/86400000);
+            if(bd<=7) rows.push({icon:'🎂',text:`${m.name} — birthday ${bd===0?'today':bd===1?'tomorrow':'in '+bd+' days'}`,
+                link:waLink(m.phone,`Happy Birthday ${m.name}! 🎂 Wishing you a strong and healthy year from ${gymSettings.name||'our gym'}!`)}); }
+    });
+    if(!rows.length){ wrap.innerHTML='<p style="color:#888;margin:4px 0;">All clear — nothing expiring, no birthdays, no dues this week. ✅</p>'; return; }
+    rows.slice(0,20).forEach(r=>{
+        const div=document.createElement('div'); div.className='action-row';
+        const span=document.createElement('span'); span.textContent=r.icon+' '+r.text; div.appendChild(span);
+        if(r.link){ const a=document.createElement('a'); a.href=r.link; a.target='_blank'; a.rel='noopener';
+            a.className='btn-sm wa-btn'; a.textContent='WhatsApp'; div.appendChild(a); }
+        wrap.appendChild(div);
+    });
+};
+function monthlyReportData(){
+    const el=document.getElementById('report-month');
+    const now=new Date(); const ym=(el&&el.value)||`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+    if(el&&!el.value) el.value=ym;
+    const txs=transactions.filter(t=>String(t.date||'').startsWith(ym));
+    const income=txs.filter(t=>t.type==='income').reduce((s,t)=>s+(Number(t.amount)||0),0);
+    const expense=txs.filter(t=>t.type==='expense').reduce((s,t)=>s+(Number(t.amount)||0),0);
+    const newMembers=members.filter(m=>String(m.joinDate||'').startsWith(ym)).length;
+    const renewals=txs.filter(t=>String(t.category||'').startsWith('Renewal')).length;
+    return {ym,income,expense,net:income-expense,newMembers,renewals,txCount:txs.length};
+}
+window.renderMonthlyReport=()=>{
+    const body=document.getElementById('monthly-report-body'); if(!body) return;
+    const r=monthlyReportData();
+    const items=[['Revenue',curSym()+r.income.toLocaleString('en-IN')],['Expenses',curSym()+r.expense.toLocaleString('en-IN')],
+        ['Net',curSym()+r.net.toLocaleString('en-IN')],['New members',r.newMembers],['Renewals',r.renewals],['Transactions',r.txCount]];
+    body.innerHTML=items.map(([k,v])=>`<div class="report-tile"><div class="report-val">${esc(v)}</div><div class="report-key">${esc(k)}</div></div>`).join('');
+};
+window.downloadMonthlyReport=()=>{
+    if(window.isDemoMode) return alert('Report download is disabled in Demo Mode.');
+    const r=monthlyReportData();
+    const rows=[['Gym',gymSettings.name||''],['Month',r.ym],['Revenue',r.income],['Expenses',r.expense],['Net',r.net],
+        ['New members',r.newMembers],['Renewals',r.renewals],['Transactions',r.txCount],[],
+        ['Date','Type','Category','Amount','Mode'],
+        ...transactions.filter(t=>String(t.date||'').startsWith(r.ym)).map(t=>[t.date,t.type,t.category,t.amount,t.mode||''])];
+    const csv=rows.map(row=>row.map(csvCell).join(',')).join('\n');
+    const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+    const a=document.createElement('a'); a.href=url; a.download=`GymReport_${r.ym}.csv`; a.click(); URL.revokeObjectURL(url);
+};
+window.renderLeads=()=>{
+    const wrap=document.getElementById('leads-list'); if(!wrap) return; wrap.innerHTML='';
+    if(!leads.length){ wrap.innerHTML='<p style="color:#888;margin:4px 0;">No enquiries yet — add walk-ins and calls here so nobody is forgotten.</p>'; return; }
+    leads.forEach(l=>{
+        const div=document.createElement('div'); div.className='action-row';
+        const span=document.createElement('span');
+        span.textContent=`${l.name||''} • ${l.phone||''}${l.interest?' • '+l.interest:''}`;
+        div.appendChild(span);
+        const link=waLink(l.phone,`Hello ${l.name||''}, thanks for enquiring at ${gymSettings.name||'our gym'}! Would you like a free trial session? 🏋️`);
+        if(link){ const a=document.createElement('a'); a.href=link; a.target='_blank'; a.rel='noopener';
+            a.className='btn-sm wa-btn'; a.textContent='WhatsApp'; div.appendChild(a); }
+        const del=document.createElement('button'); del.className='btn-sm'; del.textContent='✕'; del.title='Remove lead';
+        del.dataset.action='delete-lead'; del.dataset.id=l.id; div.appendChild(del);
+        wrap.appendChild(div);
+    });
+};
+window.addLead=async()=>{
+    const name=document.getElementById('lead-name').value.trim().slice(0,120);
+    const phone=document.getElementById('lead-phone').value.trim();
+    const interest=document.getElementById('lead-interest').value.trim().slice(0,120);
+    if(!name||!validPhone(phone)) return alert('Enter lead name and a valid phone number.');
+    const lead={name,phone,interest,createdAt:new Date().toISOString().split('T')[0]};
+    if(window.isDemoMode){ leads=[{id:'demo-'+Date.now(),...lead},...leads]; window.renderLeads(); return alert('Demo lead added (not saved).'); }
+    await addDoc(collection(db,`gyms/${currentUser.uid}/leads`),lead);
+    document.getElementById('lead-name').value=''; document.getElementById('lead-phone').value=''; document.getElementById('lead-interest').value='';
+};
+window.deleteLead=async(id)=>{
+    if(window.isDemoMode){ leads=leads.filter(l=>l.id!==id); window.renderLeads(); return; }
+    if(confirm('Remove this lead?')) await deleteDoc(doc(db,`gyms/${currentUser.uid}/leads`,id));
+};
+window.toggleFreeze=async(id)=>{
+    if(window.isDemoMode) return alert('Freeze is disabled in Demo Mode.');
+    const m=members.find(x=>String(x.id)===String(id)); if(!m) return;
+    const todayStr=new Date().toISOString().split('T')[0];
+    if(m.frozenFrom){
+        const frozenDays=Math.max(0,Math.round((parseDateOnly(todayStr)-parseDateOnly(m.frozenFrom))/86400000));
+        const exp=parseDateOnly(m.expiryDate); if(exp) exp.setDate(exp.getDate()+frozenDays);
+        const newExpiry=exp?exp.toISOString().split('T')[0]:m.expiryDate;
+        await updateDoc(doc(db,`gyms/${currentUser.uid}/members`,id),{frozenFrom:null,expiryDate:newExpiry});
+        alert(`❄️ ${m.name} unfrozen. Expiry extended by ${frozenDays} days to ${newExpiry}.`);
+    }else{
+        if(!confirm(`Freeze ${m.name}'s membership from today? Expiry will extend by the frozen days when unfrozen.`)) return;
+        await updateDoc(doc(db,`gyms/${currentUser.uid}/members`,id),{frozenFrom:todayStr});
+        alert(`❄️ ${m.name} frozen from ${todayStr}.`);
+    }
+};
+window.applyRenewDiscount=()=>{
+    const amt=Number(document.getElementById('renew-amount')?.value||0);
+    const pct=Math.min(90,Math.max(0,Number(document.getElementById('renew-discount')?.value||0)||0));
+    const out=document.getElementById('renew-payable');
+    if(out) out.value=amt>0?Math.round(amt*(1-pct/100)*100)/100:'';
 };
