@@ -111,6 +111,11 @@
                         </div>
                     </div>
 
+                    <div class="grid-item" id="dash-plans-card" style="margin-bottom:16px;">
+                        <div class="card-header compact"><span id="dash-plans-title">Membership Plans &amp; Prices</span></div>
+                        <div id="dash-plans-list" style="display:flex; flex-wrap:wrap; gap:10px; padding:6px 2px;"></div>
+                    </div>
+
                     <div class="stats-container">
                         <div class="grid-item plans-card">
                             <div class="card-header compact">
@@ -801,7 +806,7 @@
     <div id="modal-setup-wizard" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:16px;">
         <div style="background:var(--bg-card,#1e293b); color:var(--text-main,#fff); max-width:520px; width:100%; max-height:92vh; overflow-y:auto; border-radius:16px; padding:26px; border:1px solid var(--border,#333);">
             <h2 style="margin:0 0 6px;">🏋️ Set up your gym</h2>
-            <p style="color:#aaa; margin:0 0 18px; font-size:0.92rem;">Tell us about your gym — this appears on your dashboard, ID cards and invoices. Gym name and phone are required; the rest can be skipped and added later in Settings.</p>
+            <p style="color:#aaa; margin:0 0 18px; font-size:0.92rem;">Step 1 of 2 — Tell us about your gym — this appears on your dashboard, ID cards and invoices. Gym name and phone are required; the rest can be skipped and added later in Settings.</p>
             <label style="display:block; margin-bottom:5px; color:#aaa;">Gym Name *</label>
             <input type="text" id="wiz-name" placeholder="e.g. PowerHouse Fitness" style="width:100%; margin-bottom:12px;">
             <label style="display:block; margin-bottom:5px; color:#aaa;">Phone *</label>
@@ -822,7 +827,16 @@
                     <option value="AED">AED</option>
                 </select></div>
             </div>
-            <button class="btn-save" onclick="saveSetupWizard()" style="width:100%;">Save & Start</button>
+            <div id="wiz-step2" style="display:none; margin-top:6px;">
+                <h3 style="margin:14px 0 6px;">💳 Step 2 of 2 — Your plans &amp; prices</h3>
+                <p style="color:#aaa; margin:0 0 12px; font-size:0.92rem;">Add the membership plans you sell. They show on your dashboard and fill price/duration when you add or renew a member. Edit anytime in Settings.</p>
+                <div style="display:grid; grid-template-columns:2fr 1fr 1fr 34px; gap:8px; color:#aaa; font-size:0.8rem; margin-bottom:6px;"><span>Plan name</span><span>Price</span><span>Months</span><span></span></div>
+                <div id="wiz-plans-rows"></div>
+                <button class="btn-sm" onclick="addWizardPlanRow()" style="width:100%; margin:10px 0; background:transparent; border:1px dashed #555;">+ Add another plan</button>
+            </div>
+            <button class="btn-save" id="wiz-next-btn" onclick="wizardNext()" style="width:100%;">Next: Plans &amp; Prices →</button>
+            <button class="btn-sm" id="wiz-back-btn" onclick="wizardBack()" style="width:100%; margin-top:10px; background:transparent; border:1px solid #555; display:none;">← Back</button>
+            <button class="btn-save" id="wiz-save-btn" onclick="saveSetupWizard()" style="width:100%; margin-top:10px; display:none;">Save &amp; Start</button>
             <button class="btn-sm" onclick="skipSetupWizard()" style="width:100%; margin-top:10px; background:transparent; border:1px solid #555;">Skip for now</button>
         </div>
     </div>
