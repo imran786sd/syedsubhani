@@ -1,0 +1,1 @@
+{"firestore":{"rules":"firestore.rules"},"hosting":{"ignore":["firebase.json","firestore.rules","SETUP.md","setup.sh","setup.bat","config.example.js","**/.*","**/node_modules/**"],"public":"."}}

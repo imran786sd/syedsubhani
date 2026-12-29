@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// Budget Tracker — Firestore Security Rules
+// Each signed-in user can read/write ONLY their own document.
+// Everything else is denied. Deploy with:
+//   firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // One document per user: users/{uid}
+    match /users/{userId} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == userId;
+    }
+
+    // Deny everything else by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
