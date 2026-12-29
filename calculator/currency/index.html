@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Free currency converter — INR to USD, EUR, GBP and more. Indicative rates, no signup required.">
+    <meta name="description" content="Free currency converter — INR to USD, EUR, GBP and more with live mid-market rates (Frankfurter/ECB) and an indicative fallback if live rates are unavailable. No signup required.">
     <title>Free Currency Converter — INR to USD, EUR, GBP</title>
     <link rel="canonical" href="https://syedsubhani.in/calculator/currency/">
     <meta property="og:title" content="Free Currency Converter — INR to USD">
-    <meta property="og:description" content="Convert INR to USD, EUR, GBP, AED, SGD and more. Free browser-based currency converter.">
+    <meta property="og:description" content="Convert INR to USD, EUR, GBP, AED, SGD and more with live mid-market rates (Frankfurter/ECB) and an indicative fallback. Free browser-based currency converter.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://syedsubhani.in/calculator/currency/">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Free Currency Converter — INR to USD">
-    <meta name="twitter:description" content="Convert INR to USD, EUR, GBP, AED, SGD and more.">
+    <meta name="twitter:description" content="Convert INR to USD, EUR, GBP, AED, SGD and more with live mid-market rates and an indicative fallback.">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23059669' rx='20'/%3E%3Ctext x='50' y='60' font-family='Arial' font-size='40' fill='%23fff' text-anchor='middle' font-weight='bold'%3E%24%3C/text%3E%3C/svg%3E">
     <script type="application/ld+json">
     {
@@ -34,7 +34,7 @@
           "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
           "author": { "@id": "https://syedsubhani.in/#person" },
           "url": "https://syedsubhani.in/calculator/currency/",
-          "description": "Convert INR to USD, EUR, GBP, AED, SGD and more. Free browser-based currency converter."
+          "description": "Convert INR to USD, EUR, GBP, AED, SGD and more with live mid-market rates (Frankfurter/ECB) and an indicative fallback. Free browser-based currency converter."
         },
         {
           "@type": "BreadcrumbList",
@@ -123,7 +123,8 @@
             </div>
         </nav>
         <h1>Free Currency Converter — INR to USD, EUR, GBP</h1>
-        <p>Convert between Indian Rupee (INR) and major global currencies. Rates shown are indicative reference rates — all in your browser, no signup required.</p>
+        <p>Convert between Indian Rupee (INR) and major global currencies. Live mid-market rates load from Frankfurter (ECB reference rates); if they are unavailable, clearly labelled indicative fallback rates are used instead. No signup required.</p>
+        <p id="ratesStatus" aria-live="polite" style="font-size:0.9rem;">Indicative fallback rates as of 2026-12-29. Loading live rates…</p>
         <div class="calc-grid">
             <div class="card">
                 <h2>Convert currency</h2>
@@ -166,23 +167,26 @@
                     <h3 id="resCurrTitle"></h3>
                     <div class="result-value" id="resCurrVal"></div>
                     <div class="result-sub" id="resCurrRate"></div>
+                    <div class="result-sub" id="resCurrSource" style="font-size:0.82rem;"></div>
                 </div>
                 <div id="errorMsg" role="alert" style="color:#dc2626; font-size:0.9rem; margin-top:10px; display:none;"></div>
             </div>
         </div>
         <div class="landing">
-            <h2>Indicative exchange rates (approximate)</h2>
+            <h2 id="ratesHeading">Indicative fallback rates as of 2026-12-29 (approximate)</h2>
             <ul style="list-style:none; margin:4px 0 10px 0; padding:0;">
-                <li style="margin-bottom:5px;">1 USD ≈ ₹83.50 INR</li>
-                <li style="margin-bottom:5px;">1 EUR ≈ ₹90.50 INR</li>
-                <li style="margin-bottom:5px;">1 GBP ≈ ₹105.00 INR</li>
-                <li style="margin-bottom:5px;">1 AED ≈ ₹22.75 INR</li>
-                <li style="margin-bottom:5px;">1 SGD ≈ ₹61.50 INR</li>
+                <li style="margin-bottom:5px;" data-rate-for="USD">1 USD ≈ ₹93.58 INR</li>
+                <li style="margin-bottom:5px;" data-rate-for="EUR">1 EUR ≈ ₹99.78 INR</li>
+                <li style="margin-bottom:5px;" data-rate-for="GBP">1 GBP ≈ ₹119.61 INR</li>
+                <li style="margin-bottom:5px;" data-rate-for="AED">1 AED ≈ ₹25.48 INR (indicative fallback — AED is not covered by Frankfurter)</li>
+                <li style="margin-bottom:5px;" data-rate-for="SGD">1 SGD ≈ ₹71.97 INR</li>
+                <li style="margin-bottom:5px;" data-rate-for="CAD">1 CAD ≈ ₹65.06 INR</li>
+                <li style="margin-bottom:5px;" data-rate-for="AUD">1 AUD ≈ ₹60.89 INR</li>
             </ul>
             <h3>Frequently asked questions</h3>
             <ul style="list-style:none; margin:4px 0 10px 0; padding:0;">
-                <li style="margin-bottom:6px;"><strong>Is this currency converter free?</strong> Yes. Runs entirely in your browser, no signup.</li>
-                <li style="margin-bottom:6px;"><strong>Are rates live?</strong> Rates shown are indicative reference rates. For live trading rates, check your bank or forex provider.</li>
+                <li style="margin-bottom:6px;"><strong>Is this currency converter free?</strong> Yes, no signup. The conversion runs in your browser; live rates are fetched from the free Frankfurter API (no account or key needed).</li>
+                <li style="margin-bottom:6px;"><strong>Are rates live?</strong> USD, EUR, GBP, SGD, CAD and AUD use live mid-market reference rates from Frankfurter (ECB data, updated on ECB working days), labelled with the rate date. AED is not covered by Frankfurter, so it uses an indicative fallback rate. If live rates cannot load, the whole converter falls back to indicative rates as of 2026-12-29 and says so. Mid-market rates are indicative — your bank or forex provider will quote a different rate with fees/spread.</li>
                 <li style="margin-bottom:6px;"><strong>Which currencies are supported?</strong> INR, USD, EUR, GBP, AED, SGD, CAD, AUD.</li>
             </ul>
             <p style="font-size:0.9rem; color:#6b7280; margin-top:8px;">Related: <a href="https://syedsubhani.in/calculator/emi/" style="color:#059669; text-decoration:none;">EMI Calculator</a> • <a href="https://syedsubhani.in/calculator/sip/" style="color:#059669; text-decoration:none;">SIP Calculator</a> • <a href="https://syedsubhani.in/tracker/" style="color:#059669; text-decoration:none;">Budget Tracker</a></p>
@@ -202,17 +206,89 @@
         </footer>
     </div>
     <script>
+        // Fallback rates: INR per 1 unit of currency, as of 2026-12-29
+        // (Frankfurter/ECB reference rates that day; AED derived from its
+        // USD peg of 3.6725 AED = 1 USD, as Frankfurter does not cover AED).
+        const FALLBACK_DATE = '2026-12-29';
         const RATES = {
             INR: 1,
-            USD: 83.50,
-            EUR: 90.50,
-            GBP: 105.00,
-            AED: 22.75,
-            SGD: 61.50,
-            CAD: 60.50,
-            AUD: 54.50
+            USD: 93.58,
+            EUR: 99.775,
+            GBP: 119.6125,
+            AED: 25.4813,
+            SGD: 71.968,
+            CAD: 65.0584,
+            AUD: 60.8928
         };
-        function convertCurrency() {
+        // Currencies Frankfurter/ECB covers from our list (all except AED).
+        const LIVE_CODES = ['USD', 'EUR', 'GBP', 'SGD', 'CAD', 'AUD'];
+        let liveRatesDate = null; // set to the API date once live rates load
+        let liveRatesPromise = null; // in-memory cache: fetch at most once
+
+        function ratesSourceText(from, to) {
+            const usesFallback = code => code !== 'INR' && !(liveRatesDate && LIVE_CODES.includes(code));
+            if (liveRatesDate && !usesFallback(from) && !usesFallback(to)) {
+                return 'Live mid-market rates as of ' + liveRatesDate + ' (Frankfurter/ECB), indicative';
+            }
+            if (liveRatesDate) {
+                return 'Mixed sources: live mid-market rates as of ' + liveRatesDate +
+                    ' (Frankfurter/ECB) with indicative fallback rate as of ' + FALLBACK_DATE +
+                    ' for AED, which Frankfurter does not cover';
+            }
+            return 'Indicative fallback rates as of ' + FALLBACK_DATE;
+        }
+
+        function refreshRateList() {
+            document.querySelectorAll('[data-rate-for]').forEach(li => {
+                const code = li.getAttribute('data-rate-for');
+                let text = '1 ' + code + ' \u2248 \u20B9' + RATES[code].toFixed(2) + ' INR';
+                if (code === 'AED') text += ' (indicative fallback \u2014 AED is not covered by Frankfurter)';
+                li.textContent = text;
+            });
+            document.getElementById('ratesHeading').textContent = liveRatesDate
+                ? 'Live mid-market rates as of ' + liveRatesDate + ' (Frankfurter/ECB, indicative; AED fallback)'
+                : 'Indicative fallback rates as of ' + FALLBACK_DATE + ' (approximate)';
+        }
+
+        function loadLiveRates() {
+            if (liveRatesPromise) return liveRatesPromise;
+            liveRatesPromise = (async () => {
+                const statusEl = document.getElementById('ratesStatus');
+                const controller = ('AbortController' in window) ? new AbortController() : null;
+                const timer = controller ? setTimeout(() => controller.abort(), 8000) : null;
+                try {
+                    const response = await fetch(
+                        'https://api.frankfurter.app/latest?from=USD&to=INR,EUR,GBP,SGD,CAD,AUD',
+                        controller ? { signal: controller.signal } : undefined);
+                    if (!response.ok) throw new Error('Frankfurter HTTP ' + response.status);
+                    const data = await response.json();
+                    const inrPerUsd = data && data.rates && data.rates.INR;
+                    if (!data || typeof data.date !== 'string' || !(inrPerUsd > 0)) {
+                        throw new Error('Unexpected Frankfurter response');
+                    }
+                    const merged = { USD: inrPerUsd };
+                    for (const code of LIVE_CODES.slice(1)) {
+                        const perUsd = data.rates[code];
+                        if (!(perUsd > 0)) throw new Error('Missing live rate for ' + code);
+                        merged[code] = inrPerUsd / perUsd; // INR per 1 unit of code
+                    }
+                    Object.assign(RATES, merged); // AED keeps its fallback rate
+                    liveRatesDate = data.date;
+                    statusEl.textContent = 'Live mid-market rates as of ' + liveRatesDate +
+                        ' (Frankfurter/ECB), indicative. AED is not covered by Frankfurter and uses the indicative fallback rate as of ' + FALLBACK_DATE + '.';
+                } catch (err) {
+                    liveRatesDate = null;
+                    statusEl.textContent = 'Live rates unavailable \u2014 using indicative fallback rates as of ' + FALLBACK_DATE + '.';
+                } finally {
+                    if (timer) clearTimeout(timer);
+                }
+                refreshRateList();
+                if (document.getElementById('resultArea').style.display === 'block') convertCurrency(false);
+            })();
+            return liveRatesPromise;
+        }
+
+        function convertCurrency(shouldScroll) {
             const amount = parseFloat(document.getElementById('currAmount').value) || 0;
             const from = document.getElementById('currFrom').value;
             const to = document.getElementById('currTo').value;
@@ -231,8 +307,9 @@
             document.getElementById('resCurrTitle').textContent = amount + ' ' + from + ' =';
             document.getElementById('resCurrVal').textContent = result.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + to;
             document.getElementById('resCurrRate').textContent = '1 ' + from + ' = ' + rate + ' ' + to;
+            document.getElementById('resCurrSource').textContent = ratesSourceText(from, to);
             resArea.style.display = 'block';
-            resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (shouldScroll !== false) resArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
         function swapCurrencies() {
             const from = document.getElementById('currFrom');
@@ -240,14 +317,15 @@
             const temp = from.value;
             from.value = to.value;
             to.value = temp;
-            if (document.getElementById('resultArea').style.display === 'block') convertCurrency();
+            if (document.getElementById('resultArea').style.display === 'block') convertCurrency(false);
         }
         document.querySelectorAll('input, select').forEach(el => {
             el.addEventListener('input', () => {
                 const resArea = document.getElementById('resultArea');
-                if (resArea.style.display === 'block') convertCurrency();
+                if (resArea.style.display === 'block') convertCurrency(false);
             });
         });
+        loadLiveRates();
     </script>
 </body>
 </html>

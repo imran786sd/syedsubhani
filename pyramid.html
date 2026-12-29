@@ -13,7 +13,7 @@
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Free Pyramid & Funnel Chart Maker — Online Editor">
     <meta name="twitter:description" content="Generate area-accurate pyramids and sales funnels online. Free chart maker with customizable neck width, layer spacing and image export.">
-    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js" integrity="sha384-LxfWGZyh6PaLjBRPf7NWiEYs9Mn0UQ6ZmqbLLZhxlOBBNWF2a2K0Pfc5efkrNnhQ" crossorigin="anonymous"></script>
     <style>
         :root {
             --primary: #e67e22; 
@@ -130,7 +130,8 @@
         .layer:hover path { opacity: 0.85; }
         text { font-family: 'Segoe UI', sans-serif; pointer-events: none; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
-    </style>
+    #chart [tabindex]:focus{outline:2px solid #4361ee;outline-offset:2px}
+</style>
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -163,11 +164,7 @@
       ]
     }
     </script>
-    <!-- Privacy-friendly analytics placeholder (enable one option, then uncomment). No third-party scripts are active by default.
-    GoatCounter: <script data-goatcounter="https://syedsubhani.gotc.at/count" async src="//gc.zgo.at/count.js"></script>
-    Cloudflare Web Analytics: <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "YOUR_TOKEN"}'></script>
-    Google Analytics: <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-XXXXXXXXXX");</script>
-    -->
+    <!-- Analytics: add GA4 measurement ID here (gtag.js) when ready -->
 <style>
 #page-title{font-size:20px;line-height:1.25;padding:16px 18px 10px;margin:0;color:var(--text-main)}
 body{flex-wrap:wrap;height:auto;min-height:100vh;overflow:auto}
@@ -300,6 +297,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             <div class="control-row">
                  <label class="control-label" for="labelColor">Label Color</label>
                  <div class="color-wrapper" style="border:1px solid #ccc; border-radius:4px;"><input type="color" id="labelColor" value="#333333" oninput="renderCurrent()"></div>
+                 <label style="font-weight:normal; cursor:pointer; font-size:12px;"><input type="checkbox" id="labelAutoContrast" checked onchange="renderCurrent()"> Auto-contrast centre labels (per layer; uncheck to use the colour above everywhere)</label>
             </div>
         </div>
 
@@ -327,6 +325,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             <div class="menu-separator"></div>
             <button type="button" class="menu-item" onclick="downloadImage('svg')">📷 Export SVG</button>
             <button type="button" class="menu-item" onclick="downloadImage('png')">📷 Export PNG</button>
+            <button type="button" class="menu-item" onclick="downloadCSV()">⬇ Download CSV</button>
             <div class="menu-separator"></div>
             <button type="button" class="menu-item" style="color:#e03131" onclick="clearStorage()">⚠️ Reset</button>
         </div>
@@ -356,7 +355,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             <li><strong>Enter your data:</strong> Type a stage/level name, colour and value for each row.</li>
             <li><strong>Pick pyramid or funnel:</strong> Leave "Inverted (Funnel Mode)" off for a pyramid; turn it on for a funnel.</li>
             <li><strong>Tune the shape:</strong> Adjust "Apex Width (Neck)" for a pointed or flat top, "Layer Gap" for spacing, and choose proportional area or uniform height sizing.</li>
-            <li><strong>Export:</strong> Use the top-right menu to download SVG or PNG.</li>
+            <li><strong>Percentages:</strong> Percentages shown are each stage's share of the total of all stages, not stage-to-stage conversion. Hover, tap or tab to a layer to also see its conversion from the previous stage.</li>
+            <li><strong>Export:</strong> Use the top-right menu to download SVG, PNG or CSV.</li>
         </ol>
         <h3 style="font-size:1.05rem; margin:14px 0 6px; color:#111827;">Frequently asked questions</h3>
         <ul style="margin:4px 0 10px 0; padding:0; list-style:none;">
@@ -407,6 +407,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     function parseCsvRows(text){const rows=[];let row=[],cur='',q=false;const s=String(text).replace(/\r\n?/g,'\n');for(let i=0;i<s.length;i++){const ch=s[i];if(q){if(ch==='"'){if(s[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"'&&cur.trim()===''){q=true;cur=''}else if(ch===','){row.push(cur);cur=''}else if(ch==='\n'){row.push(cur);rows.push(row);row=[];cur=''}else cur+=ch}row.push(cur);rows.push(row);return rows.filter(r=>r.some(c=>c.trim()!==''))}
     function fileSlug(){const t=(document.getElementById('chartTitle').value||'chart').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');return t||'chart'}
 
+    function truncText(t,max){t=String(t==null?'':t);return t.length>max?t.slice(0,Math.max(1,max-1))+'\u2026':t}
+    function csvCell(v){const s=String(v==null?'':v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
+    function downloadCsvFile(rows,name){const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
+    function tipAt(html,x,y){if(typeof d3==='undefined')return;d3.select('#tooltip').style('opacity',1).html(html).style('left',x+'px').style('top',y+'px')}
+    function tipHide(){if(typeof d3!=='undefined')d3.select('#tooltip').style('opacity',0)}
+    function tipForEl(el,html){const r=el.getBoundingClientRect();tipAt(html,r.left+r.width/2,Math.max(8,r.top))}
+
     function getSettings() {
         const getVal = (id, def) => { const el = document.getElementById(id); return el ? el.value : def; };
         const getCheck = (id) => { const el = document.getElementById(id); return el ? el.checked : false; };
@@ -426,6 +433,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             labelType: getVal('labelType', 'all'),
             fontSize: getVal('fontSize', 14),
             labelColor: getVal('labelColor', '#333'),
+            labelAutoContrast: getCheck('labelAutoContrast'),
             sizeMode: getVal('sizeMode', 'area'),
             inverted: getCheck('inverted'),
             bgTransparent: getCheck('bgTransparent'),
@@ -448,7 +456,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 Object.keys(s).forEach(k => {
                     const el = document.getElementById(k);
                     if(el) {
-                        if(k === 'bgTransparent' || k === 'showJsonTab' || k === 'inverted') el.checked = s[k];
+                        if(k === 'bgTransparent' || k === 'showJsonTab' || k === 'inverted' || k === 'labelAutoContrast') el.checked = s[k];
                         else el.value = s[k];
                     }
                 });
@@ -569,11 +577,17 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             let cx = width / 2;
             let cy = 50 + (s.chartTitle ? 30 : 0);
             const availH = Math.max(100, height - 100 - (s.chartTitle ? 30 : 0));
-            const maxW = Math.max(10, Math.min(width - 60, availH * 1.5) * (clampNum(s.baseWidth,20,100,80)/100));
+            let maxW = Math.max(10, Math.min(width - 60, availH * 1.5) * (clampNum(s.baseWidth,20,100,80)/100));
+            // Reserve side room so long stage names don't overflow the SVG
+            if(s.labelPos === 'left' || s.labelPos === 'right') {
+                const longest = data.reduce((m,d) => Math.max(m, String(d.name).length), 0);
+                const reserve = Math.min(width * 0.32, Math.max(90, Math.min(longest, 30) * (s.fontSize * 0.62) + 40));
+                maxW = Math.max(10, Math.min(maxW, width - 2 * reserve));
+            }
             
             if(s.chartTitle) {
                 svg.append("text").attr("x", width/2).attr("y", 40).attr("text-anchor", "middle")
-                   .style("font-size", "24px").style("font-weight", "bold").style("fill", "#333").text(s.chartTitle);
+                   .style("font-size", "24px").style("font-weight", "bold").style("fill", "#333").text(truncText(s.chartTitle, Math.max(8, Math.floor((width - 40) / 14)))).append("title").text(s.chartTitle);
             }
 
             const totalVal = d3.sum(data, d => d.val) || 1; 
@@ -630,12 +644,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                     .attr("fill", d.color)
                     .attr("stroke", s.strokeColor)
                     .attr("stroke-width", s.strokeWidth)
+                    .attr("tabindex", 0)
+                    .attr("role", "img")
+                    .attr("aria-label", d.name + ": " + d.val + " (" + ((d.val/totalVal)*100).toFixed(1) + "% of total" + (i > 0 && data[i-1].val > 0 ? ", " + ((d.val/data[i-1].val)*100).toFixed(1) + "% of previous stage" : "") + ")")
                     .on("mouseover", function(e) {
                          const pct = ((d.val / totalVal) * 100).toFixed(1);
-                         d3.select("#tooltip").style("opacity", 1).html(`<strong>${escapeHtml(d.name)}</strong><br>${escapeHtml(d.val)} (${pct}%)`)
-                           .style("left", e.pageX+"px").style("top", e.pageY+"px");
+                         const conv = (i > 0 && data[i-1].val > 0) ? `<br>${((d.val/data[i-1].val)*100).toFixed(1)}% of previous stage` : '';
+                         d3.select("#tooltip").style("opacity", 1).html(`<strong>${escapeHtml(d.name)}</strong><br>${escapeHtml(d.val)} (${pct}% of total)${conv}`)
+                           .style("left", e.clientX+"px").style("top", e.clientY+"px");
                     })
-                    .on("mouseout", function() { d3.select("#tooltip").style("opacity", 0); });
+                    .on("focus click", function() {
+                         const pct = ((d.val / totalVal) * 100).toFixed(1);
+                         const conv = (i > 0 && data[i-1].val > 0) ? `<br>${((d.val/data[i-1].val)*100).toFixed(1)}% of previous stage` : '';
+                         tipForEl(this, `<strong>${escapeHtml(d.name)}</strong><br>${escapeHtml(d.val)} (${pct}% of total)${conv}`);
+                    })
+                    .on("blur mouseout", function() { tipHide(); });
 
                 if (s.labelPos !== 'none') {
                     const labelY = cy + (ys + ye) / 2;
@@ -658,13 +681,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                     if(s.labelType === 'percent') txt = pct;
                     if(s.labelType === 'all') txt = `${d.name} (${pct})`;
 
+                    const availChars = s.labelPos === 'center'
+                        ? Math.max(4, Math.floor(wMid / (s.fontSize * 0.62)))
+                        : Math.max(6, Math.floor(((width - maxW) / 2 - 34) / (s.fontSize * 0.62)));
+                    const autoEl = document.getElementById('labelAutoContrast');
+                    const useAuto = s.labelPos === 'center' && (!autoEl || autoEl.checked);
+                    const lumC = d3.color(d.color);
+                    const autoFill = lumC ? (((0.299*lumC.r + 0.587*lumC.g + 0.114*lumC.b) / 255) > 0.55 ? '#000000' : '#ffffff') : s.labelColor;
                     g.append("text")
                         .attr("x", labelX).attr("y", labelY).attr("dy", "0.35em")
                         .attr("text-anchor", anchor)
                         .style("font-size", s.fontSize + "px")
-                        .style("fill", s.labelColor)
+                        .style("fill", useAuto ? autoFill : s.labelColor)
                         .style("font-weight", "600")
-                        .text(txt);
+                        .text(truncText(txt, availChars))
+                        .append("title").text(txt);
                 }
             });
         } catch (err) { console.error(err); document.getElementById('chart').innerHTML = '<div style="color:red;text-align:center;padding:20px;"><strong>Error:</strong> ' + escapeHtml(err.message) + '</div>'; }
@@ -695,6 +726,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         gridData.forEach((d, i) => d.color = colors[i % colors.length]);
         renderGridRows(); syncAndRender();
     }
+    function downloadCSV() {
+        const rows = [['Stage','Value','Color']];
+        sanitizeRows(gridData).forEach(r => rows.push([r.name, r.val, r.color]));
+        downloadCsvFile(rows, fileSlug() + '_data.csv');
+    }
     function exportProject() {
         const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ gridData, settings: getSettings() }, null, 2));
         const a = document.createElement('a'); a.href = dataStr; a.download = fileSlug() + "_project.json"; document.body.appendChild(a); a.click(); a.remove();
@@ -712,7 +748,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                 if(d.settings && typeof d.settings === 'object') {
                     Object.keys(d.settings).forEach(k => {
                         const el = document.getElementById(k);
-                        if(el) { if(k==='inverted' || k==='bgTransparent' || k==='showJsonTab') el.checked=!!d.settings[k]; else el.value=d.settings[k]; }
+                        if(el) { if(k==='inverted' || k==='bgTransparent' || k==='showJsonTab' || k==='labelAutoContrast') el.checked=!!d.settings[k]; else el.value=d.settings[k]; }
                     });
                     toggleJsonTab();
                 }
