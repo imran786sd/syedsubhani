@@ -113,7 +113,8 @@ document.addEventListener('click', (e)=>{
         'history':()=>window.toggleHistory(id), 'renew':()=>window.renewMember(id),
         'whatsapp':()=>{ if(m){ const days=Math.ceil((new Date(m.expiryDate)-new Date())/86400000); window.sendWhatsApp(m.phone,m.name,days<0?'expired':'reminder',days<0?m.expiryDate:days);} },
         'id-card':()=>{ if(m) window.generateIDCard(m); }, 'invoice':()=>{ if(m) window.generateInvoice(m); },
-        'delete-member':()=>window.deleteMember(id), 'freeze':()=>window.toggleFreeze(id), 'delete-lead':()=>window.deleteLead(id), 'edit-tx':()=>window.editTransaction(id),
+        'delete-member':()=>window.deleteMember(id), 'freeze':()=>window.toggleFreeze(id), 'delete-lead':()=>window.deleteLead(id),
+        'collect-due':()=>window.collectDue(id), 'convert-lead':()=>window.convertLead(id), 'edit-tx':()=>window.editTransaction(id),
         'delete-tx':()=>window.deleteTransaction(id), 'delete-plan':()=>window.deletePlan(id),
         'print-history':()=>{ const t=transactions.find(x=>String(x.id)===String(el.dataset.txid)); if(t) window.printHistoryInvoice(id,t.amount,t.date,t.mode,t.category,t.snapshotPlan||'',t.snapshotExpiry||'',el.dataset.time||'-'); },
     };
@@ -284,6 +285,9 @@ window.switchTab = (tab) => {
 
     // --- IMPORTANT: TRIGGER THE RECORDS LOGIC ---
     if(tab === 'dashboard') renderDashboard();
+    if(tab === 'members'){ renderOverview(); renderMembersList(); renderAgeCharts(); }
+    if(tab === 'fitness') renderFitnessList();
+    if(tab === 'settings') populateSettingsUI();
     if(tab === 'records') {
         if(window.renderRecordsTab) window.renderRecordsTab();
         if(window.initRecordsDates) window.initRecordsDates();
@@ -491,7 +495,7 @@ function renderFitnessList() {
     const list = document.getElementById('fitness-list-grid');
     if(!list) return;
     list.innerHTML = "";
-
+    if(!members.length){ list.innerHTML='<div style="text-align:center;padding:30px;color:var(--text-muted);">No members yet — add a member to track fitness & BMI here.</div>'; return; }
     members.forEach(m => {
         const photoUrl = safeImgSrc(m.photo);
         
@@ -981,7 +985,6 @@ function updateMemberChart() {
 }
 
 function renderAgeCharts() {
-    if(members.length === 0) return;
     const today = new Date();
     
     const isLight = document.body.classList.contains('light-mode');
@@ -1770,6 +1773,7 @@ window.renderMembersList = () => {
                 <div class="icon-btn" data-action="invoice" data-id="${esc(m.id)}" title="Download Invoice">
                     <i class="fa-solid fa-file-invoice"></i>
                 </div>
+                ${Number(m.dueAmount)>0?`<div class="icon-btn" data-action="collect-due" data-id="${esc(m.id)}" title="Collect balance due" style="color:#22c55e;"><i class="fa-solid fa-indian-rupee-sign"></i></div>`:``}
                 <div class="icon-btn" data-action="freeze" data-id="${esc(m.id)}" title="${m.frozenFrom?'Unfreeze (extends expiry)':'Freeze / pause membership'}">
                     <i class="fa-solid fa-snowflake"></i>
                 </div>
@@ -1789,7 +1793,7 @@ window.renderFinanceList = () => {
     
     // Safety Check
     if (!list) {
-        console.warn("Cannot find 'finance-list' HTML element. Skipping render.");
+        /* finance list lives in Records tab; nothing to render here */
         return; 
     }
     
@@ -2737,6 +2741,8 @@ window.renderLeads=()=>{
         const link=waLink(l.phone,`Hello ${l.name||''}, thanks for enquiring at ${gymSettings.name||'our gym'}! Would you like a free trial session? 🏋️`);
         if(link){ const a=document.createElement('a'); a.href=link; a.target='_blank'; a.rel='noopener';
             a.className='btn-sm wa-btn'; a.textContent='WhatsApp'; div.appendChild(a); }
+        const conv=document.createElement('button'); conv.className='btn-sm'; conv.textContent='➕ Member';
+        conv.title='Convert lead to member'; conv.dataset.action='convert-lead'; conv.dataset.id=l.id; div.appendChild(conv);
         const del=document.createElement('button'); del.className='btn-sm'; del.textContent='✕'; del.title='Remove lead';
         del.dataset.action='delete-lead'; del.dataset.id=l.id; div.appendChild(del);
         wrap.appendChild(div);
@@ -2777,4 +2783,32 @@ window.applyRenewDiscount=()=>{
     const pct=Math.min(90,Math.max(0,Number(document.getElementById('renew-discount')?.value||0)||0));
     const out=document.getElementById('renew-payable');
     if(out) out.value=amt>0?Math.round(amt*(1-pct/100)*100)/100:'';
+};
+
+// Collect balance due: record income + clear/reduce dueAmount
+window.collectDue = async (id) => {
+    if(window.isDemoMode) return alert('Collecting dues is disabled in Demo Mode.');
+    const m=members.find(x=>String(x.id)===String(id)); if(!m||!(Number(m.dueAmount)>0)) return;
+    const amt=Number(prompt(`Collect balance from ${m.name} (${curSym()}${m.dueAmount} due). Amount received:`, m.dueAmount));
+    if(!validAmount(amt)) return alert('Enter an amount greater than 0.');
+    const today=new Date().toISOString().split('T')[0];
+    try{
+        await addDoc(collection(db,`gyms/${currentUser.uid}/transactions`),
+            {type:'income',category:'Balance Due - '+m.name,amount:amt,date:today,mode:'Cash',memberId:m.id,createdAt:new Date()});
+        await updateDoc(doc(db,`gyms/${currentUser.uid}/members`,id),
+            {dueAmount:Math.max(0,Math.round((Number(m.dueAmount)-amt)*100)/100)});
+        alert(`✅ ${curSym()}${amt} collected from ${m.name}.`);
+    }catch(e){ alert('Could not collect due: '+e.message); }
+};
+// Convert enquiry lead into a new member (prefills the member form)
+window.convertLead = (id) => {
+    const l=leads.find(x=>String(x.id)===String(id)); if(!l) return;
+    editingMemberId=null;
+    switchTab('members');
+    const modal=document.getElementById('modal-member'); if(modal) modal.style.display='flex';
+    const set=(i,v)=>{const e=document.getElementById(i); if(e)e.value=v||'';};
+    set('inp-name',l.name); set('inp-phone',l.phone);
+    const join=document.getElementById('inp-join'); if(join) join.valueAsDate=new Date();
+    if(window.calcExpiry) window.calcExpiry();
+    alert('Lead details filled in — complete DOB, plan and fees, then Save Member. Remove the lead afterwards if converted.');
 };
