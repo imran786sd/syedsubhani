@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 
     
-    <link rel="canonical" href="https://syedsubhani.in/resume-builder.html"><meta name="description" content="Free online resume builder with 20 templates. Fill in your details, preview live, and download as PDF, DOCX or TXT. No signup; your data stays in your browser."><meta property="og:title" content="Free Resume Builder | Syed Subhani"><meta property="og:description" content="Build a resume free with 20 templates, live preview, and PDF/DOCX/TXT download. No signup."><meta property="og:type" content="website"><meta property="og:url" content="https://syedsubhani.in/resume-builder.html"><meta name="twitter:card" content="summary"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="canonical" href="https://syedsubhani.in/resume-builder.html"><meta name="description" content="Free online resume builder with 50 templates. Fill in your details, preview live, and download as PDF, DOCX or TXT. No signup; your data stays in your browser."><meta property="og:title" content="Free Resume Builder | Syed Subhani"><meta property="og:description" content="Build a resume free with 50 templates, live preview, and PDF/DOCX/TXT download. No signup."><meta property="og:type" content="website"><meta property="og:url" content="https://syedsubhani.in/resume-builder.html"><meta name="twitter:card" content="summary"><meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Resume Builder | Syed Subhani</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -67,6 +67,23 @@ header p{color:var(--muted);font-size:1rem}
 .tpl-chip:hover{border-color:var(--primary);color:var(--primary)}
 .tpl-chip.active{border-color:var(--primary);background:#f5f3ff;color:var(--primary)}
 .tpl-chip.active i{color:var(--primary)}
+/* Template picker: visual cards */
+.tpl-tools{display:flex;gap:8px;margin-bottom:12px}
+.tpl-tools input,.tpl-tools select{flex:1;min-width:0;padding:10px 12px;border:1.5px solid var(--border);border-radius:12px;font:inherit;font-size:.85rem;background:#fafafa;color:var(--text)}
+.tpl-tools input:focus,.tpl-tools select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,.15)}
+.tpl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-height:520px;overflow-y:auto;padding:4px 6px 10px 4px;scrollbar-width:thin}
+.tpl-card-btn{position:relative;text-align:left;background:#fff;border:2px solid var(--border);border-radius:16px;padding:8px;cursor:pointer;font:inherit;transition:transform .18s,border-color .18s,box-shadow .18s}
+.tpl-card-btn:hover{transform:translateY(-3px);border-color:var(--primary);box-shadow:0 14px 30px rgba(99,102,241,.18)}
+.tpl-card-btn:focus-visible{outline:3px solid rgba(99,102,241,.5);outline-offset:2px}
+.tpl-card-btn.active{border-color:var(--primary);box-shadow:0 0 0 3px rgba(99,102,241,.22),0 14px 30px rgba(99,102,241,.18)}
+.tpl-card-btn.active::after{content:'✓ Selected';position:absolute;top:12px;right:12px;background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;font-size:.62rem;font-weight:800;letter-spacing:.4px;padding:4px 9px;border-radius:20px;z-index:2}
+.tpl-thumb{position:relative;height:168px;overflow:hidden;border-radius:10px;background:#f8fafc;border:1px solid #eef2f7;pointer-events:none}
+.tpl-thumb-inner{position:absolute;top:0;left:0;width:794px;transform:scale(.185);transform-origin:top left}
+.tpl-card-name{display:block;font-weight:750;font-size:.86rem;margin:9px 2px 1px;color:var(--text)}
+.tpl-card-meta{display:block;font-size:.68rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);margin:0 2px 2px}
+.tpl-ats-badge{color:#047857}
+@media(max-width:480px){.tpl-thumb{height:140px}.tpl-thumb-inner{transform:scale(.155)}}
+
 /* Preview panel */
 .preview-panel{background:var(--white);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--border);display:flex;flex-direction:column}
 .preview-wrap{padding:20px;padding-bottom:200px;flex:1;overflow:auto;display:flex;justify-content:center;flex-direction:column}
@@ -288,8 +305,12 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 </div>
 
 <div class="section">
-<div class="section-head"><i class="fa-solid fa-paint-brush"></i> Template</div>
-<div class="tpl-switch" id="tpl-switch" role="group" aria-label="Choose resume template"></div>
+<div class="section-head"><i class="fa-solid fa-paint-brush"></i> Template <span style="font-weight:600;color:var(--muted);font-size:.8rem">— 50 designs</span></div>
+<div class="tpl-tools">
+<input type="search" id="tpl-search" aria-label="Search templates" placeholder="Search 50 templates…" oninput="renderTemplateSwitcher()">
+<select id="tpl-cat" aria-label="Filter by category" onchange="renderTemplateSwitcher()"><option value="all">All categories</option></select>
+</div>
+<div class="tpl-grid" id="tpl-switch" role="group" aria-label="Choose resume template"></div>
 <button type="button" class="clear-all" onclick="clearAll()"><i class="fa-solid fa-trash"></i> Clear all data</button>
 </div>
 </div>
@@ -350,7 +371,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 <li>Download as PDF (choose “Save as PDF” in the print dialog), DOCX, or plain TXT.</li>
 </ol>
 <h2 style="margin-bottom:12px">Frequently asked questions</h2>
-<p style="line-height:1.7;margin-bottom:10px"><strong>Is it free?</strong> Yes — all 20 templates and every download format are free, with no signup.</p>
+<p style="line-height:1.7;margin-bottom:10px"><strong>Is it free?</strong> Yes — all 50 templates and every download format are free, with no signup.</p>
 <p style="line-height:1.7;margin-bottom:10px"><strong>Where is my data stored?</strong> Only in your own browser (localStorage). Nothing is uploaded, and your draft is restored when you come back on the same device.</p>
 <p style="line-height:1.7;margin-bottom:10px"><strong>Which format should I send employers?</strong> PDF keeps the layout exactly as previewed. DOCX is useful when an employer or recruiter wants to edit the file. TXT suits plain-text application forms.</p>
 <p style="line-height:1.7"><strong>More templates:</strong> browse all styles on the <a href="resume-templates.html">resume templates page</a>.</p>
@@ -372,7 +393,7 @@ let state = {
 };
 
 const STEPS = ['Contact','Summary','Experience','Education','Skills','Preview'];
-function safeSave(){ try{ safeSave(); }catch(e){ /* storage full/blocked: keep editing in memory */ } }
+function safeSave(){ try{ localStorage.setItem('resumeBuilderState',JSON.stringify(state)); }catch(e){ /* storage full/blocked: keep editing in memory */ } }
 
 // ==================== INIT ====================
 function init(){
@@ -500,24 +521,34 @@ function applyTemplate(id){
     document.getElementById('tpl-name-display').textContent=t.name+' — building your resume';
   }
   safeSave();
-  document.querySelectorAll('.tpl-chip').forEach(ch=>ch.classList.toggle('active',ch.dataset.tpl===id));
+  document.querySelectorAll('.tpl-card-btn').forEach(ch=>{const on=ch.dataset.tpl===id;ch.classList.toggle('active',on);ch.setAttribute('aria-pressed',on?'true':'false');});
   gen();
 }
 
 function renderTemplateSwitcher(){
   if(!window.TEMPLATES) return;
   const el=document.getElementById('tpl-switch');
+  const catSel=document.getElementById('tpl-cat');
+  if(catSel&&catSel.options.length===1){
+    [...new Set(window.TEMPLATES.map(t=>t.category))].forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;catSel.appendChild(o);});
+    const o=document.createElement('option');o.value='ats';o.textContent='ATS-friendly';catSel.appendChild(o);
+  }
+  const q=(document.getElementById('tpl-search')?.value||'').toLowerCase();
+  const cat=catSel?catSel.value:'all';
   el.innerHTML='';
-  window.TEMPLATES.forEach(t=>{
-    const ch=document.createElement('button');
-    ch.type='button';
-    ch.className='tpl-chip';
-    ch.dataset.tpl=t.id;
-    ch.textContent=t.name;
-    ch.setAttribute('aria-label','Use '+t.name+' template');
-    ch.onclick=()=>applyTemplate(t.id);
-    el.appendChild(ch);
+  const sample=(window.SAMPLE_DATA&&window.SAMPLE_DATA.modern)||{};
+  window.TEMPLATES.filter(t=>(cat==='all'||t.category===cat||(cat==='ats'&&t.atsFriendly))&&(!q||(t.name+' '+t.category+' '+(t.bestFor||[]).join(' ')).toLowerCase().includes(q))).forEach(t=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='tpl-card-btn'+(t.id===state.template?' active':'');
+    b.dataset.tpl=t.id; b.setAttribute('aria-pressed',t.id===state.template?'true':'false');
+    b.setAttribute('aria-label','Use '+t.name+' template, '+t.category+(t.atsFriendly?', ATS-friendly':''));
+    b.innerHTML='<span class="tpl-thumb"><span class="tpl-thumb-inner">'+t.render(sample)+'</span></span>'
+      +'<span class="tpl-card-name">'+esc(t.name)+'</span>'
+      +'<span class="tpl-card-meta">'+esc(t.category)+(t.atsFriendly?' · <span class="tpl-ats-badge">ATS ✓</span>':'')+'</span>';
+    b.onclick=()=>applyTemplate(t.id);
+    el.appendChild(b);
   });
+  if(!el.children.length) el.innerHTML='<p style="grid-column:1/-1;color:var(--muted);font-size:.85rem;padding:12px">No templates match — try another search.</p>';
 }
 
 // ==================== ENTRIES ====================
@@ -653,7 +684,7 @@ function gen(){
   const preview=document.getElementById('resume-preview');
   preview.className='resume-preview';
   preview.classList.add('theme-'+state.template);
-  preview.innerHTML=t.render(data);
+  const html=t.render(data); preview.innerHTML=(typeof html==='string'&&html)?html:'<p style="padding:40px;text-align:center;color:var(--muted)">Start filling your details — your resume will appear here.</p>';
 }
 
 // ==================== PHOTO UPLOAD (client-side resize + compression) ====================
