@@ -2,9 +2,7 @@
 //
 // Self-host setup:
 //   1. Copy this file to config.js  (in this same tracker/ folder)
-//   2. Keep the SAME variable name/shape as the config.js already in
-//      this folder (rename window.FIREBASE_CONFIG below if yours differs),
-//      and replace every YOUR_... placeholder with values from YOUR
+//   2. Replace every YOUR_... placeholder with values from YOUR
 //      Firebase project: console.firebase.google.com -> Project settings
 //      -> Your apps -> Web app -> SDK setup and configuration.
 //   3. Never commit a filled-in config.js to a public repo if you can
@@ -14,7 +12,11 @@
 //
 // Hosted version users: you do NOT need this file at all.
 
-window.FIREBASE_CONFIG = {
+// Self-host buyers own their copy, so the premium lock is OFF.
+// (The hosted version defaults the lock ON in app.js.)
+window.PREMIUM_LOCK = false;
+
+const firebaseConfig = {
   apiKey: "YOUR_API_KEY",
   authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
   projectId: "YOUR_PROJECT_ID",

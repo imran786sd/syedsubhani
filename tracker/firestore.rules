@@ -1,19 +1,30 @@
 rules_version = '2';
 
-// Budget Tracker — Firestore Security Rules
-// Each signed-in user can read/write ONLY their own document.
-// Everything else is denied. Deploy with:
-//   firebase deploy --only firestore:rules
+// Budget Tracker — Firestore Security Rules (premium lock)
+// - entitlements/{uid}: a user may READ only their own entitlement.
+//   Nobody can write entitlements from the app (write: if false);
+//   the owner approves buyers in the Firebase console, which bypasses rules.
+// - users/{uid}: read/write ONLY their own document AND only when a
+//   premium entitlement exists for them.
+// - Everything else is denied.
+// Deploy with:  firebase deploy --only firestore:rules
+// (or paste into Firebase console -> Firestore -> Rules -> Publish)
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // One document per user: users/{uid}
-    match /users/{userId} {
-      allow read, write: if request.auth != null
-                         && request.auth.uid == userId;
+    match /entitlements/{userId} {
+      allow read: if request.auth != null
+                  && request.auth.uid == userId;
+      allow write: if false;
     }
 
-    // Deny everything else by default.
+    match /users/{userId} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == userId
+                         && exists(/databases/$(database)/documents/entitlements/$(userId))
+                         && get(/databases/$(database)/documents/entitlements/$(userId)).data.premium == true;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }

@@ -218,6 +218,12 @@ document.addEventListener("click", function(event) {
     window.accounts = [];
     window.deletedIds = emptyDeletedIds();
     window.currentUserAnonymous = false;
+    // Premium lock: ON by default (hosted). Self-host copies set
+    // window.PREMIUM_LOCK = false in their own config.js (see config.example.js).
+    const PREMIUM_LOCK = window.PREMIUM_LOCK !== false;
+    window.isPremium = !PREMIUM_LOCK;
+    window.isDemoMode = false;
+    let currentUserEmail = "";
     let localCloudSyncedAt = 0; // ms epoch of last successful cloud save known to this device
     let localLastUpdatedAt = 0; // ms epoch of the local cache we loaded
 
@@ -237,7 +243,10 @@ document.addEventListener("click", function(event) {
         const title = document.getElementById("sync-status-title");
         const text = document.getElementById("sync-status-text");
         if (!title || !text) return;
-        if (window.currentUserAnonymous) {
+        if (window.isDemoMode) {
+            title.textContent = "DEMO mode";
+            text.textContent = "Sample data only — nothing here is saved to the cloud or this device. Buy Premium (₹10) and sign in with Google to track your real money.";
+        } else if (window.currentUserAnonymous) {
             title.textContent = "Guest (anonymous)";
             text.textContent = "Data syncs to the site owner's Firebase project under an anonymous account ID. Sign in with Google to keep it across devices.";
         } else {
@@ -260,19 +269,37 @@ document.addEventListener("click", function(event) {
             auth = window.firebaseModules.getAuth(app);
             db = window.firebaseModules.getFirestore(app);
 
-            window.firebaseModules.onAuthStateChanged(auth, (user) => {
+            window.firebaseModules.onAuthStateChanged(auth, async (user) => {
                 if (user) {
                     currentUserUID = user.uid;
+                    currentUserEmail = user.email || "";
                     window.currentUserAnonymous = !!user.isAnonymous;
-                    updateProfileUI(user.isAnonymous ? "Guest" : user.displayName, user.photoURL);
+                    updateProfileUI(user.isAnonymous ? "Guest (Demo)" : user.displayName, user.photoURL);
+                    if (PREMIUM_LOCK && user.isAnonymous) {
+                        // Free = demo only: sample data in memory, no cloud/local save.
+                        enterDemoMode();
+                        return;
+                    }
+                    if (PREMIUM_LOCK && !user.isAnonymous) {
+                        window.isPremium = await checkEntitlement(user.uid);
+                        if (currentUserUID !== user.uid) return; // switched while checking
+                        if (!window.isPremium) { showPremiumLock(user); return; }
+                    }
+                    window.isDemoMode = false;
+                    hideDemoBanner();
                     updateSyncStatus();
                     showApp();
                     loadData();
                 } else {
                     // Never leave the previous user's data in memory for the next sign-in.
                     currentUserUID = null;
+                    currentUserEmail = "";
                     window.currentUserAnonymous = false;
+                    window.isDemoMode = false;
+                    window.isPremium = !PREMIUM_LOCK;
                     clearInMemoryData();
+                    hideDemoBanner();
+                    document.getElementById('premium-lock').style.display = 'none';
                     document.getElementById('auth-wrapper').style.display = 'flex';
                     document.getElementById('app-wrapper').style.display = 'none';
                 }
@@ -281,6 +308,60 @@ document.addEventListener("click", function(event) {
             console.error("Firebase Error:", e);
             alert("Firebase Error: " + e.message);
         }
+    }
+
+
+    async function checkEntitlement(uid) {
+        try {
+            const snap = await window.firebaseModules.getDoc(
+                window.firebaseModules.doc(db, "entitlements", uid));
+            return snap.exists() && snap.data() && snap.data().premium === true;
+        } catch (e) {
+            console.warn("Entitlement check failed:", e);
+            return false;
+        }
+    }
+
+    function showPremiumLock(user) {
+        clearInMemoryData();
+        document.getElementById('auth-wrapper').style.display = 'none';
+        document.getElementById('app-wrapper').style.display = 'none';
+        const lock = document.getElementById('premium-lock');
+        document.getElementById('lock-email').textContent = user.email || "(no email on account)";
+        document.getElementById('lock-uid').textContent = user.uid;
+        lock.style.display = 'flex';
+    }
+
+    window.copyLockUid = async function() {
+        const uid = document.getElementById('lock-uid').textContent;
+        try { await navigator.clipboard.writeText(uid); toast("UID copied — email it with your payment screenshot."); }
+        catch (e) { toast("Copy failed — long-press the UID to copy it manually."); }
+    };
+
+    window.enterDemoFromLock = function() {
+        document.getElementById('premium-lock').style.display = 'none';
+        enterDemoMode();
+    };
+
+    function hideDemoBanner() {
+        const b = document.getElementById('demo-banner');
+        if (b) b.style.display = 'none';
+    }
+
+    function enterDemoMode() {
+        window.isDemoMode = true;
+        clearInMemoryData();
+        window.accounts = DEFAULT_ACCOUNTS.slice();
+        buildSampleData();
+        const b = document.getElementById('demo-banner');
+        if (b) b.style.display = 'flex';
+        updateSyncStatus();
+        showApp();
+        updateUI();
+        if (window.renderBills) window.renderBills();
+        if (window.renderAccounts) window.renderAccounts();
+        if (window.renderGoals) window.renderGoals();
+        toast("DEMO mode — sample data only, nothing is saved. Buy Premium (₹10) for the full tracker.", 7000);
     }
 
     window.handleGoogleLogin = async function() {
@@ -342,6 +423,12 @@ document.addEventListener("click", function(event) {
             return;
         }
         if (!(await confirmAction("Load sample data? It is marked as sample and can be removed with Profile > Clear All Data.", "Load sample"))) return;
+        buildSampleData();
+        saveData();
+        toast("Sample data loaded. Remove it with Profile > Clear All Data.");
+    };
+
+    function buildSampleData() {
         const now = Date.now();
         window.goals = [
             {name: "Sample: New Laptop", target: 80000, saved: 25000, sample: true, updatedAt: now},
@@ -366,9 +453,7 @@ document.addEventListener("click", function(event) {
                 window.transactions.push({id: now + (seq++), date: dateStr, desc: cats[Math.floor(Math.random() * cats.length)], amount: Math.floor(Math.random() * 2000) + 50, type: "expense", method: methods[Math.floor(Math.random() * methods.length)], note: "Sample data", sample: true, updatedAt: now});
             }
         }
-        saveData();
-        toast("Sample data loaded. Remove it with Profile > Clear All Data.");
-    };
+    }
 
     function cloudTimeToMs(v) {
         if (!v) return 0;
@@ -379,7 +464,8 @@ document.addEventListener("click", function(event) {
     }
 
     async function loadData() {
-        if (!currentUserUID) return;
+        if (!currentUserUID || window.isDemoMode) return;
+        if (PREMIUM_LOCK && !window.isPremium) return;
         const uid = currentUserUID;
 
         // Legacy shared cache key: never import it into whichever account signs in
@@ -473,6 +559,15 @@ document.addEventListener("click", function(event) {
     }
 
     async function saveData() {
+        if (window.isDemoMode) {
+            // Demo changes live in memory only — never persisted.
+            try { if (typeof updateUI === 'function') updateUI(); } catch (e) {}
+            return;
+        }
+        if (PREMIUM_LOCK && !window.isPremium) {
+            toast("Premium required — your changes were not saved. Buy Premium (₹10) to unlock.");
+            return;
+        }
         if (!currentUserUID) {
             toast("Not signed in — changes were not saved.");
             return;

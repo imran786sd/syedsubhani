@@ -25,7 +25,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
     
-    <link rel="stylesheet" href="style.css?v=delete-fix-1">
+    <link rel="stylesheet" href="style.css?v=premium-lock-1">
 
     <script src="https://d3js.org/d3.v7.min.js" defer></script>
     <script type="application/ld+json">
@@ -79,13 +79,47 @@
                 <i class="fa-brands fa-google"></i> Sign in with Google
             </button>
             <button class="google-btn" onclick="handleGuestLogin()" style="margin-top:10px; background:rgba(255,255,255,0.1); color:var(--text-main); border:1px solid var(--glass-border);">
-                <i class="fa-solid fa-user-secret"></i> Continue as Guest (anonymous)
+                <i class="fa-solid fa-user-secret"></i> Try the Free Demo (sample data)
             </button>
             
             <div style="margin-top:20px; font-size:0.8rem; color:var(--text-muted); line-height:1.5;">
-                Your data is stored in Firestore in the site owner's Firebase project, under your account ID, and cached on this device. Guest sign-in uses an anonymous account and also syncs there — it is not local-only. Signing in with Google lets you keep the same data across devices.
+                <strong>Free = demo only:</strong> sample data, nothing saved. <strong>Premium (₹10 one-time)</strong> unlocks the full tracker with Google sign-in and cloud sync — your data is stored in Firestore in the site owner's Firebase project under your account ID, locked to you only. <a href="../premium/budget-tracker/" style="color:var(--primary);">Buy Premium →</a>
             </div>
         </div>
+    </div>
+
+
+    <div id="premium-lock" style="display:none;">
+        <div class="auth-card active">
+            <div class="auth-logo"><i class="fa-solid fa-lock"></i></div>
+            <div class="auth-title">Premium required</div>
+            <div class="auth-sub">Budget Tracker Premium — ₹10 one-time</div>
+            <p style="margin:16px 0; font-size:0.9rem; color:var(--text-muted); line-height:1.6; text-align:left;">
+                You're signed in, but this account isn't Premium yet. Pay ₹10 by PhonePe/UPI QR,
+                then email your payment screenshot <strong>and the UID below</strong> to
+                <a href="mailto:projectaclassification@gmail.com?subject=Budget%20Tracker%20Premium%20%E2%80%94%20payment%20done" style="color:var(--primary);">projectaclassification@gmail.com</a>.
+                Once approved, sign in again and the full tracker unlocks. Your existing data is untouched.
+            </p>
+            <div style="text-align:left; font-size:0.85rem; margin-bottom:6px;"><strong>Account:</strong> <span id="lock-email"></span></div>
+            <div style="text-align:left; font-size:0.85rem; word-break:break-all;"><strong>Your UID:</strong> <code id="lock-uid"></code></div>
+            <button class="google-btn" onclick="copyLockUid()" style="margin-top:14px;">
+                <i class="fa-solid fa-copy"></i> Copy my UID
+            </button>
+            <a class="google-btn" href="../premium/budget-tracker/" style="margin-top:10px; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:8px;">
+                <i class="fa-solid fa-qrcode"></i> Buy Premium — ₹10 (UPI QR)
+            </a>
+            <button class="google-btn" onclick="enterDemoFromLock()" style="margin-top:10px; background:rgba(255,255,255,0.1); color:var(--text-main); border:1px solid var(--glass-border);">
+                <i class="fa-solid fa-play"></i> Continue to Free Demo
+            </button>
+            <button class="google-btn" onclick="handleLogout()" style="margin-top:10px; background:transparent; color:var(--text-muted); border:1px solid var(--glass-border);">
+                <i class="fa-solid fa-right-from-bracket"></i> Sign out
+            </button>
+        </div>
+    </div>
+
+    <div id="demo-banner" style="display:none;" role="note">
+        <span><strong>DEMO</strong> — sample data only, nothing is saved.</span>
+        <a href="../premium/budget-tracker/">Buy Premium ₹10 →</a>
     </div>
 
     <div id="app-wrapper" style="display: none;">
@@ -516,14 +550,14 @@
         <p>The Budget Tracker is a PWA for tracking income, expenses and savings goals in your browser. Continue as a guest (anonymous account) or sign in with Google to sync across devices.</p>
         <h3 style="font-size:1.05rem; margin:14px 0 6px; color:#111827;">How to use (4 steps)</h3>
         <ol style="margin:4px 0 10px 20px; padding:0;">
-            <li><strong>Start:</strong> Click "Continue as Guest (anonymous)" to start with an empty tracker, or sign in with Google to keep your data across devices. Sample data is optional and only loads into an empty account.</li>
+            <li><strong>Start:</strong> The free demo uses sample data only and saves nothing. Premium (₹10 one-time) unlocks the full tracker with Google sign-in and cloud sync across devices.</li>
             <li><strong>Add transactions:</strong> Tap the + button to log an expense, income or debt with category, amount and note.</li>
             <li><strong>View reports:</strong> Switch between Dashboard, Records, Categories and Debts tabs to see spending breakdowns and charts.</li>
             <li><strong>Set goals:</strong> Add savings targets and track progress toward them.</li>
         </ol>
         <h3 style="font-size:1.05rem; margin:14px 0 6px; color:#111827;">Frequently asked questions</h3>
         <ul style="margin:4px 0 10px 0; padding:0; list-style:none;">
-            <li style="margin-bottom:6px;"><strong>Is the budget tracker free?</strong> Yes. Guest and Google sign-in are both free.</li>
+            <li style="margin-bottom:6px;"><strong>Is the budget tracker free?</strong> The demo is free (sample data only). The full tracker is Premium — ₹10 one-time.</li>
             <li style="margin-bottom:6px;"><strong>Is my financial data private?</strong> Your data is stored in Firestore in the site owner's Firebase project under your account ID (an anonymous ID for guests) and cached in your browser's local storage. It is not stored in your Google account. Export a CSV backup any time from Profile, and use Clear All Data to delete it.</li>
             <li style="margin-bottom:6px;"><strong>Can I export data?</strong> Yes — export a CSV file from the Profile settings.</li>
             <li style="margin-bottom:6px;"><strong>Does it work offline?</strong> Yes, as a PWA it works offline once loaded.</li>
@@ -539,7 +573,7 @@
 
     <script src="config.js"></script>
     <script type="module" src="firebase-init.js"></script>
-    <script src="app.js?v=delete-fix-1" defer></script>
+    <script src="app.js?v=premium-lock-1" defer></script>
 
 </body>
 </html>

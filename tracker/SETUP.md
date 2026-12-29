@@ -6,8 +6,11 @@ There are two ways to use Budget Tracker. Pick **one**.
 
 ## Model A — Hosted version (recommended, zero setup)
 
-Just open the hosted Budget Tracker page and sign in with Google (or
-continue as guest). That's it.
+Open the hosted Budget Tracker page. The free demo (sample data only,
+nothing saved) needs no payment. The full tracker is **Premium —
+₹10 one-time**: pay by UPI QR on the Premium page, email your payment
+screenshot **and your UID** (shown on the lock screen after Google
+sign-in, with a Copy button), and the owner approves your account.
 
 - You never touch Firebase, databases, or rules.
 - Your data is stored in the owner's Firebase project, in your own
@@ -67,7 +70,15 @@ firebase deploy --only firestore:rules
 ```
 
 That publishes `firestore.rules`: each signed-in user can access
-**only** `users/{their-own-id}`; everything else is denied.
+**only** `users/{their-own-id}`, and only with a premium entitlement
+(see below); everything else is denied.
+
+> **Self-host note:** your copy has `window.PREMIUM_LOCK = false` in
+> `config.js` (from `config.example.js`), so the app itself won't lock
+> you. But these rules still require an `entitlements/{your-uid}`
+> document with `premium: true` before `users/{your-uid}` can be read
+> or written — create it once for yourself (steps below), or simplify
+> the `users` rule in your own project. Your choice; it's your database.
 
 > No script? Do it by hand: Firestore Database → **Rules** tab →
 > paste the contents of `firestore.rules` → **Publish**.
@@ -110,3 +121,33 @@ complains about the domain.
 | `config.example.js` | Config template — placeholders only |
 | `setup.sh` / `setup.bat` | One-command rules deployment |
 | `SETUP.md` | This guide |
+
+---
+
+## Owner only — approving a Premium buyer (hosted version)
+
+When a buyer emails their payment screenshot/UTR **and their UID**:
+
+1. Open https://console.firebase.google.com → your hosted project
+   (Mahira) → **Build → Firestore Database → Data**.
+2. If there is no `entitlements` collection yet: **Start collection** →
+   Collection ID `entitlements`.
+3. **Add document** → Document ID: paste the buyer's **UID** exactly.
+4. Add field: name `premium`, type **boolean**, value **true**.
+   (Optional extra fields: `email`, `paidAt`, `utr` — for your records.)
+5. Save. Tell the buyer to sign in again — the full tracker unlocks.
+   Their existing `users/{uid}` data was never touched.
+
+To revoke: set `premium` to `false` or delete the entitlement document.
+
+> ⚠️ **Before publishing the new rules, create an entitlement for
+> YOURSELF first** (same steps, your own UID — sign in to the tracker,
+> the lock screen shows your UID with a Copy button). Otherwise the
+> new `users` rule locks you out of your own data in the app.
+> Firebase console access is unaffected either way — the console
+> bypasses Security Rules, so you can always fix entitlements there.
+>
+> Also publish the updated `firestore.rules` (Firestore → Rules →
+> paste → Publish) so the lock is enforced server-side, not just in
+> the app UI. Until you publish, signed-in users could still reach
+> their own document directly even though the app shows the lock.
