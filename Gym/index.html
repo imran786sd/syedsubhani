@@ -93,6 +93,11 @@
                                 <div class="theme-btn theme-blue" onclick="setTheme('blue')"></div>
                                 <div class="theme-btn theme-green" onclick="setTheme('green')"></div>
                                 <div class="theme-btn theme-orange" onclick="setTheme('orange')"></div>
+                                <div class="theme-btn theme-violet" onclick="setTheme('violet')" title="Midnight Violet"></div>
+                                <div class="theme-btn theme-emerald" onclick="setTheme('emerald')" title="Emerald"></div>
+                                <div class="theme-btn theme-ocean" onclick="setTheme('ocean')" title="Ocean"></div>
+                                <div class="theme-btn theme-sunset" onclick="setTheme('sunset')" title="Sunset"></div>
+                                <div class="theme-btn theme-light" onclick="setTheme('light')" title="Light"></div>
                             </div>
                             <div class="hero-stats-blocks">
                                 <div class="hero-block">
@@ -116,6 +121,27 @@
                         <div id="dash-plans-list" style="display:flex; flex-wrap:wrap; gap:10px; padding:6px 2px;"></div>
                     </div>
 
+
+                    <div class="grid-item" id="action-center-card" style="margin-bottom:16px;">
+                        <div class="card-header compact"><span>⚡ Action Center — expiring, birthdays &amp; dues</span></div>
+                        <div id="action-center-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+                    </div>
+                    <div class="grid-item" id="monthly-report-card" style="margin-bottom:16px;">
+                        <div class="card-header compact"><span>📊 Monthly Report</span>
+                        <span style="display:flex;gap:8px;align-items:center;"><input type="month" id="report-month" style="width:auto;margin:0;padding:8px;" onchange="renderMonthlyReport()">
+                        <button class="btn-sm" onclick="downloadMonthlyReport()">⬇ CSV</button></span></div>
+                        <div id="monthly-report-body" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+                    </div>
+                    <div class="grid-item" id="leads-card" style="margin-bottom:16px;">
+                        <div class="card-header compact"><span>🎯 Enquiries / Leads</span></div>
+                        <div style="display:grid;grid-template-columns:2fr 1.4fr 1.4fr auto;gap:8px;" class="lead-form-grid">
+                            <input type="text" id="lead-name" placeholder="Name" style="margin:0;">
+                            <input type="tel" id="lead-phone" placeholder="Phone" style="margin:0;">
+                            <input type="text" id="lead-interest" placeholder="Interested in (e.g. Yearly)" style="margin:0;">
+                            <button class="btn-sm" onclick="addLead()">+ Add Lead</button>
+                        </div>
+                        <div id="leads-list" style="display:flex;flex-direction:column;gap:8px;margin-top:12px;"></div>
+                    </div>
                     <div class="stats-container">
                         <div class="grid-item plans-card">
                             <div class="card-header compact">
@@ -511,6 +537,12 @@
 
                     <div class="grid-item" style="background:var(--bg-card); padding:25px; border-radius:16px; border:1px solid var(--border); margin-top:20px; height:auto;">
                         <h3 style="margin-bottom:15px; border-bottom:1px solid var(--border); padding-bottom:10px; color:#22c55e;">
+                            <i class="fa-solid fa-palette"></i> Colour Theme</h3>
+                            <p style="color:#888;font-size:0.9rem;">Pick a beautiful theme — saved to your gym account and applied everywhere.</p>
+                            <div id="theme-picker" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;"></div>
+                    </div>
+                    <div class="grid-item" style="background:var(--bg-card); padding:25px; border-radius:16px; border:1px solid var(--border); margin-top:20px; height:auto;">
+                        <h3 style="margin-bottom:15px; border-bottom:1px solid var(--border); padding-bottom:10px; color:#22c55e;">
                             <i class="fa-solid fa-list-check"></i> Manage Membership Plans
                         </h3>
                         <p style="color:#888; font-size:0.9rem; margin-bottom:20px;">
@@ -666,6 +698,10 @@
                     </div>
                 </div>
 
+                <div class="split-inputs">
+                    <div><label>Trainer (optional)</label><input type="text" id="inp-trainer" placeholder="Trainer name"></div>
+                    <div><label>Balance Due (₹, optional)</label><input type="number" id="inp-due" placeholder="0" min="0"></div>
+                </div>
                 <div style="margin-bottom:20px;">
                     <label>Expiry Date (Auto-Calculated)</label>
                     <input type="date" id="inp-expiry" readonly style="background:#222; color:#888; cursor:not-allowed;">
@@ -703,6 +739,10 @@
                     </div>
                 </div>
                 
+                <div class="split-inputs">
+                    <div><label>Discount % (optional)</label><input type="number" id="renew-discount" placeholder="0" min="0" max="90" oninput="applyRenewDiscount()"></div>
+                    <div><label>Payable after discount</label><input type="number" id="renew-payable" readonly placeholder="₹"></div>
+                </div>
                 <div class="split-inputs">
                     <select id="renew-paymode" class="input-select">
                         <option value="Cash">Cash</option>
@@ -827,6 +867,14 @@
                     <option value="AED">AED</option>
                 </select></div>
             </div>
+            <label style="display:block; margin-bottom:5px; color:#aaa;">Colour Theme</label>
+            <select id="wiz-theme" class="input-select" style="width:100%; margin-bottom:12px;" onchange="setTheme(this.value)">
+                <option value="violet">Midnight Violet</option><option value="emerald">Emerald</option>
+                <option value="ocean">Ocean</option><option value="sunset">Sunset</option>
+                <option value="red">Classic Red</option><option value="blue">Blue</option>
+                <option value="green">Green</option><option value="orange">Orange</option>
+                <option value="light">Light</option>
+            </select>
             <div id="wiz-step2" style="display:none; margin-top:6px;">
                 <h3 style="margin:14px 0 6px;">💳 Step 2 of 2 — Your plans &amp; prices</h3>
                 <p style="color:#aaa; margin:0 0 12px; font-size:0.92rem;">Add the membership plans you sell. They show on your dashboard and fill price/duration when you add or renew a member. Edit anytime in Settings.</p>
