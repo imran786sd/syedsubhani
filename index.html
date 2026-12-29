@@ -298,8 +298,6 @@
                         <a href="chart/treemap/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-border-all"></i> Treemap Chart Editor</a>
 
                         <div class="nav-category">Trackers &amp; Calculators</div>
-                        <a href="tracker/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-wallet"></i> Budget Tracker</a>
-                        <a href="premium/budget-tracker/"><i class="fa-solid fa-crown"></i> Budget Tracker Premium</a>
                         <a href="health-tracker/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-heart-pulse"></i> Health Habit Tracker</a>
                         <a href="The_Ultimate_Gym_2.0/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-dumbbell"></i> Gym Dashboard</a>
                         <a href="calculator/age/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-calculator"></i> Age Calculator</a>
@@ -339,6 +337,16 @@
                     </div>
                 </div>
 
+                <div class="dropdown">
+                    <button type="button" class="dropbtn" aria-haspopup="true" aria-expanded="false">Premium Softwares <i class="fa-solid fa-angle-down" aria-hidden="true"></i></button>
+                    <div class="dropdown-content">
+                        <div class="nav-category">Premium Softwares</div>
+                        <a href="#premium-software"><i class="fa-solid fa-crown"></i> All Premium Software</a>
+                        <a href="premium/budget-tracker/"><i class="fa-solid fa-wallet"></i> Budget Tracker</a>
+                        <a href="tracker/" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-play"></i> Budget Tracker Demo</a>
+                    </div>
+                </div>
+
                 <a href="https://www.linkedin.com/in/subhanisyed/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
             </div>
         </nav>
@@ -354,7 +362,7 @@
                 Welcome to my portfolio where I showcase my latest work in web development and data analytics.
             </p>
         </section>
-        <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>Sunburst Charts</span><span>Donut Charts</span><span>Pyramid & Funnel</span><span>Budget Tracker</span><span>Gym Dashboard</span><span>Bingo Tickets</span><span>UNO Card Game</span><span>Resume Builder</span><span>20+ Calculators</span><span>Guides</span><span>Health Tracker</span><span>Frequency Game</span><span>Sunburst Charts</span><span>Donut Charts</span><span>Pyramid & Funnel</span><span>Budget Tracker</span><span>Gym Dashboard</span><span>Bingo Tickets</span><span>UNO Card Game</span><span>Resume Builder</span><span>20+ Calculators</span><span>Guides</span><span>Health Tracker</span><span>Frequency Game</span></div></div>
+        <div class="marquee" aria-hidden="true"><div class="marquee-track"><span>Sunburst Charts</span><span>Donut Charts</span><span>Pyramid & Funnel</span><span>Budget Tracker Premium</span><span>Gym Dashboard</span><span>Bingo Tickets</span><span>UNO Card Game</span><span>Resume Builder</span><span>20+ Calculators</span><span>Guides</span><span>Health Tracker</span><span>Frequency Game</span><span>Sunburst Charts</span><span>Donut Charts</span><span>Pyramid & Funnel</span><span>Budget Tracker Premium</span><span>Gym Dashboard</span><span>Bingo Tickets</span><span>UNO Card Game</span><span>Resume Builder</span><span>20+ Calculators</span><span>Guides</span><span>Health Tracker</span><span>Frequency Game</span></div></div>
         <section id="projects" class="reveal">
             <h2 class="section-title">My Projects</h2>
             
@@ -400,18 +408,6 @@
                     </div>
                 </a>
 
-                <a href="tracker/" class="project-card" target="_blank" rel="noopener noreferrer">
-                    <div class="card-preview bg-budget">
-                        <i class="fa-solid fa-wallet"></i>
-                    </div>
-                    <div class="card-info">
-                        <h3 class="card-title">Budget Tracker</h3>
-                        <p class="card-desc">
-                            A smart financial dashboard to track income, manage expenses, and visualize your savings goals.
-                        </p>
-                        <span class="btn-launch">Open Tool <i class="fa-solid fa-arrow-right"></i></span>
-                    </div>
-                </a>
 
                 <a href="The_Ultimate_Gym_2.0/" class="project-card" target="_blank" rel="noopener noreferrer">
                     <div class="card-preview bg-gym">
@@ -505,15 +501,29 @@
 
     <script>
     (function () {
-        var dropdown = document.querySelector('.dropdown');
-        var btn = dropdown.querySelector('.dropbtn');
-        function setOpen(open) {
+        var dropdowns = Array.prototype.slice.call(document.querySelectorAll('.dropdown'));
+        function setOpen(dropdown, open) {
             dropdown.classList.toggle('open', open);
-            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            dropdown.querySelector('.dropbtn').setAttribute('aria-expanded', open ? 'true' : 'false');
         }
-        btn.addEventListener('click', function () { setOpen(!dropdown.classList.contains('open')); });
-        document.addEventListener('click', function (e) { if (!dropdown.contains(e.target)) setOpen(false); });
-        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { setOpen(false); btn.focus(); } });
+        dropdowns.forEach(function (dropdown) {
+            var btn = dropdown.querySelector('.dropbtn');
+            btn.addEventListener('click', function () {
+                var willOpen = !dropdown.classList.contains('open');
+                dropdowns.forEach(function (d) { setOpen(d, false); });
+                setOpen(dropdown, willOpen);
+            });
+        });
+        document.addEventListener('click', function (e) {
+            dropdowns.forEach(function (d) { if (!d.contains(e.target)) setOpen(d, false); });
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                dropdowns.forEach(function (d) {
+                    if (d.classList.contains('open')) { setOpen(d, false); d.querySelector('.dropbtn').focus(); }
+                });
+            }
+        });
     })();
     </script>
 
