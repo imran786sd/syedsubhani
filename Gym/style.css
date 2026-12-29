@@ -7,7 +7,8 @@
     --accent: #ef4444; 
     --accent-rgb: 239, 68, 68; 
     --border: #27272a; 
-    --green: #22c55e; 
+    --green: #22c55e;
+    --bg-card: var(--card-bg); --bg-body: var(--bg); --text-main: var(--text); 
 }
 
 body { margin: 0; font-family: 'Inter', sans-serif; background-color: var(--bg); color: var(--text); overflow: hidden; }
