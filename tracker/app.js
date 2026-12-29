@@ -1,7 +1,184 @@
+// ==========================================
+// HELPERS (escaping, validation, dates, CSV, merge)
+// ==========================================
+function esc(v) {
+    return String(v == null ? "" : v).replace(/[&<>"']/g, function(c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+}
+function safeColor(v) { return /^#[0-9a-fA-F]{3,8}$/.test(String(v || "")) ? String(v) : "#8b5cf6"; }
+function safeIcon(v) { return /^fa-[a-z0-9-]+$/.test(String(v || "")) ? String(v) : "fa-tag"; }
+function safeLogoUrl(v) {
+    const u = String(v || "").trim();
+    return /^https?:\/\/[^\s"'<>]+$/i.test(u) ? u : "";
+}
+// Parse YYYY-MM-DD as a LOCAL date (new Date("YYYY-MM-DD") is UTC and can shift the day/month).
+function parseLocalDate(str) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(str || ""));
+    if (!m) { const d = new Date(str); return isNaN(d) ? null : d; }
+    return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+}
+function todayLocalStr() {
+    const t = new Date();
+    return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+}
+// Safe calculator evaluation: only digits, one dot per number, and + - * / between numbers.
+// Rejects 1.2.3, trailing operators, Infinity/NaN, <= 0 and absurd amounts.
+function evalAmountExpr(expr) {
+    const e = String(expr == null ? "" : expr).trim();
+    if (!/^\d+(\.\d+)?([+\-*/]\d+(\.\d+)?)*$/.test(e)) return null;
+    let val;
+    try { val = Function('"use strict"; return (' + e + ")")(); } catch (err) { return null; }
+    if (!Number.isFinite(val) || val <= 0 || val > 1e9) return null;
+    return Math.round(val * 100) / 100;
+}
+function validPositiveAmount(v, cap) {
+    const n = Number(v);
+    return Number.isFinite(n) && n > 0 && n <= (cap || 1e9) ? n : null;
+}
+// CSV cell: quote everything, double internal quotes, neutralise spreadsheet formulas.
+function csvCell(v) {
+    let str = String(v == null ? "" : v);
+    if (/^[=+\-@\t\r]/.test(str)) str = "'" + str;
+    return '"' + str.replace(/"/g, '""') + '"';
+}
+function emptyDeletedIds() { return { tx: [], goals: [], bills: [], accounts: [] }; }
+function normalizeDeletedIds(d) {
+    const out = emptyDeletedIds();
+    if (d && typeof d === "object") {
+        ["tx", "goals", "bills", "accounts"].forEach(function(k) {
+            if (Array.isArray(d[k])) out[k] = d[k].slice(-5000);
+        });
+    }
+    return out;
+}
+function unionDeletedIds(a, b) {
+    const out = emptyDeletedIds();
+    ["tx", "goals", "bills", "accounts"].forEach(function(k) {
+        out[k] = Array.from(new Set([].concat((a && a[k]) || [], (b && b[k]) || []))).slice(-5000);
+    });
+    return out;
+}
+function addTombstone(kind, key) {
+    if (!window.deletedIds) window.deletedIds = emptyDeletedIds();
+    if (!window.deletedIds[kind].some(function(x) { return String(x) === String(key); })) {
+        window.deletedIds[kind].push(key);
+    }
+}
+function clearTombstone(kind, key) {
+    if (!window.deletedIds) return;
+    window.deletedIds[kind] = window.deletedIds[kind].filter(function(x) { return String(x) !== String(key); });
+}
+// Merge transactions by id: tombstoned ids stay deleted; newer updatedAt wins.
+function mergeTransactions(localTx, cloudTx, deletedTxIds) {
+    const dead = new Set((deletedTxIds || []).map(String));
+    const map = new Map();
+    (cloudTx || []).forEach(function(t) { if (t && t.id != null && !dead.has(String(t.id))) map.set(String(t.id), t); });
+    (localTx || []).forEach(function(t) {
+        if (!t || t.id == null || dead.has(String(t.id))) return;
+        const existing = map.get(String(t.id));
+        if (!existing || (Number(t.updatedAt) || 0) > (Number(existing.updatedAt) || 0)) map.set(String(t.id), t);
+    });
+    return Array.from(map.values());
+}
+// Merge goals/bills by name: tombstoned names stay deleted; newer updatedAt wins,
+// otherwise preferLocal decides (used when local changed since last cloud sync).
+function mergeNamed(localList, cloudList, deletedNames, preferLocal) {
+    const dead = new Set((deletedNames || []).map(String));
+    const map = new Map();
+    (cloudList || []).forEach(function(item) {
+        if (item && item.name != null && !dead.has(String(item.name))) map.set(String(item.name), item);
+    });
+    (localList || []).forEach(function(item) {
+        if (!item || item.name == null || dead.has(String(item.name))) return;
+        const existing = map.get(String(item.name));
+        if (!existing) { map.set(String(item.name), item); return; }
+        const lt = Number(item.updatedAt) || 0, ct = Number(existing.updatedAt) || 0;
+        if (lt > ct || (lt === ct && preferLocal)) map.set(String(item.name), item);
+    });
+    return Array.from(map.values());
+}
+function toast(msg, ms) {
+    try {
+        let box = document.getElementById("app-toast-box");
+        if (!box) {
+            box = document.createElement("div");
+            box.id = "app-toast-box";
+            box.setAttribute("aria-live", "polite");
+            document.body.appendChild(box);
+        }
+        const el = document.createElement("div");
+        el.className = "app-toast";
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(function() { el.remove(); }, ms || 4500);
+    } catch (e) { console.warn(msg); }
+}
+window.toast = toast;
+// Delegated clicks for dynamically rendered rows: user strings never enter inline handlers.
+document.addEventListener("click", function(event) {
+    const el = event.target.closest ? event.target.closest("[data-action]") : null;
+    if (!el) return;
+    const action = el.getAttribute("data-action");
+    const idx = parseInt(el.getAttribute("data-index"), 10);
+    if (action === "edit-tx") { event.stopPropagation(); window.editTx(el.getAttribute("data-tx-id")); }
+    else if (action === "delete-tx") { event.stopPropagation(); window.deleteTx(el.getAttribute("data-tx-id")); }
+    else if (action === "toggle-debt") { const card = document.getElementById("debt-card-" + idx); if (card) card.classList.toggle("open"); }
+    else if (action === "settle-debt") {
+        event.stopPropagation();
+        const person = (window._debtPeople || [])[idx];
+        if (person) window.settleDebt(person.name, person.bal);
+    } else if (action === "wa-debt") {
+        event.stopPropagation();
+        const person = (window._debtPeople || [])[idx];
+        if (person) {
+            const msg = "Hi " + person.name + ", reminder regarding balance: " + formatMoney(Math.abs(person.bal)) + ".";
+            window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank", "noopener");
+        }
+    } else if (action === "pay-bill") { const b = (window._renderedBills || [])[idx]; if (b) window.payBill(b.name, b.amount); }
+    else if (action === "edit-bill") { window.editBill(idx); }
+    else if (action === "delete-bill") { const b = (window._renderedBills || [])[idx]; if (b) window.deleteBill(b.name); }
+    else if (action === "delete-account") { const acc = (window.accounts || [])[idx]; if (acc != null) window.deleteAccount(acc); }
+    else if (action === "add-goal-money") { window.addMoneyToGoal(idx); }
+    else if (action === "delete-goal") { window.deleteGoal(idx); }
+});
+
 // --- 2. FIREBASE LOGIC ---
     let auth, db, currentUserUID;
-    
-    // Listen for custom event from the module script to know modules are ready - Fixed
+    window.transactions = [];
+    window.goals = [];
+    window.bills = [];
+    window.accounts = [];
+    window.deletedIds = emptyDeletedIds();
+    window.currentUserAnonymous = false;
+    let localCloudSyncedAt = 0; // ms epoch of last successful cloud save known to this device
+    let localLastUpdatedAt = 0; // ms epoch of the local cache we loaded
+
+    function localStorageKey(uid) { return "budget_data_local_" + uid; }
+    function clearInMemoryData() {
+        window.transactions = [];
+        window.goals = [];
+        window.bills = [];
+        window.accounts = [];
+        window.deletedIds = emptyDeletedIds();
+        window._debtPeople = [];
+        window._renderedBills = [];
+        localCloudSyncedAt = 0;
+        localLastUpdatedAt = 0;
+    }
+    function updateSyncStatus() {
+        const title = document.getElementById("sync-status-title");
+        const text = document.getElementById("sync-status-text");
+        if (!title || !text) return;
+        if (window.currentUserAnonymous) {
+            title.textContent = "Guest (anonymous)";
+            text.textContent = "Data syncs to the site owner's Firebase project under an anonymous account ID. Sign in with Google to keep it across devices.";
+        } else {
+            title.textContent = "Cloud sync on";
+            text.textContent = "Data is stored in Firestore in the site owner's Firebase project under your account ID, and cached on this device.";
+        }
+    }
+
     if (window.firebaseModules) {
         initFirebase();
     } else {
@@ -12,20 +189,23 @@
 
     async function initFirebase() {
         try {
-            // Use the global window.firebaseModules object populated by the module script
             const app = window.firebaseModules.initializeApp(firebaseConfig);
             auth = window.firebaseModules.getAuth(app);
             db = window.firebaseModules.getFirestore(app);
-            
-            // Listen for login state
+
             window.firebaseModules.onAuthStateChanged(auth, (user) => {
                 if (user) {
                     currentUserUID = user.uid;
-                    updateProfileUI(user.displayName, user.photoURL);
+                    window.currentUserAnonymous = !!user.isAnonymous;
+                    updateProfileUI(user.isAnonymous ? "Guest" : user.displayName, user.photoURL);
+                    updateSyncStatus();
                     showApp();
-                    loadData(); // Load from Cloud
+                    loadData();
                 } else {
+                    // Never leave the previous user's data in memory for the next sign-in.
                     currentUserUID = null;
+                    window.currentUserAnonymous = false;
+                    clearInMemoryData();
                     document.getElementById('auth-wrapper').style.display = 'flex';
                     document.getElementById('app-wrapper').style.display = 'none';
                 }
@@ -36,7 +216,6 @@
         }
     }
 
-    // Google Login Function
     window.handleGoogleLogin = async function() {
         const provider = new window.firebaseModules.GoogleAuthProvider();
         try {
@@ -45,30 +224,31 @@
             alert("Login Failed: " + error.message);
         }
     }
-// Demo Login
     window.handleGuestLogin = async function() {
         try {
             await window.firebaseModules.signInAnonymously(auth);
-            // The onAuthStateChanged listener will handle the rest automatically!
         } catch (error) {
-            alert("Demo Login Failed: " + error.message);
+            alert("Guest Login Failed: " + error.message);
         }
     }
 
-    window.handleLogout = function() {
-        if(confirm("Logout from Google Account?")) {
-            window.firebaseModules.signOut(auth);
+    window.handleLogout = async function() {
+        if(confirm("Logout? Your data stays saved under your account; this device keeps only your own cached copy, keyed to your account.")) {
+            clearInMemoryData();
+            try { await window.firebaseModules.signOut(auth); } catch (e) { console.warn(e); }
             location.reload();
         }
     }
 
     function updateProfileUI(name, photo) {
         const safeName = name || "User";
-        const safePhoto = photo || `https://ui-avatars.com/api/?name=${safeName}&background=2dd4bf&color=0b0e14&bold=true`;
-        
+        const safePhoto = /^https:\/\//.test(String(photo || ""))
+            ? photo
+            : "https://ui-avatars.com/api/?name=" + encodeURIComponent(safeName) + "&background=2dd4bf&color=0b0e14&bold=true";
+
         document.getElementById('sidebar-username').innerText = safeName;
         document.getElementById('sidebar-avatar').src = safePhoto;
-        
+
         document.getElementById('main-profile-name').innerText = safeName;
         document.getElementById('main-profile-avatar').src = safePhoto;
     }
@@ -83,178 +263,220 @@
     }
 
     // ==========================================
-    // DATA LOGIC (CLOUD + LOCAL) - SMART MERGE
+    // DATA LOGIC (per-UID local cache + Firestore, tombstone merge)
     // ==========================================
-    // ==========================================
-    // DATA LOGIC (CLOUD + LOCAL) - WITH DEMO AUTO-FILL
-    // ==========================================
-    // ==========================================
-    function generateDummyData() {
-        console.log("Generating Demo Data...");
-        window.transactions = [];
-        window.goals = [{name: "New Laptop", target: 80000, saved: 25000}, {name: "Goa Trip", target: 20000, saved: 5000}];
-        window.bills = [
-            {name: "Netflix", amount: 649, day: 5, color: "#e50914", icon: "fa-film", logo: "https://upload.wikimedia.org/wikipedia/commons/7/75/Netflix_icon.svg"},
-            {name: "JioFiber", amount: 999, day: 15, color: "#0f62fe", icon: "fa-wifi", logo: "https://upload.wikimedia.org/wikipedia/commons/5/50/Jio_Logo.png"}
-        ];
-        
-        const today = new Date();
-        const methods = ["Card", "PhonePe", "GPay", "Paytm", "NetBanking", "Cash"];
-        
-        // Generate 60 days of fake transactions
-        for(let i=60; i>=0; i--) {
-            const d = new Date(today);
-            d.setDate(d.getDate() - i);
-            const dateStr = d.toLocaleDateString('en-CA'); // YYYY-MM-DD
-            const randMethod = methods[Math.floor(Math.random()*methods.length)];
+    const DEFAULT_ACCOUNTS = ["Cash", "UPI", "GPay", "PhonePe", "Paytm", "Card", "Credit Card", "NetBanking"];
 
-            // Income (Salary) every 30 days
-            if(i % 30 === 0) {
-                window.transactions.push({id: Date.now()+i, date: dateStr, desc: "Salary", amount: 45000, type: "income", method: "NetBanking"});
+    // Sample data is opt-in only, only into an empty account, and clearly flagged.
+    // Clear it any time with Profile > Clear All Data.
+    window.loadSampleData = function() {
+        if ((window.transactions || []).length || (window.goals || []).length || (window.bills || []).length) {
+            toast("Sample data is only loaded into an empty account, so nothing was overwritten.");
+            return;
+        }
+        if (!confirm("Load sample data? It is marked as sample and can be removed with Profile > Clear All Data.")) return;
+        const now = Date.now();
+        window.goals = [
+            {name: "Sample: New Laptop", target: 80000, saved: 25000, sample: true, updatedAt: now},
+            {name: "Sample: Goa Trip", target: 20000, saved: 5000, sample: true, updatedAt: now}
+        ];
+        window.bills = [
+            {name: "Sample: Netflix", amount: 649, day: 5, color: "#e50914", icon: "fa-film", logo: "", sample: true, updatedAt: now},
+            {name: "Sample: JioFiber", amount: 999, day: 15, color: "#0f62fe", icon: "fa-wifi", logo: "", sample: true, updatedAt: now}
+        ];
+        const methods = ["Card", "PhonePe", "GPay", "Paytm", "NetBanking", "Cash"];
+        const cats = ["Groceries", "Transport", "Dining Out", "Utilities", "Shopping", "Fuel"];
+        window.transactions = [];
+        let seq = 0;
+        for (let i = 60; i >= 0; i--) {
+            const d = new Date();
+            d.setDate(d.getDate() - i);
+            const dateStr = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+            if (i % 30 === 0) {
+                window.transactions.push({id: now + (seq++), date: dateStr, desc: "Salary", amount: 45000, type: "income", method: "NetBanking", note: "Sample data", sample: true, updatedAt: now});
             }
-            
-            // Random Expense
-            if (Math.random() > 0.3) { // 70% chance of expense per day
-                const amt = Math.floor(Math.random() * 2000) + 50;
-                const cats = ["Groceries", "Transport", "Dining Out", "Utilities", "Shopping", "Fuel"];
-                const cat = cats[Math.floor(Math.random() * cats.length)];
-                window.transactions.push({id: Date.now()+i+1, date: dateStr, desc: cat, amount: amt, type: "expense", method: randMethod});
+            if (Math.random() > 0.3) {
+                window.transactions.push({id: now + (seq++), date: dateStr, desc: cats[Math.floor(Math.random() * cats.length)], amount: Math.floor(Math.random() * 2000) + 50, type: "expense", method: methods[Math.floor(Math.random() * methods.length)], note: "Sample data", sample: true, updatedAt: now});
             }
         }
-        
-        // Save to Cloud so it persists for this Guest Session
         saveData();
-        
-        // Refresh UI
-        setTimeout(() => {
-            alert("✨ Demo Mode: Dashboard populated with sample data!");
-            updateUI();
-            if(window.renderBills) window.renderBills();
-            if(window.renderGoals) renderGoals();
-        }, 500);
+        toast("Sample data loaded. Remove it with Profile > Clear All Data.");
+    };
+
+    function cloudTimeToMs(v) {
+        if (!v) return 0;
+        if (typeof v.toDate === "function") return v.toDate().getTime();
+        if (typeof v.seconds === "number") return v.seconds * 1000;
+        const t = new Date(v).getTime();
+        return isNaN(t) ? 0 : t;
     }
+
     async function loadData() {
-        // 1. Define Master List
-        const defaultAccounts = ["Cash", "UPI", "GPay", "PhonePe", "Paytm", "Card", "Credit Card", "NetBanking"];
+        if (!currentUserUID) return;
+        const uid = currentUserUID;
 
-        // 2. Load Local
-        const localData = localStorage.getItem('budget_data_local');
-        
-        // Initialize
-        window.transactions = [];
-        window.goals = [];
-        window.bills = [];
-        window.accounts = [...defaultAccounts]; 
+        // Legacy shared cache key: never import it into whichever account signs in
+        // next (it may belong to a different person). Remove it and say so.
+        if (localStorage.getItem('budget_data_local') !== null) {
+            localStorage.removeItem('budget_data_local');
+            toast("Old shared on-device data was removed for privacy and was not imported into this account.", 7000);
+        }
 
+        clearInMemoryData();
+        window.accounts = DEFAULT_ACCOUNTS.slice();
+        let localHadAccounts = false;
+
+        const localData = localStorage.getItem(localStorageKey(uid));
         if (localData) {
             try {
                 const parsed = JSON.parse(localData);
-                window.transactions = parsed.transactions || [];
-                window.goals = parsed.goals || [];
-                window.bills = parsed.bills || [];
-                
-                // Smart Merge Accounts
-                if(parsed.accounts && parsed.accounts.length > 0) {
-                    const combined = new Set([...parsed.accounts, ...defaultAccounts]);
-                    window.accounts = Array.from(combined);
-                }
-                
-                updateUI();
-                if(window.renderBills) window.renderBills();
-                if(window.renderAccounts) window.renderAccounts();
-                if(window.renderGoals) window.renderGoals();
-                if(window.checkBillAlerts) window.checkBillAlerts();
+                window.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
+                window.goals = Array.isArray(parsed.goals) ? parsed.goals : [];
+                window.bills = Array.isArray(parsed.bills) ? parsed.bills : [];
+                window.deletedIds = normalizeDeletedIds(parsed.deletedIds);
+                if (Array.isArray(parsed.accounts)) { window.accounts = parsed.accounts; localHadAccounts = true; }
+                localLastUpdatedAt = cloudTimeToMs(parsed.lastUpdated);
+                localCloudSyncedAt = cloudTimeToMs(parsed.cloudSyncedAt);
+                window.transactions = mergeTransactions(window.transactions, [], window.deletedIds.tx);
+                window.goals = mergeNamed(window.goals, [], window.deletedIds.goals, true);
+                window.bills = mergeNamed(window.bills, [], window.deletedIds.bills, true);
+                window.accounts = window.accounts.filter(a => !window.deletedIds.accounts.some(x => String(x) === String(a)));
             } catch(e) { console.error("Local Parse Error", e); }
         }
+        updateUI();
+        if(window.renderBills) window.renderBills();
+        if(window.renderAccounts) window.renderAccounts();
+        if(window.renderGoals) window.renderGoals();
+        if(window.checkBillAlerts) window.checkBillAlerts();
 
-        // 3. Check Cloud
-        if(!currentUserUID) return;
-        
         const loader = document.getElementById('loader');
         if(loader) loader.style.display = 'inline-block';
 
         try {
-            const docRef = window.firebaseModules.doc(db, "users", currentUserUID);
+            const docRef = window.firebaseModules.doc(db, "users", uid);
             const docSnap = await window.firebaseModules.getDoc(docRef);
-            
+            if (uid !== currentUserUID) return; // signed out / switched while loading
+
             if (docSnap.exists()) {
-                const cloudData = docSnap.data();
-                
-                window.goals = cloudData.goals || [];
-                window.bills = cloudData.bills || [];
-                
-                // Cloud Merge for Accounts
-                if(cloudData.accounts && cloudData.accounts.length > 0) {
-                     const combined = new Set([...cloudData.accounts, ...window.accounts]);
-                     window.accounts = Array.from(combined);
+                const cloudData = docSnap.data() || {};
+
+                if (!cloudData.unit) {
+                    // Pre-schema doc: amounts may come from the old USD-normalized
+                    // Budget Tracker Pro. Never auto-convert; warn and offer export.
+                    const banner = document.getElementById('legacy-unit-banner');
+                    if (banner) banner.style.display = 'flex';
+                    toast("If amounts look wrong (old Budget Tracker Pro), export a backup before editing.", 9000);
                 }
 
-                // Sync Transactions
-                const cloudTx = cloudData.transactions || [];
-                const txMap = new Map();
-                cloudTx.forEach(t => txMap.set(t.id, t));
-                window.transactions.forEach(t => { if(!txMap.has(t.id)) txMap.set(t.id, t); });
-                window.transactions = Array.from(txMap.values());
+                const cloudUpdatedAt = cloudTimeToMs(cloudData.lastUpdated);
+                const localChangedSinceSync = localCloudSyncedAt > 0 && localLastUpdatedAt > localCloudSyncedAt;
+                const cloudChangedSinceSync = localCloudSyncedAt > 0 && cloudUpdatedAt > localCloudSyncedAt;
+                if (localChangedSinceSync && cloudChangedSinceSync) {
+                    toast("This device and the cloud both changed since the last sync. Your data was merged; newest edits and deletions were kept.", 8000);
+                }
 
-                // Update Local Storage
-                saveData(); 
-                
-                updateUI();
-                if(window.renderBills) window.renderBills();
-                if(window.renderAccounts) window.renderAccounts();
-                if(window.renderGoals) window.renderGoals();
+                window.deletedIds = unionDeletedIds(window.deletedIds, normalizeDeletedIds(cloudData.deletedIds));
+                window.transactions = mergeTransactions(window.transactions, cloudData.transactions || [], window.deletedIds.tx);
+                window.goals = mergeNamed(window.goals, cloudData.goals || [], window.deletedIds.goals, localChangedSinceSync);
+                window.bills = mergeNamed(window.bills, cloudData.bills || [], window.deletedIds.bills, localChangedSinceSync);
+
+                const accountPool = [];
+                if (localHadAccounts) accountPool.push(...window.accounts);
+                if (Array.isArray(cloudData.accounts)) accountPool.push(...cloudData.accounts);
+                if (!localHadAccounts && !Array.isArray(cloudData.accounts)) accountPool.push(...DEFAULT_ACCOUNTS);
+                window.accounts = Array.from(new Set(accountPool))
+                    .filter(a => !window.deletedIds.accounts.some(x => String(x) === String(a)));
+
+                await saveData();
             } else {
-                // --- 🌟 NEW: AUTO-GENERATE DATA FOR GUEST DEMO ---
-                // If cloud data is empty AND user is a Guest, generate fake data
-                if (auth.currentUser.isAnonymous) {
-                    console.log("Guest Demo: Generating Dummy Data...");
-                    generateDummyData(); // <--- TRIGGERS THE FAKE DATA
-                }
+                // Brand-new account (guest or Google): start empty. No dummy seeding.
+                await saveData();
             }
-        } catch (e) { console.error("Cloud Load Error", e); }
-        
+            updateUI();
+            if(window.renderBills) window.renderBills();
+            if(window.renderAccounts) window.renderAccounts();
+            if(window.renderGoals) window.renderGoals();
+        } catch (e) {
+            console.error("Cloud Load Error", e);
+            toast("Couldn't load cloud data — showing data saved on this device.");
+        }
+
         if(loader) loader.style.display = 'none';
         if(typeof initCurrency === 'function') initCurrency();
     }
 
     async function saveData() {
-        if(typeof updateUI === 'function') updateUI(); 
-        
-        const localObj = {
+        if (!currentUserUID) {
+            toast("Not signed in — changes were not saved.");
+            return;
+        }
+        const nowIso = new Date().toISOString();
+        const payload = {
             transactions: window.transactions || [],
             goals: window.goals || [],
-            bills: window.bills || [],        
-            accounts: window.accounts || [],  
-            lastUpdated: new Date().toISOString()
+            bills: window.bills || [],
+            accounts: window.accounts || [],
+            deletedIds: normalizeDeletedIds(window.deletedIds),
+            unit: "INR",
+            schemaVersion: 2,
+            lastUpdated: nowIso
         };
-        localStorage.setItem('budget_data_local', JSON.stringify(localObj));
-        console.log("Local Save Complete");
+        window.deletedIds = payload.deletedIds;
 
-        if(currentUserUID) {
-            try {
-                await window.firebaseModules.setDoc(window.firebaseModules.doc(db, "users", currentUserUID), { 
-                    transactions: window.transactions || [],
-                    goals: window.goals || [],
-                    bills: window.bills || [],       
-                    accounts: window.accounts || [], 
-                    lastUpdated: new Date()
-                }, { merge: true });
-                console.log("Cloud Sync Complete");
-            } catch(e) { 
-                console.warn("Cloud Save Failed:", e); 
-            }
+        const approxBytes = new Blob([JSON.stringify(payload)]).size;
+        if (approxBytes > 800 * 1024) {
+            toast("Your data is over ~800KB and nearing the cloud document limit. Please export a CSV backup from Profile.", 9000);
         }
-    }
 
-    window.resetData = function() {
+        // Persist on-device first, so a render or network failure can't lose the edit.
+        const localObj = Object.assign({}, payload, { cloudSyncedAt: localCloudSyncedAt ? new Date(localCloudSyncedAt).toISOString() : null });
+        let localSaved = false;
+        try {
+            localStorage.setItem(localStorageKey(currentUserUID), JSON.stringify(localObj));
+            localSaved = true;
+            localLastUpdatedAt = Date.parse(nowIso);
+        } catch (e) {
+            console.error("Local Save Failed:", e);
+            toast("Couldn't save on this device (storage full?). Export a backup from Profile.", 8000);
+        }
+
+        try {
+            await window.firebaseModules.setDoc(
+                window.firebaseModules.doc(db, "users", currentUserUID),
+                payload,
+                { merge: true }
+            );
+            localCloudSyncedAt = Date.parse(nowIso);
+            if (localSaved) {
+                try {
+                    localObj.cloudSyncedAt = nowIso;
+                    localStorage.setItem(localStorageKey(currentUserUID), JSON.stringify(localObj));
+                } catch (e) { /* cache timestamp only; data already saved */ }
+            }
+        } catch(e) {
+            console.warn("Cloud Save Failed:", e);
+            toast(localSaved ? "Cloud sync failed — saved on this device." : "Cloud sync failed and on-device save failed. Export a backup now.", 8000);
+        }
+
+        // Render only after the persist attempt.
+        try { if (typeof updateUI === 'function') updateUI(); } catch (e) { console.error("Render after save failed:", e); }
+    }
+    window.saveData = saveData;
+
+    window.resetData = async function() {
         if(confirm("Are you sure? This deletes ALL data from Cloud & Device.")) {
+            // Tombstone everything so another device's copy can't resurrect it on merge.
+            (window.transactions || []).forEach(t => addTombstone('tx', t.id));
+            (window.goals || []).forEach(g => addTombstone('goals', g.name));
+            (window.bills || []).forEach(b => addTombstone('bills', b.name));
+            (window.accounts || []).forEach(a => { if (a !== "Cash") addTombstone('accounts', a); });
+            clearTombstone('accounts', "Cash");
             window.transactions = [];
             window.goals = [];
             window.bills = [];
-            window.accounts = ["Cash"]; 
-            localStorage.removeItem('budget_data_local');
-            saveData(); 
-            alert("All data reset.");
+            window.accounts = ["Cash"];
+            await saveData();
+            toast("All data reset.");
             location.reload();
         }
     }
@@ -302,18 +524,22 @@
     }
 
     function formatMoney(amount) {
-        // Use "en-IN" locale for comma separation like 1,00,000
-        const sym = "₹"; 
-        return sym + parseFloat(amount).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+        // Use "en-IN" locale for comma separation like 1,00,000; negatives as -₹1,234.50
+        const val = parseFloat(amount);
+        if (!Number.isFinite(val)) return "₹0.00";
+        const sign = val < 0 ? "-" : "";
+        return sign + "₹" + Math.abs(val).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
     }
     
     function formatCompactMoney(amount) {
-        const sym = "₹";
         let val = parseFloat(amount);
-        if(val >= 10000000) return sym + (val/10000000).toFixed(1) + "Cr"; 
-        if(val >= 100000) return sym + (val/100000).toFixed(1) + "L";     
-        if(val >= 1000) return sym + (val/1000).toFixed(1) + "k";
-        return sym + val.toFixed(0);
+        if (!Number.isFinite(val)) val = 0;
+        const sign = val < 0 ? "-" : "";
+        val = Math.abs(val);
+        if(val >= 10000000) return sign + "₹" + (val/10000000).toFixed(1) + "Cr";
+        if(val >= 100000) return sign + "₹" + (val/100000).toFixed(1) + "L";
+        if(val >= 1000) return sign + "₹" + (val/1000).toFixed(1) + "k";
+        return sign + "₹" + val.toFixed(0);
     }
 
     // --- CORE LOGIC ---
@@ -348,42 +574,62 @@
         document.querySelectorAll('.view-container').forEach(v => v.classList.remove('active'));
         document.getElementById(`view-${tabName}`).classList.add('active');
         if (currentTab === 'goals') renderGoals();
-        const titles = { 'dashboard': 'Dashboard', 'income': 'Income Details', 'expenses': 'Expense Details', 'records': 'All Records', 'categories': 'Categories', 'profile': 'My Profile' };
+        const titles = { 'dashboard': 'Dashboard', 'income': 'Income Details', 'expenses': 'Expense Details', 'records': 'All Records', 'categories': 'Categories', 'debts': 'Debts (all time)', 'goals': 'Savings Goals (all time)', 'profile': 'My Profile' };
         document.getElementById('page-title').innerText = titles[tabName] || 'Budget Pro';
         updateUI();
     }
 
     window.deleteTx = function(id) {
-        if(confirm("Delete entry?")) transactions = transactions.filter(t => t.id !== id);
+        if(!confirm("Delete entry?")) return;
+        addTombstone('tx', id);
+        window.transactions = window.transactions.filter(t => String(t.id) !== String(id));
         saveData();
     }
 
     // --- EDIT FUNCTION ---
     window.editTx = function(id) {
-        const tx = transactions.find(t => t.id === id);
+        const tx = window.transactions.find(t => String(t.id) === String(id));
         if(!tx) return;
-        editingId = id; 
-        openCalc(true); 
-        setCalcType(tx.type);
-        
-        let catName = tx.desc;
-        if (tx.desc.includes('(')) {
-            catName = tx.desc.split('(')[0].trim();
-        }
-        document.getElementById('calc-cat').value = catName;
+        editingId = tx.id;
+        openCalc(true);
+        // Restore the original date; only new transactions default to today.
+        if (tx.date) document.getElementById('calc-date').value = tx.date;
 
-        if(tx.method) document.getElementById('calc-method').value = tx.method;
-        
-        let note = "";
-        if(tx.desc.includes('(')) {
-            const match = tx.desc.match(/\(([^)]*)\)/); 
-            if (match && match[1]) {
-                note = match[1];
+        if (tx.type === 'debt_lent' || tx.type === 'debt_borrowed') {
+            setCalcType('debt');
+            document.getElementById('calc-person').value = tx.desc || "";
+            document.getElementById('debt-dir').value = tx.type === 'debt_lent' ? 'lent' : 'borrowed';
+            document.getElementById('calc-note').value = tx.note || "";
+        } else {
+            setCalcType(tx.type === 'income' ? 'income' : 'expense');
+            let catName = tx.desc || "";
+            if (catName.includes('(')) catName = catName.split('(')[0].trim();
+            const catSelect = document.getElementById('calc-cat');
+            if (!Array.from(catSelect.options).some(o => o.value === catName)) {
+                const opt = document.createElement('option');
+                opt.value = catName; opt.innerText = catName;
+                catSelect.appendChild(opt);
             }
+            catSelect.value = catName;
+            let note = tx.note || "";
+            if (!note && tx.desc && tx.desc.includes('(')) {
+                const match = tx.desc.match(/\(([^)]*)\)/);
+                if (match && match[1]) note = match[1];
+            }
+            document.getElementById('calc-note').value = note;
         }
-        document.getElementById('calc-note').value = note;
-        
-        calcString = tx.amount.toString();
+
+        if (tx.method) {
+            const methodSelect = document.getElementById('calc-method');
+            if (!Array.from(methodSelect.options).some(o => o.value === tx.method)) {
+                const opt = document.createElement('option');
+                opt.value = tx.method; opt.innerText = tx.method;
+                methodSelect.appendChild(opt);
+            }
+            methodSelect.value = tx.method;
+        }
+
+        calcString = String(tx.amount);
         updateCalcDisplay();
     }
 
@@ -407,13 +653,8 @@
             });
         }
 
-        const today = new Date();
-        const yyyy = today.getFullYear();
-        const mm = String(today.getMonth() + 1).padStart(2, '0');
-        const dd = String(today.getDate()).padStart(2, '0');
-        document.getElementById('calc-date').value = `${yyyy}-${mm}-${dd}`;
-
         if(!isEdit) {
+            document.getElementById('calc-date').value = todayLocalStr();
             editingId = null; 
             setCalcType('expense'); 
             calcString = "0"; 
@@ -465,7 +706,13 @@
                 calcString += val;
             }
         } else {
-            if(calcString === "0" && val !== '.') calcString = val; 
+            if (calcString.length >= 30) return;
+            if (val === '.') {
+                const segment = calcString.split(/[+\-*/]/).pop();
+                if (segment.includes('.')) return; // reject 1.2.3 at input time too
+                if (segment === "") calcString += "0";
+            }
+            if(calcString === "0" && val !== '.') calcString = val;
             else calcString += val;
         }
         updateCalcDisplay();
@@ -477,11 +724,12 @@
     }
 
     window.saveCalc = function() {
-        try { calcString = eval(calcString).toString(); } catch {}
-        const amount = parseFloat(calcString);
-        if(!amount || amount <= 0) return alert("Invalid Amount");
-        
-        const dateVal = document.getElementById('calc-date').value || new Date().toISOString().split('T')[0];
+        const amount = evalAmountExpr(calcString);
+        if(amount === null) return alert("Invalid Amount. Enter a number or expression like 250+50 (max ₹1,00,00,00,000).");
+        calcString = String(amount);
+
+        const dateVal = document.getElementById('calc-date').value || todayLocalStr();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal) || !parseLocalDate(dateVal)) return alert("Invalid Date");
         const method = document.getElementById('calc-method').value;
         const note = document.getElementById('calc-note').value.trim();
         let desc = "", type = calcType;
@@ -497,11 +745,14 @@
             desc = note ? `${cat} (${note})` : cat;
         }
 
-        const txObj = { id: editingId || Date.now(), date: dateVal, desc, amount: amount, type, method, note };
-        
+        const existing = editingId ? window.transactions.find(t => String(t.id) === String(editingId)) : null;
+        const txObj = Object.assign({}, existing || {}, { id: editingId || Date.now(), date: dateVal, desc, amount: amount, type, method, note, updatedAt: Date.now() });
+        clearTombstone('tx', txObj.id);
+
         if(editingId) {
-            const idx = window.transactions.findIndex(t => t.id === editingId);
+            const idx = window.transactions.findIndex(t => String(t.id) === String(editingId));
             if(idx > -1) window.transactions[idx] = txObj;
+            else window.transactions.push(txObj);
         } else {
             window.transactions.push(txObj);
         }
@@ -509,11 +760,11 @@
         closeCalc();
     }
 
-    // --- DEBTS ---
+    // --- DEBTS (all time) ---
     function renderDebts(data) {
         const container = document.getElementById('debts-list-container');
         container.innerHTML = "";
-        
+
         const people = {};
         window.transactions.forEach(t => {
             if(t.type !== 'debt_lent' && t.type !== 'debt_borrowed') return;
@@ -527,55 +778,56 @@
 
         let totalNet = 0;
         let html = "";
+        // Index-based handlers: person names never enter inline onclick strings.
+        window._debtPeople = Object.keys(people).map(p => ({ name: p, bal: people[p].bal }));
 
         Object.keys(people).forEach((p, index) => {
             const personData = people[p];
             const val = personData.bal;
             totalNet += val;
-            const isLent = val >= 0; 
+            const isLent = val >= 0;
             const colorClass = isLent ? "lent" : "borrowed";
-            const uniqueId = `debt-card-${index}`;
             const formattedAmt = formatMoney(Math.abs(val));
-            const today = new Date();
-            const lastTxDate = new Date(personData.lastDate);
-            const diffTime = Math.abs(today - lastTxDate);
-            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)); 
-            const dayText = diffDays === 0 ? "Today" : diffDays === 1 ? "Yesterday" : `${diffDays} days ago`;
+            // Calendar-day difference (local dates), so "Yesterday" means yesterday.
+            const lastTxDate = parseLocalDate(personData.lastDate);
+            const todayMidnight = new Date(); todayMidnight.setHours(0,0,0,0);
+            const diffDays = lastTxDate ? Math.floor((todayMidnight - lastTxDate) / 86400000) : 0;
+            const dayText = diffDays === 0 ? "Today" : diffDays === 1 ? "Yesterday"
+                : diffDays > 1 ? `${diffDays} days ago`
+                : diffDays === -1 ? "Tomorrow" : `in ${-diffDays} days`;
 
             let waBtn = "";
             if(isLent && Math.abs(val) > 1) {
-                const msg = `Hi ${p}, reminder regarding balance: ${formattedAmt}.`;
-                const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
-                waBtn = `<button class="btn-mini-action btn-wa" onclick="event.stopPropagation(); window.open('${waUrl}', '_blank')"><i class="fa-brands fa-whatsapp"></i></button>`;
+                waBtn = `<button class="btn-mini-action btn-wa" data-action="wa-debt" data-index="${index}" aria-label="WhatsApp reminder"><i class="fa-brands fa-whatsapp"></i></button>`;
             }
 
             let histHtml = '';
-            personData.txs.sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(t => {
+            personData.txs.slice().sort((a,b) => (parseLocalDate(b.date)||0) - (parseLocalDate(a.date)||0)).forEach(t => {
                 const tColor = t.type === 'debt_lent' ? 'var(--secondary)' : 'var(--danger)';
                 const tSign = t.type === 'debt_lent' ? '+' : '-';
-                let note = t.note || (t.type==='debt_lent'?'Gave':'Got');
+                const note = t.note || (t.type==='debt_lent'?'Gave':'Got');
                 histHtml += `
                     <div class="debt-hist-item">
                         <div style="flex:1;">
-                            <div class="debt-hist-date">${t.date}</div>
-                            <div style="font-size:0.85rem; color:var(--text-main); margin-top:2px;">${note}</div>
+                            <div class="debt-hist-date">${esc(t.date)}</div>
+                            <div style="font-size:0.85rem; color:var(--text-main); margin-top:2px;">${esc(note)}</div>
                         </div>
                         <div style="text-align:right; display:flex; align-items:center; gap:12px;">
                             <div style="font-weight:bold; color:${tColor}; font-family:'Consolas'; font-size:0.95rem;">${tSign}${formatMoney(t.amount)}</div>
                             <div style="display:flex; gap:6px;">
-                                <button class="hist-action-btn" onclick="event.stopPropagation(); editTx(${t.id})"><i class="fa-solid fa-pen" style="font-size:0.75rem;"></i></button>
-                                <button class="hist-action-btn del" onclick="event.stopPropagation(); deleteTx(${t.id})"><i class="fa-solid fa-trash" style="font-size:0.75rem;"></i></button>
+                                <button class="hist-action-btn" data-action="edit-tx" data-tx-id="${esc(t.id)}" aria-label="Edit"><i class="fa-solid fa-pen" style="font-size:0.75rem;"></i></button>
+                                <button class="hist-action-btn del" data-action="delete-tx" data-tx-id="${esc(t.id)}" aria-label="Delete"><i class="fa-solid fa-trash" style="font-size:0.75rem;"></i></button>
                             </div>
                         </div>
                     </div>`;
             });
 
             html += `
-                <div class="debt-card" id="${uniqueId}">
-                    <div class="debt-header-main" onclick="toggleDebt('${uniqueId}')">
+                <div class="debt-card" id="debt-card-${index}">
+                    <div class="debt-header-main" data-action="toggle-debt" data-index="${index}">
                         <div style="display:flex; align-items:center;">
-                            <div class="debt-avatar">${p.charAt(0).toUpperCase()}</div>
-                            <div style="font-weight:700; font-size:1rem;">${p}</div>
+                            <div class="debt-avatar">${esc(String(p).charAt(0).toUpperCase())}</div>
+                            <div style="font-weight:700; font-size:1rem;">${esc(p)}</div>
                         </div>
                         <div style="display:flex; align-items:center;">
                             <div class="debt-amt ${colorClass}" style="margin-right:8px;">${formattedAmt}</div>
@@ -583,10 +835,10 @@
                         </div>
                     </div>
                     <div class="debt-action-row">
-                        <div class="debt-days-badge"><i class="fa-regular fa-clock"></i> ${dayText}</div>
+                        <div class="debt-days-badge"><i class="fa-regular fa-clock"></i> ${esc(dayText)}</div>
                         <div class="debt-btn-group">
                             ${waBtn}
-                            <button class="btn-mini-action btn-settle" onclick="event.stopPropagation(); settleDebt('${p}', ${val})">
+                            <button class="btn-mini-action btn-settle" data-action="settle-debt" data-index="${index}">
                                 <i class="fa-solid fa-check"></i> Settle
                             </button>
                         </div>
@@ -598,18 +850,18 @@
                 </div>
             `;
         });
-        container.innerHTML = html;
+        container.innerHTML = html || `<div class="empty-state">No debts yet (all time).</div>`;
         const netEl = document.getElementById('debt-net-bal');
         netEl.innerText = formatMoney(totalNet);
         netEl.className = totalNet >= 0 ? "stat-val pos" : "stat-val neg";
     }
 
-    window.toggleDebt = function(id) { document.getElementById(id).classList.toggle('open'); }
+    window.toggleDebt = function(id) { const el = document.getElementById(id); if (el) el.classList.toggle('open'); }
 
     window.settleDebt = function(person, balance) {
         openCalc(); setCalcType('debt');
         document.getElementById('calc-person').value = person;
-        calcString = Math.abs(balance).toFixed(2); 
+        calcString = Math.abs(balance).toFixed(2);
         updateCalcDisplay();
         const dir = balance > 0 ? 'borrowed' : 'lent';
         document.getElementById('debt-dir').value = dir;
@@ -628,7 +880,8 @@
 
         return window.transactions.filter(t => {
             if (period === 'all_time') return true;
-            const txDate = new Date(t.date);
+            const txDate = parseLocalDate(t.date);
+            if (!txDate) return false;
             const txY = txDate.getFullYear();
             const txM = txDate.getMonth();
             
@@ -695,6 +948,17 @@
             else outEl.style.color = "var(--text-main)"; 
 
             document.getElementById('profile-total-tx').innerText = filtered.length;
+
+            const savingsEl = document.getElementById('savings-rate');
+            if (savingsEl) {
+                savingsEl.innerText = realIncome > 0
+                    ? "Savings rate: " + (((realIncome - realExpense) / realIncome) * 100).toFixed(1) + "% of income (selected period)"
+                    : "Savings rate: — (no income in selected period)";
+            }
+            const incTotalEl = document.getElementById('income-page-total');
+            if (incTotalEl) incTotalEl.innerText = formatMoney(realIncome);
+            const expTotalEl = document.getElementById('expense-page-total');
+            if (expTotalEl) expTotalEl.innerText = formatMoney(realExpense);
         }
 
         if(currentTab === 'dashboard') {
@@ -753,7 +1017,7 @@
         svg.selectAll(".bar").data(sorted).enter().append("rect").attr("class", "bar").attr("x", d => x(d.name)).attr("width", x.bandwidth()).attr("y", d => y(d.val)).attr("height", d => height - y(d.val)).attr("rx", 4).attr("fill", (d, i) => colors(i)).style("opacity", 0.8)
             .on("mouseover", function(event, d) {
                 d3.select(this).style("opacity", 1);
-                tooltip.style.opacity = 1; tooltip.innerHTML = `<strong>${d.name}</strong><br>${formatMoney(d.val)}`;
+                tooltip.style.opacity = 1; tooltip.innerHTML = `<strong>${esc(d.name)}</strong><br>${formatMoney(d.val)}`;
                 const [mx, my] = d3.pointer(event, container); tooltip.style.left = `${mx}px`; tooltip.style.top = `${my - 40}px`;
             })
             .on("mouseout", function() { d3.select(this).style("opacity", 0.8); tooltip.style.opacity = 0; });
@@ -781,7 +1045,7 @@
             return; 
         }
 
-        const chartData = sortedDates.map(date => ({ date: new Date(date), val: dateMap[date] }));
+        const chartData = sortedDates.map(date => ({ date: parseLocalDate(date), val: dateMap[date] })).filter(d => d.date);
         const width = container.clientWidth; const height = container.clientHeight;
         const margin = {top: 10, right: 10, bottom: 20, left: 30};
         const svg = d3.select("#chart-flow").append("svg").attr("width", width).attr("height", height);
@@ -800,7 +1064,7 @@
         svg.append("path").datum(chartData).attr("fill", "none").attr("stroke", "var(--danger)").attr("stroke-width", 2).attr("d", line);
         const tooltip = document.getElementById('flow-tooltip');
         svg.selectAll(".dot").data(chartData).enter().append("circle").attr("cx", d => x(d.date)).attr("cy", d => y(d.val)).attr("r", 5).attr("fill", "var(--bg-body)").attr("stroke", "var(--danger)").attr("stroke-width", 2).style("cursor", "pointer")
-            .on("mouseover", function(event, d) { d3.select(this).attr("r", 8).attr("fill", "var(--danger)"); tooltip.style.opacity = 1; tooltip.innerHTML = `<strong>${d.date.toLocaleDateString()}</strong><br>${formatMoney(d.val)}`; const [mx, my] = d3.pointer(event, document.querySelector('.flow-container')); tooltip.style.left = `${mx}px`; tooltip.style.top = `${my - 40}px`; })
+            .on("mouseover", function(event, d) { d3.select(this).attr("r", 8).attr("fill", "var(--danger)"); tooltip.style.opacity = 1; tooltip.innerHTML = `<strong>${esc(d.date.toLocaleDateString())}</strong><br>${formatMoney(d.val)}`; const [mx, my] = d3.pointer(event, document.querySelector('.flow-container')); tooltip.style.left = `${mx}px`; tooltip.style.top = `${my - 40}px`; })
             .on("mouseout", function() { d3.select(this).attr("r", 5).attr("fill", "var(--bg-body)"); tooltip.style.opacity = 0; });
 
         const strip = document.getElementById('flow-daily-container'); strip.innerHTML = "";
@@ -840,9 +1104,11 @@
         const tooltip = document.getElementById('cat-tooltip');
         container.innerHTML = ""; container.appendChild(tooltip);
         const map = {}; data.filter(t => t.type==='expense').forEach(t => { const val = t.amount; let catName = t.desc.split('(')[0].trim(); map[catName] = (map[catName] || 0) + val; });
-        const sorted = Object.keys(map).map(k => ({name:k, val:map[k]})).sort((a,b) => b.val - a.val).slice(0, 7);
+        const allCats = Object.keys(map).map(k => ({name:k, val:map[k]})).sort((a,b) => b.val - a.val);
+        const sorted = allCats.slice(0, 7);
         if(sorted.length===0) { container.innerHTML += "<div class='empty-state' style='padding-top:100px;'>No expenses</div>"; return; }
-        const total = sorted.reduce((a,b)=>a+b.val,0);
+        // Percentages are of ALL expenses, not just the top 7 shown.
+        const total = allCats.reduce((a,b)=>a+b.val,0);
         
         const isMobile = window.innerWidth < 768;
         const w = container.clientWidth; const h = isMobile ? 350 : Math.max(container.clientHeight, 400) - 20; 
@@ -853,10 +1119,10 @@
         const pie = d3.pie().value(d => d.val).sort(null);
         const arc = d3.arc().innerRadius(radius*0.6).outerRadius(radius).cornerRadius(5);
         const outerArc = d3.arc().innerRadius(radius * 1.1).outerRadius(radius * 1.1);
-        const centerName = svg.append("text").attr("dy", "-0.5em").attr("text-anchor","middle").style("font-size","12px").style("fill", "var(--text-muted)").text("Top Spend");
+        const centerName = svg.append("text").attr("dy", "-0.5em").attr("text-anchor","middle").style("font-size","12px").style("fill", "var(--text-muted)").text("Top categories");
         const centerVal = svg.append("text").attr("dy", "1em").attr("text-anchor","middle").style("font-size", isMobile ? "16px" : "20px").style("fill", "var(--text-main)").style("font-weight","bold").text(formatCompactMoney(total));
         const arcs = svg.selectAll('g.slice').data(pie(sorted)).enter().append('g').attr('class','slice');
-        arcs.append('path').attr('d', arc).attr('fill', (d,i) => colors(i)).style("stroke", "var(--bg-body)").style("stroke-width", "2px").on('mouseover', (e, d) => { centerName.text(d.data.name); centerVal.text(formatCompactMoney(d.data.val)); }).on('mouseout', () => { centerName.text("Total"); centerVal.text(formatCompactMoney(total)); });
+        arcs.append('path').attr('d', arc).attr('fill', (d,i) => colors(i)).style("stroke", "var(--bg-body)").style("stroke-width", "2px").on('mouseover', (e, d) => { centerName.text(d.data.name); centerVal.text(formatCompactMoney(d.data.val)); }).on('mouseout', () => { centerName.text("Top categories"); centerVal.text(formatCompactMoney(total)); });
 
         const pieData = pie(sorted);
         const labelData = pieData.map(d => {
@@ -935,7 +1201,7 @@
                 const displayAmt = total > 0 ? formatMoney(total) : "";
                 const displayCount = count > 0 ? `${count} txns` : "";
                 const valColor = total > 0 ? color : "var(--text-muted)";
-                html += `<div class="cat-list-item"><div class="cat-left"><div class="cat-icon-circle" style="background:rgba(255,255,255,0.05); color:${color}"><i class="fa-solid ${icon}"></i></div><div class="cat-name">${c}</div></div><div class="cat-right"><div class="cat-amount" style="color:${valColor}">${displayAmt || "-"}</div><div class="cat-count">${displayCount}</div></div></div>`;
+                html += `<div class="cat-list-item"><div class="cat-left"><div class="cat-icon-circle" style="background:rgba(255,255,255,0.05); color:${color}"><i class="fa-solid ${icon}"></i></div><div class="cat-name">${esc(c)}</div></div><div class="cat-right"><div class="cat-amount" style="color:${valColor}">${displayAmt || "-"}</div><div class="cat-count">${displayCount}</div></div></div>`;
             });
             container.innerHTML = html;
         };
@@ -944,33 +1210,54 @@
     }
 
     function renderRecordsList(data) {
-        const container = document.getElementById('records-list-container'); data.sort((a,b) => new Date(b.date) - new Date(a.date)); document.getElementById('records-page-total').innerText = data.length + " items";
-        if(data.length === 0) { container.innerHTML = `<div class="empty-state">No records found.</div>`; return; }
-        
+        const container = document.getElementById('records-list-container');
+        data = data.slice().sort((a,b) => (parseLocalDate(b.date)||0) - (parseLocalDate(a.date)||0));
+        document.getElementById('records-page-total').innerText = data.length + " items";
+        if(data.length === 0) {
+            container.innerHTML = `<div class="empty-state">No records found.</div>` +
+                ((window.transactions || []).length === 0
+                    ? `<div style="text-align:center;"><button class="btn-goal-add" onclick="loadSampleData()">Load sample data</button><div style="font-size:0.75rem; color:var(--text-muted); margin-top:6px;">Optional, clearly marked as sample. Remove it any time with Profile &gt; Clear All Data.</div></div>`
+                    : "");
+            return;
+        }
+
         let html = ''; let lastDate = '';
         data.forEach(t => {
-            if(t.date !== lastDate) { const niceDate = new Date(t.date).toLocaleDateString(undefined, {weekday:'long', month:'short', day:'numeric'}); html += `<div class="records-date-header">${niceDate}</div>`; lastDate = t.date; }
-            const icon = getCategoryIcon(t.desc); const color = t.type === 'income' ? 'var(--primary)' : 'var(--danger)'; const sign = t.type === 'income' ? '+' : '-'; const methodDisplay = t.method ? `<span class="method-tag">${t.method}</span>` : '';
-            html += `<div style="display:flex; justify-content:space-between; align-items:center; padding:15px 0; border-bottom:1px solid rgba(255,255,255,0.03);"><div style="display:flex; align-items:center;"><span class="detail-icon" style="color:${color}"><i class="fa-solid ${icon}"></i></span><div><div style="font-weight:600; font-size:0.95rem;">${t.desc}</div><div style="display:flex; align-items:center; margin-top:3px;"><div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase;">${t.type}</div>${methodDisplay}</div></div></div><div style="text-align:right;"><div style="font-weight:700; color:${color}">${sign}${formatMoney(t.amount)}</div><div style="display:flex; gap:10px; justify-content:flex-end; margin-top:5px;"><div style="font-size:0.9rem; color:var(--text-muted); cursor:pointer;" onclick="editTx(${t.id})"><i class="fa-solid fa-pen"></i></div><div style="font-size:0.9rem; color:var(--text-muted); cursor:pointer;" onclick="deleteTx(${t.id})"><i class="fa-solid fa-trash"></i></div></div></div></div>`;
+            if(t.date !== lastDate) {
+                const d = parseLocalDate(t.date);
+                const niceDate = d ? d.toLocaleDateString(undefined, {weekday:'long', month:'short', day:'numeric'}) : t.date;
+                html += `<div class="records-date-header">${esc(niceDate)}</div>`;
+                lastDate = t.date;
+            }
+            const icon = getCategoryIcon(String(t.desc || ""));
+            const color = t.type === 'income' ? 'var(--primary)' : 'var(--danger)';
+            const sign = t.type === 'income' ? '+' : '-';
+            const methodDisplay = t.method ? `<span class="method-tag">${esc(t.method)}</span>` : '';
+            html += `<div style="display:flex; justify-content:space-between; align-items:center; padding:15px 0; border-bottom:1px solid rgba(255,255,255,0.03);"><div style="display:flex; align-items:center; min-width:0;"><span class="detail-icon" style="color:${color}"><i class="fa-solid ${icon}"></i></span><div style="min-width:0;"><div style="font-weight:600; font-size:0.95rem; overflow-wrap:anywhere;">${esc(t.desc)}</div><div style="display:flex; align-items:center; margin-top:3px;"><div style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase;">${esc(t.type)}</div>${methodDisplay}</div></div></div><div style="text-align:right;"><div style="font-weight:700; color:${color}">${sign}${formatMoney(t.amount)}</div><div style="display:flex; gap:10px; justify-content:flex-end; margin-top:5px;"><button style="background:none; border:none; font-size:0.9rem; color:var(--text-muted); cursor:pointer;" data-action="edit-tx" data-tx-id="${esc(t.id)}" aria-label="Edit"><i class="fa-solid fa-pen"></i></button><button style="background:none; border:none; font-size:0.9rem; color:var(--text-muted); cursor:pointer;" data-action="delete-tx" data-tx-id="${esc(t.id)}" aria-label="Delete"><i class="fa-solid fa-trash"></i></button></div></div></div>`;
         });
         container.innerHTML = html;
     }
 
     function renderDetailList(data, type) {
-        const container = document.getElementById(type === 'income' ? 'income-list-container' : 'expense-list-container'); const subset = data.filter(t => t.type === type).sort((a,b) => new Date(b.date) - new Date(a.date));
-        if(subset.length === 0) { container.innerHTML = `<div class="empty-state">No ${type} records.</div>`; return; }
-        
-        let html = `<table class="detail-table"><thead><tr><th>Date</th><th>Description</th><th style="text-align:right">Amount</th><th style="text-align:right"></th></tr></thead><tbody>`;
+        const container = document.getElementById(type === 'income' ? 'income-list-container' : 'expense-list-container');
+        const subset = data.filter(t => t.type === type).slice().sort((a,b) => (parseLocalDate(b.date)||0) - (parseLocalDate(a.date)||0));
+        if(subset.length === 0) { container.innerHTML = `<div class="empty-state">No ${esc(type)} records.</div>`; return; }
+
+        let html = `<div style="overflow-x:auto;"><table class="detail-table"><thead><tr><th>Date</th><th>Description</th><th style="text-align:right">Amount</th><th style="text-align:right"></th></tr></thead><tbody>`;
         subset.forEach(t => {
-            const icon = getCategoryIcon(t.desc); const methodTxt = t.method ? ` <span style="font-size:0.75rem; color:var(--text-muted)">(${t.method})</span>` : '';
-            html += `<tr><td>${t.date}</td><td><span class="detail-icon"><i class="fa-solid ${icon}"></i></span> ${t.desc}${methodTxt}</td><td style="text-align:right; font-family:'Consolas'; font-weight:700; color: ${type=='income'?'var(--primary)':'var(--secondary)'}">${formatMoney(t.amount)}</td><td style="text-align:right"><button style="background:none; border:none; color:var(--text-muted); cursor:pointer; margin-right:10px;" onclick="editTx(${t.id})"><i class="fa-solid fa-pen"></i></button><button style="background:none; border:none; color:var(--text-muted); cursor:pointer;" onclick="deleteTx(${t.id})"><i class="fa-solid fa-trash"></i></button></td></tr>`;
+            const icon = getCategoryIcon(String(t.desc || ""));
+            const methodTxt = t.method ? ` <span style="font-size:0.75rem; color:var(--text-muted)">(${esc(t.method)})</span>` : '';
+            html += `<tr><td>${esc(t.date)}</td><td style="overflow-wrap:anywhere;"><span class="detail-icon"><i class="fa-solid ${icon}"></i></span> ${esc(t.desc)}${methodTxt}</td><td style="text-align:right; font-family:'Consolas'; font-weight:700; color: ${type=='income'?'var(--primary)':'var(--secondary)'}">${formatMoney(t.amount)}</td><td style="text-align:right"><button style="background:none; border:none; color:var(--text-muted); cursor:pointer; margin-right:10px;" data-action="edit-tx" data-tx-id="${esc(t.id)}" aria-label="Edit"><i class="fa-solid fa-pen"></i></button><button style="background:none; border:none; color:var(--text-muted); cursor:pointer;" data-action="delete-tx" data-tx-id="${esc(t.id)}" aria-label="Delete"><i class="fa-solid fa-trash"></i></button></td></tr>`;
         });
-        html += `</tbody></table>`;
+        html += `</tbody></table></div>`;
         container.innerHTML = html;
     }
 
     document.addEventListener('keydown', function(event) {
-        if(document.getElementById('calc-modal').style.display === 'none') return;
+        // Never hijack typing in note/person/date/select fields.
+        const target = event.target;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+        if(document.getElementById('calc-modal').style.display !== 'flex') return;
         const key = event.key;
         if(/[0-9]/.test(key) || ['.','+','-','*','/'].includes(key)) { calcInput(key); }
         else if(key === 'Backspace') { calcInput('del'); }
@@ -979,16 +1266,16 @@
     });
     
     window.exportData = function() {
-        if (!window.transactions || window.transactions.length === 0) { 
-            alert("No data to export!"); 
-            return; 
+        if (!window.transactions || window.transactions.length === 0) {
+            alert("No data to export!");
+            return;
         }
-        let csvContent = "Date,Description,Amount (INR),Type,Method\n";
+        // Proper CSV: every field quoted, quotes doubled, formula-leading cells
+        // neutralised, note included.
+        let csvContent = ["Date", "Description", "Amount (INR)", "Type", "Method", "Note"].map(csvCell).join(",") + "\r\n";
         window.transactions.forEach(t => {
-            let cleanDesc = t.desc.replace(/,/g, " "); 
-            let amt = parseFloat(t.amount).toFixed(2);
-            let row = `${t.date},${cleanDesc},${amt},${t.type},${t.method || ''}`;
-            csvContent += row + "\n";
+            const amt = Number.isFinite(parseFloat(t.amount)) ? parseFloat(t.amount).toFixed(2) : "0.00";
+            csvContent += [t.date, t.desc, amt, t.type, t.method || '', t.note || ''].map(csvCell).join(",") + "\r\n";
         });
         const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -998,6 +1285,7 @@
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
     };
 
     window.handleSearch = function() {
@@ -1079,13 +1367,13 @@
             html += `
                 <div class="goal-card">
                     <div class="goal-header">
-                        <div class="goal-title"><div class="goal-icon-box"><i class="fa-solid fa-bullseye"></i></div>${g.name}</div>
+                        <div class="goal-title"><div class="goal-icon-box"><i class="fa-solid fa-bullseye"></i></div>${esc(g.name)}</div>
                         <div style="font-size:0.9rem; font-weight:bold; color:var(--primary);">${percent}%</div>
                     </div>
                     <div class="goal-progress-bg"><div class="goal-progress-fill" style="width:${percent}%"></div></div>
                     <div class="goal-stats"><div>Saved: <span class="goal-current">${formatMoney(saved)}</span></div><div>Target: ${formatMoney(target)}</div></div>
-                    <button class="btn-goal-add" onclick="addMoneyToGoal(${index})"><i class="fa-solid fa-circle-plus"></i> Add Money</button>
-                    <div style="text-align:center; margin-top:10px;"><span style="font-size:0.7rem; color:var(--danger); cursor:pointer;" onclick="deleteGoal(${index})">Delete Goal</span></div>
+                    <button class="btn-goal-add" data-action="add-goal-money" data-index="${index}"><i class="fa-solid fa-circle-plus"></i> Add Money</button>
+                    <div style="text-align:center; margin-top:10px;"><button style="background:none; border:none; font-size:0.7rem; color:var(--danger); cursor:pointer;" data-action="delete-goal" data-index="${index}">Delete Goal</button></div>
                 </div>`;
         });
         container.innerHTML = html;
@@ -1097,11 +1385,13 @@
     }
 
     window.saveNewGoal = function() {
-        const name = document.getElementById('goal-name').value;
-        const target = parseFloat(document.getElementById('goal-target').value);
-        if(!name || !target) return alert("Please fill details");
+        const name = document.getElementById('goal-name').value.trim();
+        const target = validPositiveAmount(document.getElementById('goal-target').value, 1e12);
+        if(!name || target === null) return alert("Enter a goal name and a target amount greater than 0.");
         if(!window.goals) window.goals = [];
-        window.goals.push({ name, target: target, saved: 0 });
+        if (window.goals.some(g => String(g.name) === name)) return alert("A goal with this name already exists.");
+        clearTombstone('goals', name);
+        window.goals.push({ name, target: target, saved: 0, updatedAt: Date.now() });
         saveData(); 
         document.getElementById('goal-name').value = "";
         document.getElementById('goal-target').value = "";
@@ -1111,18 +1401,19 @@
 
     window.addMoneyToGoal = function(index) {
         const amount = prompt("How much to add?");
-        if(amount) {
-            const val = parseFloat(amount);
-            if(val > 0) {
-                window.goals[index].saved += val;
-                saveData(); 
-                renderGoals();
-            }
+        if(amount !== null && amount !== "") {
+            const val = validPositiveAmount(amount, 1e12);
+            if(val === null) { alert("Enter an amount greater than 0."); return; }
+            window.goals[index].saved = (parseFloat(window.goals[index].saved) || 0) + val;
+            window.goals[index].updatedAt = Date.now();
+            saveData();
+            renderGoals();
         }
     }
     
     window.deleteGoal = function(index) {
         if(confirm("Delete this goal?")) {
+            if (window.goals[index]) addTombstone('goals', window.goals[index].name);
             window.goals.splice(index, 1);
             saveData(); 
             renderGoals();
@@ -1182,8 +1473,8 @@
         presetData[cat].forEach(sub => {
             const chip = document.createElement('div');
             chip.className = 'preset-chip';
-            if(sub.logo) chip.innerHTML = `<img src="${sub.logo}" style="width:16px; height:16px; object-fit:contain;"> ${sub.name}`;
-            else chip.innerHTML = `<i class="fa-solid ${sub.icon}" style="color:${sub.color}"></i> ${sub.name}`;
+            if(sub.logo) chip.innerHTML = `<img src="${esc(safeLogoUrl(sub.logo))}" alt="" style="width:16px; height:16px; object-fit:contain;"> ${esc(sub.name)}`;
+            else chip.innerHTML = `<i class="fa-solid ${safeIcon(sub.icon)}" style="color:${safeColor(sub.color)}"></i> ${esc(sub.name)}`;
             chip.onclick = function() {
                 document.getElementById('bill-name').value = sub.name;
                 document.getElementById('bill-amount').value = sub.price || "";
@@ -1268,10 +1559,10 @@
         const safeBills = window.bills || [];
         let countPaid = 0, countOverdue = 0, countUpcoming = 0;
 
-        const processedBills = safeBills.sort((a,b) => a.day - b.day).map(b => {
+        const processedBills = safeBills.slice().sort((a,b) => a.day - b.day).map(b => {
             const paidTx = window.transactions.find(t => {
-                const txDate = new Date(t.date);
-                return txDate.getMonth() === month && txDate.getFullYear() === year && t.type === 'expense' && t.desc.toLowerCase().includes(b.name.toLowerCase());
+                const txDate = parseLocalDate(t.date);
+                return txDate && txDate.getMonth() === month && txDate.getFullYear() === year && t.type === 'expense' && String(t.desc || "").toLowerCase().includes(String(b.name || "").toLowerCase());
             });
             const isPaid = !!paidTx;
             const isOverdue = !isPaid && isCurrentMonth && b.day < currentDay;
@@ -1289,8 +1580,9 @@
         }
 
         let listHtml = "";
+        window._renderedBills = processedBills;
 
-        processedBills.forEach(b => {
+        processedBills.forEach((b, billIndex) => {
             const dotContainer = document.getElementById(`day-dots-${b.day}`);
             if(dotContainer) {
                 let dotClass = b.isPaid ? 'dot-paid' : (b.isOverdue ? 'dot-overdue' : 'dot-due');
@@ -1304,23 +1596,26 @@
                 const statusClass = b.isPaid ? "status-paid" : (b.isOverdue ? "status-overdue" : "status-due");
                 const suffix = getOrdinal(b.day); 
 
+                const billColor = safeColor(b.color);
+                const billLogo = safeLogoUrl(b.logo);
+                const billDay = Math.min(31, Math.max(1, parseInt(b.day, 10) || 1));
                 listHtml += `
-                    <div class="bill-card" style="border-left: 4px solid ${b.color};">
+                    <div class="bill-card" style="border-left: 4px solid ${billColor};">
                         <div class="bill-left">
-                            <div style="width:42px; height:42px; border-radius:12px; background:${b.logo ? 'transparent' : b.color}; display:flex; align-items:center; justify-content:center; color:white; font-size:1.1rem; box-shadow:0 4px 10px rgba(0,0,0,0.1); overflow:hidden; position:relative;">
-                                ${b.logo ? `<img src="${b.logo}" style="width:100%; height:100%; object-fit:contain;">` : `<i class="fa-solid ${b.icon}"></i>`}
+                            <div style="width:42px; height:42px; border-radius:12px; background:${billLogo ? 'transparent' : billColor}; display:flex; align-items:center; justify-content:center; color:white; font-size:1.1rem; box-shadow:0 4px 10px rgba(0,0,0,0.1); overflow:hidden; position:relative;">
+                                ${billLogo ? `<img src="${esc(billLogo)}" alt="" style="width:100%; height:100%; object-fit:contain;">` : `<i class="fa-solid ${safeIcon(b.icon)}"></i>`}
                             </div>
                             <div>
-                                <div style="font-weight:700; font-size:0.95rem; margin-bottom:2px;">${b.name}</div>
-                                <div class="${statusClass}" style="display:inline-block; padding:2px 8px; border-radius:4px; font-size:0.7rem;">${statusText} • ${b.day}${suffix}</div>
+                                <div style="font-weight:700; font-size:0.95rem; margin-bottom:2px; overflow-wrap:anywhere;">${esc(b.name)}</div>
+                                <div class="${statusClass}" style="display:inline-block; padding:2px 8px; border-radius:4px; font-size:0.7rem;">${statusText} • ${billDay}${suffix}</div>
                             </div>
                         </div>
                         <div class="bill-right">
                             <div class="bill-amount">${formatMoney(b.amount)}</div>
-                            ${!b.isPaid ? `<button onclick="payBill('${b.name}', ${b.amount})" style="margin-top:6px; background:rgba(255,255,255,0.1); border:1px solid var(--glass-border); padding:4px 10px; border-radius:6px; font-size:0.75rem; color:var(--text-main); cursor:pointer;">Pay</button>` : `<div style="margin-top:6px; font-size:0.75rem; color:#10b981;"><i class="fa-solid fa-check"></i> Done<div style="font-size:0.6rem; opacity:0.7;">via: "${b.paidBy}"</div></div>`}
+                            ${!b.isPaid ? `<button data-action="pay-bill" data-index="${billIndex}" style="margin-top:6px; background:rgba(255,255,255,0.1); border:1px solid var(--glass-border); padding:4px 10px; border-radius:6px; font-size:0.75rem; color:var(--text-main); cursor:pointer;">Pay</button>` : `<div style="margin-top:6px; font-size:0.75rem; color:#10b981;"><i class="fa-solid fa-check"></i> Done<div style="font-size:0.6rem; opacity:0.7; overflow-wrap:anywhere;">via: "${esc(b.paidBy)}"</div></div>`}
                             <div style="margin-top:8px; display:flex; gap:10px; justify-content:flex-end;">
-                                <div onclick="editBill('${b.name}', ${b.amount}, ${b.day}, '${b.color}', '${b.icon}', '${b.logo || ''}')" style="font-size:0.65rem; color:var(--text-muted); cursor:pointer; opacity:0.8;">Edit</div>
-                                <div onclick="deleteBill('${b.name}')" style="font-size:0.65rem; color:var(--danger); cursor:pointer; opacity:0.8;">Remove</div>
+                                <button data-action="edit-bill" data-index="${billIndex}" style="background:none; border:none; font-size:0.65rem; color:var(--text-muted); cursor:pointer; opacity:0.8;">Edit</button>
+                                <button data-action="delete-bill" data-index="${billIndex}" style="background:none; border:none; font-size:0.65rem; color:var(--danger); cursor:pointer; opacity:0.8;">Remove</button>
                             </div>
                         </div>
                     </div>`;
@@ -1331,17 +1626,21 @@
         else listContainer.innerHTML = listHtml;
     };
 
-   window.editBill = function(name, amount, day, color, icon, logo) {
-        deleteBill(name, true); 
+    let editingBillName = null;
+    window.editBill = function(index) {
+        const bill = (window._renderedBills || [])[index] || (window.bills || [])[index];
+        if (!bill) return;
+        // Load into the form only; the bill is replaced on save, never deleted first,
+        // so cancelling the edit loses nothing.
+        editingBillName = bill.name;
         const form = document.getElementById('add-bill-form');
-        if(form.style.display === 'none') toggleBillForm();
-        
-        document.getElementById('bill-name').value = name;
-        document.getElementById('bill-amount').value = amount; 
-        document.getElementById('bill-day').value = day;
-        document.getElementById('bill-color').value = color;
-        document.getElementById('bill-icon').value = icon;
-        document.getElementById('bill-logo-url').value = logo || "";
+        form.style.display = 'block';
+        document.getElementById('bill-name').value = bill.name || "";
+        document.getElementById('bill-amount').value = bill.amount;
+        document.getElementById('bill-day').value = bill.day;
+        document.getElementById('bill-color').value = safeColor(bill.color);
+        document.getElementById('bill-icon').value = safeIcon(bill.icon);
+        document.getElementById('bill-logo-url').value = bill.logo || "";
         form.scrollIntoView({ behavior: 'smooth' });
     }
 
@@ -1365,37 +1664,51 @@
 
     window.toggleBillForm = function() {
         const f = document.getElementById('add-bill-form');
-        if(f) f.style.display = (f.style.display === 'block') ? 'none' : 'block';
+        if(f) {
+            f.style.display = (f.style.display === 'block') ? 'none' : 'block';
+            if (f.style.display === 'none') editingBillName = null; // cancelled edit keeps the bill
+        }
     };
 
     window.saveNewBill = function() {
-        const name = document.getElementById('bill-name').value;
-        const rawAmount = parseFloat(document.getElementById('bill-amount').value);
-        const day = parseInt(document.getElementById('bill-day').value);
-        const color = document.getElementById('bill-color').value;
-        const icon = document.getElementById('bill-icon').value;
-        const logo = document.getElementById('bill-logo-url').value;
-        if(!name || !rawAmount || !day) return alert("Please fill all details");
-        const finalAmount = rawAmount; 
+        const name = document.getElementById('bill-name').value.trim();
+        const amount = validPositiveAmount(document.getElementById('bill-amount').value, 1e9);
+        const day = parseInt(document.getElementById('bill-day').value, 10);
+        const color = safeColor(document.getElementById('bill-color').value);
+        const icon = safeIcon(document.getElementById('bill-icon').value);
+        const logo = safeLogoUrl(document.getElementById('bill-logo-url').value);
+        if(!name || amount === null || !(day >= 1 && day <= 31)) return alert("Enter a name, an amount greater than 0, and a due day (1-31).");
         if(!window.bills) window.bills = [];
-        window.bills.push({ name, amount: finalAmount, day, color, icon, logo });
-        saveData(); 
+        const duplicate = window.bills.some(b => String(b.name) === name && String(b.name) !== String(editingBillName));
+        if (duplicate) return alert("A bill with this name already exists.");
+        if (editingBillName !== null) {
+            window.bills = window.bills.filter(b => String(b.name) !== String(editingBillName));
+            if (String(editingBillName) !== name) addTombstone('bills', editingBillName);
+            editingBillName = null;
+        }
+        clearTombstone('bills', name);
+        window.bills.push({ name, amount, day, color, icon, logo, updatedAt: Date.now() });
+        saveData();
         document.getElementById('bill-name').value = "";
         document.getElementById('bill-amount').value = "";
         document.getElementById('bill-logo-url').value = "";
         document.getElementById('add-bill-form').style.display = 'none';
-        renderBills(); 
+        renderBills();
     }
 
     window.payBill = function(name, amount) {
         openCalc(); setCalcType('expense');
-        const catEl = document.getElementById('calc-cat'); if(catEl) catEl.value = "Utilities"; 
-        document.getElementById('calc-note').value = name; 
+        const catEl = document.getElementById('calc-cat'); if(catEl) catEl.value = "Utilities";
+        document.getElementById('calc-note').value = name;
+        const amt = validPositiveAmount(amount, 1e9);
+        calcString = amt !== null ? String(amt) : "0";
+        updateCalcDisplay();
     };
 
     window.deleteBill = function(name, skipConfirm = false) {
         if(skipConfirm || confirm("Delete subscription?")) {
-            window.bills = window.bills.filter(b => b.name !== name);
+            addTombstone('bills', name);
+            window.bills = window.bills.filter(b => String(b.name) !== String(name));
             saveData();
             window.renderBills();
         }
@@ -1411,8 +1724,8 @@
 
         let html = "";
 
-        window.accounts.forEach((acc) => {
-            const balanceUSD = window.transactions.reduce((sum, t) => {
+        window.accounts.forEach((acc, accIndex) => {
+            const balance = window.transactions.reduce((sum, t) => {
                 if (t.method !== acc) return sum;
                 if (t.type === 'income' || t.type === 'debt_borrowed') return sum + t.amount;
                 if (t.type === 'expense' || t.type === 'debt_lent') return sum - t.amount;
@@ -1420,7 +1733,7 @@
             }, 0);
 
             let icon = "fa-wallet";
-            const lower = acc.toLowerCase();
+            const lower = String(acc).toLowerCase();
             if(lower.includes("bank")||lower.includes("hdfc")||lower.includes("sbi")) icon="fa-building-columns";
             if(lower.includes("card")||lower.includes("visa")) icon="fa-credit-card";
             if(lower.includes("cash")) icon="fa-money-bill-1";
@@ -1430,11 +1743,11 @@
                 <div class="cat-list-item">
                     <div class="cat-left">
                         <div class="cat-icon-circle" style="background:rgba(251, 191, 36, 0.1); color:var(--secondary);"><i class="fa-solid ${icon}"></i></div>
-                        <div class="cat-name">${acc}</div>
+                        <div class="cat-name">${esc(acc)}</div>
                     </div>
                     <div class="cat-right" style="display:flex; align-items:center; gap:10px;">
-                        <div style="font-weight:700; font-family:'Consolas'; font-size:0.95rem; color:${balanceUSD >= 0 ? 'var(--text-main)' : 'var(--danger)'}">${formatMoney(balanceUSD)}</div>
-                        <button onclick="deleteAccount('${acc}')" style="background:none; border:none; color:var(--text-muted); cursor:pointer; opacity:0.6;"><i class="fa-solid fa-trash"></i></button>
+                        <div style="font-weight:700; font-family:'Consolas'; font-size:0.95rem; color:${balance >= 0 ? 'var(--text-main)' : 'var(--danger)'}">${formatMoney(balance)}</div>
+                        <button data-action="delete-account" data-index="${accIndex}" aria-label="Delete account" style="background:none; border:none; color:var(--text-muted); cursor:pointer; opacity:0.6;"><i class="fa-solid fa-trash"></i></button>
                     </div>
                 </div>`;
         });
@@ -1447,8 +1760,11 @@
     };
 
     window.saveNewAccount = function() {
-        const name = document.getElementById('acct-name').value;
+        const name = document.getElementById('acct-name').value.trim();
         if(!name) return alert("Enter Name");
+        if(!window.accounts) window.accounts = [];
+        if (window.accounts.some(a => String(a).toLowerCase() === name.toLowerCase())) return alert("This account already exists.");
+        clearTombstone('accounts', name);
         window.accounts.push(name);
         saveData();
         toggleAcctForm();
@@ -1458,7 +1774,8 @@
 
     window.deleteAccount = function(name) {
         if(confirm(`Delete "${name}"?`)) {
-            window.accounts = window.accounts.filter(a => a !== name);
+            addTombstone('accounts', name);
+            window.accounts = window.accounts.filter(a => String(a) !== String(name));
             saveData();
             renderAccounts();
         }
@@ -1519,7 +1836,7 @@
         const currentDay = today.getDate();
         let overdueCount = 0, upcomingCount = 0;
         (window.bills || []).forEach(b => {
-            const isPaid = window.transactions.some(t => t.desc.toLowerCase().includes(b.name.toLowerCase()) && new Date(t.date).getMonth() === today.getMonth());
+            const isPaid = window.transactions.some(t => { const d = parseLocalDate(t.date); return d && String(t.desc || "").toLowerCase().includes(String(b.name || "").toLowerCase()) && d.getMonth() === today.getMonth() && d.getFullYear() === today.getFullYear(); });
             if(!isPaid) {
                 if(b.day < currentDay) overdueCount++;
                 else if(b.day >= currentDay && b.day <= currentDay + 3) upcomingCount++;
@@ -1539,20 +1856,6 @@
     })();
     
     window.reportBug = function() {
-        const devEmail = "your-email@gmail.com"; 
-        const platform = navigator.platform;
-        const userAgent = navigator.userAgent;
-        const appVersion = "v1.0"; 
-        const subject = encodeURIComponent(`Bug Report: Budget Pro ${appVersion}`);
-        const body = encodeURIComponent(`
-Please describe the bug:
------------------------
-
-
------------------------
-Technical Info (Do not delete):
-Platform: ${platform}
-Browser: ${userAgent}
-        `);
-        window.location.href = `mailto:${devEmail}?subject=${subject}&body=${body}`;
+        alert("To report a bug, please use the contact options on syedsubhani.in and mention \"Budget Tracker\" plus what happened.");
+        window.open("https://syedsubhani.in/", "_blank", "noopener");
     }

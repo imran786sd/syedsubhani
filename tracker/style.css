@@ -839,3 +839,18 @@ select option { background-color: var(--bg-body); color: var(--text-main); paddi
     cursor: pointer; font-size: 0.75rem; color: var(--text-main); transition: 0.2s;
 }
 .preset-chip:hover { background: rgba(255,255,255,0.05); }
+
+/* --- Audit fixes: toast, mobile nav (Goals), overflow guards --- */
+#app-toast-box { position: fixed; left: 50%; transform: translateX(-50%); bottom: 110px; z-index: 2000; display: flex; flex-direction: column; gap: 8px; align-items: center; width: min(92vw, 480px); pointer-events: none; }
+.app-toast { background: rgba(15, 23, 42, 0.97); color: #f8fafc; border: 1px solid var(--glass-border); border-radius: 12px; padding: 12px 16px; font-size: 0.85rem; line-height: 1.45; box-shadow: 0 10px 40px rgba(0,0,0,0.5); text-align: center; max-width: 100%; overflow-wrap: anywhere; }
+html, body { max-width: 100%; overflow-x: hidden; }
+img { max-width: 100%; }
+.debt-card, .goal-card, .bill-card, .cat-list-item, .stat-val { overflow-wrap: anywhere; }
+.detail-table { min-width: 420px; }
+#calc-content { max-height: 92dvh; overflow-y: auto; }
+@media (max-width: 768px) {
+    .bottom-nav { padding-bottom: calc(12px + env(safe-area-inset-bottom)); justify-content: flex-start; }
+    .nav-btn { min-width: 52px; padding: 8px 6px; font-size: 0.62rem; }
+    .nav-add-btn { width: 42px; height: 42px; }
+    #legacy-unit-banner { flex-wrap: wrap; }
+}

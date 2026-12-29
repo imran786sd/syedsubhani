@@ -1,9 +1,11 @@
 // ==========================================
-// SERVICE WORKER (Offline Capability)
-// Version: v0.1
+// SERVICE WORKER (Budget Tracker only)
+// Cache is scoped to this app: activation deletes only this app's old
+// caches, never other tools' caches on the same origin.
 // ==========================================
 
-const CACHE_NAME = 'budget-pro-v0.1';
+const CACHE_NAME = 'tracker-budget-v2';
+const CACHE_PREFIX = 'tracker-budget-';
 
 // Files to cache immediately on install
 const ASSETS = [
@@ -13,71 +15,57 @@ const ASSETS = [
     './app.js',
     './config.js',
     './firebase-init.js',
-    './manifest.json',
-    // External Libraries (CDNs)
-    'https://d3js.org/d3.v7.min.js',
-    'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap',
-    'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
+    './manifest.json'
 ];
 
-// 1. INSTALL EVENT
-// Runs when the browser first sees this SW version.
-self.addEventListener('install', (e) => {
-    // Force this new SW to become active immediately (don't wait for tabs to close)
-    self.skipWaiting(); 
+// Cross-origin GETs we are willing to cache (the CDNs this app loads).
+const CACHEABLE_CDN_HOSTS = [
+    'd3js.org',
+    'fonts.googleapis.com',
+    'fonts.gstatic.com',
+    'cdnjs.cloudflare.com'
+];
 
+self.addEventListener('install', (e) => {
+    self.skipWaiting();
     e.waitUntil(
-        caches.open(CACHE_NAME).then((cache) => {
-            return cache.addAll(ASSETS);
-        })
+        caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
     );
 });
 
-// 2. ACTIVATE EVENT
-// Runs when the new SW takes control. Good for cleaning up old caches.
 self.addEventListener('activate', (e) => {
     e.waitUntil(
-        caches.keys().then((keyList) => {
-            return Promise.all(keyList.map((key) => {
-                // If a cache exists that is NOT the current name, delete it
-                if (key !== CACHE_NAME) {
+        caches.keys()
+            .then((keyList) => Promise.all(keyList.map((key) => {
+                // Only clean up this app's previous caches.
+                if (key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME) {
                     return caches.delete(key);
                 }
-            }));
-        })
+                return undefined;
+            })))
+            .then(() => self.clients.claim())
     );
-    // Tell the SW to take control of all open tabs immediately
-    return self.clients.claim();
 });
 
-// 3. FETCH STRATEGY: Network First -> Fallback to Cache
-// This ensures users always see fresh data if online.
+// Network first, fallback to cache. Only GET, only same-origin or listed CDNs.
 self.addEventListener('fetch', (e) => {
-    
-    // Skip non-GET requests (like Firestore writes) and Chrome extensions
-    if (e.request.method !== 'GET' || !e.request.url.startsWith('http')) {
-        return;
-    }
+    if (e.request.method !== 'GET') return; // never cache POST etc. (Firestore writes)
+
+    let url;
+    try { url = new URL(e.request.url); } catch (err) { return; }
+    const sameOrigin = url.origin === self.location.origin;
+    const listedCdn = CACHEABLE_CDN_HOSTS.includes(url.hostname);
+    if (!sameOrigin && !listedCdn) return; // let the browser handle everything else
 
     e.respondWith(
         fetch(e.request)
             .then((response) => {
-                // If network fetch succeeds:
-                // 1. Clone the response (streams can only be read once)
-                const resClone = response.clone();
-                
-                // 2. Update the cache with this fresh version
-                caches.open(CACHE_NAME).then((cache) => {
-                    cache.put(e.request, resClone);
-                });
-
-                // 3. Return fresh data to the app
+                if (response && (response.ok || response.type === 'opaque')) {
+                    const resClone = response.clone();
+                    caches.open(CACHE_NAME).then((cache) => cache.put(e.request, resClone));
+                }
                 return response;
             })
-            .catch(() => {
-                // If network fails (Offline):
-                // Return the cached version if we have it
-                return caches.match(e.request);
-            })
+            .catch(() => caches.match(e.request))
     );
 });

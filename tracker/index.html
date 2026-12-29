@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A powerful Budget Tracker PWA with Google Sync, charts, and dark mode. Manage your expenses easily.">
+    <meta name="description" content="A free Budget Tracker PWA with optional Google sign-in, cloud sync, charts, and dark mode. Manage your expenses easily.">
     <title>Free Online Budget Tracker — Expense & Income Tracker</title>
     <link rel="canonical" href="https://syedsubhani.in/tracker/">
     <meta property="og:title" content="Free Online Budget Tracker — Expense & Income Tracker">
-    <meta property="og:description" content="A powerful Budget Tracker PWA with Google Sync, charts, and dark mode. Manage your expenses easily.">
+    <meta property="og:description" content="A free Budget Tracker PWA with optional Google sign-in, cloud sync, charts, and dark mode. Manage your expenses easily.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://syedsubhani.in/tracker/">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="Free Online Budget Tracker — Expense & Income Tracker">
-    <meta name="twitter:description" content="A powerful Budget Tracker PWA with Google Sync, charts, and dark mode. Manage your expenses easily.">
+    <meta name="twitter:description" content="A free Budget Tracker PWA with optional Google sign-in, cloud sync, charts, and dark mode. Manage your expenses easily.">
     <link rel="icon" type="image/png" href="icons/hmmm.png" sizes="96x96">
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#2dd4bf">
@@ -45,10 +45,10 @@
           "name": "Free Online Budget Tracker",
           "applicationCategory": "FinanceApplication",
           "operatingSystem": "Browser",
-          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+          "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" },
           "author": { "@id": "https://syedsubhani.in/#person" },
           "url": "https://syedsubhani.in/tracker/",
-          "description": "A powerful Budget Tracker PWA with Google Sync, charts, and dark mode. Manage your expenses easily."
+          "description": "A free Budget Tracker PWA with optional Google sign-in, cloud sync, charts, and dark mode. Manage your expenses easily."
         },
         {
           "@type": "BreadcrumbList",
@@ -71,19 +71,19 @@
     <div id="auth-wrapper">
         <div class="auth-card active">
             <div class="auth-logo"><i class="fa-solid fa-wallet"></i></div>
-            <h1 id="page-title">Free Online Budget Tracker</h1>
+            <h1 id="auth-page-title">Free Online Budget Tracker</h1>
             <div class="auth-title">Budget Pro</div>
-            <div class="auth-sub">Secure Cloud Sync</div>
+            <div class="auth-sub">Cloud Sync</div>
             
             <button class="google-btn" onclick="handleGoogleLogin()">
                 <i class="fa-brands fa-google"></i> Sign in with Google
             </button>
             <button class="google-btn" onclick="handleGuestLogin()" style="margin-top:10px; background:rgba(255,255,255,0.1); color:var(--text-main); border:1px solid var(--glass-border);">
-                <i class="fa-solid fa-user-secret"></i> Try Demo (Guest)
+                <i class="fa-solid fa-user-secret"></i> Continue as Guest (anonymous)
             </button>
             
-            <div style="margin-top:20px; font-size:0.8rem; color:var(--text-muted);">
-                Your data will be stored securely in your Google account.
+            <div style="margin-top:20px; font-size:0.8rem; color:var(--text-muted); line-height:1.5;">
+                Your data is stored in Firestore in the site owner's Firebase project, under your account ID, and cached on this device. Guest sign-in uses an anonymous account and also syncs there — it is not local-only. Signing in with Google lets you keep the same data across devices.
             </div>
         </div>
     </div>
@@ -98,7 +98,7 @@
                     <img id="sidebar-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23e5e7eb'/%3E%3Ctext x='20' y='25' font-family='sans-serif' font-size='15' fill='%6b7280' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E" alt="User Avatar" style="width:40px; height:40px; border-radius:50%; border:2px solid var(--primary);">
                     <div style="text-align:left;">
                         <div id="sidebar-username" style="font-weight:700; font-size:0.9rem;">User</div>
-                        <div style="font-size:0.7rem; color:var(--text-muted);">Pro Member</div>
+                        <div style="font-size:0.7rem; color:var(--text-muted);">Free</div>
                     </div>
                 </div>
             </div>
@@ -228,6 +228,12 @@
                 </div>
             </header>
 
+            <div id="legacy-unit-banner" style="display:none; gap:10px; align-items:center; background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.4); color:var(--text-main); padding:12px 15px; border-radius:12px; font-size:0.85rem; margin:0 20px 15px;">
+                <span style="flex:1;">If amounts look wrong (old Budget Tracker Pro), export a backup before editing. Amounts were not converted automatically.</span>
+                <button class="chart-switch-btn" onclick="exportData()">Export CSV backup</button>
+                <button class="chart-switch-btn" onclick="document.getElementById('legacy-unit-banner').style.display='none'" aria-label="Dismiss">Dismiss</button>
+            </div>
+
             <div id="view-dashboard" class="view-container active">
                 <div class="stats-container" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
                     <div class="stat-card" style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.2); padding: 15px;">
@@ -248,6 +254,8 @@
                     </div>
                 </div>
 
+                <div id="savings-rate" style="font-size:0.85rem; color:var(--text-muted); margin:-8px 0 16px;">Savings rate: —</div>
+
                 <div class="dashboard-lower">
                     <div class="flow-container">
                         <div class="chart-header-row">
@@ -260,7 +268,7 @@
 
                     <div class="top-cats-container">
                         <div class="chart-header-row">
-                            <div class="chart-title">Spending Breakdown</div>
+                            <div class="chart-title">Top categories</div>
                             <div class="chart-controls-right">
                                 <select id="chart-label-mode" class="chart-label-select" onchange="updateUI()" aria-label="Chart Label Mode">
                                     <option value="name">Show: Name</option>
@@ -369,7 +377,7 @@
 
                 <div id="subview-accounts" style="display:none;">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
-                        <div class="chart-title">Payment Methods</div>
+                        <div class="chart-title">Payment Methods (all time)</div>
                         <button class="nav-add-btn" style="width:35px; height:35px; font-size:0.9rem;" onclick="toggleAcctForm()" aria-label="Add Account"><i class="fa-solid fa-plus"></i></button>
                     </div>
                     <div id="add-acct-form" style="background:rgba(0,0,0,0.3); padding:15px; border-radius:12px; border:1px dashed var(--glass-border); margin-bottom:20px; display:none;">
@@ -390,7 +398,7 @@
 
             <div id="view-debts" class="view-container">
                 <div class="stat-card" style="margin-bottom:20px; background:rgba(168, 85, 247, 0.1); border-color:#a855f7;">
-                    <span class="stat-title" style="color:#a855f7">Net Outstanding</span>
+                    <span class="stat-title" style="color:#a855f7">Net Outstanding (all time)</span>
                     <span class="stat-val" style="color:#a855f7" id="debt-net-bal">...</span>
                     <div style="font-size:0.75rem; color:var(--text-muted); margin-top:5px;">Positive = People owe you</div>
                 </div>
@@ -399,7 +407,7 @@
 
             <div id="view-goals" class="view-container">
                 <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-                    <div class="chart-title">My Targets</div>
+                    <div class="chart-title">My Targets (all time)</div>
                     <button class="nav-add-btn" style="width:35px; height:35px; font-size:1rem;" onclick="toggleGoalForm()" aria-label="Add Goal"><i class="fa-solid fa-plus"></i></button>
                 </div>
                 <div id="add-goal-form">
@@ -435,7 +443,7 @@
                     <div class="profile-header-card">
                         <img id="main-profile-avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23e5e7eb'/%3E%3Ctext x='20' y='25' font-family='sans-serif' font-size='15' fill='%6b7280' text-anchor='middle'%3EU%3C/text%3E%3C/svg%3E" alt="Profile Avatar" class="profile-img-lg">
                         <div class="profile-name-lg" id="main-profile-name">User</div>
-                        <div class="profile-badge-lg"><i class="fa-solid fa-circle-check"></i> Pro Member</div>
+                        <div class="profile-badge-lg"><i class="fa-solid fa-circle-check"></i> Free</div>
                         <div class="profile-stats-grid">
                             <div class="p-stat-box">
                                 <div class="p-stat-num" id="profile-total-tx">0</div>
@@ -450,7 +458,7 @@
 
                     <div style="background:rgba(45, 212, 191, 0.1); color:var(--primary); padding:15px; border-radius:12px; font-size:0.85rem; border:1px solid rgba(45, 212, 191, 0.3); margin-bottom:20px; width:100%; display:flex; gap:10px; align-items:center;">
                         <i class="fa-solid fa-cloud"></i>
-                        <div><strong>GOOGLE SYNC ENABLED</strong><br>Your data is backed up to your account.</div>
+                        <div><strong id="sync-status-title">Cloud sync</strong><br><span id="sync-status-text">Data is stored in Firestore in the site owner's Firebase project under your account ID, and cached on this device.</span></div>
                     </div>
 
                     <div class="settings-group">
@@ -467,8 +475,12 @@
                             <i class="fa-solid fa-toggle-off" id="theme-toggle-icon" style="font-size:1.2rem; color:var(--text-muted)"></i>
                         </div>
                         <div class="settings-btn" onclick="exportData()" role="button" tabindex="0">
-                            <span><i class="fa-solid fa-file-csv" style="margin-right:10px; color:#10b981"></i> Export to Excel</span>
+                            <span><i class="fa-solid fa-file-csv" style="margin-right:10px; color:#10b981"></i> Export CSV</span>
                             <i class="fa-solid fa-download" style="font-size:0.8rem; color:var(--text-muted)"></i>
+                        </div>
+                        <div class="settings-btn" onclick="loadSampleData()" role="button" tabindex="0">
+                            <span><i class="fa-solid fa-flask" style="margin-right:10px; color:#a855f7"></i> Load sample data (empty accounts only)</span>
+                            <i class="fa-solid fa-chevron-right" style="font-size:0.8rem; color:var(--text-muted)"></i>
                         </div>
                         <div class="settings-btn" onclick="resetData()" role="button" tabindex="0">
                             <span><i class="fa-solid fa-rotate-left" style="margin-right:10px; color:var(--secondary)"></i> Clear All Data</span>
@@ -492,6 +504,7 @@
                 <button class="nav-add-btn" onclick="openCalc()" aria-label="Add Transaction"><i class="fa-solid fa-plus"></i></button>
                 <button class="nav-btn" onclick="switchTab('categories', this)" aria-label="Accounts"><i class="fa-solid fa-wallet"></i> Account</button>
                 <button class="nav-btn" onclick="switchTab('debts', this)" aria-label="Debts"><i class="fa-solid fa-handshake"></i> Debts</button>
+                <button class="nav-btn" onclick="switchTab('goals', this)" aria-label="Savings Goals"><i class="fa-solid fa-bullseye"></i> Goals</button>
                 <button class="nav-btn" onclick="switchTab('profile', this)" aria-label="Profile"><i class="fa-solid fa-user-circle"></i> Profile</button>
             </nav>
         </main>
@@ -500,19 +513,19 @@
     <div id="ad-slot-top" class="ad-slot" style="display:none; width:300px; height:250px; margin:16px auto; border:1px dashed #ccc; background:#fafafa;"></div>
     <section id="tool-landing" style="max-width:760px; margin:30px auto 10px; padding:0 16px; font-size:14px; color:#374151; line-height:1.7; border-top:1px solid #d1d5db; text-align:left;">
         <h2 style="font-size:1.25rem; margin:0 0 10px; color:#111827;">How to use the free online Budget Tracker</h2>
-        <p>The Budget Tracker is a PWA for tracking income, expenses and savings goals in your browser. Try it as a guest (demo) or sign in with Google to sync across devices.</p>
+        <p>The Budget Tracker is a PWA for tracking income, expenses and savings goals in your browser. Continue as a guest (anonymous account) or sign in with Google to sync across devices.</p>
         <h3 style="font-size:1.05rem; margin:14px 0 6px; color:#111827;">How to use (4 steps)</h3>
         <ol style="margin:4px 0 10px 20px; padding:0;">
-            <li><strong>Start:</strong> Click "Try Demo (Guest)" to explore without an account, or sign in with Google to back up your data.</li>
+            <li><strong>Start:</strong> Click "Continue as Guest (anonymous)" to start with an empty tracker, or sign in with Google to keep your data across devices. Sample data is optional and only loads into an empty account.</li>
             <li><strong>Add transactions:</strong> Tap the + button to log an expense, income or debt with category, amount and note.</li>
             <li><strong>View reports:</strong> Switch between Dashboard, Records, Categories and Debts tabs to see spending breakdowns and charts.</li>
             <li><strong>Set goals:</strong> Add savings targets and track progress toward them.</li>
         </ol>
         <h3 style="font-size:1.05rem; margin:14px 0 6px; color:#111827;">Frequently asked questions</h3>
         <ul style="margin:4px 0 10px 0; padding:0; list-style:none;">
-            <li style="margin-bottom:6px;"><strong>Is the budget tracker free?</strong> Yes. Guest use is free; optional Google sync backs up to your own account.</li>
-            <li style="margin-bottom:6px;"><strong>Is my financial data private?</strong> Yes. With guest use, data stays in your browser's local storage. With Google sync, it is stored in your Firebase/Google account, not on our servers.</li>
-            <li style="margin-bottom:6px;"><strong>Can I export data?</strong> Yes — export to Excel/CSV from the Profile settings.</li>
+            <li style="margin-bottom:6px;"><strong>Is the budget tracker free?</strong> Yes. Guest and Google sign-in are both free.</li>
+            <li style="margin-bottom:6px;"><strong>Is my financial data private?</strong> Your data is stored in Firestore in the site owner's Firebase project under your account ID (an anonymous ID for guests) and cached in your browser's local storage. It is not stored in your Google account. Export a CSV backup any time from Profile, and use Clear All Data to delete it.</li>
+            <li style="margin-bottom:6px;"><strong>Can I export data?</strong> Yes — export a CSV file from the Profile settings.</li>
             <li style="margin-bottom:6px;"><strong>Does it work offline?</strong> Yes, as a PWA it works offline once loaded.</li>
         </ul>
         <h3 style="font-size:1.05rem; margin:14px 0 6px; color:#111827;">Tips &amp; examples</h3>
