@@ -14,7 +14,7 @@ let ageStatusChartInstance = null;
 let memberFilterState = 'active';
 let currentTheme = localStorage.getItem('gymTheme') || 'red';
 let selectedFitnessMember = null;
-const DEFAULT_GYM_SETTINGS = { name:"", phone:"", address:"", city:"", email:"", timings:"", currency:"INR", taxId:"", signature:"Sign.jpeg", plans:[], theme:"violet", profileSetupComplete:false };
+const DEFAULT_GYM_SETTINGS = { name:"", phone:"", address:"", city:"", email:"", timings:"", currency:"INR", taxId:"", signature:"Sign.jpeg", logo:"", plans:[], theme:"violet", profileSetupComplete:false };
 let gymSettings = { ...DEFAULT_GYM_SETTINGS };
 let unsubscribeHandles = [];
 let clockInterval = null;
@@ -36,6 +36,13 @@ const safeImgSrc = (v, fallback=PLACEHOLDER_IMG) => {
     if (t === 'Sign.jpeg' || t === 'logo.png') return t;
     return fallback;
 };
+const LOGO_MAX_CHARS = 260*1024;
+const safeLogoSrc = (v) => {
+    if (typeof v !== 'string') return '';
+    const t = v.trim();
+    if (t.length > LOGO_MAX_CHARS) return '';
+    return /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(t) ? t : '';
+};
 const validAmount = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : null; };
 const validPhone = (v) => { const d = String(v||'').replace(/\D/g,''); return d.length >= 7 && d.length <= 15; };
 const validEmail = (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v).trim());
@@ -47,6 +54,8 @@ function persistSettingsLocal(){ const k=gymConfigKey(); if(k && !window.isDemoM
 function applyGymProfileToUI(){
     const h=document.getElementById('gym-header-name'); if(h) h.textContent = gymSettings.name || 'Your Gym';
     const sub=document.getElementById('gym-header-sub'); if(sub) sub.textContent = [gymSettings.city, gymSettings.timings].filter(Boolean).join(' • ') || 'Dashboard & Analytics';
+    const logoImg=document.getElementById('gym-header-logo');
+    if(logoImg){ const lg=safeLogoSrc(gymSettings.logo); logoImg.src=lg||'logo.png'; logoImg.alt=(gymSettings.name||'Gym')+' logo'; }
     const banner=document.getElementById('demo-banner'); if(banner) banner.style.display = window.isDemoMode ? 'flex' : 'none';
     renderDashboardPlans(); if(window.renderActionCenter)window.renderActionCenter(); if(window.renderMonthlyReport)window.renderMonthlyReport(); if(window.renderLeads)window.renderLeads();
 }
@@ -116,7 +125,7 @@ window.startDemoMode = () => {
     clearSessionState();
     window.isDemoMode = true;
     currentUser = { uid: "demo-user", displayName: "Demo Gym Owner" };
-    gymSettings = { ...DEFAULT_GYM_SETTINGS, name:"Demo Gym (Sample)", phone:"+91 90000 00000", address:"Sample Address", city:"Sample City", email:"demo@example.com", timings:"6 AM - 10 PM", currency:"INR", profileSetupComplete:true, plans:[{id:'demo-plan-1',name:'Monthly (Sample)',duration:'1m',price:1000},{id:'demo-plan-2',name:'Quarterly (Sample)',duration:'3m',price:2500},{id:'demo-plan-3',name:'Yearly (Sample)',duration:'1y',price:8000}] };
+    gymSettings = { ...DEFAULT_GYM_SETTINGS, name:"Demo Gym (Sample)", phone:"+91 90000 00000", address:"Sample Address", city:"Sample City", email:"demo@example.com", timings:"6 AM - 10 PM", currency:"INR", logo:"", profileSetupComplete:true, plans:[{id:'demo-plan-1',name:'Monthly (Sample)',duration:'1m',price:1000},{id:'demo-plan-2',name:'Quarterly (Sample)',duration:'3m',price:2500},{id:'demo-plan-3',name:'Yearly (Sample)',duration:'1y',price:8000}] };
     
     document.getElementById("auth-wrapper").style.display = "none";
     document.getElementById("app-wrapper").style.display = "flex";
@@ -165,6 +174,45 @@ const compressImage = (file, maxWidth=300) => new Promise((resolve, reject) => {
         img.onerror = reject; };
     reader.onerror = reject; reader.readAsDataURL(file);
 });
+
+// Gym logo: resize to max 256x256, keep PNG transparency when small enough.
+const compressLogo = (file) => new Promise((resolve, reject) => {
+    if(!file || !/^image\/(png|jpe?g|webp|gif)$/.test(file.type||'')) return reject(new Error('Please choose a PNG, JPG, WebP or GIF logo.'));
+    if(file.size > 8*1024*1024) return reject(new Error('Logo is too large (max 8 MB).'));
+    const reader = new FileReader();
+    reader.onload = (event) => { const img = new Image(); img.src = event.target.result;
+        img.onload = () => {
+            for(const maxDim of [256,192,128]){
+                const scale=Math.min(1,maxDim/Math.max(img.width||maxDim,img.height||maxDim));
+                const canvas=document.createElement('canvas');
+                canvas.width=Math.max(1,Math.round((img.width||maxDim)*scale));
+                canvas.height=Math.max(1,Math.round((img.height||maxDim)*scale));
+                canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+                let out=canvas.toDataURL('image/png');
+                if(out.length > LOGO_MAX_CHARS) out=canvas.toDataURL('image/jpeg',0.85);
+                if(out.length <= LOGO_MAX_CHARS && safeLogoSrc(out)) return resolve(out);
+            }
+            reject(new Error('Logo is still too large after compression. Try a simpler/smaller image.'));
+        };
+        img.onerror = () => reject(new Error('Could not read that logo image.'));
+    };
+    reader.onerror = () => reject(new Error('Could not read that logo file.'));
+    reader.readAsDataURL(file);
+});
+function setLogoPreview(previewId, removeBtnId, value){
+    const img=document.getElementById(previewId); if(!img) return;
+    const lg=safeLogoSrc(value);
+    img.src=lg||'logo.png'; img.dataset.logoValue=lg;
+    const btn=document.getElementById(removeBtnId); if(btn) btn.style.display=lg?'inline-flex':'none';
+}
+window.previewLogo = async (input, previewId, removeBtnId) => {
+    if(!input.files || !input.files[0]) return;
+    try{ setLogoPreview(previewId, removeBtnId, await compressLogo(input.files[0])); }
+    catch(e){ alert(e.message); }
+    input.value='';
+};
+window.removeLogo = (previewId, removeBtnId) => setLogoPreview(previewId, removeBtnId, '');
+const logoFromPreview = (previewId) => safeLogoSrc(document.getElementById(previewId)?.dataset.logoValue || '');
 
 // --- CHART PLUGIN ---
 const dataLabelPlugin = {
@@ -1365,11 +1413,18 @@ window.generateInvoice = async (m, specificTransaction = null) => {
     // USE DYNAMIC GYM NAME
     doc.text(String(gymSettings.name||'GYM').toUpperCase(), 14, 16);
 
-    // Optional: Add Logo if it exists in directory
+    // Gym logo (uploaded logo wins; bundled logo.png is the fallback)
     try {
-        const logoImg = new Image();
-        logoImg.src = 'logo.png';
-        doc.addImage(logoImg, 'PNG', 175, 1.5, 22, 22);
+        const lg=safeLogoSrc(gymSettings.logo);
+        if(lg){
+            const fmt=/^data:image\/png/.test(lg)?'PNG':/^data:image\/webp/.test(lg)?'WEBP':'JPEG';
+            let w=22,h=22;
+            try{ const p=doc.getImageProperties(lg); const r=Math.min(22/p.width,22/p.height); w=p.width*r; h=p.height*r; }catch(e){}
+            doc.addImage(lg, fmt, 175+(22-w)/2, 1.5+(22-h)/2, w, h);
+        } else {
+            const logoImg = new Image(); logoImg.src = 'logo.png';
+            doc.addImage(logoImg, 'PNG', 175, 1.5, 22, 22);
+        }
     } catch(e) { /* Ignore if no logo */ }
 
     // --- 3. RECEIPT INFO ---
@@ -1871,6 +1926,17 @@ window.generateIDCard = (m) => {
     // Center the gym name
     doc.text(String(gymSettings.name||'GYM').toUpperCase(), 42.8, 7, { align: "center" });
 
+    // Gym logo in header strip (uploaded only; keeps card clean otherwise)
+    const cardLogo=safeLogoSrc(gymSettings.logo);
+    if(cardLogo){
+        try{
+            const fmt=/^data:image\/png/.test(cardLogo)?'PNG':/^data:image\/webp/.test(cardLogo)?'WEBP':'JPEG';
+            let w=8,h=8;
+            try{ const p=doc.getImageProperties(cardLogo); const r=Math.min(8/p.width,8/p.height); w=p.width*r; h=p.height*r; }catch(e){}
+            doc.addImage(cardLogo, fmt, 2+(8-w)/2, 1+(8-h)/2, w, h);
+        }catch(e){}
+    }
+
     // 5. Member Photo (Left Side)
     if (m.photo && safeImgSrc(m.photo,null) && m.photo.length > 100) {
         try {
@@ -1951,6 +2017,7 @@ function sanitizeSettings(raw){
     ['name','phone','address','city','email','timings','taxId'].forEach(k=>out[k]=str(raw[k],300).trim());
     out.currency=/^[A-Z]{3}$/.test(raw.currency||'')?raw.currency:'INR';
     out.signature=safeImgSrc(raw.signature,'Sign.jpeg');
+    out.logo=safeLogoSrc(raw.logo);
     out.profileSetupComplete=raw.profileSetupComplete===true;
     out.theme=['red','blue','green','orange','violet','emerald','ocean','sunset','light'].includes(raw.theme)?raw.theme:'violet';
     out.plans=Array.isArray(raw.plans)?raw.plans.filter(pl=>pl&&typeof pl==='object'&&str(pl.name).trim()&&/^\d+[dmy]$/.test(pl.duration||'')&&validAmount(pl.price))
@@ -1963,6 +2030,7 @@ function populateSettingsUI(){
     set('set-gym-address',gymSettings.address); set('set-gym-city',gymSettings.city);
     set('set-gym-email',gymSettings.email); set('set-gym-timings',gymSettings.timings);
     set('set-gym-currency',gymSettings.currency||'INR'); set('set-gym-tax',gymSettings.taxId);
+    setLogoPreview('set-logo-preview','set-logo-remove',gymSettings.logo);
     const sig=document.getElementById('set-sign-preview');
     if(sig) sig.src=safeImgSrc(gymSettings.signature,'Sign.jpeg');
     applyGymProfileToUI(); if(window.renderThemePicker)window.renderThemePicker(); if(gymSettings.theme)window.setTheme(gymSettings.theme,false);
@@ -1983,7 +2051,7 @@ window.saveGymSettings = async () => {
     const sig=document.getElementById('set-sign-preview')?.src||'Sign.jpeg';
     gymSettings={...gymSettings,name,phone,address:get('set-gym-address'),city:get('set-gym-city'),email,
         timings:get('set-gym-timings'),currency:get('set-gym-currency')||'INR',taxId:get('set-gym-tax'),
-        signature:safeImgSrc(sig,'Sign.jpeg'),profileSetupComplete:true};
+        signature:safeImgSrc(sig,'Sign.jpeg'),logo:logoFromPreview('set-logo-preview'),profileSetupComplete:true};
     try{ await saveSettingsToCloud(); alert('✅ Settings Saved! Header, invoices & ID cards will use these details.'); }
     catch(e){ alert('Settings saved on this device, but cloud sync failed: '+e.message); }
 };
@@ -2004,6 +2072,7 @@ window.maybeShowSetupWizard = () => {
     set('wiz-name',gymSettings.name); set('wiz-address',gymSettings.address); set('wiz-city',gymSettings.city);
     set('wiz-phone',gymSettings.phone); set('wiz-email',gymSettings.email||currentUser.email||'');
     set('wiz-timings',gymSettings.timings); set('wiz-currency',gymSettings.currency||'INR');
+    setLogoPreview('wiz-logo-preview','wiz-logo-remove',gymSettings.logo);
     if(window.wizardBack) window.wizardBack();
     modal.style.display='flex';
 };
@@ -2075,7 +2144,7 @@ window.saveSetupWizard = async () => {
     if(!validEmail(email)) return alert('Please enter a valid email address, or leave it blank.');
     const wp=readWizardPlans(); if(wp.error) return alert(wp.error);
     gymSettings={...gymSettings,name,phone,address:get('wiz-address'),city:get('wiz-city'),email,
-        timings:get('wiz-timings'),currency:get('wiz-currency')||'INR',theme:get('wiz-theme')||currentTheme,plans:wp.plans,profileSetupComplete:true};
+        timings:get('wiz-timings'),currency:get('wiz-currency')||'INR',theme:get('wiz-theme')||currentTheme,logo:logoFromPreview('wiz-logo-preview'),plans:wp.plans,profileSetupComplete:true};
     try{ await saveSettingsToCloud(); document.getElementById('modal-setup-wizard').style.display='none';
         if(window.renderSettingsPlans)window.renderSettingsPlans(); if(window.updatePlanDropdowns)window.updatePlanDropdowns();
         alert('🎉 Gym profile saved! You can edit it anytime in Settings.');
