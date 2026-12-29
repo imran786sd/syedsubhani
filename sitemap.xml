@@ -284,18 +284,6 @@
     <priority>0.2</priority>
   </url>
   <url>
-    <loc>https://syedsubhani.in/budget/</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  <url>
-    <loc>https://syedsubhani.in/budget/test.html</loc>
-    <lastmod>2026-12-13</lastmod>
-    <changefreq>yearly</changefreq>
-    <priority>0.2</priority>
-  </url>
-  <url>
     <loc>https://syedsubhani.in/resume-builder.html</loc>
     <lastmod>2026-12-13</lastmod>
     <changefreq>yearly</changefreq>

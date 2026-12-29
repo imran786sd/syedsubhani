@@ -1,48 +1,38 @@
-// Update version to force browser to reload
-const CACHE_NAME = 'budget-pro-v1'; 
+// Budget Tracker Pro has been retired and merged into ../tracker/.
+// This replacement service worker removes only the old Budget Tracker Pro
+// caches (for example, "budget-pro-v1"), unregisters itself, and reloads
+// any pages it controls so installed users receive the redirect page
+// instead of the stale app. It deliberately has no fetch handler and does
+// not delete caches belonging to the tracker or any sibling tool.
 
-const ASSETS = [
-  './',
-  './index.html',
-  './manifest.json',
-  'https://d3js.org/d3.v7.min.js',
-  'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap',
-  'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css'
-];
-
-// Install Event
-self.addEventListener('install', (e) => {
-  self.skipWaiting(); // Force new worker to take over immediately
-  e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+self.addEventListener('install', () => {
+  self.skipWaiting();
 });
 
-// Activate Event (Clean up old v1 cache)
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((keyList) => {
-      return Promise.all(keyList.map((key) => {
-        if (key !== CACHE_NAME) {
-          return caches.delete(key);
-        }
-      }));
-    })
-  );
-  return self.clients.claim();
-});
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    try {
+      const cacheNames = await caches.keys();
+      await Promise.all(
+        cacheNames
+          .filter((cacheName) => cacheName.toLowerCase().includes('budget'))
+          .map((cacheName) => caches.delete(cacheName))
+      );
+    } catch (error) {
+      // Continue to unregister even if cache cleanup fails; without this
+      // worker, the next load will come from the network.
+    }
 
-// FETCH STRATEGY: Network First (Falls back to Cache)
-self.addEventListener('fetch', (e) => {
-  e.respondWith(
-    fetch(e.request)
-      .then((response) => {
-        // If network works, update the cache with the new file
-        const resClone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, resClone));
-        return response;
-      })
-      .catch(() => {
-        // If network fails (offline), use the cached version
-        return caches.match(e.request);
-      })
-  );
+    try {
+      await self.registration.unregister();
+    } catch (error) {
+      // Still reload controlled pages below so they can fetch the
+      // redirect page from the network.
+    }
+
+    const clients = await self.clients.matchAll({ type: 'window' });
+    await Promise.all(
+      clients.map((client) => client.navigate(client.url).catch(() => undefined))
+    );
+  })());
 });
