@@ -130,16 +130,25 @@ window.startDemoMode = () => {
     document.getElementById("auth-wrapper").style.display = "none";
     document.getElementById("app-wrapper").style.display = "flex";
     
-    // Inject Dummy Data
+    // Inject sample data with dates relative to today, so dashboard
+    // Action Center / Monthly Report always show real figures in demo.
+    const dOff=(n)=>{ const d=new Date(); d.setDate(d.getDate()+n);
+        return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+    const bday=(()=>{ const d=new Date(); d.setDate(d.getDate()+2); d.setFullYear(d.getFullYear()-30);
+        return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); })();
     members = [
-        { id: '1', name: 'Rahul Sharma', phone: '9876543210', gender: 'Male', planDuration: '1y', joinDate: '2023-01-01', expiryDate: '2024-01-01', lastPaidAmount: 12000, memberId: 'GYMRAHU001', attendance: ['2023-10-25', '2023-10-26'], photo: null, fitnessStats: { currentWeight: 75, startHeight: 175 } },
-        { id: '2', name: 'Priya Singh', phone: '9988776655', gender: 'Female', planDuration: '3m', joinDate: '2023-09-01', expiryDate: '2023-10-01', lastPaidAmount: 4500, memberId: 'GYMPRIY002', attendance: [], photo: null, fitnessStats: { currentWeight: 60, startHeight: 165 } }
+        { id: '1', name: 'Rahul Sharma (Sample)', phone: '9876543210', gender: 'Male', planDuration: '1m', joinDate: dOff(-27), expiryDate: dOff(3), lastPaidAmount: 1000, dueAmount: 500, dob: bday, trainer: 'Coach Arjun', memberId: 'GYMRAHU001', attendance: [dOff(-2), dOff(-1), dOff(0)], photo: null, fitnessStats: { currentWeight: 75, startHeight: 175 } },
+        { id: '2', name: 'Priya Singh (Sample)', phone: '9988776655', gender: 'Female', planDuration: '3m', joinDate: dOff(-5), expiryDate: dOff(85), lastPaidAmount: 2500, dueAmount: 0, memberId: 'GYMPRIY002', attendance: [dOff(-1)], photo: null, fitnessStats: { currentWeight: 60, startHeight: 165 } }
     ];
-    
-    leads=[{id:'l1',name:'Arjun (Sample)',phone:'9000000001',interest:'Yearly',createdAt:'2026-12-29'}];
+    leads=[{id:'l1',name:'Arjun (Sample)',phone:'9000000001',interest:'Yearly',createdAt:dOff(-1)},
+           {id:'l2',name:'Sneha (Sample)',phone:'9000000002',interest:'Monthly',createdAt:dOff(0)}];
+    const dMonth=(n)=>{ const first=new Date(); first.setDate(1);
+        const d=new Date(); d.setDate(d.getDate()+n); const use=d<first?first:d;
+        return use.getFullYear()+'-'+String(use.getMonth()+1).padStart(2,'0')+'-'+String(use.getDate()).padStart(2,'0'); };
     transactions = [
-        { id: 't1', type: 'income', category: 'Membership Fees', amount: 12000, date: '2023-01-01', mode: 'UPI' },
-        { id: 't2', type: 'expense', category: 'Rent', amount: 15000, date: '2023-10-01', mode: 'Cash' }
+        { id: 't1', type: 'income', category: 'Membership Fees', amount: 2500, date: dMonth(-5), mode: 'UPI' },
+        { id: 't2', type: 'income', category: 'Renewal', amount: 1000, date: dMonth(-2), mode: 'Cash' },
+        { id: 't3', type: 'expense', category: 'Rent', amount: 1500, date: dMonth(-1), mode: 'Cash' }
     ];
 
     initApp(); applyGymProfileToUI();
@@ -274,6 +283,7 @@ window.switchTab = (tab) => {
     if(mTab) mTab.classList.add('active');
 
     // --- IMPORTANT: TRIGGER THE RECORDS LOGIC ---
+    if(tab === 'dashboard') renderDashboard();
     if(tab === 'records') {
         if(window.renderRecordsTab) window.renderRecordsTab();
         if(window.initRecordsDates) window.initRecordsDates();
@@ -768,7 +778,10 @@ async function addFinanceEntry(category, amount, mode, date, memberId, plan, exp
 }
 
 function renderDashboard() {
-    if(!members.length && !transactions.length) return;
+    renderDashboardPlans();
+    if(window.renderActionCenter)window.renderActionCenter();
+    if(window.renderMonthlyReport)window.renderMonthlyReport();
+    if(window.renderLeads)window.renderLeads();
     const now = new Date().getTime();
     
     const totalRev = computeRevenue(transactions);
@@ -2673,7 +2686,8 @@ window.renderMonthlyReport=()=>{
     const r=monthlyReportData();
     const items=[['Revenue',curSym()+r.income.toLocaleString('en-IN')],['Expenses',curSym()+r.expense.toLocaleString('en-IN')],
         ['Net',curSym()+r.net.toLocaleString('en-IN')],['New members',r.newMembers],['Renewals',r.renewals],['Transactions',r.txCount]];
-    body.innerHTML=items.map(([k,v])=>`<div class="report-tile"><div class="report-val">${esc(v)}</div><div class="report-key">${esc(k)}</div></div>`).join('');
+    body.innerHTML=items.map(([k,v])=>`<div class="report-tile"><div class="report-val">${esc(v)}</div><div class="report-key">${esc(k)}</div></div>`).join('')
+        +(r.txCount?'':'<p style="color:var(--text-muted);margin:6px 0;width:100%;">No transactions in '+esc(r.ym)+' yet — figures above are zero for this month. Pick another month or add entries in Records.</p>');
 };
 window.downloadMonthlyReport=()=>{
     if(window.isDemoMode) return alert('Report download is disabled in Demo Mode.');
