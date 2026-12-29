@@ -51,7 +51,7 @@ const infos = [];
 // placeholder services page. Do not re-add these to sitemap.xml;
 // noindexed pages must stay out too.
 const SITEMAP_EXCLUDED = new Set([
-  '404.html', 'thanks.html', 'test.html', 'test1.html',
+  '404.html', 'thanks.html',
   'chart.backup.html', 'sunburst.html', 'resume-contact.html', 'bingo/index.html',
   'frequency/I.html', 'frequency/testing.html', 'services/index.html',
 ]);
