@@ -13,23 +13,89 @@ let ageStatusChartInstance = null;
 let memberFilterState = 'active';
 let currentTheme = localStorage.getItem('gymTheme') || 'red';
 let selectedFitnessMember = null;
-let gymSettings = {
-    name: "THE ULTIMATE GYM 2.0",
-    phone: "+91 99999 00000",
-    address: "Default Gym Address",
-    taxId: "GST-PENDING",
-    signature: "Sign.jpeg" 
-};
+const DEFAULT_GYM_SETTINGS = { name:"", phone:"", address:"", city:"", email:"", timings:"", currency:"INR", taxId:"", signature:"Sign.jpeg", plans:[], profileSetupComplete:false };
+let gymSettings = { ...DEFAULT_GYM_SETTINGS };
+let unsubscribeHandles = [];
+let clockInterval = null;
 // Pagination State
 let memberPage = 1;
 let financePage = 1;
 const itemsPerPage = 10; // Number of rows per page
-window.isDemoMode = false; // <--- NEW: Demo Flag
+window.isDemoMode = false;
+
+// --- SECURITY / VALIDATION HELPERS ---
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PLACEHOLDER_IMG = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI1MCIgZmlsbD0iIzMzMyIvPjwvc3ZnPg==";
+const safeImgSrc = (v, fallback=PLACEHOLDER_IMG) => {
+    if (typeof v !== 'string') return fallback;
+    const t = v.trim();
+    if (/^data:image\/(png|jpe?g|gif|webp);base64,[A-Za-z0-9+/=]+$/.test(t)) return t;
+    if (/^data:image\/svg\+xml;base64,[A-Za-z0-9+/=]+$/.test(t)) return t;
+    if (/^https:\/\/[^\s"'<>]+$/.test(t)) return t;
+    if (t === 'Sign.jpeg' || t === 'logo.png') return t;
+    return fallback;
+};
+const validAmount = (v) => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : null; };
+const validPhone = (v) => { const d = String(v||'').replace(/\D/g,''); return d.length >= 7 && d.length <= 15; };
+const validEmail = (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(v).trim());
+const parseDateOnly = (v) => { if(!/^\d{4}-\d{2}-\d{2}$/.test(String(v||''))) return null; const d=new Date(v+'T00:00:00'); return isNaN(d) ? null : d; };
+const computeRevenue = (txs) => (txs||[]).filter(t=>t.type==='income').reduce((a,t)=>a+(Number(t.amount)||0),0);
+const curSym = () => ({INR:'₹',USD:'$',EUR:'€',GBP:'£',AED:'د.إ '}[gymSettings.currency] || ((gymSettings.currency||'INR')+' '));
+const gymConfigKey = () => currentUser && currentUser.uid ? `gymConfig:${currentUser.uid}` : null;
+function persistSettingsLocal(){ const k=gymConfigKey(); if(k && !window.isDemoMode){ try{localStorage.setItem(k, JSON.stringify(gymSettings));}catch(e){} } localStorage.removeItem('gymConfig'); }
+function applyGymProfileToUI(){
+    const h=document.getElementById('gym-header-name'); if(h) h.textContent = gymSettings.name || 'Your Gym';
+    const sub=document.getElementById('gym-header-sub'); if(sub) sub.textContent = [gymSettings.city, gymSettings.timings].filter(Boolean).join(' • ') || 'Dashboard & Analytics';
+    const banner=document.getElementById('demo-banner'); if(banner) banner.style.display = window.isDemoMode ? 'flex' : 'none';
+}
+function clearSessionState(){
+    unsubscribeHandles.forEach(u=>{try{u();}catch(e){}}); unsubscribeHandles=[];
+    if(clockInterval){clearInterval(clockInterval); clockInterval=null;}
+    members=[]; transactions=[]; editingTxId=null; editingMemberId=null; selectedFitnessMember=null;
+    gymSettings={...DEFAULT_GYM_SETTINGS};
+    [financeChartInstance,memberChartInstance,ageCategoryChartInstance,ageStatusChartInstance].forEach(c=>{try{c&&c.destroy();}catch(e){}});
+    financeChartInstance=memberChartInstance=ageCategoryChartInstance=ageStatusChartInstance=null;
+    const wiz=document.getElementById('modal-setup-wizard'); if(wiz) wiz.style.display='none';
+    localStorage.removeItem('gymConfig');
+    applyGymProfileToUI();
+}
+// CSV helpers (quoted fields, formula-injection safe export)
+const csvCell = (v) => { let t=String(v ?? ''); if(/^[=+\-@\t\r]/.test(t)) t="'"+t; return '"'+t.replace(/"/g,'""')+'"'; };
+function parseCSV(text){
+    const rows=[]; let row=[], cur='', inQ=false;
+    for(let i=0;i<text.length;i++){ const c=text[i];
+        if(inQ){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else inQ=false; } else cur+=c; }
+        else if(c==='"') inQ=true;
+        else if(c===','){ row.push(cur); cur=''; }
+        else if(c==='\n'){ row.push(cur); rows.push(row); row=[]; cur=''; }
+        else if(c!=='\r') cur+=c;
+    }
+    if(cur!==''||row.length){ row.push(cur); rows.push(row); }
+    return rows.filter(r=>r.some(c=>String(c).trim()!==''));
+}
+// Delegated actions for generated HTML (no inline onclick / JSON in attributes)
+document.addEventListener('click', (e)=>{
+    const el=e.target.closest('[data-action]'); if(!el) return;
+    const id=el.dataset.id; const m=members.find(x=>String(x.id)===String(id));
+    const actions={
+        'fitness':()=>window.openFitnessModal(id), 'toggle-row':()=>window.toggleRowAction(id),
+        'edit-member':()=>window.editMember(id), 'attendance':()=>window.markAttendance(id),
+        'history':()=>window.toggleHistory(id), 'renew':()=>window.renewMember(id),
+        'whatsapp':()=>{ if(m){ const days=Math.ceil((new Date(m.expiryDate)-new Date())/86400000); window.sendWhatsApp(m.phone,m.name,days<0?'expired':'reminder',days<0?m.expiryDate:days);} },
+        'id-card':()=>{ if(m) window.generateIDCard(m); }, 'invoice':()=>{ if(m) window.generateInvoice(m); },
+        'delete-member':()=>window.deleteMember(id), 'edit-tx':()=>window.editTransaction(id),
+        'delete-tx':()=>window.deleteTransaction(id), 'delete-plan':()=>window.deletePlan(id),
+        'print-history':()=>{ const t=transactions.find(x=>String(x.id)===String(el.dataset.txid)); if(t) window.printHistoryInvoice(id,t.amount,t.date,t.mode,t.category,t.snapshotPlan||'',t.snapshotExpiry||'',el.dataset.time||'-'); },
+    };
+    if(actions[el.dataset.action]) actions[el.dataset.action]();
+});
 
 // --- DEMO MODE LOGIC ---
 window.startDemoMode = () => {
+    clearSessionState();
     window.isDemoMode = true;
     currentUser = { uid: "demo-user", displayName: "Demo Gym Owner" };
+    gymSettings = { ...DEFAULT_GYM_SETTINGS, name:"Demo Gym (Sample)", phone:"+91 90000 00000", address:"Sample Address", city:"Sample City", email:"demo@example.com", timings:"6 AM - 10 PM", currency:"INR", profileSetupComplete:true, plans:[{id:'demo-plan',name:'Monthly (Sample)',duration:'1m',price:1000}] };
     
     document.getElementById("auth-wrapper").style.display = "none";
     document.getElementById("app-wrapper").style.display = "flex";
@@ -45,8 +111,7 @@ window.startDemoMode = () => {
         { id: 't2', type: 'expense', category: 'Rent', amount: 15000, date: '2023-10-01', mode: 'Cash' }
     ];
 
-    initApp();
-    
+    initApp(); applyGymProfileToUI();
     // Manually render views since Firebase listeners are off
     renderDashboard();
     renderOverview(); 
@@ -55,33 +120,29 @@ window.startDemoMode = () => {
     renderFitnessList();
     renderFinanceList();
 
-    alert("🔹 Demo Mode Active\nChanges here will NOT be saved to the database.");
+    alert("🔹 Demo Mode Active\nSample profile shown. Changes here will NOT be saved.");
 };
+window.exitDemoMode = () => { window.isDemoMode=false; clearSessionState(); currentUser=null;
+    document.getElementById("app-wrapper").style.display="none";
+    document.getElementById("auth-wrapper").style.display="flex"; };
 
 // --- HELPER FUNCTIONS ---
-const compressImage = (file) => {
-    return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = (event) => {
-            const img = new Image();
-            img.src = event.target.result;
-            img.onload = () => {
-                const canvas = document.createElement('canvas');
-                const maxWidth = 300;
-                const scaleSize = maxWidth / img.width;
-                canvas.width = maxWidth;
-                canvas.height = img.height * scaleSize;
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                const dataUrl = canvas.toDataURL('image/jpeg', 0.7);
-                resolve(dataUrl);
-            };
-            img.onerror = (error) => reject(error);
-        };
-        reader.onerror = (error) => reject(error);
-    });
-};
+const compressImage = (file, maxWidth=300) => new Promise((resolve, reject) => {
+    if(!file || !/^image\//.test(file.type||'')) return reject(new Error('Please choose an image file.'));
+    if(file.size > 8*1024*1024) return reject(new Error('Image is too large (max 8 MB).'));
+    const reader = new FileReader();
+    reader.onload = (event) => { const img = new Image(); img.src = event.target.result;
+        img.onload = () => { let w=Math.min(maxWidth,img.width||maxWidth), q=0.7, out='';
+            for(let i=0;i<4;i++){ const canvas=document.createElement('canvas'); const scale=w/(img.width||w);
+                canvas.width=w; canvas.height=Math.max(1,Math.round(img.height*scale));
+                canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+                out=canvas.toDataURL('image/jpeg',q);
+                if(out.length <= 700*1024) break; q-=0.15; w=Math.round(w*0.75); }
+            if(out.length > 700*1024) alert('Warning: image is still over ~700 KB after compression and may approach Firestore document limits.');
+            resolve(out); };
+        img.onerror = reject; };
+    reader.onerror = reject; reader.readAsDataURL(file);
+});
 
 // --- CHART PLUGIN ---
 const dataLabelPlugin = {
@@ -153,18 +214,20 @@ window.toggleMobileMenu = () => { console.log("Mobile menu toggled"); };
 
 // --- AUTH ---
 window.handleGoogleLogin = async () => { try { await signInWithPopup(auth, provider); } catch (e) { alert("Login Failed: " + e.message); } };
-window.handleLogout = () => signOut(auth);
+window.handleLogout = () => { if(window.isDemoMode) return window.exitDemoMode(); clearSessionState(); return signOut(auth); };
 
 onAuthStateChanged(auth, (user) => {
     // CRITICAL FIX: Ignore Firebase Auth updates if in Demo Mode
     if (window.isDemoMode) return; 
 
     if (user) {
+        if(!currentUser || currentUser.uid !== user.uid) clearSessionState();
         currentUser = user;
         document.getElementById("auth-wrapper").style.display = "none";
         document.getElementById("app-wrapper").style.display = "flex";
         initApp();
     } else {
+        clearSessionState();
         currentUser = null;
         document.getElementById("auth-wrapper").style.display = "flex";
         document.getElementById("app-wrapper").style.display = "none";
@@ -180,8 +243,10 @@ function initApp() {
     }
     setTheme(currentTheme);
     updateClock();
-    setInterval(updateClock, 1000);
+    if(clockInterval) clearInterval(clockInterval);
+    clockInterval = setInterval(updateClock, 1000);
     setupListeners();
+    if(window.loadGymSettings) window.loadGymSettings();
 }
 
 function updateClock() {
@@ -227,22 +292,23 @@ function setupListeners() {
     }
     // END FIX
 
+    unsubscribeHandles.forEach(u=>{try{u();}catch(e){}}); unsubscribeHandles=[];
     const memRef = collection(db, `gyms/${currentUser.uid}/members`);
-    onSnapshot(query(memRef, orderBy("joinDate", "desc")), (snap) => {
+    unsubscribeHandles.push(onSnapshot(query(memRef, orderBy("joinDate", "desc")), (snap) => {
         members = snap.docs.map(d => ({id:d.id, ...d.data()}));
         renderDashboard();
         renderOverview(); 
         renderMembersList();
         renderAgeCharts();
         renderFitnessList();
-    });
+    }));
     const txRef = collection(db, `gyms/${currentUser.uid}/transactions`);
-    onSnapshot(query(txRef, orderBy("date", "desc")), (snap) => {
+    unsubscribeHandles.push(onSnapshot(query(txRef, orderBy("date", "desc")), (snap) => {
         transactions = snap.docs.map(d => ({id:d.id, ...d.data()}));
         renderDashboard();
         renderOverview();
         renderFinanceList();
-    });
+    }));
 }
 
 // --- NEW FEATURES IMPLEMENTATION ---
@@ -256,7 +322,7 @@ window.sendWhatsApp = (phone, name, type, extraData) => {
     let msg = "";
     
     if (type === 'welcome') {
-        msg = `Hi ${name}, Welcome to The Ultimate Gym! We are thrilled to have you. Let's start your fitness journey! 💪`;
+        msg = `Hi ${name}, Welcome to ${gymSettings.name || 'our gym'}! We are thrilled to have you. Let's start your fitness journey! 💪`;
     } 
     else if (type === 'reminder') {
         // extraData is "Days Remaining" (e.g. 5)
@@ -325,8 +391,7 @@ function renderFitnessList() {
     list.innerHTML = "";
 
     members.forEach(m => {
-        const placeholder = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI1MCIgZmlsbD0iIzMzMyIvPjwvc3ZnPg==";
-        const photoUrl = m.photo || placeholder;
+        const photoUrl = safeImgSrc(m.photo);
         
         let bmiDisplay = "No Data";
         // Calculate BMI based on stored stats
@@ -337,11 +402,11 @@ function renderFitnessList() {
         }
 
         list.innerHTML += `
-            <div class="stat-card" style="cursor:pointer;" onclick="openFitnessModal('${m.id}')">
-                <img src="${photoUrl}" style="width:60px; height:60px; border-radius:50%; object-fit:cover; border:2px solid var(--border); margin-bottom:10px;">
-                <div class="stat-number" style="font-size:1.1rem;">${m.name}</div>
-                <div class="stat-label" style="margin-bottom:5px;">${m.memberId}</div>
-                <div class="stat-label" style="color:var(--accent); font-weight:bold;">${bmiDisplay}</div>
+            <div class="stat-card" style="cursor:pointer;" data-action="fitness" data-id="${esc(m.id)}">
+                <img src="${esc(photoUrl)}" style="width:60px; height:60px; border-radius:50%; object-fit:cover; border:2px solid var(--border); margin-bottom:10px;">
+                <div class="stat-number" style="font-size:1.1rem;">${esc(m.name)}</div>
+                <div class="stat-label" style="margin-bottom:5px;">${esc(m.memberId)}</div>
+                <div class="stat-label" style="color:var(--accent); font-weight:bold;">${esc(bmiDisplay)}</div>
             </div>
         `;
     });
@@ -356,8 +421,7 @@ window.openFitnessModal = (id) => {
     document.getElementById('fit-name').innerText = m.name;
     document.getElementById('fit-plan').innerText = window.formatPlanDisplay(m.planDuration);
     
-    const placeholder = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI1MCIgZmlsbD0iIzMzMyIvPjwvc3ZnPg==";
-    document.getElementById('fit-img').src = m.photo || placeholder;
+    document.getElementById('fit-img').src = safeImgSrc(m.photo);
 
     const stats = m.fitnessStats || {};
     document.getElementById('fit-start-w').value = stats.startWeight || "";
@@ -449,7 +513,7 @@ window.filterFitnessGrid = () => {
 
 // --- EXISTING HELPER FUNCTIONS ---
 window.formatPlanDisplay = (plan) => {
-    if(!plan) return '';
+    if(!plan || typeof plan!=='string') return '';
     if(plan.includes('d')) return plan.replace('d', ' Days');
     if(plan.includes('m')) return plan.replace('m', ' Month' + (parseInt(plan)>1?'s':''));
     if(plan.includes('y')) return plan.replace('y', ' Year' + (parseInt(plan)>1?'s':''));
@@ -463,13 +527,7 @@ window.generateMemberID = (name, phone) => {
     return `GYM${n}${p}`;
 };
 
-window.previewImage = (input) => {
-    if (input.files && input.files[0]) {
-        const reader = new FileReader();
-        reader.onload = (e) => document.getElementById('preview-img').src = e.target.result;
-        reader.readAsDataURL(input.files[0]);
-    }
-};
+window.previewImage = async (input) => { if(input.files && input.files[0]){ try{ document.getElementById('preview-img').src = await compressImage(input.files[0],300); }catch(e){ alert(e.message); } } };
 
 window.toggleRowAction = (id) => {
     const row = document.getElementById(`actions-${id}`);
@@ -493,6 +551,7 @@ window.calcExpiry = () => {
 };
 
 window.exportData = (type) => {
+    if(window.isDemoMode) return alert('Export is disabled in Demo Mode.');
     let dataToExport = [];
     let filename = '';
 
@@ -524,17 +583,9 @@ window.exportData = (type) => {
         filename = 'Gym_Finance.csv';
     }
 
-    const csvRows = [];
     const headers = Object.keys(dataToExport[0]);
-    csvRows.push(headers.join(','));
-
-    for (const row of dataToExport) {
-        const values = headers.map(header => {
-            const escaped = ('' + row[header]).replace(/"/g, '\\"');
-            return `"${escaped}"`;
-        });
-        csvRows.push(values.join(','));
-    }
+    const csvRows = [headers.map(csvCell).join(',')];
+    for (const row of dataToExport) csvRows.push(headers.map(h=>csvCell(row[h])).join(','));
 
     const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
@@ -548,93 +599,47 @@ window.exportData = (type) => {
 };
 
 window.importMembers = () => {
-    const input = document.getElementById('import-file');
-    const statusDiv = document.getElementById('import-status');
-    
-    if (!input.files || !input.files[0]) {
-        return alert("Please select a CSV file first.");
-    }
-
-    const file = input.files[0];
-    const reader = new FileReader();
-
-    reader.onload = async function(e) {
-        const text = e.target.result;
-        const rows = text.split('\n');
-        
-        if(rows.length < 2) return alert("CSV file appears empty.");
-
-        let successCount = 0;
-        statusDiv.innerText = "Processing...";
-        statusDiv.style.color = "orange";
-
-        const fixDate = (dStr) => {
-            if(!dStr) return "";
-            dStr = dStr.trim();
-            if(dStr.match(/^\d{4}-\d{2}-\d{2}$/)) return dStr;
-            const parts = dStr.split(/[-/]/); 
-            if(parts.length === 3) {
-                return `${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}`;
-            }
-            return dStr; 
-        };
-
-        for (let i = 1; i < rows.length; i++) {
-            const cols = rows[i].split(',');
-            if(cols.length < 5) continue;
-
-            const clean = (val) => val ? val.replace(/"/g, '').trim() : "";
-            
-            const name = clean(cols[0]);
-            const phone = clean(cols[1]);
-            const gender = clean(cols[2]) || 'Male';
-            const dob = fixDate(clean(cols[3]));        
-            const joinDate = fixDate(clean(cols[4]));   
-            const plan = clean(cols[5]);                
-            const amount = clean(cols[6]) || 0;        
-            const payMode = clean(cols[7]) || 'Cash';   
-
-            if(name && phone && joinDate) {
-                try {
-                    const d = new Date(joinDate);
-                    const val = parseInt(plan);
-                    if(plan.includes('d')) d.setDate(d.getDate() + val);
-                    else if(plan.includes('y')) d.setFullYear(d.getFullYear() + val);
-                    else d.setMonth(d.getMonth() + (val || 1));
-                    
-                    const expiryDate = d.toISOString().split('T')[0];
-                    const memberId = window.generateMemberID(name, phone);
-
-                    const docRef = await addDoc(collection(db, `gyms/${currentUser.uid}/members`), {
-                        name, phone, gender, 
-                        dob: dob,            
-                        joinDate: joinDate, 
-                        planDuration: plan,
-                        expiryDate: expiryDate,
-                        lastPaidAmount: amount,
-                        memberId: memberId,
-                        createdAt: new Date(),
-                        photo: null,
-                        attendance: [] 
-                    });
-
-                    if(amount > 0) {
-                        await addFinanceEntry(`Imported - ${name}`, amount, payMode, joinDate, docRef.id, plan, expiryDate);
-                    }
-
-                    successCount++;
-                } catch(err) {
-                    console.error("Error importing row " + i, err);
-                }
-            }
+    if(window.isDemoMode) return alert('Import is disabled in Demo Mode.');
+    const input=document.getElementById('import-file'), statusDiv=document.getElementById('import-status');
+    if(!input.files || !input.files[0]) return alert("Please select a CSV file first.");
+    const reader=new FileReader();
+    reader.onload=async function(e){
+        const rows=parseCSV(String(e.target.result||''));
+        if(rows.length<1) return alert("CSV file appears empty.");
+        let start=0;
+        if(rows[0].join(',').toLowerCase().includes('name') && rows[0].join(',').toLowerCase().includes('phone')) start=1;
+        const fixDate=(d)=>{ d=String(d||'').trim(); if(/^\d{4}-\d{2}-\d{2}$/.test(d)) return d;
+            const parts=d.split(/[-/]/); return parts.length===3 ? `${parts[2]}-${parts[1].padStart(2,'0')}-${parts[0].padStart(2,'0')}` : ''; };
+        const seen=new Set(members.map(m=>`${String(m.phone||'').replace(/\D/g,'')}|${m.dob||''}`));
+        const seenIds=new Set(members.map(m=>m.memberId).filter(Boolean));
+        let ok=0, skipped=0; statusDiv.innerText="Processing..."; statusDiv.style.color="orange";
+        for(let i=start;i<rows.length;i++){
+            const cols=rows[i].map(c=>String(c).trim());
+            const [name,phone,genderRaw,dobRaw,joinRaw,planRaw,amountRaw,modeRaw]=cols;
+            const gender=['Male','Female','Other'].includes(genderRaw)?genderRaw:'Male';
+            const dob=fixDate(dobRaw), joinDate=fixDate(joinRaw);
+            const plan=/^\d+[dmy]$/.test(planRaw||'')?planRaw:'';
+            const amount=validAmount(amountRaw);
+            if(!name||!validPhone(phone)||!parseDateOnly(dob)||parseDateOnly(dob)>new Date()||!parseDateOnly(joinDate)||!plan||!amount){skipped++;continue;}
+            const dupKey=`${phone.replace(/\D/g,'')}|${dob}`;
+            let memberId=window.generateMemberID(name,phone);
+            if(seen.has(dupKey)){skipped++;continue;}
+            if(seenIds.has(memberId)) memberId=memberId+'-'+Math.floor(Math.random()*900+100);
+            try{
+                const d=parseDateOnly(joinDate), val=parseInt(plan);
+                if(plan.includes('d')) d.setDate(d.getDate()+val);
+                else if(plan.includes('y')) d.setFullYear(d.getFullYear()+val);
+                else d.setMonth(d.getMonth()+val);
+                const expiryDate=d.toISOString().split('T')[0];
+                const ref=await addDoc(collection(db,`gyms/${currentUser.uid}/members`),{name,phone,gender,dob,joinDate,planDuration:plan,expiryDate,lastPaidAmount:amount,memberId,createdAt:new Date(),photo:null,attendance:[]});
+                await addFinanceEntry(`Imported - ${name}`,amount,modeRaw||'Cash',joinDate,ref.id,plan,expiryDate);
+                seen.add(dupKey); seenIds.add(memberId); ok++;
+            }catch(err){ console.error('Import row',i,err); skipped++; }
         }
-
-        statusDiv.innerText = `Successfully imported ${successCount} members!`;
-        statusDiv.style.color = "#22c55e";
-        input.value = "";
+        statusDiv.innerText=`Imported ${ok} members. Skipped ${skipped} invalid/duplicate rows.`;
+        statusDiv.style.color=skipped?'orange':'#22c55e'; input.value="";
     };
-
-    reader.readAsText(file);
+    reader.readAsText(input.files[0]);
 };
 
 // --- REPLACE YOUR EXISTING addFinanceEntry FUNCTION WITH THIS ---
@@ -674,16 +679,14 @@ function renderDashboard() {
     if(!members.length && !transactions.length) return;
     const now = new Date().getTime();
     
-    const txIncome = transactions.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0);
-    const txExpense = transactions.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
-    const memIncome = members.reduce((a, b) => a + parseInt(b.lastPaidAmount||0), 0);
-    const totalRev = txIncome + memIncome;
+    const totalRev = computeRevenue(transactions);
+    const txExpense = transactions.filter(t => t.type === 'expense').reduce((a, b) => a + (Number(b.amount)||0), 0);
     const formatNum = (n) => n >= 1000 ? (n/1000).toFixed(1)+'k' : n;
     
     if(document.getElementById("hero-clients")) {
         document.getElementById("hero-clients").innerText = members.length;
-        document.getElementById("hero-revenue").innerText = "₹" + formatNum(totalRev);
-        document.getElementById("hero-expense").innerText = "₹" + formatNum(txExpense);
+        document.getElementById("hero-revenue").innerText = curSym() + formatNum(totalRev);
+        document.getElementById("hero-expense").innerText = curSym() + formatNum(txExpense);
     }
 
     const getStats = (minMo, maxMo) => {
@@ -711,7 +714,7 @@ function renderDashboard() {
                     <div class="donut-svg-wrapper">
                         <svg width="44" height="44" viewBox="0 0 40 40">
                             <circle cx="20" cy="20" r="16" fill="none" stroke="#333" stroke-width="4" />
-                            <circle cx="20" cy="20" r="16" fill="none" stroke="${accent}" stroke-width="4" stroke-dasharray="${strokeDash} 100" transform="rotate(-90 20 20)" style="transition: stroke-dasharray 0.5s ease;" />
+                            <circle cx="20" cy="20" r="16" fill="none" stroke="${esc(accent)}" stroke-width="4" stroke-dasharray="${strokeDash} 100" transform="rotate(-90 20 20)" style="transition: stroke-dasharray 0.5s ease;" />
                         </svg>
                     </div>
                     <div class="plan-name">${label}</div>
@@ -762,9 +765,8 @@ function renderOverview() {
         return diffDays > 0 && diffDays <= 30;
     }).length;
 
-    const totalRev = transactions.filter(t => t.type === 'income').reduce((a, b) => a + b.amount, 0) + 
-                     members.reduce((a, b) => a + parseInt(b.lastPaidAmount||0), 0);
-    const totalExp = transactions.filter(t => t.type === 'expense').reduce((a, b) => a + b.amount, 0);
+    const totalRev = computeRevenue(transactions);
+    const totalExp = transactions.filter(t => t.type === 'expense').reduce((a, b) => a + (Number(b.amount)||0), 0);
     const netIncome = totalRev - totalExp;
 
     gridContainer.innerHTML = `
@@ -774,8 +776,8 @@ function renderOverview() {
         <div class="stat-card"><div class="stat-icon-circle icon-purple"><i class="fa-solid fa-user-plus"></i></div><div class="stat-number">${newMembers}</div><div class="stat-label">New This Month</div></div>
         <div class="stat-card"><div class="stat-icon-circle icon-orange"><i class="fa-solid fa-hourglass-half"></i></div><div class="stat-number">${pendingMembers}</div><div class="stat-label">Pending / Follow-up</div></div>
         <div class="stat-card"><div class="stat-icon-circle icon-red"><i class="fa-solid fa-bell"></i></div><div class="stat-number">${overdueMembers}</div><div class="stat-label">Recently Overdue</div></div>
-        <div class="stat-card"><div class="stat-icon-circle icon-green"><i class="fa-solid fa-indian-rupee-sign"></i></div><div class="stat-number">₹${formatNum(totalRev)}</div><div class="stat-label">Total Revenue</div></div>
-        <div class="stat-card"><div class="stat-icon-circle icon-teal"><i class="fa-solid fa-scale-balanced"></i></div><div class="stat-number">₹${formatNum(netIncome)}</div><div class="stat-label">Net Income</div></div>
+        <div class="stat-card"><div class="stat-icon-circle icon-green"><i class="fa-solid fa-indian-rupee-sign"></i></div><div class="stat-number">${curSym()}${formatNum(totalRev)}</div><div class="stat-label">Total Revenue</div></div>
+        <div class="stat-card"><div class="stat-icon-circle icon-teal"><i class="fa-solid fa-scale-balanced"></i></div><div class="stat-number">${curSym()}${formatNum(netIncome)}</div><div class="stat-label">Net Income</div></div>
     `;
 }
 
@@ -817,7 +819,7 @@ function renderFilteredDashboardList() {
         
         list.innerHTML += `
             <div class="dash-row">
-                <span>${m.name}</span>
+                <span>${esc(m.name)}</span>
                 <span style="color:${isExpired?'#ef4444':'#22c55e'}">${isExpired?'Expired':'Active'}</span>
                 <div class="progress-container"><div class="progress-track"><div class="progress-bar" style="width:${pct}%; background:${color}"></div></div><span class="progress-pct">${Math.floor(pct)}%</span></div>
             </div>`;
@@ -976,7 +978,14 @@ window.saveMember = async () => {
     const fileInput = document.getElementById('inp-file');
     const file = fileInput.files ? fileInput.files[0] : null;
     
-    if(!name || !amount || !dob || !joinDate || !phone) return alert("Please fill Name, Phone, Fees, Join Date and DOB");
+    const amtNum = validAmount(amount);
+    if(!name || !dob || !joinDate || !phone) return alert("Please fill Name, Phone, Fees, Join Date and DOB");
+    if(!amtNum) return alert("Fees must be a number greater than 0.");
+    if(!validPhone(phone)) return alert("Please enter a valid phone number (7-15 digits).");
+    if(!parseDateOnly(dob) || parseDateOnly(dob) > new Date()) return alert("Date of birth cannot be in the future.");
+    if(!parseDateOnly(joinDate)) return alert("Please enter a valid join date.");
+    if(!planDuration || !/^\d+[dmy]$/.test(planDuration)) return alert("Please select a valid plan.");
+    if(!parseDateOnly(expiryDate) || parseDateOnly(expiryDate) <= parseDateOnly(joinDate)) return alert("Expiry date must be after the join date.");
 
     // 1. DUPLICATE CHECKS
     let finalMemberId = window.generateMemberID(name, phone);
@@ -1010,6 +1019,8 @@ window.saveMember = async () => {
         }
     }
 
+    if (editingMemberId && members.some(m=>m.id!==editingMemberId && String(m.phone||'').replace(/\D/g,'')===phone.replace(/\D/g,'') && m.dob===dob))
+        return alert('STOP: Another member with this phone and DOB already exists.');
     // 2. IMAGE PROCESSING
     let photoUrl = null;
     try {
@@ -1017,9 +1028,9 @@ window.saveMember = async () => {
             photoUrl = await compressImage(file);
         } else {
             const imgPreview = document.getElementById('preview-img');
-            if (imgPreview.src && !imgPreview.src.includes('base64,PHN2')) {
-                photoUrl = imgPreview.src;
-            }
+            const candidate = safeImgSrc(imgPreview.src, null);
+            if (candidate && candidate !== PLACEHOLDER_IMG) photoUrl = candidate;
+            if (photoUrl && photoUrl.length > 700*1024) alert('Warning: photo is over ~700 KB and may approach Firestore document limits.');
         }
     } catch (uploadError) {
         console.error("Compression failed", uploadError);
@@ -1030,7 +1041,7 @@ window.saveMember = async () => {
         name, gender, phone, dob, joinDate,
         expiryDate: expiryDate,
         planDuration: planDuration,
-        lastPaidAmount: amount,
+        lastPaidAmount: amtNum,
         photo: photoUrl 
     };
 
@@ -1049,7 +1060,7 @@ window.saveMember = async () => {
             
             // --- CRITICAL FIX: Ensure Transaction is saved ---
             // We await this explicitly to ensure the payment mode is recorded
-            await addFinanceEntry(`New Membership - ${data.name}`, amount, payMode, joinDate, docRef.id, planDuration, expiryDate);
+            await addFinanceEntry(`New Membership - ${data.name}`, amtNum, payMode, joinDate, docRef.id, planDuration, expiryDate);
             
             // --- FIX: CLOSE MODAL NOW (Don't wait for invoice) ---
             window.toggleMemberModal();
@@ -1118,7 +1129,7 @@ window.confirmRenewal = async () => {
     const amount = document.getElementById('renew-amount').value;
     const mode = document.getElementById('renew-paymode').value;
     
-    if(!amount) return alert("Please enter the paid amount.");
+    if(!validAmount(amount)) return alert("Paid amount must be a number greater than 0.");
     if(!select.value) return alert("Please select a plan.");
 
     // Extract duration from the selected plan JSON
@@ -1195,7 +1206,7 @@ window.toggleHistory = async (id) => {
                     <i class="fa-solid fa-calendar-check"></i> Attendance Log <span style="font-size:0.8rem; color:#888; font-weight:normal;">(${attendanceList.length} Days)</span>
                 </h4>
                 <div style="max-height:100px; overflow-y:auto; display:flex; flex-wrap:wrap; gap:6px;">
-                    ${attendanceList.map(date => `<span style="background:rgba(255,255,255,0.1); color:#fff; padding:4px 8px; border-radius:4px; font-size:0.8rem; border:1px solid #444;">${date}</span>`).join('')}
+                    ${attendanceList.map(date => `<span style="background:rgba(255,255,255,0.1); color:#fff; padding:4px 8px; border-radius:4px; font-size:0.8rem; border:1px solid #444;">${esc(date)}</span>`).join('')}
                 </div>
             </div>`;
     } else {
@@ -1234,8 +1245,8 @@ window.toggleHistory = async (id) => {
                     <tbody>
             `;
             
-            snap.forEach(doc => {
-                const t = doc.data();
+            snap.forEach(docSnap => {
+                const t = { id: docSnap.id, ...docSnap.data() };
                 const safePlan = t.snapshotPlan || '';
                 const safeExpiry = t.snapshotExpiry || '';
                 let timeStr = "-";
@@ -1246,10 +1257,10 @@ window.toggleHistory = async (id) => {
 
                 paymentHTML += `
                     <tr style="border-bottom:1px solid #333;">
-                        <td style="padding:8px; color:#ccc;">${t.date}</td>
-                        <td style="padding:8px; color:#ccc;">${t.category}</td>
-                        <td style="padding:8px; color:${t.type==='income'?'#22c55e':'#ef4444'}; font-weight:bold;">₹${t.amount}</td>
-                        <td style="padding:8px;"><i class="fa-solid fa-print" style="cursor:pointer; color:var(--accent);" onclick="printHistoryInvoice('${id}', '${t.amount}', '${t.date}', '${t.mode}', '${t.category}', '${safePlan}', '${safeExpiry}', '${timeStr}')"></i></td>
+                        <td style="padding:8px; color:#ccc;">${esc(t.date)}</td>
+                        <td style="padding:8px; color:#ccc;">${esc(t.category)}</td>
+                        <td style="padding:8px; color:${t.type==='income'?'#22c55e':'#ef4444'}; font-weight:bold;">${esc(curSym())}${esc(t.amount)}</td>
+                        <td style="padding:8px;"><i class="fa-solid fa-print" style="cursor:pointer; color:var(--accent);" data-action="print-history" data-id="${esc(id)}" data-txid="${esc(t.id)}" data-time="${esc(timeStr)}"></i></td>
                     </tr>`;
             });
             paymentHTML += `</tbody></table>`;
@@ -1305,7 +1316,7 @@ window.generateInvoice = async (m, specificTransaction = null) => {
     doc.setTextColor(255, 255, 255);
     doc.setFont("helvetica", "bold");
     // USE DYNAMIC GYM NAME
-    doc.text(gymSettings.name.toUpperCase(), 14, 16);
+    doc.text(String(gymSettings.name||'GYM').toUpperCase(), 14, 16);
 
     // Optional: Add Logo if it exists in directory
     try {
@@ -1332,14 +1343,15 @@ window.generateInvoice = async (m, specificTransaction = null) => {
     doc.setTextColor(100, 100, 100);
     
     // Auto-split long addresses
-    const splitAddress = doc.splitTextToSize(gymSettings.address, 120);
+    const splitAddress = doc.splitTextToSize([gymSettings.address,gymSettings.city].filter(Boolean).join(', ')||'', 120);
     doc.text(splitAddress, 14, 52);
     
     let currentY = 52 + (splitAddress.length * 4);
     
-    doc.text(`Contact: ${gymSettings.phone}`, 14, currentY);
+    doc.text(`Contact: ${gymSettings.phone||''}${gymSettings.email?' | '+gymSettings.email:''}`, 14, currentY);
     currentY += 5;
-    doc.text(`GST/Tax ID: ${gymSettings.taxId}`, 14, currentY);
+    if(gymSettings.timings){ currentY+=5; doc.text(`Timings: ${gymSettings.timings}`,14,currentY); }
+    currentY+=5; doc.text(`GST/Tax ID: ${gymSettings.taxId||''}`, 14, currentY);
 
     // --- 5. MEMBER TABLE ---
     doc.autoTable({
@@ -1350,7 +1362,7 @@ window.generateInvoice = async (m, specificTransaction = null) => {
             ['Member ID', m.memberId || 'N/A', 'Name', m.name],
             ['Gender', m.gender || 'N/A', 'Phone', m.phone],
             ['Plan', planText, 'Valid Until', rawExpiry],
-            ['Payment Mode', mode, 'Amount Paid', `Rs. ${amt}`]
+            ['Payment Mode', mode, 'Amount Paid', `${gymSettings.currency||'INR'} ${amt}`]
         ],
         styles: { fontSize: 10, cellPadding: 3, lineColor: [200, 200, 200], lineWidth: 0.1 },
         columnStyles: {
@@ -1371,7 +1383,7 @@ window.generateInvoice = async (m, specificTransaction = null) => {
     doc.autoTable({
         startY: finalY + 5,
         head: [['Description', 'Date', 'Mode', 'Amount']],
-        body: [[category, `${date}`, mode, `Rs. ${amt}`]],
+        body: [[category, `${date}`, mode, `${gymSettings.currency||'INR'} ${amt}`]],
         theme: 'striped',
         headStyles: { fillColor: [20, 20, 20] },
         styles: { fontSize: 9, cellPadding: 3 }
@@ -1385,7 +1397,7 @@ window.generateInvoice = async (m, specificTransaction = null) => {
     doc.text("Authorized Signature", 150, finalY);
     
     // Add Dynamic Signature Image
-    if (gymSettings.signature && gymSettings.signature.length > 50) {
+    if (gymSettings.signature && safeImgSrc(gymSettings.signature,null) && gymSettings.signature.length > 50) {
         try {
             doc.addImage(gymSettings.signature, 'JPEG', 150, finalY - 15, 40, 15);
         } catch(e) { console.log("Sign render error", e); }
@@ -1414,12 +1426,7 @@ window.editMember = (id) => {
     document.getElementById('inp-join').value = m.joinDate; 
     document.getElementById('inp-expiry').value = m.expiryDate; 
     document.getElementById('inp-plan').value = m.planDuration || "1m";
-    const preview = document.getElementById('preview-img');
-    if(m.photo) {
-        preview.src = m.photo;
-    } else {
-        preview.src = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI1MCIgZmlsbD0iIzMzMyIvPjwvc3ZnPg==";
-    }
+    document.getElementById('preview-img').src = safeImgSrc(m.photo);
     document.getElementById('modal-member').style.display = 'flex';
 };
 
@@ -1439,7 +1446,9 @@ window.saveTransaction = async () => {
     const date = document.getElementById('tx-date').value; 
 
     // 2. Validation
-    if(!cat || !amt || !date) return alert("Please fill all details"); 
+    if(!String(cat||'').trim() || !date) return alert("Please fill all details");
+    if(!validAmount(amt)) return alert("Amount must be a number greater than 0.");
+    if(!parseDateOnly(date)) return alert("Please enter a valid date.");
 
     const data = { type, category: cat, amount: amt, date, mode }; 
 
@@ -1595,24 +1604,24 @@ window.renderMembersList = () => {
         const isPresentToday = m.attendance && m.attendance.includes(todayStr);
         const attendanceColor = isPresentToday ? '#22c55e' : 'inherit'; 
         
-        const photo = m.photo || 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48Y2lyY2xlIGN4PSI1MCIgY3k9IjUwIiByPSI1MCIgZmlsbD0iIzMzMyIvPjwvc3ZnPg==';
+        const photo = safeImgSrc(m.photo);
 
         list.innerHTML += `
         <div class="member-row" style="flex-wrap: wrap;">
             
-            <i class="fa-solid fa-ellipsis-vertical mobile-kebab-btn" onclick="toggleRowAction('${m.id}')"></i>
+            <i class="fa-solid fa-ellipsis-vertical mobile-kebab-btn" data-action="toggle-row" data-id="${esc(m.id)}"></i>
             
             <div class="profile-img-container">
-                <img src="${photo}" class="profile-circle" onclick="editMember('${m.id}')">
+                <img src="${esc(photo)}" class="profile-circle" data-action="edit-member" data-id="${esc(m.id)}">
             </div>
             
             <div class="info-block">
-                <div class="member-id-tag">${m.memberId}</div>
-                <div class="name-phone-row"><span class="info-main">${m.name}</span></div>
+                <div class="member-id-tag">${esc(m.memberId)}</div>
+                <div class="name-phone-row"><span class="info-main">${esc(m.name)}</span></div>
             </div>
             
             <div class="info-block">
-                <div class="info-main" style="color:${daysLeft < 0 ? '#ef4444' : 'inherit'}">Exp: ${m.expiryDate}</div>
+                <div class="info-main" style="color:${daysLeft < 0 ? '#ef4444' : 'inherit'}">Exp: ${esc(m.expiryDate)}</div>
             </div>
             
             <div style="display:flex;flex-direction:column;gap:5px;">
@@ -1622,34 +1631,34 @@ window.renderMembersList = () => {
                 </span>
             </div>
 
-            <div class="row-actions" id="actions-${m.id}">
-                <div class="icon-btn" onclick="markAttendance('${m.id}')" title="Mark Attendance" style="color:${attendanceColor}">
+            <div class="row-actions" id="actions-${esc(m.id)}">
+                <div class="icon-btn" data-action="attendance" data-id="${esc(m.id)}" title="Mark Attendance" style="color:${esc(attendanceColor)}">
                     <i class="fa-solid fa-clipboard-check"></i>
                 </div>
-                <div class="icon-btn" onclick="toggleHistory('${m.id}')" title="View History" style="color:var(--accent)">
+                <div class="icon-btn" data-action="history" data-id="${esc(m.id)}" title="View History" style="color:var(--accent)">
                     <i class="fa-solid fa-clock-rotate-left"></i>
                 </div>
-                <div class="icon-btn" onclick="renewMember('${m.id}')" title="Renew Membership">
+                <div class="icon-btn" data-action="renew" data-id="${esc(m.id)}" title="Renew Membership">
                     <i class="fa-solid fa-arrows-rotate"></i>
                 </div>
-                <div class="icon-btn" onclick="editMember('${m.id}')" title="Edit Details">
+                <div class="icon-btn" data-action="edit-member" data-id="${esc(m.id)}" title="Edit Details">
                     <i class="fa-solid fa-pen"></i>
                 </div>
-                <div class="icon-btn" onclick="sendWhatsApp('${m.phone}', '${m.name}', '${waType}', '${waData}')" title="Send WhatsApp">
+                <div class="icon-btn" data-action="whatsapp" data-id="${esc(m.id)}" title="Send WhatsApp">
                     <i class="fa-brands fa-whatsapp"></i>
                 </div>
-                <div class="icon-btn" onclick='generateIDCard(${JSON.stringify(m)})' title="Download ID Card" style="color:#facc15;">
+                <div class="icon-btn" data-action="id-card" data-id="${esc(m.id)}" title="Download ID Card" style="color:#facc15;">
                     <i class="fa-solid fa-id-card"></i>
                 </div>
-                <div class="icon-btn" onclick='generateInvoice(${JSON.stringify(m)})' title="Download Invoice">
+                <div class="icon-btn" data-action="invoice" data-id="${esc(m.id)}" title="Download Invoice">
                     <i class="fa-solid fa-file-invoice"></i>
                 </div>
-                <div class="icon-btn" onclick="deleteMember('${m.id}')" title="Delete Member" style="color:#ef4444;">
+                <div class="icon-btn" data-action="delete-member" data-id="${esc(m.id)}" title="Delete Member" style="color:#ef4444;">
                     <i class="fa-solid fa-trash"></i>
                 </div>
             </div>
 
-            <div id="history-${m.id}" class="history-panel" style="display:none; width:100%; flex-basis: 100%; background:#1e293b; padding:20px; border-radius:8px; margin-top:15px; border-top: 1px solid #333; border-left: 5px solid var(--accent); box-shadow: inset 0 0 10px rgba(0,0,0,0.2);"></div>
+            <div id="history-${esc(m.id)}" class="history-panel" style="display:none; width:100%; flex-basis: 100%; background:#1e293b; padding:20px; border-radius:8px; margin-top:15px; border-top: 1px solid #333; border-left: 5px solid var(--accent); box-shadow: inset 0 0 10px rgba(0,0,0,0.2);"></div>
         </div>
         `;
     });
@@ -1690,30 +1699,30 @@ window.renderFinanceList = () => {
 
     // Calculate Total Profit (On ALL data)
     let totalProfit = 0;
-    sortedData.forEach(t => { if(t.type === 'income') totalProfit += t.amount; else totalProfit -= t.amount; });
+    sortedData.forEach(t => { totalProfit += (t.type==='income'?1:-1)*(Number(t.amount)||0); });
 
     // 3. Render
     if (paginatedData.length === 0) {
         list.innerHTML = `<div style="text-align:center; padding:30px; color:#666;">No transactions found.</div>`;
     } else {
         paginatedData.forEach(t => { 
-            const modeBadge = t.mode ? `<span style="font-size:0.7rem; background:#333; padding:2px 6px; border-radius:4px; margin-left:5px;">${t.mode}</span>` : '';
+            const modeBadge = t.mode ? `<span style="font-size:0.7rem; background:#333; padding:2px 6px; border-radius:4px; margin-left:5px;">${esc(t.mode)}</span>` : '';
             
             list.innerHTML += `
             <div class="member-card" style="display:flex; justify-content:space-between; align-items:center; border-left: 4px solid ${t.type === 'income' ? '#22c55e' : '#ef4444'}; margin-bottom:10px; padding:15px; background:var(--bg-card); border-radius:8px; border:1px solid var(--border);">
                 <div>
-                    <span style="font-weight:600; display:block; font-size:1rem;">${t.category}</span>
+                    <span style="font-weight:600; display:block; font-size:1rem;">${esc(t.category)}</span>
                     <small style="color:#888; display:flex; align-items:center; margin-top:4px;">
-                        <i class="fa-regular fa-calendar" style="margin-right:5px;"></i> ${t.date} ${modeBadge}
+                        <i class="fa-regular fa-calendar" style="margin-right:5px;"></i> ${esc(t.date)} ${modeBadge}
                     </small>
                 </div>
                 <div style="display:flex; gap:15px; align-items:center;">
                     <span style="color:${t.type==='income'?'#22c55e':'#ef4444'}; font-weight:bold; font-size:1.1rem;">
-                        ${t.type==='income'?'+':'-'} ₹${t.amount}
+                        ${t.type==='income'?'+':'-'} ${esc(curSym())}${esc(t.amount)}
                     </span>
                     <div style="display:flex; gap:10px;">
-                        <i class="fa-solid fa-pen" style="cursor:pointer; color:#888" onclick="editTransaction('${t.id}')"></i>
-                        <i class="fa-solid fa-trash" style="cursor:pointer; color:#ef4444" onclick="deleteTransaction('${t.id}')"></i>
+                        <i class="fa-solid fa-pen" style="cursor:pointer; color:#888" data-action="edit-tx" data-id="${esc(t.id)}"></i>
+                        <i class="fa-solid fa-trash" style="cursor:pointer; color:#ef4444" data-action="delete-tx" data-id="${esc(t.id)}"></i>
                     </div>
                 </div>
             </div>`; 
@@ -1721,7 +1730,7 @@ window.renderFinanceList = () => {
     }
 
     const profitEl = document.getElementById('total-profit');
-    if(profitEl) profitEl.innerText = "₹" + totalProfit.toLocaleString(); 
+    if(profitEl) profitEl.innerText = curSym() + totalProfit.toLocaleString(); 
 };
 window.filterMembers = () => { 
     memberPage = 1; // Reset to first page on search
@@ -1808,10 +1817,10 @@ window.generateIDCard = (m) => {
     doc.setFontSize(12);
     doc.setTextColor(255, 255, 255);
     // Center the gym name
-    doc.text(gymSettings.name.toUpperCase(), 42.8, 7, { align: "center" });
+    doc.text(String(gymSettings.name||'GYM').toUpperCase(), 42.8, 7, { align: "center" });
 
     // 5. Member Photo (Left Side)
-    if (m.photo && m.photo.length > 100) {
+    if (m.photo && safeImgSrc(m.photo,null) && m.photo.length > 100) {
         try {
             doc.addImage(m.photo, 'JPEG', 5, 15, 25, 25);
         } catch (e) {
@@ -1831,13 +1840,13 @@ window.generateIDCard = (m) => {
     doc.setFontSize(7); doc.setFont("helvetica", "normal");
     doc.text("Name:", labelX, 17);
     doc.setFontSize(9); doc.setFont("helvetica", "bold");
-    doc.text(m.name.toUpperCase(), labelX, 21);
+    doc.text(String(m.name||"").toUpperCase(), labelX, 21);
 
     // ID
     doc.setFontSize(7); doc.setFont("helvetica", "normal");
     doc.text("Member ID:", labelX, 26);
     doc.setFontSize(9); doc.setFont("helvetica", "bold");
-    doc.text(m.memberId, labelX, 30);
+    doc.text(String(m.memberId||""), labelX, 30);
 
     // PHONE (New Added Field)
     doc.setFontSize(7); doc.setFont("helvetica", "normal");
@@ -1852,7 +1861,7 @@ window.generateIDCard = (m) => {
     
     doc.setTextColor(...accentColor); // Orange Text
     doc.setFontSize(10); doc.setFont("helvetica", "bold");
-    doc.text(m.expiryDate, labelX + 15, 44);
+    doc.text(String(m.expiryDate||""), labelX + 15, 44);
 
     // 7. Footer line
     doc.setDrawColor(...accentColor);
@@ -1865,7 +1874,7 @@ window.generateIDCard = (m) => {
     doc.text("Authorized Signature", 75, 52, { align: "right" });
 
     // Add Signature Image
-    if (gymSettings.signature && gymSettings.signature.length > 50) {
+    if (gymSettings.signature && safeImgSrc(gymSettings.signature,null) && gymSettings.signature.length > 50) {
         try {
             doc.addImage(gymSettings.signature, 'JPEG', 60, 47, 20, 6);
         } catch(e) {}
@@ -1883,239 +1892,197 @@ window.generateIDCard = (m) => {
 
 
 // 2. Update UI inputs with current settings
-function updateSettingsUI() {
-    document.getElementById('set-gym-name').value = gymSettings.name;
-    document.getElementById('set-gym-phone').value = gymSettings.phone;
-    document.getElementById('set-gym-address').value = gymSettings.address;
-    document.getElementById('set-gym-tax').value = gymSettings.taxId;
-    if(gymSettings.signature.length > 50) {
-        document.getElementById('set-sign-preview').src = gymSettings.signature;
-    }
+const str=(v,max=500)=>typeof v==='string'?v.slice(0,max):(v==null?'':String(v).slice(0,max));
+function sanitizeSettings(raw){
+    if(!raw||typeof raw!=='object'||Array.isArray(raw)) return null;
+    const out={...DEFAULT_GYM_SETTINGS};
+    ['name','phone','address','city','email','timings','taxId'].forEach(k=>out[k]=str(raw[k],300).trim());
+    out.currency=/^[A-Z]{3}$/.test(raw.currency||'')?raw.currency:'INR';
+    out.signature=safeImgSrc(raw.signature,'Sign.jpeg');
+    out.profileSetupComplete=raw.profileSetupComplete===true;
+    out.plans=Array.isArray(raw.plans)?raw.plans.filter(pl=>pl&&typeof pl==='object'&&str(pl.name).trim()&&/^\d+[dmy]$/.test(pl.duration||'')&&validAmount(pl.price))
+        .map(pl=>({id:str(pl.id,64)||String(Date.now()),name:str(pl.name,120).trim(),duration:pl.duration,price:Number(pl.price)})):[];
+    return out;
 }
-
-// 3. Save Settings
+function populateSettingsUI(){
+    const set=(id,v)=>{const e=document.getElementById(id); if(e)e.value=v||'';};
+    set('set-gym-name',gymSettings.name); set('set-gym-phone',gymSettings.phone);
+    set('set-gym-address',gymSettings.address); set('set-gym-city',gymSettings.city);
+    set('set-gym-email',gymSettings.email); set('set-gym-timings',gymSettings.timings);
+    set('set-gym-currency',gymSettings.currency||'INR'); set('set-gym-tax',gymSettings.taxId);
+    const sig=document.getElementById('set-sign-preview');
+    if(sig) sig.src=safeImgSrc(gymSettings.signature,'Sign.jpeg');
+    applyGymProfileToUI();
+}
+function updateSettingsUI(){ populateSettingsUI(); }
+async function saveSettingsToCloud(){
+    persistSettingsLocal(); populateSettingsUI();
+    if(window.isDemoMode||!currentUser) return;
+    await setDoc(doc(db,`gyms/${currentUser.uid}/settings`,'config'),gymSettings,{merge:true});
+}
 window.saveGymSettings = async () => {
-    const name = document.getElementById('set-gym-name').value;
-    const phone = document.getElementById('set-gym-phone').value;
-    const addr = document.getElementById('set-gym-address').value;
-    const tax = document.getElementById('set-gym-tax').value;
-    const img = document.getElementById('set-sign-preview').src;
-
-    if(!name) return alert("Gym Name is required");
-
-    gymSettings = { name, phone, address: addr, taxId: tax, signature: img };
-    
-    // Save to LocalStorage (Persist across reload)
-    localStorage.setItem('gymConfig', JSON.stringify(gymSettings));
-    
-    // Optional: Save to Firebase here if you want cloud sync
-    alert("Settings Saved! Future PDFs will use these details.");
+    if(window.isDemoMode) return alert('Settings are not saved in Demo Mode.');
+    const get=id=>document.getElementById(id)?.value.trim()||'';
+    const name=get('set-gym-name'), phone=get('set-gym-phone'), email=get('set-gym-email');
+    if(!name) return alert('Gym Name is required!');
+    if(!validPhone(phone)) return alert('Please enter a valid gym phone number.');
+    if(!validEmail(email)) return alert('Please enter a valid email address.');
+    const sig=document.getElementById('set-sign-preview')?.src||'Sign.jpeg';
+    gymSettings={...gymSettings,name,phone,address:get('set-gym-address'),city:get('set-gym-city'),email,
+        timings:get('set-gym-timings'),currency:get('set-gym-currency')||'INR',taxId:get('set-gym-tax'),
+        signature:safeImgSrc(sig,'Sign.jpeg'),profileSetupComplete:true};
+    try{ await saveSettingsToCloud(); alert('✅ Settings Saved! Header, invoices & ID cards will use these details.'); }
+    catch(e){ alert('Settings saved on this device, but cloud sync failed: '+e.message); }
 };
-
-window.previewSignature = (input) => {
-    if (input.files && input.files[0]) {
-        const reader = new FileReader();
-        reader.onload = (e) => document.getElementById('set-sign-preview').src = e.target.result;
-        reader.readAsDataURL(input.files[0]);
-    }
+window.previewSignature = async (input) => {
+    if(input.files && input.files[0]){ try{ document.getElementById('set-sign-preview').src=await compressImage(input.files[0],600); }
+        catch(e){ alert(e.message); } }
 };
-
-// --- AUTO-LOAD ON STARTUP ---
-// Add this line inside your existing initApp() function:
-// loadGymSettings();
-// ======================================================
-// 10. FULL SYSTEM BACKUP & RESTORE
-// ======================================================
-
-// 1. BACKUP FUNCTION
+// --- FIRST-RUN SETUP WIZARD ---
+function needsSetupWizard(){
+    if(window.isDemoMode||!currentUser||gymSettings.profileSetupComplete) return false;
+    const n=String(gymSettings.name||'').trim();
+    return !n || n.toUpperCase()==='THE ULTIMATE GYM 2.0';
+}
+window.maybeShowSetupWizard = () => {
+    const modal=document.getElementById('modal-setup-wizard'); if(!modal) return;
+    if(!needsSetupWizard() || sessionStorage.getItem('gymWizardSkipped:'+currentUser.uid)){ modal.style.display='none'; return; }
+    const set=(id,v)=>{const e=document.getElementById(id); if(e)e.value=v||'';};
+    set('wiz-name',gymSettings.name); set('wiz-address',gymSettings.address); set('wiz-city',gymSettings.city);
+    set('wiz-phone',gymSettings.phone); set('wiz-email',gymSettings.email||currentUser.email||'');
+    set('wiz-timings',gymSettings.timings); set('wiz-currency',gymSettings.currency||'INR');
+    modal.style.display='flex';
+};
+window.skipSetupWizard = () => { // skip for this session only; shown again next sign-in until saved
+    if(currentUser) sessionStorage.setItem('gymWizardSkipped:'+currentUser.uid,'1');
+    document.getElementById('modal-setup-wizard').style.display='none';
+};
+window.saveSetupWizard = async () => {
+    if(window.isDemoMode) return alert('Nothing is saved in Demo Mode.');
+    const get=id=>document.getElementById(id)?.value.trim()||'';
+    const name=get('wiz-name'), phone=get('wiz-phone'), email=get('wiz-email');
+    if(!name) return alert('Gym name is required.');
+    if(!validPhone(phone)) return alert('A valid gym phone number is required.');
+    if(!validEmail(email)) return alert('Please enter a valid email address, or leave it blank.');
+    gymSettings={...gymSettings,name,phone,address:get('wiz-address'),city:get('wiz-city'),email,
+        timings:get('wiz-timings'),currency:get('wiz-currency')||'INR',profileSetupComplete:true};
+    try{ await saveSettingsToCloud(); document.getElementById('modal-setup-wizard').style.display='none';
+        if(window.renderSettingsPlans)window.renderSettingsPlans(); if(window.updatePlanDropdowns)window.updatePlanDropdowns();
+        alert('🎉 Gym profile saved! You can edit it anytime in Settings.');
+    }catch(e){ alert('Profile saved on this device, but cloud sync failed: '+e.message); }
+};
+// --- BACKUP & RESTORE ---
 window.backupDatabase = () => {
-    if(members.length === 0 && transactions.length === 0) return alert("Database is empty!");
-
-    // Create a single object with ALL data
-    const fullBackup = {
-        version: "2.0",
-        timestamp: new Date().toISOString(),
-        gymSettings: localStorage.getItem('gymConfig') ? JSON.parse(localStorage.getItem('gymConfig')) : {},
-        members: members,
-        transactions: transactions
-    };
-
-    // Convert to JSON string
-    const dataStr = JSON.stringify(fullBackup, null, 2); // Pretty print
-
-    // Download Logic
-    const blob = new Blob([dataStr], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    
-    const a = document.createElement('a');
-    a.href = url;
-    // Name the file with date (e.g., GymBackup_2023-10-27.json)
-    a.download = `GymBackup_${new Date().toISOString().split('T')[0]}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    
-    alert("Backup Downloaded! Keep this file safe.");
+    if(window.isDemoMode) return alert('Backup is disabled in Demo Mode.');
+    if(members.length===0 && transactions.length===0) return alert('Database is empty!');
+    const fullBackup={version:'2.1',timestamp:new Date().toISOString(),gymSettings,members,transactions};
+    const blob=new Blob([JSON.stringify(fullBackup,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob), a=document.createElement('a');
+    a.href=url; a.download=`GymBackup_${new Date().toISOString().split('T')[0]}.json`;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+    alert('Backup Downloaded! Keep this file safe.');
 };
-
-// 2. RESTORE FUNCTION
+function sanitizeMember(raw){
+    if(!raw||typeof raw!=='object'||Array.isArray(raw)) return null;
+    const name=str(raw.name,200).trim(), phone=str(raw.phone,30).trim();
+    if(!name||!validPhone(phone)) return null;
+    const amt=Number(raw.lastPaidAmount);
+    const out={name,phone,gender:['Male','Female','Other'].includes(raw.gender)?raw.gender:'Male',
+        dob:parseDateOnly(raw.dob)?raw.dob:'',joinDate:parseDateOnly(raw.joinDate)?raw.joinDate:'',
+        expiryDate:parseDateOnly(raw.expiryDate)?raw.expiryDate:'',
+        planDuration:/^\d+[dmy]$/.test(raw.planDuration||'')?raw.planDuration:'1m',
+        lastPaidAmount:Number.isFinite(amt)&&amt>=0?amt:0,
+        memberId:str(raw.memberId,64).trim()||window.generateMemberID(name,phone),
+        photo:safeImgSrc(raw.photo,null),
+        attendance:Array.isArray(raw.attendance)?raw.attendance.filter(d=>parseDateOnly(d)).slice(0,5000):[],
+        createdAt:new Date()};
+    if(raw.fitnessStats&&typeof raw.fitnessStats==='object') out.fitnessStats=raw.fitnessStats;
+    if(typeof raw.workoutPlan==='string') out.workoutPlan=raw.workoutPlan.slice(0,5000);
+    return out; // note: original document id intentionally stripped
+}
+function sanitizeTransaction(raw,idMap){
+    if(!raw||typeof raw!=='object'||Array.isArray(raw)) return null;
+    const amount=validAmount(raw.amount);
+    if(!amount||!['income','expense'].includes(raw.type)||!parseDateOnly(raw.date)) return null;
+    return {type:raw.type,category:str(raw.category,300).trim()||'General',amount,date:raw.date,
+        mode:str(raw.mode,50).trim()||'Cash',
+        memberId:(raw.memberId&&idMap[raw.memberId])||null,
+        snapshotPlan:/^\d+[dmy]$/.test(raw.snapshotPlan||'')?raw.snapshotPlan:null,
+        snapshotExpiry:parseDateOnly(raw.snapshotExpiry)?raw.snapshotExpiry:null,createdAt:new Date()};
+}
+async function runBatched(items,fn){
+    let ok=0; const failures=[];
+    for(let i=0;i<items.length;i+=50){
+        const results=await Promise.allSettled(items.slice(i,i+50).map(fn));
+        results.forEach((r,j)=>{ if(r.status==='fulfilled') ok++; else failures.push(r.reason?.message||'unknown error'); });
+    }
+    return {ok,failures};
+}
 window.restoreDatabase = () => {
-    const input = document.getElementById('restore-file');
-    const status = document.getElementById('restore-status');
-    
-    if (!input.files || !input.files[0]) return alert("Please select a .json backup file.");
-    
-    if(!confirm("⚠️ DANGER: This will DELETE all current data and replace it with the backup. Are you sure?")) return;
-
-    const reader = new FileReader();
-    reader.onload = async function(e) {
-        try {
-            status.innerText = "Reading file...";
-            const backup = JSON.parse(e.target.result);
-
-            // Validation: Check if it's a valid backup file
-            if(!backup.members || !backup.transactions) throw new Error("Invalid Backup File");
-
-            status.innerText = "Wiping current database...";
-            
-            // 1. WIPE CURRENT DATA (Use Batch or Loop)
-            // Note: In a real app, you might use a batch delete. 
-            // For this MVP, we will upload the backup data as NEW entries or Overwrite.
-            // Since Firestore IDs are unique, we can just write them back.
-            
-            // A. Restore Settings
-            if(backup.gymSettings) {
-                localStorage.setItem('gymConfig', JSON.stringify(backup.gymSettings));
+    if(window.isDemoMode) return alert('Restore is disabled in Demo Mode.');
+    const input=document.getElementById('restore-file'), status=document.getElementById('restore-status');
+    if(!input.files||!input.files[0]) return alert('Please select a .json backup file.');
+    if(!confirm('⚠️ DANGER: This will DELETE all current members and transactions and replace them with the backup. Are you sure?')) return;
+    const reader=new FileReader();
+    reader.onload=async function(e){
+        try{
+            status.textContent='Reading and validating backup...';
+            const backup=JSON.parse(e.target.result);
+            if(!backup||!Array.isArray(backup.members)||!Array.isArray(backup.transactions))
+                throw new Error('Invalid backup: members and transactions arrays are required.');
+            const cleanMembers=backup.members.map(m=>({oldId:m&&m.id,data:sanitizeMember(m)})).filter(x=>x.data);
+            const invalidMembers=backup.members.length-cleanMembers.length;
+            const cleanSettings=backup.gymSettings?sanitizeSettings(backup.gymSettings):null;
+            // 1) Actually delete existing data first
+            status.textContent='Deleting current members and transactions...';
+            const [memSnap,txSnap]=await Promise.all([
+                getDocs(collection(db,`gyms/${currentUser.uid}/members`)),
+                getDocs(collection(db,`gyms/${currentUser.uid}/transactions`))]);
+            const del=await runBatched([...memSnap.docs,...txSnap.docs],d=>deleteDoc(d.ref));
+            // 2) Write backup (new ids; old id fields stripped, tx member links remapped)
+            status.textContent=`Restoring ${cleanMembers.length} members...`;
+            const idMap={};
+            const mRes=await runBatched(cleanMembers,async x=>{
+                const ref=await addDoc(collection(db,`gyms/${currentUser.uid}/members`),x.data);
+                if(x.oldId) idMap[x.oldId]=ref.id; });
+            const cleanTx=backup.transactions.map(t=>sanitizeTransaction(t,idMap)).filter(Boolean);
+            const invalidTx=backup.transactions.length-cleanTx.length;
+            status.textContent=`Restoring ${cleanTx.length} transactions...`;
+            const tRes=await runBatched(cleanTx,t=>addDoc(collection(db,`gyms/${currentUser.uid}/transactions`),t));
+            if(cleanSettings){ gymSettings={...gymSettings,...cleanSettings}; await saveSettingsToCloud(); }
+            const failures=[...del.failures,...mRes.failures,...tRes.failures];
+            const summary=`Restored ${mRes.ok}/${cleanMembers.length} members and ${tRes.ok}/${cleanTx.length} transactions; deleted ${del.ok} old records.`+
+                (invalidMembers||invalidTx?` Skipped ${invalidMembers} invalid members and ${invalidTx} invalid transactions.`:'');
+            if(failures.length){
+                status.textContent=`⚠️ Partial restore: ${summary} ${failures.length} operation(s) failed (first: ${failures[0]}). Your data may be incomplete — check before continuing.`;
+                status.style.color='#ef4444';
+            }else{
+                status.textContent='✅ '+summary; status.style.color='#22c55e';
             }
-
-            // B. Restore Members
-            status.innerText = `Restoring ${backup.members.length} members...`;
-            let mCount = 0;
-            for (const m of backup.members) {
-                // We use setDoc to keep the original ID intact
-                await updateDoc(doc(db, `gyms/${currentUser.uid}/members`, m.id), m).catch(async () => {
-                    // If document doesn't exist (because we wiped it or new db), create it
-                    await setDoc(doc(db, `gyms/${currentUser.uid}/members`, m.id), m);
-                });
-                mCount++;
-            }
-
-            // C. Restore Transactions
-            status.innerText = `Restoring ${backup.transactions.length} transactions...`;
-            let tCount = 0;
-            for (const t of backup.transactions) {
-                await updateDoc(doc(db, `gyms/${currentUser.uid}/transactions`, t.id), t).catch(async () => {
-                    await setDoc(doc(db, `gyms/${currentUser.uid}/transactions`, t.id), t);
-                });
-                tCount++;
-            }
-
-            status.innerHTML = `<span style="color:#22c55e">Success! Restored ${mCount} members & ${tCount} transactions. Reloading...</span>`;
-            
-            setTimeout(() => window.location.reload(), 2000);
-
-        } catch(err) {
-            console.error(err);
-            status.innerHTML = `<span style="color:#ef4444">Error: ${err.message}</span>`;
-        }
+            populateSettingsUI(); if(window.renderSettingsPlans)window.renderSettingsPlans(); if(window.updatePlanDropdowns)window.updatePlanDropdowns();
+        }catch(err){ console.error(err); status.textContent='Error: '+err.message; status.style.color='#ef4444'; }
     };
     reader.readAsText(input.files[0]);
 };
-// ======================================================
-// 11. DYNAMIC SETTINGS ENGINE
-// ======================================================
-
-// NOTE: 'gymSettings' variable must be defined at the TOP of app.js 
-// alongside 'currentUser' and 'members'. DO NOT redeclare it here.
-
-// 1. Load Settings Function (Unified)
+// --- LOAD SETTINGS (per-UID cache, then cloud) ---
 window.loadGymSettings = async () => {
-    // A. Try LocalStorage First (Instant Load)
-    const saved = localStorage.getItem('gymConfig');
-    if (saved) {
-        try {
-            gymSettings = JSON.parse(saved); 
-        } catch (e) {
-            console.error("Error parsing settings", e);
-        }
-    }
-    
-    // B. Try Firestore (Sync Latest)
-    if (!window.isDemoMode && currentUser) {
-        try {
-            const docRef = doc(db, `gyms/${currentUser.uid}/settings`, 'config');
-            const docSnap = await getDocs(query(collection(db, `gyms/${currentUser.uid}/settings`))); 
-            // In a real app, you'd use getDoc(docRef). Using collection query for safety as per your code structure.
-            if (!docSnap.empty) {
-                // Find the config doc or just take the first one
-                const data = docSnap.docs[0].data();
-                // Merge cloud data with defaults to ensure 'plans' array exists
-                gymSettings = { ...gymSettings, ...data };
-                // Update LocalStorage
-                localStorage.setItem('gymConfig', JSON.stringify(gymSettings));
-            }
-        } catch(e) {
-            console.warn("Cloud settings sync failed, using local.", e);
-        }
-    }
-
-    // C. Update UI Inputs (Settings Tab)
-    const nameInput = document.getElementById('set-gym-name');
-    if (nameInput) {
-        nameInput.value = gymSettings.name || "";
-        document.getElementById('set-gym-phone').value = gymSettings.phone || "";
-        document.getElementById('set-gym-address').value = gymSettings.address || "";
-        document.getElementById('set-gym-tax').value = gymSettings.taxId || "";
-        
-        if (gymSettings.signature && gymSettings.signature.length > 50) {
-            document.getElementById('set-sign-preview').src = gymSettings.signature;
-        }
-    }
-
-    // D. RENDER PLANS & DROPDOWNS (Crucial for your new features)
-    if (window.renderSettingsPlans) window.renderSettingsPlans();
-    if (window.updatePlanDropdowns) window.updatePlanDropdowns();
+    localStorage.removeItem('gymConfig'); // legacy un-keyed cache: never reuse across accounts
+    if(window.isDemoMode){ populateSettingsUI(); if(window.renderSettingsPlans)window.renderSettingsPlans(); if(window.updatePlanDropdowns)window.updatePlanDropdowns(); return; }
+    if(!currentUser) return;
+    const uid=currentUser.uid, key=gymConfigKey();
+    try{ const saved=key&&localStorage.getItem(key); if(saved){ const parsed=sanitizeSettings(JSON.parse(saved)); if(parsed) gymSettings=parsed; } }catch(e){}
+    try{
+        const snap=await getDocs(collection(db,`gyms/${uid}/settings`));
+        const cfg=snap.docs.find(d=>d.id==='config')||snap.docs[0];
+        if(cfg){ const parsed=sanitizeSettings(cfg.data()); if(parsed) gymSettings={...gymSettings,...parsed}; }
+        if(currentUser && currentUser.uid===uid) persistSettingsLocal();
+    }catch(e){ console.warn('Cloud settings sync failed, using local.',e); }
+    if(!currentUser||currentUser.uid!==uid) return; // account changed mid-load
+    populateSettingsUI();
+    if(window.renderSettingsPlans)window.renderSettingsPlans();
+    if(window.updatePlanDropdowns)window.updatePlanDropdowns();
+    window.maybeShowSetupWizard();
 };
-
-// 2. Save Settings Function
-window.saveGymSettings = () => {
-    const name = document.getElementById('set-gym-name').value;
-    const phone = document.getElementById('set-gym-phone').value;
-    const address = document.getElementById('set-gym-address').value;
-    const tax = document.getElementById('set-gym-tax').value;
-    const signature = document.getElementById('set-sign-preview').src;
-
-    if (!name) return alert("Gym Name is required!");
-
-    // Update Global Variable
-    gymSettings = {
-        name,
-        phone,
-        address,
-        taxId: tax,
-        signature
-    };
-
-    // Save to Browser Memory
-    localStorage.setItem('gymConfig', JSON.stringify(gymSettings));
-    alert("✅ Settings Saved! Invoices & ID Cards will now use these details.");
-};
-
-// 3. Signature Upload Helper
-window.previewSignature = (input) => {
-    if (input.files && input.files[0]) {
-        const reader = new FileReader();
-        reader.onload = (e) => document.getElementById('set-sign-preview').src = e.target.result;
-        reader.readAsDataURL(input.files[0]);
-    }
-};
-
-// --- INITIALIZE SETTINGS ON LOAD ---
-setTimeout(window.loadGymSettings, 500);
-
-// --- INITIALIZE SETTINGS ON LOAD ---
-// This ensures settings are loaded as soon as the script runs
-setTimeout(window.loadGymSettings, 500);
 
 // ======================================================
 // 13. RECORDS TAB (Detailed History)
@@ -2178,16 +2145,15 @@ window.renderRecordsTab = () => {
     // 4. Calculate Totals (Based on filtered view)
     let inc = 0, exp = 0;
     filtered.forEach(t => {
-        if(t.type === 'income') inc += t.amount;
-        else exp += t.amount;
+        if(t.type === 'income') inc += Number(t.amount)||0; else exp += Number(t.amount)||0;
     });
 
     // Update Top Cards
-    document.getElementById('rec-total-inc').innerText = `₹${inc.toLocaleString()}`;
-    document.getElementById('rec-total-exp').innerText = `₹${exp.toLocaleString()}`;
+    document.getElementById('rec-total-inc').innerText = `${curSym()}${inc.toLocaleString()}`;
+    document.getElementById('rec-total-exp').innerText = `${curSym()}${exp.toLocaleString()}`;
     const bal = inc - exp;
     const balEl = document.getElementById('rec-total-bal');
-    balEl.innerText = `₹${bal.toLocaleString()}`;
+    balEl.innerText = `${curSym()}${bal.toLocaleString()}`;
     balEl.style.color = bal >= 0 ? '#22c55e' : '#ef4444';
 
     // 5. Render List
@@ -2200,7 +2166,7 @@ window.renderRecordsTab = () => {
         const isInc = t.type === 'income';
         const color = isInc ? '#22c55e' : '#ef4444';
         const sign = isInc ? '+' : '-';
-        const modeBadge = t.mode ? `<span style="font-size:0.7rem; background:#333; color:#ccc; padding:2px 6px; border-radius:4px; margin-left:8px;">${t.mode}</span>` : '';
+        const modeBadge = t.mode ? `<span style="font-size:0.7rem; background:#333; color:#ccc; padding:2px 6px; border-radius:4px; margin-left:8px;">${esc(t.mode)}</span>` : '';
         
         const dateObj = new Date(t.date);
 
@@ -2215,21 +2181,21 @@ window.renderRecordsTab = () => {
 
                     <div>
                         <div style="font-size:1rem; color:var(--text-main); font-weight:500;">
-                            ${t.category} ${modeBadge}
+                            ${esc(t.category)} ${modeBadge}
                         </div>
                         <div style="font-size:0.8rem; color:#666; margin-top:3px;">
-                            ${t.date}
+                            ${esc(t.date)}
                         </div>
                     </div>
                 </div>
 
                 <div style="text-align:right;">
                     <div style="font-weight:bold; color:${color}; font-size:1.1rem;">
-                        ${sign} ₹${t.amount}
+                        ${sign} ${esc(curSym())}${esc(t.amount)}
                     </div>
                     <div style="display:flex; gap:12px; justify-content:flex-end; margin-top:5px;">
-                        <i class="fa-solid fa-pen" style="font-size:0.8rem; color:#888; cursor:pointer;" onclick="editTransaction('${t.id}')"></i>
-                        <i class="fa-solid fa-trash" style="font-size:0.8rem; color:#ef4444; cursor:pointer;" onclick="deleteTransaction('${t.id}')"></i>
+                        <i class="fa-solid fa-pen" style="font-size:0.8rem; color:#888; cursor:pointer;" data-action="edit-tx" data-id="${esc(t.id)}"></i>
+                        <i class="fa-solid fa-trash" style="font-size:0.8rem; color:#ef4444; cursor:pointer;" data-action="delete-tx" data-id="${esc(t.id)}"></i>
                     </div>
                 </div>
 
@@ -2330,11 +2296,14 @@ window.initYearDropdown = () => {
 
 // 1. ADD PLAN: Saves to Firestore
 window.addPlan = async () => {
-    const name = document.getElementById('new-plan-name').value;
+    if(window.isDemoMode) return alert('Plans are not saved in Demo Mode.');
+    const name = document.getElementById('new-plan-name').value.trim();
     const dur = document.getElementById('new-plan-dur').value;
     const price = document.getElementById('new-plan-price').value;
 
-    if (!name || !price) return alert("Please enter Plan Name and Price");
+    if (!name) return alert("Please enter a Plan Name");
+    if (!validAmount(price)) return alert("Plan price must be a number greater than 0.");
+    if (!/^\d+[dmy]$/.test(dur||'')) return alert("Please select a valid plan duration.");
 
     const newPlan = { id: Date.now().toString(), name, duration: dur, price: parseFloat(price) };
 
@@ -2343,7 +2312,7 @@ window.addPlan = async () => {
     gymSettings.plans.push(newPlan);
 
     try {
-        await setDoc(doc(db, `gyms/${currentUser.uid}/settings`, 'config'), gymSettings);
+        await setDoc(doc(db, `gyms/${currentUser.uid}/settings`, 'config'), gymSettings, {merge:true}); persistSettingsLocal();
         
         // Clear inputs
         document.getElementById('new-plan-name').value = "";
@@ -2378,11 +2347,11 @@ window.renderSettingsPlans = () => {
         
         list.innerHTML += `
             <tr style="border-bottom:1px solid #333;">
-                <td style="padding:12px; font-weight:bold;">${p.name}</td>
-                <td style="padding:12px; color:#aaa;">${durText}</td>
-                <td style="padding:12px; color:#22c55e;">₹${p.price}</td>
+                <td style="padding:12px; font-weight:bold;">${esc(p.name)}</td>
+                <td style="padding:12px; color:#aaa;">${esc(durText)}</td>
+                <td style="padding:12px; color:#22c55e;">${esc(curSym())}${esc(p.price)}</td>
                 <td style="padding:12px; text-align:right;">
-                    <button onclick="deletePlan('${p.id}')" style="background:#ef4444; border:none; color:white; padding:5px 10px; border-radius:5px; cursor:pointer;">
+                    <button data-action="delete-plan" data-id="${esc(p.id)}" style="background:#ef4444; border:none; color:white; padding:5px 10px; border-radius:5px; cursor:pointer;">
                         <i class="fa-solid fa-trash"></i>
                     </button>
                 </td>
@@ -2393,9 +2362,10 @@ window.renderSettingsPlans = () => {
 
 // 3. DELETE PLAN
 window.deletePlan = async (id) => {
+    if(window.isDemoMode) return alert('Plans are not saved in Demo Mode.');
     if (!confirm("Delete this plan?")) return;
     gymSettings.plans = gymSettings.plans.filter(p => p.id !== id);
-    await setDoc(doc(db, `gyms/${currentUser.uid}/settings`, 'config'), gymSettings);
+    await setDoc(doc(db, `gyms/${currentUser.uid}/settings`, 'config'), gymSettings, {merge:true}); persistSettingsLocal();
     window.renderSettingsPlans();
     window.updatePlanDropdowns();
 };
@@ -2415,9 +2385,10 @@ window.updatePlanDropdowns = () => {
         select.innerHTML = `<option value="">${defaultText}</option>`;
 
         plans.forEach(p => {
-            // We store data in value as JSON string for easy access
-            const dataVal = JSON.stringify({ dur: p.duration, price: p.price });
-            select.innerHTML += `<option value='${dataVal}'>${p.name} - ₹${p.price}</option>`;
+            const opt=document.createElement('option');
+            opt.value=JSON.stringify({ dur: p.duration, price: p.price });
+            opt.textContent=`${p.name} - ${curSym()}${p.price}`;
+            select.appendChild(opt);
         });
     });
 };
