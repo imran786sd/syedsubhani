@@ -115,7 +115,9 @@
         .menu-separator { height: 1px; background: #e9ecef; margin: 4px 0; }
 
         #chart { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; padding: 40px; box-sizing: border-box; }
-        svg { max-width: 100%; max-height: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.12); background: white; border-radius: 16px; display: block; }
+        /* height:auto (not max-height) so the card box keeps the viewBox aspect
+           instead of staying at the height attribute and letterboxing the chart */
+        svg { width: 100%; height: auto; max-width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.12); background: white; border-radius: 16px; display: block; }
 
         .tooltip { position: absolute; background: rgba(33, 37, 41, 0.95); color: #fff; padding: 8px 12px; border-radius: 6px; font-size: 12px; pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 100; transform: translate(-50%, -100%); margin-top: -10px; }
         
@@ -170,7 +172,10 @@
 #page-title{font-size:20px;line-height:1.25;padding:16px 18px 10px;margin:0;color:var(--text-main)}
 body{flex-wrap:wrap;height:auto;min-height:100vh;overflow:auto}
 #sidebar{height:100vh;position:sticky;top:0}
-#main{height:100vh;min-width:0;flex:1}
+/* Card height hugs the chart: #main stretches beside the sidebar on desktop
+   (chart stays vertically centred via align-items) but adds no fixed height */
+#main{height:auto;min-height:0;min-width:0;flex:1}
+#chart{height:auto;padding:24px}
 #page-footer{flex:1 1 100%;background:#fff;border-top:1px solid var(--border)}
 .del-cell{opacity:.65;background:none;border:none;font:inherit;padding:0}
 button.import-header{width:100%;border:none;font:inherit;text-align:left}
@@ -182,8 +187,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  body{flex-direction:column;flex-wrap:nowrap}
  #sidebar{width:100%;min-width:0;height:auto;position:static;border-right:none;border-bottom:1px solid var(--border);box-shadow:none}
  .tab-content{max-height:62vh}
- #main{width:100%;height:72vh;flex:none}
- #chart{padding:16px}
+ #main{width:100%;height:auto;min-height:0;flex:none}
+ #chart{padding:64px 16px 16px} /* top clearance for the absolute menu button */
 }
 </style>
 </head>
@@ -406,6 +411,29 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     function fileSlug(){const t=(document.getElementById('chartTitle').value||'chart').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');return t||'chart'}
 
     function truncText(t,max){t=String(t==null?'':t);return t.length>max?t.slice(0,Math.max(1,max-1))+'\u2026':t}
+    // Measure label text (canvas, same font stack as the SVG) so label
+    // reserves use real widths instead of a per-character guess.
+    let _measureCtx = null;
+    function textWidth(t, fontSize, weight) {
+        try {
+            if(!_measureCtx) _measureCtx = document.createElement('canvas').getContext('2d');
+            _measureCtx.font = (weight || 400) + ' ' + fontSize + "px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+            return _measureCtx.measureText(String(t)).width;
+        } catch(e) { return String(t).length * fontSize * 0.62; }
+    }
+    function fitFontSize(t, fontSize, availW, weight) {
+        const w = textWidth(t, fontSize, weight);
+        if(w <= availW || w <= 0) return fontSize;
+        return Math.max(11, Math.floor(fontSize * availW / w));
+    }
+    function truncToWidth(t, fontSize, availW, weight) {
+        t = String(t);
+        if(textWidth(t, fontSize, weight) <= availW) return t;
+        let lo = 1, hi = t.length;
+        while(lo < hi) { const mid = Math.ceil((lo + hi) / 2); if(textWidth(t.slice(0, mid) + '\u2026', fontSize, weight) <= availW) lo = mid; else hi = mid - 1; }
+        return t.slice(0, lo) + '\u2026';
+    }
+    let lastChartAvailW = null;
     function csvCell(v){const s=String(v==null?'':v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
     function downloadCsvFile(rows,name){const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
     function tipAt(html,x,y){if(typeof d3==='undefined')return;d3.select('#tooltip').style('opacity',1).html(html).style('left',x+'px').style('top',y+'px')}
@@ -544,19 +572,68 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         if(!data.length || total <= 0) { document.getElementById('chart').innerHTML = '<div style="color:#495057;text-align:center;padding:32px 20px;">Add at least one slice with a value above zero to see your chart.</div>'; return; }
         d3.select("#chart").html("");
         const s = getSettings();
-        const width = clampNum(s.chartWidth,200,4000,800), height = clampNum(s.chartHeight,200,4000,600);
+        // Width setting is the maximum card width; the effective viewBox
+        // shrinks to the container (1 unit = 1 CSS px) so type stays legible.
+        // Height hugs title + donut + legend instead of the fixed setting
+        // (capped at 1.4x width), and radius is derived from the width left
+        // after reserving measured room for wrapped outside labels, so the
+        // donut fills the card and labels never clip at the edge.
+        const userW = clampNum(s.chartWidth,200,4000,800);
+        clampNum(s.chartHeight,200,4000,600); // retained setting; height now hugs content
         s.fontSize = clampNum(s.fontSize,8,72,12);
-        // Reserve room for outside labels so long names don't clip at the edges
-        const longestLabel = data.reduce((m,d) => Math.max(m, String(d.name).length), 0);
-        const labelReserve = s.labelPos === 'outside' ? Math.min(width * 0.30, Math.max(70, Math.min(longestLabel, 28) * (s.fontSize * 0.62) + 36)) : 20;
-        const radius = Math.max(10, Math.min(width / 2 - labelReserve, height / 2 - (s.legendPos !== 'none' ? 60 : 30)));
+        const chartEl = document.getElementById('chart');
+        const chartStyle = window.getComputedStyle ? getComputedStyle(chartEl) : null;
+        const padX = chartStyle ? (parseFloat(chartStyle.paddingLeft) || 0) + (parseFloat(chartStyle.paddingRight) || 0) : 48;
+        const availW = Math.max(200, (chartEl.clientWidth || userW + padX) - padX);
+        lastChartAvailW = availW;
+        const width = Math.round(Math.min(userW, availW));
+        const titleH = s.chartTitle ? 48 : 20;
+        const labelFont = width < 600 ? Math.min(s.fontSize, 11) : s.fontSize;
+        // 'All' wraps to name / pct, roughly halving the side room needed.
+        const labelLinesFor = (d) => {
+            const pct = ((d.val / total) * 100).toFixed(1) + "%";
+            if(s.labelType === 'value') return [String(d.val)];
+            if(s.labelType === 'percent') return [pct];
+            if(s.labelType === 'all') return [String(d.name), pct];
+            return [String(d.name)];
+        };
+        const longestLineW = data.reduce((m,d) => Math.max(m, ...labelLinesFor(d).map(l => textWidth(l, labelFont))), 0);
+        const labelReserve = s.labelPos === 'outside' ? 12 + longestLineW + 8 : 12;
+        const legendW = s.legendPos === 'right' ? Math.min(170, Math.max(120, width * 0.34)) : 0;
+        const chartAreaW = width - legendW;
+        let legendMode = s.legendPos;
+        let radius = chartAreaW / 2 - labelReserve;
+        // If outside labels would squeeze the donut below 65% of the card
+        // width (narrow cards / long names), put the labels in a legend grid
+        // under a full-width donut instead of shrinking the chart.
+        if(s.labelPos === 'outside' && s.legendPos === 'none' && (2 * radius) / width < 0.65) {
+            legendMode = 'fallback';
+            radius = (width - 36) / 2;
+        }
+        radius = Math.max(30, radius);
+        const legendTextFor = (d) => legendMode === 'fallback' ? labelLinesFor(d).join(" ") : String(d.name);
+        let legendCols = 1, legendRows = 0, bottomLegendH = 0;
+        if(legendMode === 'bottom' || legendMode === 'fallback') {
+            const itemW = data.reduce((m,d) => Math.max(m, textWidth(legendTextFor(d), 12, 600) + 38), 0);
+            legendCols = Math.max(1, Math.min(data.length, Math.floor((width - 24) / Math.max(60, itemW))));
+            legendRows = Math.ceil(data.length / legendCols);
+            bottomLegendH = legendRows * 24 + 14;
+        }
+        const contentHeight = () => titleH + 2 * radius + (bottomLegendH ? 18 + bottomLegendH : 38);
+        let height = contentHeight();
+        if(legendMode === 'right') height = Math.max(height, titleH + Math.min(data.length, 12) * 25 + 20);
+        if(height > width * 1.4) { radius = Math.max(30, radius - (height - width * 1.4) / 2); height = contentHeight(); }
+        height = Math.round(height);
         const innerR = radius * (parseInt(s.innerRadius) / 100);
-        
+        const cx = legendMode === 'right' ? chartAreaW / 2 : width / 2;
+        const cy = titleH + radius + 8;
+
         const svg = d3.select("#chart").append("svg")
             .attr("width", width).attr("height", height)
             .attr("viewBox", `0 0 ${width} ${height}`)
-            .attr("xmlns", "http://www.w3.org/2000/svg");
-        
+            .attr("xmlns", "http://www.w3.org/2000/svg")
+            .style("width", width + "px").style("max-width", "100%").style("height", "auto");
+
         if(!s.bgTransparent) svg.style("background-color", s.bgColor);
 
         // Filters
@@ -580,25 +657,21 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         if(s.visualStyle === 'shadow') filter = "url(#drop-shadow)";
         if(s.visualStyle === 'bevel') filter = "url(#bevel)";
 
-        // Chart Group
-        let cx = width/2, cy = height/2;
-        if(s.legendPos === 'right') cx -= 60;
-        if(s.legendPos === 'bottom') cy -= 30;
-        if(s.chartTitle) cy += 20;
-
         const g = svg.append("g").attr("transform", `translate(${cx}, ${cy})`);
-        
-        // Title
+
+        // Title (shrinks to fit before truncating)
         if(s.chartTitle) {
-            svg.append("text").attr("x", width/2).attr("y", 40).attr("text-anchor", "middle")
-               .style("font-size", "24px").style("font-weight", "bold").style("fill", "#333").text(truncText(s.chartTitle, Math.max(8, Math.floor((width - 40) / 14)))).append("title").text(s.chartTitle);
+            const titleFont = Math.max(15, fitFontSize(s.chartTitle, 24, width - 32, 700));
+            svg.append("text").attr("x", width/2).attr("y", 32).attr("text-anchor", "middle")
+               .style("font-size", titleFont + "px").style("font-weight", "bold").style("fill", "#333")
+               .text(truncToWidth(s.chartTitle, titleFont, width - 32, 700)).append("title").text(s.chartTitle);
         }
 
         const pie = d3.pie().value(d => d.val).sort(null);
         const dataReady = pie(data);
         const arc = d3.arc().innerRadius(innerR).outerRadius(radius).cornerRadius(s.cornerRadius).padAngle(s.padAngle);
-        const arcHover = d3.arc().innerRadius(innerR).outerRadius(radius + 10).cornerRadius(s.cornerRadius).padAngle(s.padAngle);
-        const outerArc = d3.arc().innerRadius(radius * 1.1).outerRadius(radius * 1.1);
+        const arcHover = d3.arc().innerRadius(innerR).outerRadius(radius + 6).cornerRadius(s.cornerRadius).padAngle(s.padAngle);
+        const outerArc = d3.arc().innerRadius(radius + 10).outerRadius(radius + 10);
 
         // Slices
         const slices = g.selectAll(".slice").data(dataReady).enter().append("g").attr("class", "slice");
@@ -629,87 +702,103 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             });
 
         // Labels
-        if(s.labelPos !== 'none') {
-            const getText = (d) => {
-                const pct = ((d.value/total)*100).toFixed(1) + "%";
-                if(s.labelType === 'name') return d.data.name;
-                if(s.labelType === 'value') return d.value;
-                if(s.labelType === 'percent') return pct;
-                return `${d.data.name}: ${pct}`;
-            };
-
-            if(s.labelPos === 'inside') {
-                slices.append("text")
-                    .attr("transform", d => `translate(${arc.centroid(d)})`)
+        if(s.labelPos === 'inside') {
+            dataReady.forEach(d => {
+                const pos = arc.centroid(d);
+                const lines = labelLinesFor(d.data);
+                const availW = Math.max(30, 2 * Math.min(cx + pos[0], width - (cx + pos[0])) - 12);
+                const font = Math.min(...lines.map(l => fitFontSize(l, labelFont, availW)));
+                const c = d3.color(d.data.color);
+                const lum = c ? (0.299*c.r + 0.587*c.g + 0.114*c.b) / 255 : 0;
+                const textEl = g.append("text")
+                    .attr("transform", `translate(${pos})`)
                     .style("text-anchor", "middle")
-                    .style("font-size", s.fontSize+"px")
-                    .style("fill", d => { const c=d3.color(d.data.color); if(!c) return "#fff"; const lum=(0.299*c.r+0.587*c.g+0.114*c.b)/255; return lum>0.55 ? "#000" : "#fff"; })
-                    .style("text-shadow", "0 0 3px rgba(0,0,0,0.5)")
-                    .text(getText);
-            } else {
-                // Polylines
-                slices.append("polyline")
-                    .attr("points", d => {
-                        const posA = arc.centroid(d);
-                        const posB = outerArc.centroid(d);
-                        const posC = outerArc.centroid(d);
-                        const midAngle = d.startAngle + (d.endAngle - d.startAngle) / 2;
-                        posC[0] = radius * 1.15 * (midAngle < Math.PI ? 1 : -1);
-                        return [posA, posB, posC];
-                    })
+                    .style("font-size", font + "px")
+                    .style("fill", lum > 0.55 ? "#000" : "#fff")
+                    .style("text-shadow", "0 0 3px rgba(0,0,0,0.5)");
+                lines.forEach((line, li) => {
+                    textEl.append("tspan").attr("x", 0)
+                        .attr("dy", li === 0 ? (lines.length > 1 ? "-0.18em" : "0.35em") : "1.18em")
+                        .text(truncToWidth(line, font, availW));
+                });
+                textEl.append("title").text(lines.join(" "));
+            });
+        } else if(s.labelPos === 'outside' && legendMode !== 'fallback') {
+            // Wrapped labels at radius+12 inside the reserved margin,
+            // de-collided vertically per side so small slices do not overlap.
+            const jobs = dataReady.map(d => {
+                const midAngle = d.startAngle + (d.endAngle - d.startAngle) / 2;
+                const side = midAngle < Math.PI ? 1 : -1;
+                const posB = outerArc.centroid(d);
+                return { d, side, posA: arc.centroid(d), posB,
+                         lines: labelLinesFor(d.data), y: cy + posB[1] };
+            });
+            [1, -1].forEach(side => {
+                const sideJobs = jobs.filter(j => j.side === side).sort((a, b) => a.y - b.y);
+                const minY = titleH + 12, maxY = height - bottomLegendH - 14;
+                const spacing = labelLinesFor(data[0]).length * labelFont * 1.18 + 4;
+                sideJobs.forEach((j, i) => { j.y = Math.max(j.y, i === 0 ? minY : sideJobs[i-1].y + spacing); });
+                for(let i = sideJobs.length - 1; i >= 0; i--) {
+                    sideJobs[i].y = Math.max(minY, Math.min(sideJobs[i].y,
+                        i === sideJobs.length - 1 ? maxY : sideJobs[i+1].y - spacing));
+                }
+            });
+            jobs.forEach(j => {
+                const relY = j.y - cy;
+                g.append("polyline")
+                    .attr("points", [j.posA, j.posB, [j.side * (radius + 8), relY]])
                     .attr("class", "polyline");
-                
-                // Text
-                slices.append("text")
-                    .text(d => truncText(getText(d), 32))
-                    .attr("transform", d => {
-                        const pos = outerArc.centroid(d);
-                        const midAngle = d.startAngle + (d.endAngle - d.startAngle) / 2;
-                        pos[0] = radius * 1.2 * (midAngle < Math.PI ? 1 : -1);
-                        return `translate(${pos})`;
-                    })
-                    .style("text-anchor", d => {
-                        const midAngle = d.startAngle + (d.endAngle - d.startAngle) / 2;
-                        return (midAngle < Math.PI ? 'start' : 'end');
-                    })
-                    .style("font-size", s.fontSize+"px");
-            }
+                const textEl = g.append("text")
+                    .attr("transform", `translate(${j.side * (radius + 12)}, ${relY})`)
+                    .style("text-anchor", j.side > 0 ? "start" : "end")
+                    .style("font-size", labelFont + "px")
+                    .style("stroke", "#ffffff").style("stroke-width", "3px")
+                    .style("paint-order", "stroke").style("stroke-linejoin", "round");
+                j.lines.forEach((line, li) => {
+                    textEl.append("tspan").attr("x", 0)
+                        .attr("dy", li === 0 ? (j.lines.length > 1 ? "-0.18em" : "0.35em") : "1.18em")
+                        .text(line);
+                });
+                textEl.append("title").text(j.lines.join(" "));
+            });
         }
 
-        // Center Text
+        // Center Text (sized to the hole)
         if(s.centerText !== 'none' && parseInt(s.innerRadius) > 20) {
+            const centerTxt = String(s.centerText === 'total' ? total : s.chartTitle);
+            const centerFont = Math.max(13, Math.min(28, innerR * 0.42,
+                fitFontSize(centerTxt, 28, Math.max(30, innerR * 1.7), 700)));
             g.append("text")
                 .attr("text-anchor", "middle").attr("dy", "0.3em")
-                .style("font-size", "28px").style("font-weight", "bold").style("fill", "#333")
-                .text(s.centerText === 'total' ? total : s.chartTitle);
+                .style("font-size", centerFont + "px").style("font-weight", "bold").style("fill", "#333")
+                .text(truncToWidth(centerTxt, centerFont, Math.max(30, innerR * 1.7), 700))
+                .append("title").text(centerTxt);
         }
 
-        // Legend
-        if(s.legendPos !== 'none') {
-            const legendG = svg.append("g");
-            if(s.legendPos === 'right') {
-                legendG.attr("transform", `translate(${width - 120}, 50)`);
-                const maxRows = Math.max(1, Math.floor((height - 80) / 25));
-                const shown = data.slice(0, data.length > maxRows ? Math.max(0, maxRows - 1) : maxRows);
-                shown.forEach((d, i) => {
-                    const row = legendG.append("g").attr("transform", `translate(0, ${i * 25})`);
-                    row.append("rect").attr("width",15).attr("height",15).attr("fill", d.color).attr("rx",3);
-                    row.append("text").attr("x", 20).attr("y", 12).text(truncText(d.name, 16)).style("font-size","12px").style("font-weight","600").append("title").text(d.name);
-                });
-                if(data.length > shown.length) legendG.append("text").attr("x", 0).attr("y", shown.length * 25 + 12).text("+" + (data.length - shown.length) + " more").style("font-size","12px").style("fill","#666");
-            } else {
-                legendG.attr("transform", `translate(20, ${height - 40})`);
-                let xOff = 0, yOff = 0;
-                data.forEach((d, i) => {
-                    const label = d.name.length > 24 ? d.name.slice(0,23) + '…' : d.name;
-                    const estW = label.length * 7 + 40;
-                    if(xOff > 0 && xOff + estW > width - 40) { xOff = 0; yOff -= 25; }
-                    const row = legendG.append("g").attr("transform", `translate(${xOff}, ${yOff})`);
-                    row.append("rect").attr("width",15).attr("height",15).attr("fill", d.color).attr("rx",3);
-                    const txt = row.append("text").attr("x", 20).attr("y", 12).text(label).style("font-size","12px").style("font-weight","600");
-                    xOff += txt.node().getComputedTextLength() + 40;
-                });
-            }
+        // Legend (right column, or bottom/fallback grid inside the card)
+        if(legendMode === 'right') {
+            const legendG = svg.append("g").attr("transform", `translate(${width - legendW + 10}, ${titleH + 6})`);
+            const maxRows = Math.max(1, Math.floor((height - titleH - 16) / 25));
+            const shown = data.slice(0, data.length > maxRows ? Math.max(0, maxRows - 1) : maxRows);
+            shown.forEach((d, i) => {
+                const row = legendG.append("g").attr("transform", `translate(0, ${i * 25})`);
+                row.append("rect").attr("width",15).attr("height",15).attr("fill", d.color).attr("rx",3);
+                row.append("text").attr("x", 20).attr("y", 12)
+                    .text(truncToWidth(d.name, 12, legendW - 42, 600))
+                    .style("font-size","12px").style("font-weight","600").append("title").text(d.name);
+            });
+            if(data.length > shown.length) legendG.append("text").attr("x", 0).attr("y", shown.length * 25 + 12).text("+" + (data.length - shown.length) + " more").style("font-size","12px").style("fill","#666");
+        } else if(legendMode === 'bottom' || legendMode === 'fallback') {
+            const legendG = svg.append("g").attr("transform", `translate(12, ${titleH + 2 * radius + 24})`);
+            const colW = (width - 24) / legendCols;
+            data.forEach((d, i) => {
+                const row = legendG.append("g")
+                    .attr("transform", `translate(${(i % legendCols) * colW}, ${Math.floor(i / legendCols) * 24})`);
+                row.append("rect").attr("width",15).attr("height",15).attr("fill", d.color).attr("rx",3);
+                row.append("text").attr("x", 20).attr("y", 12)
+                    .text(truncToWidth(legendTextFor(d), 12, Math.max(30, colW - 28), 600))
+                    .style("font-size","12px").style("font-weight","600").append("title").text(legendTextFor(d));
+            });
         }
     }
 
@@ -759,6 +848,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         const s = getSettings();
         const clone = svgEl.cloneNode(true);
         clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+        // Export at the effective (responsive, content-hugging) viewBox size,
+        // without the on-screen sizing style, so PNG/SVG are never stretched.
+        const vb = (svgEl.getAttribute('viewBox') || '').split(/\s+/).map(Number);
+        const exportW = vb[2] > 0 ? vb[2] : clampNum(s.chartWidth,200,4000,800);
+        const exportH = vb[3] > 0 ? vb[3] : clampNum(s.chartHeight,200,4000,600);
+        clone.removeAttribute('style');
+        clone.setAttribute('width', exportW); clone.setAttribute('height', exportH);
         if(!s.bgTransparent) {
             const bg = document.createElementNS('http://www.w3.org/2000/svg','rect');
             bg.setAttribute('width','100%'); bg.setAttribute('height','100%');
@@ -772,7 +868,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             const canvas = document.createElement("canvas");
             const ctx = canvas.getContext("2d");
             const img = new Image();
-            canvas.width = clampNum(s.chartWidth,200,4000,800); canvas.height = clampNum(s.chartHeight,200,4000,600);
+            canvas.width = exportW; canvas.height = exportH;
             const url = URL.createObjectURL(new Blob([svgData], {type: "image/svg+xml;charset=utf-8"}));
             img.onload = () => {
                 if(!s.bgTransparent || fmt==='jpeg') { ctx.fillStyle = s.bgTransparent?"#fff":(validColor(s.bgColor)||'#ffffff'); ctx.fillRect(0,0,canvas.width,canvas.height); }
@@ -785,6 +881,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         }
     }
     function triggerDL(url, name) { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); if(url.startsWith('blob:')) setTimeout(()=>URL.revokeObjectURL(url),4000); }
+
+    // Re-render at the new container width (rotation/resize); width-only
+    // check avoids loops from mobile URL-bar height changes.
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            const el = document.getElementById('chart');
+            if(!el || lastChartAvailW === null) return;
+            const cs = getComputedStyle(el);
+            const avail = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+            if(Math.abs(avail - lastChartAvailW) > 2) renderChart();
+        }, 150);
+    });
 
     // Init
     loadState();

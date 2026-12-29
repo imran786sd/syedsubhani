@@ -131,7 +131,7 @@
   function section(t, title, inner, dark) {
     if (!inner) return '';
     var col = dark ? '#fff' : t.c1;
-    return '<div style="margin-top:18px"><div style="font-size:12px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:' + col + ';border-bottom:2px solid ' + t.c2 + ';padding-bottom:4px;margin-bottom:10px">' + esc(title) + '</div>' + inner + '</div>';
+    return '<div style="margin-top:14px"><div style="font-size:12px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:' + col + ';border-bottom:2px solid ' + t.c2 + ';padding-bottom:4px;margin-bottom:8px">' + esc(title) + '</div>' + inner + '</div>';
   }
   function expHtml(d, t, dark) {
     return d.experience.map(function (e) {
@@ -140,7 +140,7 @@
       if (sub) head += '<div style="font-size:13px;color:' + (dark ? '#e0e7ff' : t.c2) + ';font-weight:600">' + sub + '</div>';
       if (e.bullets.length) head += '<ul style="margin:6px 0 0 18px;padding:0;font-size:13.5px;line-height:1.55">' +
         e.bullets.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul>';
-      return '<div style="margin-bottom:14px">' + head + '</div>';
+      return '<div style="margin-bottom:11px">' + head + '</div>';
     }).join('');
   }
   function eduHtml(d) {
@@ -155,7 +155,7 @@
       return '<span style="font-size:12.5px;font-weight:600;padding:4px 11px;border-radius:999px;border:1.5px solid ' + t.c2 + ';color:' + (dark ? '#fff' : t.c1) + '">' + esc(s.name) + '</span>';
     }).join('') + '</div>';
     return d.skills.map(function (s) {
-      return '<div style="margin-bottom:9px"><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600"><span>' + esc(s.name) + '</span><span>' + s.level + '%</span></div>' +
+      return '<div style="margin-bottom:7px"><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:600"><span>' + esc(s.name) + '</span><span>' + s.level + '%</span></div>' +
         '<div style="height:6px;border-radius:99px;background:rgba(127,127,127,.25);margin-top:3px"><div style="height:6px;border-radius:99px;width:' + s.level + '%;background:linear-gradient(90deg,' + t.c1 + ',' + t.c2 + ')"></div></div></div>';
     }).join('');
   }
@@ -221,8 +221,8 @@
         '<div style="padding:8px 52px 44px">' + bodySections(d, t, {}) + '</div>';
     } else if (t.layout === 'cards') {
       var card = function (title, html) {
-        return html ? '<div style="background:#fff;border:1px solid #e5e7eb;border-top:4px solid ' + t.c2 + ';border-radius:14px;padding:20px 24px;margin-top:18px;box-shadow:0 8px 24px rgba(15,23,42,.07)">' +
-          '<div style="font-size:12px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:' + t.c1 + ';margin-bottom:10px">' + esc(title) + '</div>' + html + '</div>' : '';
+        return html ? '<div style="background:#fff;border:1px solid #e5e7eb;border-top:4px solid ' + t.c2 + ';border-radius:14px;padding:14px 22px;margin-top:14px;box-shadow:0 8px 24px rgba(15,23,42,.07)">' +
+          '<div style="font-size:12px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:' + t.c1 + ';margin-bottom:8px">' + esc(title) + '</div>' + html + '</div>' : '';
       };
       inner = '<div style="background:linear-gradient(135deg,' + t.c1 + '14,' + t.c2 + '22);padding:38px 42px 46px;min-height:1123px;box-sizing:border-box">' +
         '<div style="display:flex;gap:20px;align-items:center">' + photoHtml(d, 92, t.c2) + nameBlock(d, t.c1, 'left') + '</div>' +
@@ -248,16 +248,31 @@
     return typeof out === 'string' && out ? out : '<div class="resume-page" style="' + page + '"></div>';
   }
 
+  // Preview-only sample (picker thumbnails, gallery, modal). Sized so a rendered
+  // page looks full (~85-96% of A4) in every layout without overflowing it.
+  // Never used for the builder preview, downloads or autosave, which use user data.
   var SAMPLE = {
     name: 'Jordan Meyer', title: 'Product Designer', email: 'jordan@example.com', phone: '+91 98765 43210',
-    location: 'Bengaluru, India', website: '', linkedin: '',
-    summary: 'Designer with 6 years crafting web and mobile products used by millions.',
+    location: 'Bengaluru, India', website: 'jordanmeyer.design', linkedin: 'linkedin.com/in/jordanmeyer',
+    summary: 'Product designer with 6 years crafting web and mobile products used by millions. I turn messy problems into clean, tested interfaces, partner closely with engineering, and measure success by activation, retention and the details users never have to think about.',
     photo: '',
-    experience: [{ role: 'Senior Product Designer', company: 'Acme Studio', location: 'Bengaluru', start: '2021', end: 'Present',
-      bullets: ['Led redesign that lifted activation by 32%', 'Built a design system used by 4 teams'] },
-      { role: 'UI Designer', company: 'PixelWorks', location: 'Remote', start: '2018', end: '2021', bullets: ['Shipped 20+ marketing sites'] }],
-    education: [{ degree: 'B.Des, Communication Design', school: 'Example Institute', location: '', start: '2014', end: '2018' }],
-    skills: [{ name: 'UI Design', level: 95 }, { name: 'Figma', level: 92 }, { name: 'Prototyping', level: 88 }, { name: 'HTML/CSS', level: 80 }]
+    experience: [
+      { role: 'Senior Product Designer', company: 'Acme Studio', location: 'Bengaluru', start: '2021', end: 'Present',
+        bullets: ['Led onboarding redesign that lifted activation by 32% in one quarter',
+                  'Built a design system now used by 4 product teams and 60+ engineers',
+                  'Ran weekly usability tests; cut checkout drop-off from 41% to 26%'] },
+      { role: 'UI Designer', company: 'PixelWorks', location: 'Remote', start: '2018', end: '2021',
+        bullets: ['Shipped 20+ marketing sites and landing pages for SaaS clients',
+                  'Designed mobile app flows rated 4.8 stars across 120k downloads',
+                  'Introduced component libraries that halved design-to-dev handoff time'] },
+      { role: 'Visual Designer', company: 'Studio North', location: 'Pune', start: '2016', end: '2018',
+        bullets: ['Created brand identities, packaging and print collateral for 15 clients',
+                  'Produced illustration and icon sets used across web and social campaigns'] }],
+    education: [
+      { degree: 'B.Des, Communication Design', school: 'Example Institute of Design', location: 'Bengaluru', start: '2012', end: '2016' },
+      { degree: 'Certificate, UX Research & Strategy', school: 'Design Academy Online', location: 'Remote', start: '2020', end: '2020' }],
+    skills: [{ name: 'UI Design', level: 95 }, { name: 'Figma', level: 92 }, { name: 'Prototyping', level: 88 },
+             { name: 'UX Research', level: 84 }, { name: 'Design Systems', level: 90 }, { name: 'HTML/CSS', level: 80 }]
   };
 
   global.RESUME_TEMPLATES = TEMPLATES;

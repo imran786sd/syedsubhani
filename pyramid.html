@@ -117,7 +117,9 @@
         .menu-separator { height: 1px; background: #e9ecef; margin: 4px 0; }
 
         #chart { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; padding: 40px; box-sizing: border-box; }
-        svg { max-width: 100%; max-height: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.12); background: white; border-radius: 16px; display: block; }
+        /* height:auto (not max-height) so the card box keeps the viewBox aspect
+           instead of staying at the height attribute and letterboxing the chart */
+        svg { width: 100%; height: auto; max-width: 100%; box-shadow: 0 20px 60px rgba(0,0,0,0.12); background: white; border-radius: 16px; display: block; }
 
         .tooltip { position: absolute; background: rgba(33, 37, 41, 0.95); color: #fff; padding: 8px 12px; border-radius: 6px; font-size: 12px; pointer-events: none; opacity: 0; transition: opacity 0.15s; z-index: 100; transform: translate(-50%, -100%); margin-top: -10px; }
         
@@ -169,7 +171,10 @@
 #page-title{font-size:20px;line-height:1.25;padding:16px 18px 10px;margin:0;color:var(--text-main)}
 body{flex-wrap:wrap;height:auto;min-height:100vh;overflow:auto}
 #sidebar{height:100vh;position:sticky;top:0}
-#main{height:100vh;min-width:0;flex:1}
+/* Card height hugs the chart: #main stretches beside the sidebar on desktop
+   (chart stays vertically centred via align-items) but adds no fixed height */
+#main{height:auto;min-height:0;min-width:0;flex:1}
+#chart{height:auto;padding:24px}
 #page-footer{flex:1 1 100%;background:#fff;border-top:1px solid var(--border)}
 .del-cell{opacity:.65;background:none;border:none;font:inherit;padding:0}
 button.import-header{width:100%;border:none;font:inherit;text-align:left}
@@ -181,8 +186,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
  body{flex-direction:column;flex-wrap:nowrap}
  #sidebar{width:100%;min-width:0;height:auto;position:static;border-right:none;border-bottom:1px solid var(--border);box-shadow:none}
  .tab-content{max-height:62vh}
- #main{width:100%;height:72vh;flex:none}
- #chart{padding:16px}
+ #main{width:100%;height:auto;min-height:0;flex:none}
+ #chart{padding:64px 16px 16px} /* top clearance for the absolute menu button */
 }
 </style>
 </head>
@@ -408,6 +413,30 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
     function fileSlug(){const t=(document.getElementById('chartTitle').value||'chart').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');return t||'chart'}
 
     function truncText(t,max){t=String(t==null?'':t);return t.length>max?t.slice(0,Math.max(1,max-1))+'\u2026':t}
+    // Measure label text (canvas, same font stack as the SVG) so fit/reserve
+    // decisions use real widths instead of a per-character guess.
+    let _measureCtx = null;
+    function textWidth(t, fontSize, weight) {
+        try {
+            if(!_measureCtx) _measureCtx = document.createElement('canvas').getContext('2d');
+            _measureCtx.font = (weight || 600) + ' ' + fontSize + "px 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+            return _measureCtx.measureText(String(t)).width;
+        } catch(e) { return String(t).length * fontSize * 0.62; }
+    }
+    // Shrink (floor 11px, still legible) before ever truncating.
+    function fitFontSize(t, fontSize, availW, weight) {
+        const w = textWidth(t, fontSize, weight);
+        if(w <= availW || w <= 0) return fontSize;
+        return Math.max(11, Math.floor(fontSize * availW / w));
+    }
+    function truncToWidth(t, fontSize, availW, weight) {
+        t = String(t);
+        if(textWidth(t, fontSize, weight) <= availW) return t;
+        let lo = 1, hi = t.length;
+        while(lo < hi) { const mid = Math.ceil((lo + hi) / 2); if(textWidth(t.slice(0, mid) + '\u2026', fontSize, weight) <= availW) lo = mid; else hi = mid - 1; }
+        return t.slice(0, lo) + '\u2026';
+    }
+    let lastChartAvailW = null;
     function csvCell(v){const s=String(v==null?'':v);return /[",\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
     function downloadCsvFile(rows,name){const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
     function tipAt(html,x,y){if(typeof d3==='undefined')return;d3.select('#tooltip').style('opacity',1).html(html).style('left',x+'px').style('top',y+'px')}
@@ -563,67 +592,116 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             if(!data.length) { document.getElementById('chart').innerHTML = '<div style="color:#495057;text-align:center;padding:32px 20px;">Add at least one stage with a value above zero to see your chart.</div>'; return; }
             d3.select("#chart").html("");
             const s = getSettings();
-            const width = clampNum(s.chartWidth,200,4000,800);
-            const height = clampNum(s.chartHeight,200,4000,600);
+            // Width/Height settings are the maximum card size and its aspect.
+            // The effective viewBox shrinks to the container (1 viewBox unit =
+            // 1 CSS px on screen) so type stays legible instead of the whole
+            // 800x600 chart being scaled down; height is capped at 1.35x width
+            // so the card never becomes absurdly tall, and grows a little when
+            // there are many layers. Export uses these effective dimensions.
+            const userW = clampNum(s.chartWidth,200,4000,800);
+            const userH = clampNum(s.chartHeight,200,4000,600);
             s.fontSize = clampNum(s.fontSize,8,72,14);
-            
+            const chartEl = document.getElementById('chart');
+            const chartStyle = window.getComputedStyle ? getComputedStyle(chartEl) : null;
+            const padX = chartStyle ? (parseFloat(chartStyle.paddingLeft) || 0) + (parseFloat(chartStyle.paddingRight) || 0) : 48;
+            const availW = Math.max(200, (chartEl.clientWidth || userW + padX) - padX);
+            lastChartAvailW = availW;
+            const width = Math.round(Math.min(userW, availW));
+            const titleH = s.chartTitle ? 48 : 16;
+            const contentMinH = titleH + 18 + data.length * 36;
+            const height = Math.round(Math.min(width * 1.35, Math.max(width * userH / userW, Math.min(contentMinH, width * 1.35))));
+
             const svg = d3.select("#chart").append("svg")
                 .attr("width", width).attr("height", height)
                 .attr("viewBox", `0 0 ${width} ${height}`)
-                .attr("xmlns", "http://www.w3.org/2000/svg");
-            
+                .attr("xmlns", "http://www.w3.org/2000/svg")
+                .style("width", width + "px").style("max-width", "100%").style("height", "auto");
+
             if(!s.bgTransparent) svg.style("background-color", s.bgColor);
 
+            const totalVal = d3.sum(data, d => d.val) || 1;
+            // 'All' wraps to name / (pct) so narrow layers need far less width.
+            const labelLinesFor = (d) => {
+                const pct = ((d.val / totalVal) * 100).toFixed(1) + "%";
+                if(s.labelType === 'value') return [String(d.val)];
+                if(s.labelType === 'percent') return [pct];
+                if(s.labelType === 'all') return [String(d.name), "(" + pct + ")"];
+                return [String(d.name)];
+            };
+            const labelTextFor = (d) => labelLinesFor(d).join(" ");
+
             let cx = width / 2;
-            let cy = 50 + (s.chartTitle ? 30 : 0);
-            const availH = Math.max(100, height - 100 - (s.chartTitle ? 30 : 0));
-            let maxW = Math.max(10, Math.min(width - 60, availH * 1.5) * (clampNum(s.baseWidth,20,100,80)/100));
-            // Reserve side room so long stage names don't overflow the SVG
+            const cy = titleH;
+            const availH = Math.max(80, height - titleH - 18);
+            let maxW = Math.max(10, Math.min((width - 32) * (clampNum(s.baseWidth,20,100,80)/100), availH * 1.9));
+            // Side labels: reserve measured room on that side only and shift
+            // the funnel away from it, instead of shrinking it from both sides.
             if(s.labelPos === 'left' || s.labelPos === 'right') {
-                const longest = data.reduce((m,d) => Math.max(m, String(d.name).length), 0);
-                const reserve = Math.min(width * 0.32, Math.max(90, Math.min(longest, 30) * (s.fontSize * 0.62) + 40));
-                maxW = Math.max(10, Math.min(maxW, width - 2 * reserve));
+                const longestLineW = data.reduce((m,d) => Math.max(m, ...labelLinesFor(d).map(l => textWidth(l, s.fontSize))), 0);
+                const reserve = Math.min(width * 0.40, Math.max(84, longestLineW + 30));
+                maxW = Math.max(10, Math.min(maxW, width - reserve - 16));
+                cx = s.labelPos === 'right' ? (16 + (width - reserve)) / 2 : (reserve + (width - 16)) / 2;
             }
-            
+
             if(s.chartTitle) {
-                svg.append("text").attr("x", width/2).attr("y", 40).attr("text-anchor", "middle")
-                   .style("font-size", "24px").style("font-weight", "bold").style("fill", "#333").text(truncText(s.chartTitle, Math.max(8, Math.floor((width - 40) / 14)))).append("title").text(s.chartTitle);
+                const titleFont = fitFontSize(s.chartTitle, 24, width - 32, 700);
+                svg.append("text").attr("x", width/2).attr("y", 32).attr("text-anchor", "middle")
+                   .style("font-size", Math.max(15, titleFont) + "px").style("font-weight", "bold").style("fill", "#333")
+                   .text(truncToWidth(s.chartTitle, Math.max(15, titleFont), width - 32, 700)).append("title").text(s.chartTitle);
             }
 
-            const totalVal = d3.sum(data, d => d.val) || 1; 
             const neckRatio = parseInt(s.neckWidth) / 100;
-            let accArea = 0;
-            const totalArea = availH * maxW * (neckRatio + (1 - neckRatio) / 2);
-            let prevY = 0;
-            const stepH = availH / Math.max(1, data.length);
             const gap = parseInt(s.gapSize);
-
-            let layers = data.map((d) => {
-                let y1 = prevY, y2;
-                if(s.sizeMode === 'height') {
-                    y2 = y1 + stepH;
-                } else {
-                    const valRatio = d.val / totalVal;
-                    const sliceArea = valRatio * totalArea;
-                    const targetArea = accArea + sliceArea;
-                    const k1 = maxW * neckRatio;
-                    const k2 = (maxW * (1 - neckRatio)) / (2 * availH);
-                    if (Math.abs(k2) < 0.0001) {
-                        y2 = targetArea / (k1 || 1);
+            const computeLayers = () => {
+                let accArea = 0, prevY = 0;
+                const totalArea = availH * maxW * (neckRatio + (1 - neckRatio) / 2);
+                const stepH = availH / Math.max(1, data.length);
+                return data.map((d) => {
+                    let y1 = prevY, y2;
+                    if(s.sizeMode === 'height') {
+                        y2 = y1 + stepH;
                     } else {
-                        y2 = (-k1 + Math.sqrt(k1*k1 + 4*k2*targetArea)) / (2*k2);
+                        const sliceArea = (d.val / totalVal) * totalArea;
+                        const targetArea = accArea + sliceArea;
+                        const k1 = maxW * neckRatio;
+                        const k2 = (maxW * (1 - neckRatio)) / (2 * availH);
+                        y2 = Math.abs(k2) < 0.0001 ? targetArea / (k1 || 1)
+                            : (-k1 + Math.sqrt(k1*k1 + 4*k2*targetArea)) / (2*k2);
+                        accArea += sliceArea;
                     }
-                    accArea += sliceArea;
-                }
-                const layer = { ...d, yStart: y1, yEnd: y2 };
-                prevY = y2;
-                return layer;
-            });
+                    prevY = y2;
+                    return { ...d, yStart: y1, yEnd: y2 };
+                });
+            };
+            const widthAt = (y) => s.inverted
+                ? maxW * (1 - (1 - neckRatio) * (y / availH))
+                : maxW * (neckRatio + (1 - neckRatio) * (y / availH));
+            // A centre label only stays inside when the layer is tall and wide
+            // enough for the wrapped lines; thin tip layers in area mode can be
+            // a few px tall, so those labels move outside (below) instead of
+            // being truncated or stacked on top of each other.
+            const fitsInside = (d) => {
+                const lines = labelLinesFor(d);
+                const lineW = Math.max(...lines.map(l => textWidth(l, s.fontSize)));
+                return (d.yEnd - d.yStart - gap) >= lines.length * s.fontSize * 1.18 + 4
+                    && lineW <= widthAt((d.yStart + d.yEnd) / 2) - 12;
+            };
+            let layers = computeLayers();
+            // On narrow cards, shrink/shift the funnel left until outside
+            // fallback labels fit inside the card edge.
+            for(let iter = 0; iter < 4 && s.labelPos === 'center'; iter++) {
+                const overflow = layers.some(d => !fitsInside(d)
+                    && cx + widthAt((d.yStart + d.yEnd) / 2) / 2 + 16 + textWidth(labelTextFor(d), s.fontSize) > width - 8);
+                if(!overflow || maxW <= width * 0.45) break;
+                maxW *= 0.88;
+                cx = maxW / 2 + 16;
+                layers = computeLayers();
+            }
+            const labelJobs = [];
 
             layers.forEach((d, i) => {
                 let ys = d.yStart + (i===0 ? 0 : gap/2);
-                let ye = d.yEnd - (i===layers.length-1 ? 0 : gap/2);
-                if (ys >= ye) return;
+                let ye = Math.max(ys + 0.5, d.yEnd - (i===layers.length-1 ? 0 : gap/2));
 
                 const wStart = maxW * (neckRatio + (1 - neckRatio) * (ys / availH));
                 const wEnd = maxW * (neckRatio + (1 - neckRatio) * (ye / availH));
@@ -661,42 +739,74 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
                     .on("blur mouseout", function() { tipHide(); });
 
                 if (s.labelPos !== 'none') {
-                    const labelY = cy + (ys + ye) / 2;
                     const yMid = (ys + ye) / 2;
-                    let wMid = s.inverted ? maxW * (1 - (1 - neckRatio) * (yMid / availH)) : maxW * (neckRatio + (1 - neckRatio) * (yMid / availH));
-                    let labelX = cx;
-                    let anchor = "middle";
-
-                    if (s.labelPos === 'right') {
-                        labelX = cx + wMid/2 + 20; anchor = "start";
-                        g.append("line").attr("x1", cx + wMid/2).attr("y1", labelY).attr("x2", labelX - 5).attr("y2", labelY).attr("stroke", "#ccc");
-                    } else if (s.labelPos === 'left') {
-                        labelX = cx - wMid/2 - 20; anchor = "end";
-                        g.append("line").attr("x1", cx - wMid/2).attr("y1", labelY).attr("x2", labelX + 5).attr("y2", labelY).attr("stroke", "#ccc");
+                    const wMid = widthAt(yMid);
+                    const inside = s.labelPos === 'center' && fitsInside(d);
+                    const side = inside ? null : (s.labelPos === 'left' ? 'left' : 'right');
+                    const txt = labelTextFor(d);
+                    let lines = labelLinesFor(d), font = s.fontSize, availW;
+                    let labelX = cx, anchor = "middle";
+                    if(inside) {
+                        availW = Math.max(20, wMid - 12);
+                    } else {
+                        labelX = side === 'right' ? cx + wMid/2 + 16 : cx - wMid/2 - 16;
+                        anchor = side === 'right' ? "start" : "end";
+                        availW = Math.max(30, side === 'right' ? width - 8 - labelX : labelX - 8);
+                        if(s.labelPos === 'center') {
+                            // Fallback label: one line if it fits, else wrapped.
+                            font = fitFontSize(txt, s.fontSize, availW);
+                            lines = textWidth(txt, font) <= availW ? [txt] : labelLinesFor(d);
+                            if(lines.length > 1) font = Math.min(...lines.map(l => fitFontSize(l, s.fontSize, availW)));
+                        } else {
+                            font = Math.min(...lines.map(l => fitFontSize(l, s.fontSize, availW)));
+                        }
                     }
-
-                    const pct = ((d.val / totalVal) * 100).toFixed(1) + "%";
-                    let txt = d.name;
-                    if(s.labelType === 'value') txt = d.val;
-                    if(s.labelType === 'percent') txt = pct;
-                    if(s.labelType === 'all') txt = `${d.name} (${pct})`;
-
-                    const availChars = s.labelPos === 'center'
-                        ? Math.max(4, Math.floor(wMid / (s.fontSize * 0.62)))
-                        : Math.max(6, Math.floor(((width - maxW) / 2 - 34) / (s.fontSize * 0.62)));
-                    const autoEl = document.getElementById('labelAutoContrast');
-                    const useAuto = s.labelPos === 'center' && (!autoEl || autoEl.checked);
-                    const lumC = d3.color(d.color);
-                    const autoFill = lumC ? (((0.299*lumC.r + 0.587*lumC.g + 0.114*lumC.b) / 255) > 0.55 ? '#000000' : '#ffffff') : s.labelColor;
-                    g.append("text")
-                        .attr("x", labelX).attr("y", labelY).attr("dy", "0.35em")
-                        .attr("text-anchor", anchor)
-                        .style("font-size", s.fontSize + "px")
-                        .style("fill", useAuto ? autoFill : s.labelColor)
-                        .style("font-weight", "600")
-                        .text(truncText(txt, availChars))
-                        .append("title").text(txt);
+                    labelJobs.push({ d, txt, lines, font, availW, inside, side,
+                        x: labelX, anchor, y: cy + yMid,
+                        edgeX: side === 'left' ? cx - wMid/2 : cx + wMid/2, edgeY: cy + yMid });
                 }
+            });
+
+            // Spread outside labels vertically so thin layers' labels do not
+            // overlap, keeping them inside the card; leader lines follow.
+            ['left', 'right'].forEach(side => {
+                const jobs = labelJobs.filter(j => j.side === side).sort((a, b) => a.y - b.y);
+                const minY = titleH + 12, maxY = height - 12;
+                jobs.forEach((j, i) => {
+                    const gapY = j.lines.length * j.font * 1.18 + 5;
+                    j.y = Math.max(j.y, i === 0 ? minY : jobs[i-1].y + gapY);
+                });
+                for(let i = jobs.length - 1; i >= 0; i--) {
+                    const gapY = jobs[i].lines.length * jobs[i].font * 1.18 + 5;
+                    jobs[i].y = Math.min(jobs[i].y, i === jobs.length - 1 ? maxY : jobs[i+1].y - gapY);
+                    jobs[i].y = Math.max(jobs[i].y, minY);
+                }
+            });
+            const autoEl = document.getElementById('labelAutoContrast');
+            labelJobs.forEach(j => {
+                const g = svg.append("g").attr("class", "layer-label");
+                if(!j.inside) {
+                    g.append("line")
+                        .attr("x1", j.edgeX).attr("y1", j.edgeY)
+                        .attr("x2", j.side === 'right' ? j.x - 5 : j.x + 5).attr("y2", j.y)
+                        .attr("stroke", "#adb5bd").attr("stroke-width", 1);
+                }
+                const useAuto = j.inside && (!autoEl || autoEl.checked);
+                const lumC = d3.color(j.d.color);
+                const autoFill = lumC ? (((0.299*lumC.r + 0.587*lumC.g + 0.114*lumC.b) / 255) > 0.55 ? '#000000' : '#ffffff') : s.labelColor;
+                const textEl = g.append("text")
+                    .attr("x", j.x).attr("y", j.y).attr("text-anchor", j.anchor)
+                    .style("font-size", j.font + "px")
+                    .style("fill", useAuto ? autoFill : s.labelColor)
+                    .style("font-weight", "600");
+                if(!j.inside) textEl.style("stroke", "#ffffff").style("stroke-width", "3px")
+                    .style("paint-order", "stroke").style("stroke-linejoin", "round");
+                j.lines.forEach((line, li) => {
+                    textEl.append("tspan").attr("x", j.x)
+                        .attr("dy", li === 0 ? (j.lines.length > 1 ? "-0.18em" : "0.35em") : "1.18em")
+                        .text(truncToWidth(line, j.font, j.availW));
+                });
+                textEl.append("title").text(j.txt);
             });
         } catch (err) { console.error(err); document.getElementById('chart').innerHTML = '<div style="color:red;text-align:center;padding:20px;"><strong>Error:</strong> ' + escapeHtml(err.message) + '</div>'; }
     }
@@ -765,6 +875,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
         const s = getSettings();
         const clone = svgEl.cloneNode(true);
         clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+        // Export at the effective (responsive) viewBox size, without the
+        // on-screen sizing style, so PNG/SVG are never stretched.
+        const vb = (svgEl.getAttribute('viewBox') || '').split(/\s+/).map(Number);
+        const exportW = vb[2] > 0 ? vb[2] : clampNum(s.chartWidth,200,4000,800);
+        const exportH = vb[3] > 0 ? vb[3] : clampNum(s.chartHeight,200,4000,600);
+        clone.removeAttribute('style');
+        clone.setAttribute('width', exportW); clone.setAttribute('height', exportH);
         if(!s.bgTransparent) {
             const bg = document.createElementNS('http://www.w3.org/2000/svg','rect');
             bg.setAttribute('width','100%'); bg.setAttribute('height','100%');
@@ -779,7 +896,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             const canvas = document.createElement("canvas");
             const ctx = canvas.getContext("2d");
             const img = new Image();
-            canvas.width = clampNum(s.chartWidth,200,4000,800); canvas.height = clampNum(s.chartHeight,200,4000,600);
+            canvas.width = exportW; canvas.height = exportH;
             const url = URL.createObjectURL(new Blob([svgData], {type: "image/svg+xml;charset=utf-8"}));
             img.onload = () => {
                 if(!s.bgTransparent || fmt==='jpeg') { ctx.fillStyle = s.bgTransparent?"#fff":(validColor(s.bgColor)||'#ffffff'); ctx.fillRect(0,0,canvas.width,canvas.height); }
@@ -791,6 +908,20 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
             img.src = url;
         }
     }
+
+    // Re-render at the new container width (rotation/resize); width-only
+    // check avoids loops from mobile URL-bar height changes.
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            const el = document.getElementById('chart');
+            if(!el || lastChartAvailW === null) return;
+            const cs = getComputedStyle(el);
+            const avail = el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+            if(Math.abs(avail - lastChartAvailW) > 2) renderChart();
+        }, 150);
+    });
 
     // Init
     window.onload = function() {
