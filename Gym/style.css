@@ -250,3 +250,34 @@ table{display:block;overflow-x:auto;max-width:100%}
 .lead-form-grid .btn-sm{justify-content:center;white-space:nowrap}
 @media (max-width:1024px){ .grid-item{height:auto} #dash-plans-card,#action-center-card,#monthly-report-card,#leads-card{min-height:0} }
 @media (max-width:560px){ .lead-form-grid{grid-template-columns:1fr!important} .lead-form-grid .btn-sm{width:100%} }
+
+/* === Wide landscape layout (desktop/tablet landscape; phone stays single column) === */
+#main-content{width:100%;max-width:1560px;margin:0 auto;box-sizing:border-box}
+@media (min-width:769px){
+ .body-row{display:grid;grid-template-columns:repeat(12,1fr);gap:20px;height:auto}
+ .body-row .hero-card{grid-column:span 5;height:auto;min-height:380px}
+ #dash-plans-card{grid-column:span 7}
+ #action-center-card{grid-column:span 6}
+ #monthly-report-card{grid-column:span 6}
+ #leads-card{grid-column:span 12}
+ .body-row .stats-container{grid-column:span 12;grid-template-columns:repeat(4,1fr);grid-template-rows:320px}
+ .header-row{grid-template-columns:340px 1fr}
+}
+@media (min-width:1200px){
+ /* Sidebar + content */
+ #main-content{display:grid;grid-template-columns:248px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:22px;align-items:start}
+ #demo-banner{grid-column:1/-1}
+ .header-row{grid-column:1;grid-row:2;display:flex;flex-direction:column;height:auto;position:sticky;top:20px;gap:16px;margin:0}
+ .header-row .brand-card{flex-direction:column;text-align:center;padding:22px 14px;gap:8px}
+ .header-row .brand-card img{margin:0!important;width:72px!important;height:72px!important}
+ .header-row .menu-card{flex-direction:column;align-items:stretch;padding:18px 14px;gap:16px}
+ .header-row .menu-card>div:first-child{justify-content:space-between}
+ .nav-links{flex-direction:column;align-items:stretch;gap:6px}
+ .nav-item{padding:11px 14px;border-radius:12px}
+ .nav-item.active{background:rgba(var(--accent-rgb),.16);color:var(--text)}
+ .view-section{grid-column:2;grid-row:2;min-width:0}
+}
+@media (max-width:768px){
+ .body-row{display:flex;flex-direction:column}
+ .body-row .hero-card,#dash-plans-card,#action-center-card,#monthly-report-card,#leads-card,.body-row .stats-container{width:100%}
+}
