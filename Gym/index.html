@@ -88,11 +88,11 @@
                         <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1000&auto=format&fit=crop" class="hero-bg" alt="Gym Hero">
                         <div class="hero-overlay">
                             <div class="theme-selector-container">
-                                <span>Theme:</span>
+                                <span>Theme (9):</span>
                                 <div class="theme-btn theme-red active" onclick="setTheme('red')"></div>
-                                <div class="theme-btn theme-blue" onclick="setTheme('blue')"></div>
-                                <div class="theme-btn theme-green" onclick="setTheme('green')"></div>
-                                <div class="theme-btn theme-orange" onclick="setTheme('orange')"></div>
+                                <div class="theme-btn theme-blue" title="Blue" onclick="setTheme('blue')"></div>
+                                <div class="theme-btn theme-green" title="Green" onclick="setTheme('green')"></div>
+                                <div class="theme-btn theme-orange" title="Orange" onclick="setTheme('orange')"></div>
                                 <div class="theme-btn theme-violet" onclick="setTheme('violet')" title="Midnight Violet"></div>
                                 <div class="theme-btn theme-emerald" onclick="setTheme('emerald')" title="Emerald"></div>
                                 <div class="theme-btn theme-ocean" onclick="setTheme('ocean')" title="Ocean"></div>
@@ -118,19 +118,19 @@
 
                     <div class="grid-item" id="dash-plans-card" style="margin-bottom:16px;">
                         <div class="card-header compact"><span id="dash-plans-title">Membership Plans &amp; Prices</span></div>
-                        <div id="dash-plans-list" style="display:flex; flex-wrap:wrap; gap:10px; padding:6px 2px;"></div>
+                        <div id="dash-plans-list" style="display:flex; flex-wrap:wrap; gap:10px; padding:6px 2px;"><p style="color:var(--text-muted);margin:4px 0;">Loading plans…</p></div>
                     </div>
 
 
                     <div class="grid-item" id="action-center-card" style="margin-bottom:16px;">
                         <div class="card-header compact"><span>⚡ Action Center — expiring, birthdays &amp; dues</span></div>
-                        <div id="action-center-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+                        <div id="action-center-list" style="display:flex;flex-direction:column;gap:8px;"><p style="color:var(--text-muted);margin:4px 0;">Loading…</p></div>
                     </div>
                     <div class="grid-item" id="monthly-report-card" style="margin-bottom:16px;">
                         <div class="card-header compact"><span>📊 Monthly Report</span>
                         <span style="display:flex;gap:8px;align-items:center;"><input type="month" id="report-month" style="width:auto;margin:0;padding:8px;" onchange="renderMonthlyReport()">
                         <button class="btn-sm" onclick="downloadMonthlyReport()">⬇ CSV</button></span></div>
-                        <div id="monthly-report-body" style="display:flex;flex-wrap:wrap;gap:10px;"></div>
+                        <div id="monthly-report-body" style="display:flex;flex-wrap:wrap;gap:10px;"><p style="color:var(--text-muted);margin:4px 0;">Loading report…</p></div>
                     </div>
                     <div class="grid-item" id="leads-card" style="margin-bottom:16px;">
                         <div class="card-header compact"><span>🎯 Enquiries / Leads</span></div>
@@ -140,7 +140,7 @@
                             <input type="text" id="lead-interest" placeholder="Interested in (e.g. Yearly)" style="margin:0;">
                             <button class="btn-sm" onclick="addLead()">+ Add Lead</button>
                         </div>
-                        <div id="leads-list" style="display:flex;flex-direction:column;gap:8px;margin-top:12px;"></div>
+                        <div id="leads-list" style="display:flex;flex-direction:column;gap:8px;margin-top:12px;"><p style="color:var(--text-muted);margin:4px 0;">Loading enquiries…</p></div>
                     </div>
                     <div class="stats-container">
                         <div class="grid-item plans-card">
