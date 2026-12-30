@@ -353,12 +353,12 @@ document.addEventListener("click", function(event) {
     window.payWithRazorpay = async function() {
         const st = document.getElementById('razorpay-status');
         try {
-            const m = await import("../payments/razorpay-checkout.js");
+            const m = await import("../payments/razorpay-checkout.js?v=2");
             const user = auth && auth.currentUser;
             await m.startRazorpayCheckout({ app: window.__rzpApp, user: user, product: "budget",
                 onStatus: function(t){ if (st) st.textContent = t; } });
             setTimeout(function(){ location.reload(); }, 1200);
-        } catch (e) { if (st && e.message !== "dismissed" && !st.textContent) st.textContent = e.message; }
+        } catch (e) { if (st && e.message !== "dismissed") st.textContent = e.message; }
     };
 
     window.copyLockUid = async function() {
