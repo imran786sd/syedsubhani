@@ -30,7 +30,7 @@ h1{font-size:clamp(38px,6vw,72px);line-height:1.02;margin:0 0 14px}h1 em{font-st
 .store{text-decoration:none;display:block;transition:.2s}.store:hover{transform:translateY(-3px);border-color:#22d3ee88}.store .buy{margin-top:12px}
 footer{text-align:center;color:#94a3b8;padding:34px 20px;border-top:1px solid #ffffff1c;line-height:1.8}footer a{color:#cbd5e1}
 @media(max-width:640px){.search{border-radius:24px;flex-direction:column}.search button{width:100%}.grid{grid-template-columns:1fr}.offer{align-items:flex-start;flex-direction:column}.buy{width:100%;text-align:center}}
-</style></head><body>
+</style><link rel="stylesheet" href="/assets/scene.css?v=1"></head><body>
 <header class="top"><div class="topin"><a class="logo" href="../">Syed<span>Search</span></a><nav class="nav"><a href="../">Home</a><a href="../tools/">Free Tools</a><a href="../premium/">Premium</a><a href="../deals/">Shopping</a><a class="on" href="./">Price Search</a></nav></div></header>
 <section class="hero"><h1>Search any product.<br><em>See every shop that lists it.</em></h1>
 <p>Not only popular products, not only EarnKaro. Type anything — Nokia 800, iPhone 10, tomato, a random product — and see where it is available across trusted shopping platforms, then click and buy there.</p>
@@ -77,4 +77,4 @@ async function init(){
 }
 function go(){const q=$('q').value.trim();history.replaceState(null,'',q?'?q='+encodeURIComponent(q):location.pathname);render(q);if(q)live(q);$('results').scrollIntoView({behavior:'smooth'})}
 $('f').onsubmit=e=>{e.preventDefault();go()};init();
-</script></body></html>
+</script><script src="/assets/scene.js?v=1" defer></script></body></html>
