@@ -1,5 +1,5 @@
 {
-  "_updateFlow": "Weekly cron: verify each product price/discount on store, update price/mrp/checkedOn, replace url with EarnKaro profit link for that exact product, add new trending products (same product, multiple store offers), remove expired. Never invent prices. price=null means check live on store.",
+  "_updateFlow": "Weekly cron: verify price/discount on store, update offer price/off/checkedOn, APPEND {date,price,store} to product history[] (never edit/invent past points), replace url with EarnKaro profit link, add trending, remove expired. price=null means check live.",
   "updatedOn": "30 December 2026",
   "stores": [
     {
@@ -51,7 +51,9 @@
           "url": "https://fktr.in/sOYj1S5",
           "checkedOn": "2026-12-30"
         }
-      ]
+      ],
+      "trackingSince": "2026-12-30",
+      "history": []
     },
     {
       "name": "realme P3x 5G 128GB",
@@ -66,7 +68,9 @@
           "url": "https://fktr.in/JgKGvft",
           "checkedOn": "2026-12-30"
         }
-      ]
+      ],
+      "trackingSince": "2026-12-30",
+      "history": []
     },
     {
       "name": "realme P4 Lite 64GB",
@@ -79,7 +83,16 @@
           "price": 11299,
           "off": "54% off",
           "url": "https://fktr.in/kD5roqz",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 24563
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 11299,
+          "store": "Flipkart"
         }
       ]
     },
@@ -94,7 +107,16 @@
           "price": 14621,
           "off": "49% off",
           "url": "https://fktr.in/TcHP077",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 28669
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 14621,
+          "store": "Flipkart"
         }
       ]
     },
@@ -109,7 +131,16 @@
           "price": 599,
           "off": "80% off",
           "url": "https://fktr.in/ZvoJV6n",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 2995
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 599,
+          "store": "Flipkart"
         }
       ]
     },
@@ -124,7 +155,16 @@
           "price": 489,
           "off": "83% off",
           "url": "https://fktr.in/aNra2df",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 2876
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 489,
+          "store": "Flipkart"
         }
       ]
     },
@@ -139,7 +179,16 @@
           "price": 599,
           "off": "85% off",
           "url": "https://fktr.in/6aYXjLu",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 3993
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 599,
+          "store": "Flipkart"
         }
       ]
     },
@@ -154,7 +203,16 @@
           "price": 1499,
           "off": "70% off",
           "url": "https://fktr.in/24Ddguf",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 4997
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 1499,
+          "store": "Flipkart"
         }
       ]
     },
@@ -169,7 +227,16 @@
           "price": 900,
           "off": "69% off",
           "url": "https://fktr.in/kZxiRlx",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 2903
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 900,
+          "store": "Flipkart"
         }
       ]
     },
@@ -184,7 +251,16 @@
           "price": 273,
           "off": "60% off",
           "url": "https://fktr.in/pnYuBNz",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 682
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 273,
+          "store": "Flipkart"
         }
       ]
     },
@@ -199,7 +275,16 @@
           "price": 1616,
           "off": "51% off",
           "url": "https://fktr.in/Pl52G1z",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 3298
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 1616,
+          "store": "Flipkart"
         }
       ]
     },
@@ -214,7 +299,16 @@
           "price": 2999,
           "off": "49% off",
           "url": "https://fktr.in/4cb6t38",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 5880
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 2999,
+          "store": "Flipkart"
         }
       ]
     },
@@ -229,7 +323,16 @@
           "price": 2499,
           "off": "77% off",
           "url": "https://fktr.in/kWr0yvo",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 10865
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 2499,
+          "store": "Flipkart"
         }
       ]
     },
@@ -244,7 +347,16 @@
           "price": 395,
           "off": "39% off",
           "url": "https://myntr.it/3FMjXhO",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 648
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 395,
+          "store": "Myntra"
         }
       ]
     },
@@ -259,7 +371,16 @@
           "price": 479,
           "off": "40% off",
           "url": "https://myntr.it/bbspuDk",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 798
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 479,
+          "store": "Myntra"
         }
       ]
     },
@@ -274,7 +395,16 @@
           "price": 1399,
           "off": "39% off",
           "url": "https://myntr.it/p7FbeLR",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 2293
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 1399,
+          "store": "Myntra"
         }
       ]
     },
@@ -289,7 +419,16 @@
           "price": 675,
           "off": "74% off",
           "url": "https://myntr.it/dKlY7vg",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 2596
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 675,
+          "store": "Myntra"
         }
       ]
     },
@@ -304,7 +443,16 @@
           "price": 483,
           "off": "78% off",
           "url": "https://myntr.it/2JoveVt",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 2195
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 483,
+          "store": "Myntra"
         }
       ]
     },
@@ -319,7 +467,16 @@
           "price": 686,
           "off": "67% off",
           "url": "https://myntr.it/0Z9yOu5",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 2079
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 686,
+          "store": "Myntra"
         }
       ]
     },
@@ -334,7 +491,16 @@
           "price": 1451,
           "off": "71% off",
           "url": "https://myntr.it/y8X9O0m",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 5003
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 1451,
+          "store": "Myntra"
         }
       ]
     },
@@ -349,7 +515,16 @@
           "price": 1432,
           "off": "76% off",
           "url": "https://myntr.it/griHun0",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 5967
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 1432,
+          "store": "Myntra"
         }
       ]
     },
@@ -364,7 +539,16 @@
           "price": 800,
           "off": "60% off",
           "url": "https://ajiio.in/bWZp42u",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 2000
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 800,
+          "store": "Ajio"
         }
       ]
     },
@@ -379,7 +563,16 @@
           "price": 1173,
           "off": "83% off",
           "url": "https://ajiio.in/1DatKZ3",
-          "checkedOn": "2026-12-30"
+          "checkedOn": "2026-12-30",
+          "mrp": 6900
+        }
+      ],
+      "trackingSince": "2026-12-30",
+      "history": [
+        {
+          "date": "2026-12-30",
+          "price": 1173,
+          "store": "Ajio"
         }
       ]
     },
@@ -396,7 +589,9 @@
           "url": "https://bitli.in/vrGo01c",
           "checkedOn": "2026-12-30"
         }
-      ]
+      ],
+      "trackingSince": "2026-12-30",
+      "history": []
     },
     {
       "name": "24 Mantra Moong Dal 1kg",
@@ -411,7 +606,9 @@
           "url": "https://bitli.in/o5oq0df",
           "checkedOn": "2026-12-30"
         }
-      ]
+      ],
+      "trackingSince": "2026-12-30",
+      "history": []
     }
   ]
 }
