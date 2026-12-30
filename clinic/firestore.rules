@@ -1,0 +1,114 @@
+rules_version = '2';
+
+// ONE shared database (Mahira) for Budget Tracker + Gym Dashboard + Clinic Appointments.
+// Publish ONLY in the Mahira project. Identical copy lives in
+// tracker/firestore.rules, Gym/firestore.rules and clinic/firestore.rules
+// — keep all copies in sync.
+// - entitlements/{uid}: own-read, owner-write. Product fields:
+//   budgetPremium (Budget), gymPremium (Gym), clinicPremium (Clinic).
+//   Legacy premium=true counts as Budget only. Owner accounts unlock all.
+// - activationRequests/{uid}_{product}: product is 'budget', 'gym' or
+//   'clinic', so one user can buy several products. Buyer creates/updates only their own
+//   awaiting_utr/pending request; owner reads all and approves/rejects. Legacy
+//   activationRequests/{uid} (Budget, pre-merge) stays readable.
+// - users/{uid}: own Budget data, budgetPremium/legacy only.
+// - gyms/{uid}/**: own Gym data, gymPremium only.
+// - clinics/{uid}/**: own Clinic data, clinicPremium only.
+// - Everything else denied.
+// BEFORE publishing: set owner entitlement budgetPremium=true,
+// gymPremium=true AND clinicPremium=true (console), then publish,
+// then test unpaid accounts.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+             'subhanisyed440@gmail.com',
+             'projectaclassification@gmail.com'
+           ];
+    }
+    function isSelf(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+    function entitlement(userId) {
+      return get(/databases/$(database)/documents/entitlements/$(userId)).data;
+    }
+    function hasEntitlement(userId) {
+      return exists(/databases/$(database)/documents/entitlements/$(userId));
+    }
+    function budgetPremium(userId) {
+      return isOwner() || (hasEntitlement(userId)
+        && (entitlement(userId).get('budgetPremium', false) == true
+            || entitlement(userId).get('premium', false) == true));
+    }
+    function gymPremium(userId) {
+      return isOwner() || (hasEntitlement(userId)
+        && entitlement(userId).get('gymPremium', false) == true);
+    }
+    function clinicPremium(userId) {
+      return isOwner() || (hasEntitlement(userId)
+        && entitlement(userId).get('clinicPremium', false) == true);
+    }
+
+    match /entitlements/{userId} {
+      allow read: if isOwner() || isSelf(userId);
+      allow write: if isOwner();
+    }
+
+    match /activationRequests/{requestId} {
+      // Owner reads all. Buyer reads own new ({uid}_budget/{uid}_gym)
+      // and own legacy ({uid}) requests only.
+      allow read: if isOwner()
+        || (request.auth != null
+            && (requestId == request.auth.uid
+                || requestId == request.auth.uid + '_budget'
+                || requestId == request.auth.uid + '_gym'
+                || requestId == request.auth.uid + '_clinic'));
+      // Buyer writes: 'awaiting_utr' is auto-created when a signed-in
+      // buyer views the payment QR (no UTR yet, utr == ''), so the owner
+      // can see who intended to pay even if they never submit a UTR.
+      // Adding the UTR updates the same doc to 'pending'. A buyer can
+      // never move an approved request back, or approve themselves.
+      allow create, update: if isOwner()
+        || (request.auth != null
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.product in ['budget', 'gym', 'clinic']
+            && requestId == request.auth.uid + '_' + request.resource.data.product
+            && request.resource.data.status in ['awaiting_utr', 'pending']
+            && (resource == null
+                || resource.data.status in ['awaiting_utr', 'pending', 'rejected'])
+            && request.resource.data.email == request.auth.token.email
+            && request.resource.data.utr is string
+            && request.resource.data.utr.size() <= 64
+            && (request.resource.data.status == 'awaiting_utr'
+                || request.resource.data.utr.size() >= 6)
+            && request.resource.data.keys().hasOnly(
+                 ['uid', 'product', 'email', 'utr', 'note', 'status', 'createdAt']));
+      allow delete: if isOwner();
+    }
+
+    match /users/{userId} {
+      allow read, write: if isSelf(userId) && budgetPremium(userId);
+    }
+
+    match /gyms/{userId} {
+      allow read, write: if isSelf(userId) && gymPremium(userId);
+      match /{document=**} {
+        allow read, write: if isSelf(userId) && gymPremium(userId);
+      }
+    }
+
+    match /clinics/{userId} {
+      allow read, write: if isSelf(userId) && clinicPremium(userId);
+      match /{document=**} {
+        allow read, write: if isSelf(userId) && clinicPremium(userId);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

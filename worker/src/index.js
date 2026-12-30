@@ -1,5 +1,6 @@
 // FREE Razorpay backend on Cloudflare Workers (no card, no Firebase Blaze).
-// Budget Tracker ₹10 / Gym Dashboard ₹499, Mahira Firestore entitlements.
+// Budget Tracker ₹10 / Gym Dashboard ₹499 / Clinic Appointments ₹499,
+// Mahira Firestore entitlements (grant logic is generic per product).
 //
 // Secrets ONLY via `wrangler secret put` (never in repo/chat):
 //   RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET,
@@ -10,6 +11,7 @@ const FIREBASE_PROJECT = "mahira-d7381";
 const PRODUCTS = {
   budget: { amountPaise: 1000, field: "budgetPremium", name: "Budget Tracker Premium" },
   gym: { amountPaise: 49900, field: "gymPremium", name: "Gym Dashboard Premium" },
+  clinic: { amountPaise: 49900, field: "clinicPremium", name: "Clinic Appointments Premium" },
 };
 const ALLOWED_ORIGINS = new Set([
   "https://syedsubhani.in", "https://www.syedsubhani.in",
