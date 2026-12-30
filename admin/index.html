@@ -55,6 +55,7 @@ const OWNERS = ["subhanisyed440@gmail.com", "projectaclassification@gmail.com"];
    doc id {uid}_{id} + product field, entitlement field to set). */
 import { ALL_PRODUCTS } from "../dashboards/config.js?v=1";
 const PRODUCTS = Object.fromEntries(ALL_PRODUCTS.map(p => [p.id, {id:p.id, name:p.name, price:"₹"+p.price, field:p.field}]));
+PRODUCTS.templates={id:"templates",name:"Templates Premium — All 500",price:"₹100",field:"templatesPremium"};
 
 const cfg = (typeof firebaseConfig !== "undefined") ? firebaseConfig : window.firebaseConfig;
 const app = initializeApp(cfg);

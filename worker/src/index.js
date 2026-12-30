@@ -9,6 +9,7 @@
 const RAZORPAY_KEY_ID = "rzp_live_UIC9pvGsiFMmFs";
 const FIREBASE_PROJECT = "mahira-d7381";
 const PRODUCTS = {
+  templates: { amountPaise: 10000, field: "templatesPremium", name: "Templates Premium — All 500" },
   budget: { amountPaise: 1000, field: "budgetPremium", name: "Budget Tracker Premium" },
   gym: { amountPaise: 49900, field: "gymPremium", name: "Gym Dashboard Premium" },
   clinic: { amountPaise: 49900, field: "clinicPremium", name: "Clinic Dashboard Premium" },
