@@ -1,10 +1,8 @@
-// --- FIREBASE CONFIGURATION ---
-// We use 'window.' to make these keys visible to the rest of the app
-window.firebaseConfig = {
-    apiKey: "AIzaSyDaR4pZPQ7fD68KHmjvH1oxwgseW83ncvA",
-    authDomain: "the-ultimate-gym-2.firebaseapp.com",
-    projectId: "the-ultimate-gym-2",
-    storageBucket: "the-ultimate-gym-2.firebasestorage.app",
-    messagingSenderId: "836314437510",
-    appId: "1:836314437510:web:aa0066307393e250b6be07"
-};
+// Hosted Gym Dashboard uses the SAME Firebase project/database as Budget
+// Tracker (Mahira): index.html loads ../tracker/config.js first, so this
+// file intentionally sets nothing on the hosted site.
+//
+// Self-host buyers: replace this file with config.example.js filled in
+// with YOUR OWN Firebase project values. window.firebaseConfig there
+// overrides the hosted config, and window.PREMIUM_LOCK = false unlocks
+// your own copy. Your database stays completely separate.

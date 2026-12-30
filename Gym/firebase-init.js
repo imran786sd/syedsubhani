@@ -18,18 +18,18 @@ import {
     setDoc  // <--- ADDED THIS
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-// 2. Your Web App's Firebase Configuration
-const firebaseConfig = {
-    apiKey: "AIzaSyDaR4pZPQ7fD68KHmjvH1oxwgseW83ncvA",
-    authDomain: "the-ultimate-gym-2.firebaseapp.com",
-    projectId: "the-ultimate-gym-2",
-    storageBucket: "the-ultimate-gym-2.firebasestorage.app",
-    messagingSenderId: "836314437510",
-    appId: "1:836314437510:web:aa0066307393e250b6be07"
-};
+// 2. Firebase configuration.
+// Hosted: ../tracker/config.js (Mahira, shared with Budget Tracker)
+// declares the global firebaseConfig. Self-host: Gym/config.js (from
+// config.example.js) sets window.firebaseConfig with the buyer's OWN
+// project, which takes precedence. No project config is hard-coded here.
+const resolvedFirebaseConfig =
+    (typeof window !== "undefined" && window.firebaseConfig) ||
+    (typeof firebaseConfig !== "undefined" ? firebaseConfig : null);
+if (!resolvedFirebaseConfig) throw new Error("Firebase config missing: load ../tracker/config.js (hosted) or set window.firebaseConfig in Gym/config.js (self-host).");
 
 // 3. Initialize Firebase
-const app = initializeApp(firebaseConfig);
+const app = initializeApp(resolvedFirebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const provider = new GoogleAuthProvider();
