@@ -227,12 +227,38 @@ function houseSnapshot(t,p){
  ${rr(596,28,176,34,17,t.c1)}${txt(684,50,"PREMIUM ₹100",12,"#fff",900,"middle")}
  ${rr(522,448,250,34,17,"rgba(0,0,0,.55)")}${txt(538,470,"Scroll-driven WebGL walkthrough",12,"#fff",800)}`;
 }
+function businessSnapshot(t,p){
+ const b=t.biz,svc=b.services;
+ const float=(x,y,emoji,size,dur,delay)=>`<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -14;0 0" dur="${dur}s" begin="${delay}s" repeatCount="indefinite"/>${txt(x,y,emoji,size,"#fff",700,"middle")}</g>`;
+ const zones=svc.slice(0,4).map((s,i)=>{
+  const x=44+i*186;
+  return rr(x,300,168,118,16,i%2?p.panel2:p.panel,p.line)
+   +float(x+84,352,b.emoji,40,2.6+i*.4,i*.35)
+   +txt(x+84,392,s[0].slice(0,22),12,p.ink,800,"middle")
+   +txt(x+84,410,s[1]>0?"₹"+Number(s[1]).toLocaleString("en-IN"):"Free / ask",11,t.c1,900,"middle");
+ }).join("");
+ return `<rect width="800" height="500" fill="#100d24"/>
+ <circle cx="120" cy="70" r="180" fill="${t.c1}" opacity=".35"/><circle cx="720" cy="450" r="200" fill="${t.c2}" opacity=".3"/>
+ ${rr(150,86,500,196,20,p.panel,p.line)}
+ <path d="M130 96 L400 30 L670 96Z" fill="url(#g)"/>
+ ${rr(196,116,408,52,26,"rgba(0,0,0,.55)")}${txt(400,150,b.emoji+"  "+b.name.toUpperCase(),24,"#fff",900,"middle")}
+ ${[0,1,2].map(i=>rr(196+i*150,190,118,72,12,"#ffd98a","#ffffff55")+float(255+i*150,240,b.emoji,34,3+i*.5,i*.4)).join("")}
+ ${rr(372,196,56,86,8,"#3b2416")}<circle cx="418" cy="242" r="4" fill="#ffd98a"/>
+ <path d="M70 452 C220 400 300 448 400 372 S620 300 730 356" fill="none" stroke="${t.c1}" stroke-width="5" stroke-dasharray="3 14" stroke-linecap="round"><animate attributeName="stroke-dashoffset" values="0;-68" dur="2.4s" repeatCount="indefinite"/></path>
+ ${[["Street",70,452],["Enter",250,420],["Explore",470,352],["Book",730,356]].map((c,i)=>`<circle cx="${c[1]}" cy="${c[2]}" r="14" fill="${t.c1}"><animate attributeName="r" values="12;16;12" dur="2s" begin="${i*.4}s" repeatCount="indefinite"/></circle>`+rr(c[1]-36,c[2]-44,72,20,10,"rgba(10,10,28,.85)")+txt(c[1],c[2]-30,c[0],11,"#fff",900,"middle")).join("")}
+ ${zones}
+ ${rr(28,28,300,64,16,"rgba(10,10,28,.8)","#ffffff33")}${txt(46,56,b.name+" in 3D",20,"#fff",900)}${txt(46,78,"Scroll = walk inside",13,"#d8d8ee",600)}
+ ${rr(596,28,176,34,17,t.free?"#14532d":t.c1)}${txt(684,50,t.free?"FREE SAMPLE":"PREMIUM ₹100",12,"#fff",900,"middle")}
+ ${rr(250,448,300,34,17,"rgba(0,0,0,.6)")}${txt(400,470,"▶ Animated 3D camera journey",12,"#fff",800,"middle")}`;
+}
 function snapshotSVG(t){
  const key=t.id+"|"+t.slug;
  if(cache.has(key))return cache.get(key);
  const p=pal(t),r=rng(t.id*131+7);
  let svg;
- if(t.slug==="scroll-3d-house-walkthrough"){
+ if(t.cat==="Business 3D"){
+  svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="${esc(t.title)} animated snapshot"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.c1}"/><stop offset="1" stop-color="${t.c2}"/></linearGradient></defs>${businessSnapshot(t,p)}</svg>`;
+ }else if(t.slug==="scroll-3d-house-walkthrough"){
   svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-label="${esc(t.title)} snapshot">${houseSnapshot(t,p)}</svg>`;
  }else{
   const gridBg=t.layout==="Grid"?`<defs><pattern id="gp" width="34" height="34" patternUnits="userSpaceOnUse"><path d="M34 0H0V34" fill="none" stroke="${p.line}" stroke-width="1"/></pattern></defs><rect x="18" y="18" width="764" height="464" rx="24" fill="url(#gp)"/>`:"";
