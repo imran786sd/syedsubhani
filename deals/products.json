@@ -1,0 +1,139 @@
+{
+  "_updateFlow": "Weekly cron: verify each product price/discount on store, update price/mrp/checkedOn, replace url with EarnKaro profit link for that exact product, add new trending products (same product, multiple store offers), remove expired. Never invent prices. price=null means check live on store.",
+  "updatedOn": "30 December 2026",
+  "stores": [
+    {
+      "name": "Flipkart",
+      "icon": "🛒",
+      "affiliate": "https://fktr.in/tpxdwrx",
+      "search": "https://www.flipkart.com/search?q={q}"
+    },
+    {
+      "name": "Myntra",
+      "icon": "👗",
+      "affiliate": "https://myntr.it/9frMK4F",
+      "search": "https://www.myntra.com/{q}"
+    },
+    {
+      "name": "Ajio",
+      "icon": "🧥",
+      "affiliate": "https://ajiio.in/rt96Jy8",
+      "search": "https://www.ajio.com/search/?text={q}"
+    },
+    {
+      "name": "JioMart",
+      "icon": "🥦",
+      "affiliate": "https://bitli.in/0FyDkgo",
+      "search": "https://www.jiomart.com/search/{q}"
+    }
+  ],
+  "popular": [
+    "Nokia phone",
+    "earbuds under 1000",
+    "smartwatch",
+    "running shoes",
+    "men t-shirt",
+    "kurti",
+    "mixer grinder",
+    "grocery offers"
+  ],
+  "products": [
+    {
+      "name": "Lee Clothing — T-Shirts & Jeans",
+      "category": "Fashion",
+      "keywords": "lee tshirt jeans men clothing shirt",
+      "icon": "👕",
+      "offers": [
+        {
+          "store": "Myntra",
+          "price": 335,
+          "priceNote": "from",
+          "mrp": null,
+          "off": "Min. 79% off",
+          "url": "https://myntr.it/9frMK4F",
+          "checkedOn": "2026-12-30"
+        },
+        {
+          "store": "Ajio",
+          "price": null,
+          "off": "Check live price",
+          "url": "https://ajiio.in/rt96Jy8",
+          "checkedOn": "2026-12-30"
+        },
+        {
+          "store": "Flipkart",
+          "price": null,
+          "off": "Check live price",
+          "url": "https://fktr.in/tpxdwrx",
+          "checkedOn": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "name": "Nokia Phone",
+      "category": "Mobiles",
+      "keywords": "nokia phone mobile smartphone",
+      "icon": "📱",
+      "offers": [
+        {
+          "store": "Flipkart",
+          "price": null,
+          "off": "Mobile sale offers",
+          "url": "https://fktr.in/DxlKgmc",
+          "checkedOn": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "name": "Men's Fashion — Shirts, Jeans & Shoes",
+      "category": "Fashion",
+      "keywords": "men shirt jeans shoes fashion",
+      "icon": "👔",
+      "offers": [
+        {
+          "store": "Myntra",
+          "price": null,
+          "off": "Men's fashion sale",
+          "url": "https://myntr.it/E6O2jo7",
+          "checkedOn": "2026-12-30"
+        },
+        {
+          "store": "Ajio",
+          "price": null,
+          "off": "Check live price",
+          "url": "https://ajiio.in/rt96Jy8",
+          "checkedOn": "2026-12-30"
+        },
+        {
+          "store": "Flipkart",
+          "price": null,
+          "off": "Up to 80% off sale",
+          "url": "https://fktr.in/tpxdwrx",
+          "checkedOn": "2026-12-30"
+        }
+      ]
+    },
+    {
+      "name": "Groceries & Daily Essentials",
+      "category": "Groceries",
+      "keywords": "grocery atta rice oil daily essentials",
+      "icon": "🥦",
+      "offers": [
+        {
+          "store": "JioMart",
+          "price": null,
+          "off": "Grocery offers",
+          "url": "https://bitli.in/0FyDkgo",
+          "checkedOn": "2026-12-30"
+        },
+        {
+          "store": "Flipkart",
+          "price": null,
+          "off": "Check live price",
+          "url": "https://fktr.in/tpxdwrx",
+          "checkedOn": "2026-12-30"
+        }
+      ]
+    }
+  ]
+}
