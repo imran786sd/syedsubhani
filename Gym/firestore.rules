@@ -1,25 +1,17 @@
 rules_version = '2';
 
-// Gym — Firestore Security Rules (self-host package + future premium lock)
-// Owner accounts (Google sign-in, verified email) can approve buyers.
-// Everyone else is locked to their own documents only.
-// - gyms/{userId}/** : read/write ONLY own gym document and everything
-//   under it (members, plans, payments, attendance, ...).
+// Gym Dashboard Premium — Firestore Security Rules (premium lock + activation)
+// Project: the-ultimate-gym-2
 // - entitlements/{uid}: user reads own; ONLY owner writes (approve/revoke).
-// - activationRequests/{uid}: user creates/updates ONLY own request and
-//   only with status 'pending' (cannot self-approve, cannot read others);
-//   owner reads all requests and approves/rejects.
+// - activationRequests/{uid}: user creates/updates ONLY own request, status
+//   must stay 'pending', email must be their own, UTR required. Owner approves.
+// - gyms/{uid}/**: read/write ONLY own gym AND only with premium entitlement.
 // - Everything else is denied.
 //
-// IMPORTANT — do NOT publish entitlement-gating on gyms yet: the premium
-// lock for Gym is not built, so the gyms rule below is own-UID only
-// WITHOUT an entitlement check. Adding an entitlements/premium check to
-// gyms now would lock every gym owner (including you) out of their data.
-// Add that check only together with the premium lock + activation flow,
-// and create an entitlement for yourself first.
-//
+// IMPORTANT: BEFORE publishing these rules, create the owner's entitlement
+// (Firestore -> Data -> entitlements -> Add document, ID = owner UID,
+// premium = true boolean) or the owner will be locked out of gym data.
 // Deploy: Firebase console -> Firestore -> Rules -> paste -> Publish
-// (or: firebase deploy --only firestore:rules  — see setup.sh / setup.bat)
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -36,13 +28,9 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == userId;
     }
 
-    // Gym data: own-UID only, no entitlement gate yet (see note above).
-    match /gyms/{userId} {
-      allow read, write: if isSelf(userId);
-
-      match /{document=**} {
-        allow read, write: if isSelf(userId);
-      }
+    function isPremium(userId) {
+      return exists(/databases/$(database)/documents/entitlements/$(userId))
+        && get(/databases/$(database)/documents/entitlements/$(userId)).data.premium == true;
     }
 
     match /entitlements/{userId} {
@@ -52,8 +40,6 @@ service cloud.firestore {
 
     match /activationRequests/{userId} {
       allow read: if isOwner() || isSelf(userId);
-      // Buyer submits/updates own request — status must stay 'pending',
-      // email must be their own, UTR required. They can never approve.
       allow create, update: if isOwner()
         || (isSelf(userId)
             && request.resource.data.status == 'pending'
@@ -64,6 +50,15 @@ service cloud.firestore {
             && request.resource.data.keys().hasOnly(
                  ['email', 'utr', 'note', 'status', 'createdAt']));
       allow delete: if isOwner();
+    }
+
+    // Gym data: own gym only, and only for premium (paid/approved) owners.
+    match /gyms/{userId} {
+      allow read, write: if isSelf(userId) && isPremium(userId);
+
+      match /{document=**} {
+        allow read, write: if isSelf(userId) && isPremium(userId);
+      }
     }
 
     match /{document=**} {

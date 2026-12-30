@@ -16,7 +16,8 @@
 // Hosted version users: you do NOT need this file at all.
 
 // Self-host buyers own their copy, so the premium lock is OFF.
-// (Reserved for when the Gym premium lock ships; harmless today.)
+// Hosted version: lock is ON (₹499) unless this is set to false.
+// NOTE: index.html loads config.js before app.js, so this takes effect.
 window.PREMIUM_LOCK = false;
 
 const firebaseConfig = {
