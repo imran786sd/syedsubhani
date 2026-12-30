@@ -49,6 +49,18 @@ function cors(req) {
 }
 const json = (req, obj, status = 200) => new Response(JSON.stringify(obj),
   { status, headers: { "Content-Type": "application/json", ...cors(req) } });
+// Every upstream call gets a hard timeout so a slow dependency surfaces as a
+// clear error instead of hanging the buyer on "Preparing secure payment…".
+async function fetchTimeout(url, options = {}, ms = 12000, label = "upstream") {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { ...options, signal: ctrl.signal });
+  } catch (e) {
+    if (e && e.name === "AbortError") throw new Error(label + " timed out — please retry or use UPI QR.");
+    throw new Error(label + " unreachable: " + (e.message || e));
+  } finally { clearTimeout(timer); }
+}
 
 // ---- Firebase ID token verification (RS256 via Google JWKS) ----
 let jwksCache = { at: 0, keys: null };
@@ -62,7 +74,7 @@ async function verifyFirebaseToken(token) {
       payload.iss !== "https://securetoken.google.com/" + FIREBASE_PROJECT ||
       !payload.sub || payload.exp < now || payload.iat > now + 300) throw new Error("bad token claims");
   if (!jwksCache.keys || Date.now() - jwksCache.at > 3600e3) {
-    const r = await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com");
+    const r = await fetchTimeout("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com", {}, 10000, "Google sign-in keys");
     if (!r.ok) throw new Error("jwks fetch failed");
     jwksCache = { at: Date.now(), keys: (await r.json()).keys };
   }
@@ -85,6 +97,7 @@ async function requireUser(req) {
 let tokenCache = { at: 0, token: null };
 async function googleAccessToken(env) {
   if (tokenCache.token && Date.now() - tokenCache.at < 50 * 60e3) return tokenCache.token;
+  if (!env.FIREBASE_SERVICE_ACCOUNT_JSON) throw new Error("Server setup incomplete: Firebase key missing.");
   const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
   const now = Math.floor(Date.now() / 1000);
   const unsigned = b64urlJson({ alg: "RS256", typ: "JWT" }) + "." + b64urlJson({
@@ -95,18 +108,18 @@ async function googleAccessToken(env) {
   const key = await crypto.subtle.importKey("pkcs8", der,
     { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
   const jwt = unsigned + "." + b64url(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, enc.encode(unsigned)));
-  const r = await fetch("https://oauth2.googleapis.com/token", { method: "POST",
+  const r = await fetchTimeout("https://oauth2.googleapis.com/token", { method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: "grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=" + jwt });
+    body: "grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=" + jwt }, 12000, "Google token");
   if (!r.ok) throw new Error("google token failed " + r.status);
   tokenCache = { at: Date.now(), token: (await r.json()).access_token };
   return tokenCache.token;
 }
 const fsBase = `https://firestore.googleapis.com/v1/projects/${FIREBASE_PROJECT}/databases/(default)/documents`;
 async function fs(env, method, path, body) {
-  const r = await fetch(fsBase + path, { method,
+  const r = await fetchTimeout(fsBase + path, { method,
     headers: { Authorization: "Bearer " + await googleAccessToken(env), "Content-Type": "application/json" },
-    body: body ? JSON.stringify(body) : undefined });
+    body: body ? JSON.stringify(body) : undefined }, 12000, "Database");
   if (r.status === 404) return null;
   if (!r.ok) throw new Error("firestore " + r.status);
   return r.json();
@@ -138,11 +151,12 @@ async function grant(env, { uid, product, paymentId, orderId, email }) {
     { status: S("paid"), paymentId: S(paymentId), paidAt: T() });
 }
 async function razorpay(env, path, options = {}) {
-  const r = await fetch("https://api.razorpay.com/v1" + path, { ...options,
+  const r = await fetchTimeout("https://api.razorpay.com/v1" + path, { ...options,
     headers: { "Content-Type": "application/json",
-      Authorization: "Basic " + btoa(RAZORPAY_KEY_ID + ":" + env.RAZORPAY_KEY_SECRET) } });
+      Authorization: "Basic " + btoa((env.RAZORPAY_KEY_ID || RAZORPAY_KEY_ID) + ":" + env.RAZORPAY_KEY_SECRET) } },
+    15000, "Razorpay");
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error("Razorpay request failed (" + r.status + ")");
+  if (!r.ok) throw new Error("Razorpay request failed (" + r.status + ")" + ((data.error && data.error.description) ? ": " + data.error.description : ""));
   return data;
 }
 function productOrThrow(product) {
@@ -157,7 +171,11 @@ export default {
     try {
       if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
       if (url.pathname === "/" || url.pathname === "/health")
-        return json(req, { ok: true, service: "syedsubhani-razorpay" });
+        return json(req, { ok: true, service: "syedsubhani-razorpay",
+          has_key_id: !!(env.RAZORPAY_KEY_ID || RAZORPAY_KEY_ID),
+          has_key_secret: !!env.RAZORPAY_KEY_SECRET,
+          has_webhook_secret: !!env.RAZORPAY_WEBHOOK_SECRET,
+          has_firebase_json: !!env.FIREBASE_SERVICE_ACCOUNT_JSON });
 
       if (url.pathname === "/create-order" && req.method === "POST") {
         const user = await requireUser(req);

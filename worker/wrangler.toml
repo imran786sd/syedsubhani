@@ -7,3 +7,7 @@ workers_dev = true
 #   wrangler secret put RAZORPAY_KEY_SECRET
 #   wrangler secret put RAZORPAY_WEBHOOK_SECRET
 #   wrangler secret put FIREBASE_SERVICE_ACCOUNT_JSON
+
+[vars]
+# Public Key ID only (safe in repo/browser); keeps dashboard var in sync on Git deploys.
+RAZORPAY_KEY_ID = "rzp_live_UIC9pvGsiFMmFs"
