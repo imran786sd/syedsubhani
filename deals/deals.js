@@ -26,9 +26,14 @@ function card(p,i){var o=best(p),h=hist(p),low=h.length?Math.min.apply(null,h.ma
  +'<div class="low">'+(low!=null?'Lowest tracked: <b>'+inr(low)+'</b> · since '+esc(p.trackingSince||o.checkedOn):'Price tracking started '+esc(p.trackingSince||o.checkedOn))+'</div>'
  +'<div class="meta">Checked '+esc(o.checkedOn)+' · prices can change</div>'
  +'<div class="actions"><a class="deal" target="_blank" rel="sponsored nofollow noopener" href="'+esc(o.url)+'">Get Deal →</a><button class="hist" data-open="'+DATA.products.indexOf(p)+'">📈 History</button></div></div></article>'}
-function storeSearch(q){return DATA.stores.map(function(s){var url=s.search.replace("{q}",encodeURIComponent(q));return '<a target="_blank" rel="noopener" href="'+esc(url)+'">Check on '+esc(s.name)+' ↗</a>'}).join("")}
+function storeUrl(s,q){return s.search.replace(/\{q\}/g,encodeURIComponent(q))}
+function storeCards(q){var words=q.toLowerCase();var ranked=DATA.stores.slice().sort(function(a,b){function sc(s){return (s.tags||"").split(" ").filter(function(t){return words.indexOf(t)>-1}).length}return sc(b)-sc(a)});
+ return '<div class="livegrid">'+ranked.map(function(s){var url=storeUrl(s,q);return '<article class="livecard"><div class="liveic">'+esc(s.icon)+'</div><b>'+esc(s.name)+'</b><span>Live results for “'+esc(q)+'”</span><span class="route">'+(s.affiliate?'💰 Curated deals earn commission · this search link is plain until Cuelinks':'Plain search link · commission after Cuelinks/Associates signup')+'</span><a class="deal" data-aff="'+esc(url)+'" target="_blank" rel="noopener" href="'+esc(url)+'">See prices on '+esc(s.name)+' →</a>'+(s.affiliate?'<a class="affsmall" target="_blank" rel="sponsored nofollow noopener" href="'+esc(s.affiliate)+'">💰 Shop '+esc(s.name)+' via affiliate link</a>':"")+'</article>'}).join("")+'</div>'}
+function upgradeAffiliate(){document.querySelectorAll("[data-aff]").forEach(function(a){fetch("https://syedsubhani-razorpay.subhanisyed440.workers.dev/affiliate?url="+encodeURIComponent(a.dataset.aff)).then(function(r){return r.json()}).then(function(d){if(d&&d.affiliate&&d.url){a.href=d.url;a.rel="sponsored nofollow noopener"}}).catch(function(){})})}
+function storeSearch(q){return storeCards(q)}
 function render(){var list=filtered();$("#count").textContent=list.length+" deal"+(list.length===1?"":"s");
- $("#grid").innerHTML=list.length?list.map(card).join(""):'<div class="empty" style="grid-column:1/-1"><h3>No tracked deal for “'+esc(state.q)+'” yet</h3><p>Check today\'s live price on the stores:</p>'+storeSearch(state.q||"deals")+'</div>';
+ $("#grid").innerHTML=list.length?list.map(card).join(""):'<div class="empty" style="grid-column:1/-1"><h3>No tracked price for “'+esc(state.q)+'” yet</h3><p>Live store results below — tap a store to see today\'s real prices and buy there.</p></div>';
+ var res=$("#results");if(res){res.innerHTML=state.q?'<h2 class="sec">🔎 Results for “'+esc(state.q)+'”</h2><p class="sub">'+(list.length?list.length+' tracked deal(s) with verified prices first (★ best price), then live results from 10 stores.':'No tracked price yet — live results from 10 stores below. Prices are shown on the store, never invented here.')+'</p><h3 class="sec" style="font-size:20px">🏬 Live prices on stores</h3>'+storeCards(state.q):"";if(state.q)upgradeAffiliate()}
  document.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(){openDetail(+b.dataset.open)}});
  document.querySelectorAll(".cat").forEach(function(c){c.classList.toggle("on",c.dataset.cat===state.cat)});}
 function chart(p,range){var h=hist(p);if(!h.length)return '<p>No price recorded yet — tracking started '+esc(p.trackingSince)+'. First verified price will appear here.</p>';
@@ -62,17 +67,17 @@ function openDetail(idx){var p=DATA.products[idx],o=best(p),h=hist(p),vals=h.map
  $("#mx").onclick=function(){dlg.close()};
  document.querySelectorAll("[data-range]").forEach(function(b){b.onclick=function(){document.querySelectorAll("[data-range]").forEach(function(x){x.classList.toggle("on",x===b)});$("#chart").innerHTML=chart(p,b.dataset.range)}});
  document.querySelectorAll("[data-sim]").forEach(function(b){b.onclick=function(){openDetail(+b.dataset.sim);dlg.scrollTop=0}});}
-function init(){fetch(base+"products.json?v=2").then(function(r){return r.json()}).then(function(d){DATA=d;
+function init(){fetch(base+"products.json?v=3").then(function(r){return r.json()}).then(function(d){DATA=d;
  var cats=["All"].concat(Array.from(new Set(d.products.map(function(p){return p.category}))));
  var icons={"All":"✨","Phones":"📱","Earbuds":"🎧","Smartwatch":"⌚","Shoes":"👟","Fashion":"👗","Home & Kitchen":"🍳","Groceries":"🥦"};
  $("#cats").innerHTML=cats.map(function(c){var n=c==="All"?d.products.length:d.products.filter(function(p){return p.category===c}).length;return '<button class="cat" data-cat="'+esc(c)+'"><span class="ic">'+(icons[c]||"🛍️")+'</span><b>'+esc(c)+'</b><span>'+n+' deals</span></button>'}).join("");
  document.querySelectorAll(".cat").forEach(function(c){c.onclick=function(){state.cat=c.dataset.cat;render();$("#deals").scrollIntoView({behavior:"smooth"})}});
  $("#store").innerHTML='<option>All</option>'+d.stores.map(function(s){return '<option>'+esc(s.name)+'</option>'}).join("");
  $("#chips").innerHTML=d.popular.map(function(q){return '<button class="chip" data-q="'+esc(q)+'">'+esc(q)+'</button>'}).join("");
- document.querySelectorAll(".chip").forEach(function(c){c.onclick=function(){$("#q").value=c.dataset.q;state.q=c.dataset.q;render();$("#deals").scrollIntoView({behavior:"smooth"})}});
+ $("#suggest").innerHTML=(d.suggestions||d.popular).map(function(q){return '<option value="'+esc(q)+'">'}).join("");document.querySelectorAll(".chip").forEach(function(c){c.onclick=function(){$("#q").value=c.dataset.q;state.q=c.dataset.q;render();$("#deals").scrollIntoView({behavior:"smooth"})}});
  var priced=d.products.filter(function(p){return best(p).price!=null});
  $("#stats").innerHTML='<div class="stat"><b>'+d.products.length+'</b><span>tracked deals</span></div><div class="stat"><b>'+Math.max.apply(null,d.products.map(offPct))+'% off</b><span>biggest discount</span></div><div class="stat"><b>'+inr(Math.min.apply(null,priced.map(function(p){return best(p).price})))+'</b><span>lowest price today</span></div><div class="stat"><b>'+d.stores.length+' stores</b><span>Flipkart · Myntra · Ajio · JioMart</span></div>';
- $("#stores").innerHTML=d.stores.map(function(s){return '<a class="store" target="_blank" rel="sponsored nofollow noopener" href="'+esc(s.affiliate)+'"><b>'+esc(s.icon)+' '+esc(s.name)+'</b><span>Shop today\'s offers →</span></a>'}).join("");
+ $("#stores").innerHTML=d.stores.map(function(s){return s.affiliate?'<a class="store" target="_blank" rel="sponsored nofollow noopener" href="'+esc(s.affiliate)+'"><b>'+esc(s.icon)+' '+esc(s.name)+' 💰</b><span>Affiliate store link — shop offers →</span></a>':'<a class="store" target="_blank" rel="noopener" href="'+esc(storeUrl(s,"deals"))+'"><b>'+esc(s.icon)+' '+esc(s.name)+'</b><span>Search live prices →</span></a>'}).join("");
  var q=new URLSearchParams(location.search).get("q");if(q){state.q=cleanQ(q);$("#q").value=state.q}
  render();
  }).catch(function(){$("#grid").innerHTML='<div class="empty">Deals could not load. Please refresh.</div>'});

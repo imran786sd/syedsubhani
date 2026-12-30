@@ -275,6 +275,25 @@ export default {
     const url = new URL(req.url);
     try {
       if (req.method === "OPTIONS") return new Response(null, { headers: cors(req) });
+      
+      if (url.pathname === "/affiliate" && req.method === "GET") {
+        const target = url.searchParams.get("url") || "";
+        let u; try { u = new URL(target); } catch { return json(req, { affiliate:false, url: target }); }
+        const allowed = ["flipkart.com","amazon.in","myntra.com","ajio.com","jiomart.com","meesho.com","croma.com","reliancedigital.in","vijaysales.com","tatacliq.com"];
+        if (!allowed.some(d => u.hostname === d || u.hostname.endsWith("." + d)))
+          return json(req, { affiliate:false, url: target });
+        if (!env.CUELINKS_API_KEY) return json(req, { affiliate:false, url: target, needs:"cuelinks_signup" });
+        try {
+          const r = await fetch("https://developers.cuelinks.com/pub_api/v3/links/convert", {
+            method:"POST", headers:{ "Authorization":"Token " + env.CUELINKS_API_KEY, "Content-Type":"application/json" },
+            body: JSON.stringify({ url: target }) });
+          const d = await r.json().catch(()=>({}));
+          const link = d.short_url || d.url || (d.data && (d.data.short_url || d.data.url));
+          if (r.ok && link) return json(req, { affiliate:true, url: link, via:"cuelinks" });
+        } catch(e) {}
+        return json(req, { affiliate:false, url: target });
+      }
+
       if (url.pathname === "/" || url.pathname === "/health")
         return json(req, { ok: true, service: "syedsubhani-razorpay",
           has_key_id: !!(env.RAZORPAY_KEY_ID || RAZORPAY_KEY_ID),
