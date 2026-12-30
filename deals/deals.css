@@ -59,3 +59,7 @@ footer{background:#070b1f;color:#94a3b8;padding:34px 20px;text-align:center;line
 @media(max-width:760px){.livegrid{grid-template-columns:1fr 1fr;gap:10px}.livecard{padding:13px}}
 
 #results{scroll-margin-top:16px}.livecard{position:relative;cursor:pointer}.livecard .stretch::after{content:"";position:absolute;inset:0;border-radius:20px}.cardlink,.namelink{text-decoration:none;color:inherit;display:block}.namelink:hover{text-decoration:underline}
+
+.offerlist{margin:10px 0;display:grid;gap:6px}.orow{display:flex;align-items:center;gap:8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:7px 9px}.orow.first{background:#ecfdf5;border-color:#6ee7b7}.orow b{color:#059669;font-size:17px}.besttag{color:#059669;font-weight:900;font-size:11px}.buybtn{margin-left:auto;background:#2563eb;color:#fff;text-decoration:none;font-weight:800;border-radius:999px;padding:6px 12px;font-size:13px}.buybtn:hover{background:#1d4ed8}
+
+.rate{color:#f59e0b;font-weight:900;font-size:13px}.cond{color:#64748b;font-size:12px;font-weight:700}

@@ -7,7 +7,9 @@ var DATA=FALLBACK,state={q:"",cat:"All",store:"All",sort:mode==="compare"?"low":
 var $=function(s){return document.querySelector(s)};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function inr(n){return n==null?"Check live price":"₹"+Number(n).toLocaleString("en-IN")}
-function offPct(p){var m=/(\d+)%/.exec(p.offers[0].off||"");return m?+m[1]:0}
+function offPct(p){var o=best(p),m=/(\d+)%/.exec(o.off||"");if(m)return +m[1];return o.mrp&&o.price?Math.round((1-o.price/o.mrp)*100):0}
+function sortedOffers(p){return p.offers.slice().sort(function(a,b){return (a.price==null?1e18:a.price)-(b.price==null?1e18:b.price)})}
+function relevance(p,q){if(!q)return 0;var name=p.name.toLowerCase(),hay=(name+" "+p.category+" "+p.keywords).toLowerCase(),qq=q.toLowerCase().trim();var sc=0;if(name.indexOf(qq)>-1)sc+=100;qq.split(/[^a-z0-9]+/).filter(Boolean).forEach(function(w){if(name.indexOf(w)>-1)sc+=20;else if(hay.indexOf(w)>-1)sc+=5});return sc}
 function best(p){return p.offers.slice().sort(function(a,b){return (a.price==null?1e18:a.price)-(b.price==null?1e18:b.price)})[0]}
 function hist(p){return (p.history||[]).filter(function(h){return h.price!=null})}
 function cleanQ(q){q=q.trim();if(/^https?:\/\//i.test(q)){try{var u=new URL(q);q=decodeURIComponent(u.pathname).replace(/[-_/]+/g," ").replace(/\b(p|itm|dp|product|buy|online)\b/gi," ").replace(/\d{6,}/g," ").trim()}catch(e){}}return q}
@@ -17,13 +19,15 @@ function filtered(){var list=DATA.products.filter(function(p){var o=best(p);retu
  else if(state.sort==="high")list.sort(function(a,b){return (best(b).price||0)-(best(a).price||0)});
  else if(state.sort==="off")list.sort(function(a,b){return offPct(b)-offPct(a)});
  else list.sort(function(a,b){return offPct(b)-offPct(a)||((best(a).price==null?1e18:best(a).price)-(best(b).price==null?1e18:best(b).price))});
+ if(state.q)list.sort(function(a,b){return relevance(b,state.q)-relevance(a,state.q)||((best(a).price==null?1e18:best(a).price)-(best(b).price==null?1e18:best(b).price))});
  return list}
 function card(p,i){var o=best(p),h=hist(p),low=h.length?Math.min.apply(null,h.map(function(x){return x.price})):null;
- var badges="";if(offPct(p)>=70)badges+='<span class="badge">🔥 HOT</span>';else if(o.price!=null&&o.price<=600)badges+='<span class="badge budget">💜 BUDGET</span>';
+ var badges="";if(offPct(p)>=40)badges+='<span class="badge">🔥 '+offPct(p)+'% OFF</span>';else if(offPct(p)>=70)badges+='<span class="badge">🔥 HOT</span>';else if(o.price!=null&&o.price<=600)badges+='<span class="badge budget">💜 BUDGET</span>';
  if(state.q&&i===0&&o.price!=null)badges+='<span class="badge best">★ BEST PRICE</span>';
  return '<article class="card"><a class="cardlink" target="_blank" rel="sponsored nofollow noopener" href="'+esc(o.url)+'"><div class="visual">'+badges+'<span aria-hidden="true">'+esc(p.icon)+'</span></div></a><div class="body">'
  +'<span class="pill '+esc(o.store)+'">'+esc(o.store)+'</span><div class="name"><a class="namelink" target="_blank" rel="sponsored nofollow noopener" href="'+esc(o.url)+'">'+esc(p.name)+'</a></div>'
  +'<div><span class="price">'+inr(o.price)+'</span> '+(o.mrp?'<span class="mrp">'+inr(o.mrp)+'</span> ':"")+'<span class="off">'+esc(o.off)+'</span></div>'
+ +(p.offers.length>1?'<div class="offerlist">'+sortedOffers(p).map(function(x,j){return '<div class="orow'+(j===0&&x.price!=null?' first':'')+'"><span class="pill '+esc(x.store)+'">'+esc(x.store)+'</span><b>'+inr(x.price)+'</b>'+(j===0&&x.price!=null?'<span class="besttag">★ BEST</span>':"")+(x.rating?'<span class="rate">★ '+x.rating+'</span>':"")+'<span class="cond">'+esc(x.condition||"New")+'</span><a class="buybtn" target="_blank" rel="sponsored nofollow noopener" href="'+esc(x.url)+'">Buy →</a></div>'}).join("")+'</div>':"")
  +'<div class="low">'+(low!=null?'Lowest tracked: <b>'+inr(low)+'</b> · since '+esc(p.trackingSince||o.checkedOn):'Price tracking started '+esc(p.trackingSince||o.checkedOn))+'</div>'
  +'<div class="meta">Checked '+esc(o.checkedOn)+' · prices can change</div>'
  +'<div class="actions"><a class="deal" target="_blank" rel="sponsored nofollow noopener" href="'+esc(o.url)+'">Get Deal →</a><button class="hist" data-open="'+DATA.products.indexOf(p)+'">📈 History</button></div></div></article>'}
@@ -73,7 +77,7 @@ function openDetail(idx){var p=DATA.products[idx],o=best(p),h=hist(p),vals=h.map
  +'<div class="statgrid"><div class="sg"><b>'+inr(low)+'</b><span>LOWEST TRACKED</span></div><div class="sg"><b>'+inr(avg)+'</b><span>AVERAGE</span></div><div class="sg"><b>'+inr(high)+'</b><span>HIGHEST TRACKED</span></div><div class="sg"><b>'+(pct?pct+"%":"—")+'</b><span>DISCOUNT NOW</span></div></div>'
  +'<h3>📈 Price history</h3><div class="range">'+["All","6M","1M","1W"].map(function(r){return '<button data-range="'+r+'" class="'+(r==="All"?"on":"")+'">'+r+'</button>'}).join("")+'</div><div class="chart" id="chart">'+chart(p,"All")+'</div>'
  +'<div class="verdict '+verdict[0]+'">'+verdict[1]+'</div>'
- +'<h3>Compare stores</h3>'+p.offers.map(function(x){return '<div class="offer"><span class="pill '+esc(x.store)+'">'+esc(x.store)+'</span><b style="color:#059669;font-size:20px">'+inr(x.price)+'</b><span class="off">'+esc(x.off)+'</span><a class="deal" target="_blank" rel="sponsored nofollow noopener" href="'+esc(x.url)+'">Get Deal →</a></div>'}).join("")
+ +'<h3>Compare stores — lowest first</h3>'+sortedOffers(p).map(function(x,j){return '<div class="offer"><span class="pill '+esc(x.store)+'">'+esc(x.store)+'</span><b style="color:#059669;font-size:20px">'+inr(x.price)+'</b><span class="off">'+esc(x.off)+'</span><a class="deal" target="_blank" rel="sponsored nofollow noopener" href="'+esc(x.url)+'">Get Deal →</a></div>'}).join("")
  +others.map(function(s){return '<div class="offer"><span class="pill '+esc(s.name)+'">'+esc(s.name)+'</span><span style="color:#64748b">Check live price</span><a class="deal" style="background:#0f172a" target="_blank" rel="noopener" href="'+esc(s.search.replace("{q}",encodeURIComponent(p.name)))+'">Search ↗</a></div>'}).join("")
  +'<h3>🔔 Price drop alert</h3><p style="color:#64748b">No fake signup — send yourself / us a ready message and we track it in the weekly refresh.</p><div class="alerts"><a target="_blank" rel="noopener" href="https://wa.me/?text='+alertText+'">WhatsApp alert</a><a class="mail" href="mailto:?subject='+encodeURIComponent("Price drop alert: "+p.name)+'&body='+alertText+'">Email alert</a></div>'
  +(similar.length?'<h3>Similar deals</h3><div class="similar">'+similar.map(function(x){return '<button class="sim" data-sim="'+DATA.products.indexOf(x)+'">'+esc(x.icon)+' '+esc(x.name)+'<br><b>'+inr(best(x).price)+'</b> · '+esc(best(x).off)+'</button>'}).join("")+'</div>':"");
@@ -81,7 +85,7 @@ function openDetail(idx){var p=DATA.products[idx],o=best(p),h=hist(p),vals=h.map
  $("#mx").onclick=function(){dlg.close()};
  document.querySelectorAll("[data-range]").forEach(function(b){b.onclick=function(){document.querySelectorAll("[data-range]").forEach(function(x){x.classList.toggle("on",x===b)});$("#chart").innerHTML=chart(p,b.dataset.range)}});
  document.querySelectorAll("[data-sim]").forEach(function(b){b.onclick=function(){openDetail(+b.dataset.sim);dlg.scrollTop=0}});}
-function init(){fetch(base+"products.json?v=4").then(function(r){return r.json()}).then(function(d){DATA=d;
+function init(){fetch(base+"products.json?v=5").then(function(r){return r.json()}).then(function(d){DATA=d;
  var cats=["All"].concat(Array.from(new Set(d.products.map(function(p){return p.category}))));
  var icons={"All":"✨","Phones":"📱","Earbuds":"🎧","Smartwatch":"⌚","Shoes":"👟","Fashion":"👗","Home & Kitchen":"🍳","Groceries":"🥦"};
  $("#cats").innerHTML=cats.map(function(c){var n=c==="All"?d.products.length:d.products.filter(function(p){return p.category===c}).length;return '<button class="cat" data-cat="'+esc(c)+'"><span class="ic">'+(icons[c]||"🛍️")+'</span><b>'+esc(c)+'</b><span>'+n+' deals</span></button>'}).join("");
