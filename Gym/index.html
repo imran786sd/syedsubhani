@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     
     
-    <link rel="canonical" href="https://syedsubhani.in/Gym/"><meta name="description" content="Syed Subhani — The Ultimate Gym 2.0 Dashboard. Free browser tool."><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="canonical" href="https://syedsubhani.in/Gym/"><meta name="description" content="Gym Dashboard Premium by Syed Subhani — members, fees, attendance, reports and WhatsApp reminders. Free demo with sample data; full use ₹499 one-time."><meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>The Ultimate Gym 2.0 Dashboard</title>
     
     <link rel="manifest" href="manifest.json">
@@ -920,7 +920,9 @@
             <button class="btn-sm" onclick="skipSetupWizard()" style="width:100%; margin-top:10px; background:transparent; border:1px solid #555;">Skip for now</button>
         </div>
     </div>
-    <script type="module" src="app.js"></script>
+    <script src="config.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script type="module" src="app.js?v=gym-premium-1"></script>
     <script>
         // Register Service Worker for Offline Support
         if ('serviceWorker' in navigator) {

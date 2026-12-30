@@ -1,4 +1,5 @@
 import { auth, db, provider, signInWithPopup, signOut, onAuthStateChanged, collection, addDoc, query, onSnapshot, orderBy, doc, deleteDoc, updateDoc, where, getDocs,setDoc } from "./firebase-init.js";
+import { getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 // --- GLOBAL VARIABLES ---
 let currentUser = null;
@@ -123,6 +124,7 @@ document.addEventListener('click', (e)=>{
 
 // --- DEMO MODE LOGIC ---
 window.startDemoMode = () => {
+    hidePremiumLock();
     clearSessionState();
     window.isDemoMode = true;
     currentUser = { uid: "demo-user", displayName: "Demo Gym Owner" };
@@ -296,23 +298,123 @@ window.switchTab = (tab) => {
 
 window.toggleMobileMenu = () => { console.log("Mobile menu toggled"); };
 
+
+// --- PREMIUM LOCK (mirrors Budget Tracker) ---
+// Hosted: lock ON. Self-host buyers set window.PREMIUM_LOCK=false in config.js.
+const PREMIUM_LOCK = window.PREMIUM_LOCK !== false;
+const GYM_PRICE = "₹499";
+const GYM_UPI_ID = "9533357614@ybl";
+const GYM_OWNER_EMAILS = ["subhanisyed440@gmail.com","projectaclassification@gmail.com"];
+let premiumUnlocked = !PREMIUM_LOCK;
+
+function hidePremiumLock(){ const o=document.getElementById("premium-lock"); if(o) o.style.display="none"; }
+function showPremiumLock(user, statusText){
+    let o=document.getElementById("premium-lock");
+    if(!o){
+        o=document.createElement("div"); o.id="premium-lock";
+        o.style.cssText="position:fixed;inset:0;z-index:9999;overflow:auto;background:rgba(7,7,20,.97);color:#f4f4fb;display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;font-family:system-ui,sans-serif";
+        o.innerHTML = `
+        <div style="max-width:560px;width:100%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);border-radius:20px;padding:28px 24px;text-align:center">
+          <div style="font-size:2.4rem">🏋️</div>
+          <h2 style="margin:8px 0">Gym Dashboard Premium</h2>
+          <p style="color:#c7c7e0;line-height:1.6">The demo is free with sample data (nothing saved). Full use with your own gym data is <strong>${GYM_PRICE} one-time</strong>.</p>
+          <p id="lock-status" style="color:#fbbf24;line-height:1.6"></p>
+          <ol style="text-align:left;color:#d6d6ee;line-height:1.7;margin:16px auto;max-width:460px">
+            <li>You are signed in with Google — good, this connects payment to your account.</li>
+            <li>Scan the QR with PhonePe / any UPI app and <strong>enter ${GYM_PRICE} yourself</strong>. Verify the name shown before paying. Same phone? Screenshot the QR and upload it from your UPI app's Scan gallery.</li>
+            <li>Enter your UTR / transaction ID below and tap “I have paid — request activation”.</li>
+            <li>After we verify, sign in again with the same Google account — full dashboard unlocks. Already paid? Do not pay again.</li>
+          </ol>
+          <div id="lock-qr" style="background:#fff;border-radius:16px;padding:16px;width:fit-content;margin:10px auto;line-height:0" role="img" aria-label="UPI QR code for Gym Dashboard Premium payment"></div>
+          <p>UPI ID: <code id="lock-upi" style="background:rgba(255,255,255,.1);padding:6px 10px;border-radius:8px">${GYM_UPI_ID}</code>
+             <button type="button" id="lock-copy-upi" style="padding:8px 12px;border-radius:8px;border:0;cursor:pointer">Copy</button></p>
+          <p style="color:#aab4d4;font-size:.9rem">Your User ID: <code id="lock-uid" style="word-break:break-all"></code></p>
+          <div style="text-align:left;max-width:460px;margin:14px auto">
+            <label for="lock-utr">UTR / transaction ID (required)</label>
+            <input id="lock-utr" type="text" autocomplete="off" placeholder="e.g. 123456789012" style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;margin:6px 0 10px">
+            <label for="lock-note">Note (optional)</label>
+            <input id="lock-note" type="text" autocomplete="off" placeholder="Anything we should know" style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;margin:6px 0 12px">
+            <button type="button" id="lock-request" style="width:100%;padding:14px;border-radius:12px;border:0;cursor:pointer;font-weight:700;background:linear-gradient(120deg,#6366f1,#d946ef);color:#fff">I have paid — request activation</button>
+            <p id="lock-msg" role="status" aria-live="polite" style="color:#a5f3fc;line-height:1.6"></p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px">
+            <a href="../premium/gym-dashboard/" style="padding:12px 18px;border-radius:12px;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;font-weight:600">Buy / Premium page</a>
+            <button type="button" id="lock-demo" style="padding:12px 18px;border-radius:12px;border:0;cursor:pointer;font-weight:600">Continue Demo</button>
+            <button type="button" id="lock-signout" style="padding:12px 18px;border-radius:12px;border:0;cursor:pointer;font-weight:600;background:#334155;color:#fff">Sign out</button>
+          </div>
+          <p style="color:#8b93b8;font-size:.85rem;margin-top:14px">Backup: email screenshot/UTR + User ID to projectaclassification@gmail.com</p>
+        </div>`;
+        document.body.appendChild(o);
+        const qrEl=o.querySelector("#lock-qr");
+        if(window.QRCode){ new QRCode(qrEl,{text:"upi://pay?pa="+GYM_UPI_ID,width:220,height:220,correctLevel:QRCode.CorrectLevel.M}); }
+        else qrEl.innerHTML='<p style="color:#111;line-height:1.5;padding:12px">QR could not load — pay to the UPI ID below, entering '+GYM_PRICE+' manually.</p>';
+        o.querySelector("#lock-copy-upi").onclick=()=>{ if(navigator.clipboard) navigator.clipboard.writeText(GYM_UPI_ID); o.querySelector("#lock-msg").textContent="UPI ID copied."; };
+        o.querySelector("#lock-signout").onclick=()=>window.handleLogout();
+        o.querySelector("#lock-demo").onclick=()=>{ hidePremiumLock(); window.startDemoMode(); };
+        o.querySelector("#lock-request").onclick=async()=>{
+            const msg=o.querySelector("#lock-msg"); const utr=o.querySelector("#lock-utr").value.trim();
+            const note=o.querySelector("#lock-note").value.trim();
+            if(!currentUser){ msg.textContent="Please sign in with Google first."; return; }
+            if(utr.length<6){ msg.textContent="Please enter your UTR / transaction ID (at least 6 characters) from your UPI app."; return; }
+            try{
+                await setDoc(doc(db,"activationRequests",currentUser.uid),
+                    {email:currentUser.email||"",utr:utr,note:note,status:"pending",createdAt:serverTimestamp()});
+                msg.textContent="✅ Request sent. After we verify your "+GYM_PRICE+" payment, sign in again with the same Google account to unlock.";
+            }catch(e){ msg.textContent="Could not send request ("+(e.code||e.message)+"). Email your UTR + User ID to projectaclassification@gmail.com as a backup."; }
+        };
+    }
+    o.style.display="flex";
+    const st=o.querySelector("#lock-status"); if(st) st.textContent=statusText||"";
+    const uidEl=o.querySelector("#lock-uid"); if(uidEl) uidEl.textContent=user?user.uid:"";
+}
+async function checkPremiumEntitlement(user){
+    if(!PREMIUM_LOCK) return true;
+    if(user && GYM_OWNER_EMAILS.includes(String(user.email||"").toLowerCase())) return true; // owner never locked out of UI; rules still gate data
+    try{
+        const snap=await getDoc(doc(db,"entitlements",user.uid));
+        return snap.exists() && snap.data() && snap.data().premium===true;
+    }catch(e){ return false; }
+}
+async function activationStatusText(user){
+    try{
+        const snap=await getDoc(doc(db,"activationRequests",user.uid));
+        if(!snap.exists()) return "Premium required — follow the steps below.";
+        const s=snap.data().status;
+        if(s==="pending") return "⏳ Your activation request is pending verification. No need to pay again — sign in again after approval.";
+        if(s==="rejected") return "Your last request was not approved. Check your UTR and submit again, or email us as a backup. Do not pay again until we reply.";
+        if(s==="approved") return "Approved — sign out and sign in again to unlock.";
+    }catch(e){}
+    return "Premium required — follow the steps below.";
+}
+
 // --- AUTH ---
 window.handleGoogleLogin = async () => { try { await signInWithPopup(auth, provider); } catch (e) { alert("Login Failed: " + e.message); } };
 window.handleLogout = () => { if(window.isDemoMode) return window.exitDemoMode(); clearSessionState(); return signOut(auth); };
 
-onAuthStateChanged(auth, (user) => {
+onAuthStateChanged(auth, async (user) => {
     // CRITICAL FIX: Ignore Firebase Auth updates if in Demo Mode
-    if (window.isDemoMode) return; 
+    if (window.isDemoMode) return;
 
     if (user) {
         if(!currentUser || currentUser.uid !== user.uid) clearSessionState();
         currentUser = user;
+        premiumUnlocked = await checkPremiumEntitlement(user);
+        if(!currentUser || currentUser.uid !== user.uid || window.isDemoMode) return; // signed out / demo meanwhile
+        if(!premiumUnlocked){
+            document.getElementById("auth-wrapper").style.display = "none";
+            document.getElementById("app-wrapper").style.display = "none";
+            showPremiumLock(user, await activationStatusText(user));
+            return;
+        }
+        hidePremiumLock();
         document.getElementById("auth-wrapper").style.display = "none";
         document.getElementById("app-wrapper").style.display = "flex";
         initApp();
     } else {
         clearSessionState();
         currentUser = null;
+        premiumUnlocked = !PREMIUM_LOCK;
+        hidePremiumLock();
         document.getElementById("auth-wrapper").style.display = "flex";
         document.getElementById("app-wrapper").style.display = "none";
     }

@@ -6,8 +6,12 @@ There are two ways to use Gym. Pick **one**.
 
 ## Model A — Hosted version (recommended, zero setup)
 
-Open the hosted Gym page and sign in with Google. You never touch
-Firebase, databases, or rules.
+Open the hosted Gym page and try the **free demo** (sample data, nothing
+saved). Full use with your own gym data is **Gym Dashboard Premium —
+₹499 one-time**: sign in with Google, pay by PhonePe/UPI QR on the lock
+screen (enter ₹499 manually), submit your UTR with “I have paid —
+request activation”, and access unlocks after owner verification. You
+never touch Firebase, databases, or rules.
 
 - Your gym's data is stored in the owner's Firebase project, under your
   own private path (`gyms/{your-id}/…` — profile, members, plans,
@@ -76,12 +80,12 @@ That publishes `firestore.rules`: each signed-in gym owner can access
 owner-write and `activationRequests/{uid}` is own-pending / owner (see
 "Owner only" below); everything else is denied.
 
-> **Do not add entitlement-gating to the `gyms` rule yet.** The Gym
-> premium lock is not built, so `gyms/{userId}/**` is deliberately
-> own-UID only with **no** entitlement check. Gating it now would lock
-> every gym owner — including you — out of their own data. Add that
-> check only together with the premium lock, after creating an
-> entitlement for yourself.
+> **Premium gating is now built in.** `firestore.rules` gates
+> `gyms/{userId}/**` behind `entitlements/{uid}.premium == true`.
+> Self-host buyers set `window.PREMIUM_LOCK = false` in `config.js`
+> (already in `config.example.js`) so their own copy is unlocked; if you
+> keep the lock on for your own buyers, create an entitlement for
+> yourself FIRST (see Owner section) or you will lock yourself out.
 
 > No script? Do it by hand: Firestore Database → **Rules** tab →
 > paste the contents of `firestore.rules` → **Publish**.
@@ -155,23 +159,26 @@ even though the rules stop other app users from seeing it.
 
 ---
 
-## Owner only — entitlements & activation requests (future premium)
+## Owner only — entitlements & activation requests (₹499 premium)
 
-The rules already include the Budget Tracker pattern so the premium
-flow can be switched on later without a rules rewrite:
+The premium flow mirrors Budget Tracker:
 
+- Buyer: Google sign-in → lock screen → pays ₹499 via static PhonePe/UPI
+  QR (`upi://pay?pa=9533357614@ybl`, amount entered manually) → submits
+  UTR on the lock screen → `activationRequests/{uid}` (status `pending`).
+- Owner: open `Gym/admin.html`, sign in with an owner Google account,
+  verify the ₹499 payment/UTR in PhonePe, then Approve (writes
+  `entitlements/{uid}` `premium: true`) or Reject.
 - `entitlements/{uid}` — buyer reads their own; **only** a verified
   owner email (`subhanisyed440@gmail.com` or
   `projectaclassification@gmail.com`) can write (approve/revoke).
-- `activationRequests/{uid}` — buyer creates/updates **only their
-  own** request with status `pending` (email must be theirs, UTR
-  required); they cannot approve themselves or read others'. Owner
-  reads all and approves/rejects.
+- `activationRequests/{uid}` — buyer creates/updates **only their own**
+  request with status `pending`; they cannot approve themselves.
 
-Until the Gym premium lock is built, these collections do **not**
-gate `gyms/{userId}/**` access — see the warning in Step 5. When the
-lock ships: publish updated rules with the entitlement check, create
-an entitlement for yourself first (console → Firestore → Data →
-`entitlements` → Add document, ID = your UID, field `premium`
-boolean `true`), then verify with a second account before announcing.
-Console access bypasses rules, so you can always fix things there.
+**Before publishing the updated rules** in the hosted project
+(`the-ultimate-gym-2`): create your own entitlement first (Firestore →
+Data → `entitlements` → Add document, ID = your UID, field `premium`
+boolean `true`), then publish `firestore.rules`, then verify with a
+second (unpaid) account that it sees the lock screen and cannot read
+`gyms/` data. Console access bypasses rules, so you can always fix
+things there.
