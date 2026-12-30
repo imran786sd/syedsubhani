@@ -389,11 +389,30 @@ document.addEventListener("click", function(event) {
             const fm = window.firebaseModules;
             let snap = await fm.getDoc(fm.doc(db, "activationRequests", uid + "_budget"));
             if (!snap.exists()) snap = await fm.getDoc(fm.doc(db, "activationRequests", uid)); // legacy pre-merge request
-            if (!snap.exists()) return;
+            if (!snap.exists()) {
+                // Signed-in buyer reached the lock/QR: record intent so the
+                // owner sees them even if they pay but never submit a UTR.
+                try {
+                    await fm.setDoc(fm.doc(db, "activationRequests", uid + "_budget"), {
+                        uid: uid, product: "budget", email: currentUserEmail || "",
+                        utr: "", note: "Viewed payment QR — awaiting UTR",
+                        status: "awaiting_utr",
+                        createdAt: fm.serverTimestamp ? fm.serverTimestamp() : new Date().toISOString()
+                    });
+                } catch (e) { /* rules republish may be pending */ }
+                const banner = document.getElementById('awaiting-utr-banner');
+                if (banner) banner.style.display = 'block';
+                return;
+            }
             const d = snap.data() || {};
             const statusEl = document.getElementById('activation-status');
             if (!statusEl) return;
-            if (d.status === "pending") statusEl.textContent = "⏳ Your activation request (UTR " + (d.utr || "") + ") is pending verification. Please do not pay again.";
+            if (d.status === "awaiting_utr") {
+                const banner = document.getElementById('awaiting-utr-banner');
+                if (banner) banner.style.display = 'block';
+                statusEl.textContent = "⚠️ We have your account on file, but no UTR yet. Already paid? Enter your UTR above — do not pay again.";
+            }
+            else if (d.status === "pending") statusEl.textContent = "⏳ Your activation request (UTR " + (d.utr || "") + ") is pending verification. Please do not pay again.";
             else if (d.status === "rejected") statusEl.textContent = "Your last activation request could not be verified. Check your UTR and submit again, or email us — please do not pay again until we reply.";
             else if (d.status === "approved") statusEl.textContent = "✅ Approved! Sign out and sign in again to unlock.";
         } catch (e) { /* rules may not be published yet; email backup still works */ }

@@ -381,8 +381,14 @@ async function checkPremiumEntitlement(user){
 async function activationStatusText(user){
     try{
         const snap=await getDoc(doc(db,"activationRequests",user.uid+"_gym"));
-        if(!snap.exists()) return "Premium required — follow the steps below.";
+        if(!snap.exists()){
+            // Record intent: owner sees buyer even if UTR never submitted.
+            try{ await setDoc(doc(db,"activationRequests",user.uid+"_gym"),
+                {uid:user.uid,product:"gym",email:user.email||"",utr:"",note:"Viewed payment QR — awaiting UTR",status:"awaiting_utr",createdAt:serverTimestamp()}); }catch(e){}
+            return "⚠️ Already paid? We can see your account — enter your UTR below to activate. Do not pay again.";
+        }
         const s=snap.data().status;
+        if(s==="awaiting_utr") return "⚠️ We have your account on file, but no UTR yet. Already paid? Enter your UTR below — do not pay again. Emailed a screenshot instead? We can approve you manually from your email.";
         if(s==="pending") return "⏳ Your activation request is pending verification. No need to pay again — sign in again after approval.";
         if(s==="rejected") return "Your last request was not approved. Check your UTR and submit again, or email us as a backup. Do not pay again until we reply.";
         if(s==="approved") return "Approved — sign out and sign in again to unlock.";

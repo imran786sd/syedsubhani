@@ -11,9 +11,9 @@
 h1{margin:.2em 0}h2{margin:.2em 0 .4em}button{padding:10px 16px;border-radius:10px;border:0;cursor:pointer;font-weight:600;min-height:44px}
 .approve{background:#22c55e;color:#06280f}.reject{background:#ef4444;color:#fff}.plain{background:#334155;color:#fff}
 .req{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:14px;margin:12px 0;word-break:break-word}
-.req.pending{border-color:#f59e0b}small{color:#aab4d4}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.req.pending{border-color:#f59e0b}.req.awaiting_utr{border-color:#38bdf8}small{color:#aab4d4}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .badge{display:inline-block;padding:2px 10px;border-radius:999px;background:#4c1d95;color:#fff;font-size:.85em;font-weight:700}
-.badge.pending{background:#f59e0b;color:#451a03}.badge.approved{background:#22c55e;color:#06280f}.badge.rejected{background:#ef4444;color:#fff}
+.badge.pending{background:#f59e0b;color:#451a03}.badge.awaiting_utr{background:#38bdf8;color:#082f49}.badge.approved{background:#22c55e;color:#06280f}.badge.rejected{background:#ef4444;color:#fff}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.prod{border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:14px}
 .ok{color:#4ade80}.warn{color:#fbbf24}
 </style>
@@ -34,7 +34,10 @@ email can read requests or write entitlements.</small></p>
 <p><small id="who">Checking sign-in…</small></p>
 <p id="status" role="status" aria-live="polite"></p>
 </div>
-<div class="card"><h2>All requests <small>(pending first)</small></h2><div id="list"><p>Sign in above to load requests.</p></div></div>
+<div class="card"><h2>All requests <small>(pending first, then awaiting UTR)</small></h2>
+<p><small>“Awaiting UTR” = signed-in buyer viewed the payment QR but has not submitted a UTR yet. If they paid and emailed a screenshot, search their email below, verify the payment in PhonePe, then approve manually.</small></p>
+<div class="row"><input id="search" type="search" placeholder="Search by buyer email…" aria-label="Search by buyer email" style="flex:1;min-width:220px;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff"></div>
+<div id="list"><p>Sign in above to load requests.</p></div></div>
 </div>
 
 <!-- Shared Mahira config (same public web config Budget Tracker uses) -->
@@ -70,6 +73,7 @@ $("signin").onclick = () => signInWithPopup(auth, new GoogleAuthProvider())
   .catch(e => $("status").textContent = "Sign-in failed: " + (e.code || e.message));
 $("signout").onclick = () => signOut(auth);
 $("refresh").onclick = loadRequests;
+$("search").oninput = render;
 
 onAuthStateChanged(auth, user => {
   currentUser = user;
@@ -108,27 +112,34 @@ function when(r) {
   return t && !isNaN(t) ? t : null;
 }
 function render() {
-  const all = [...requests].sort((a, b) => {
-    const pa = a.status === "pending" ? 0 : 1, pb = b.status === "pending" ? 0 : 1;
-    if (pa !== pb) return pa - pb;
-    return (when(b)?.getTime() || 0) - (when(a)?.getTime() || 0);
-  });
+  const rank = s => s === "pending" ? 0 : s === "awaiting_utr" ? 1 : 2;
+  const q = ($("search").value || "").trim().toLowerCase();
+  const all = [...requests]
+    .filter(r => !q || String(r.email || "").toLowerCase().includes(q))
+    .sort((a, b) => rank(a.status) - rank(b.status)
+      || (when(b)?.getTime() || 0) - (when(a)?.getTime() || 0));
   if (isOwner(currentUser)) {
-    const pending = all.filter(r => r.status === "pending").length;
+    const pending = requests.filter(r => r.status === "pending").length;
+    const awaiting = requests.filter(r => r.status === "awaiting_utr").length;
     if (!$("status").textContent.startsWith("Could not"))
-      $("status").textContent = pending + " pending request(s), " + all.length + " total.";
+      $("status").textContent = pending + " pending (UTR submitted), " + awaiting + " awaiting UTR (viewed QR, no UTR yet), " + requests.length + " total.";
   } else {
     $("status").textContent = currentUser ? "This account is not an owner — no access." : "Sign in with the owner Google account.";
   }
+  let lastRank = -1;
   $("list").innerHTML = all.map(r => {
     const t = when(r);
-    return `<div class="req ${r.status === "pending" ? "pending" : ""}">
+    const rk = rank(r.status);
+    const heading = rk !== lastRank
+      ? `<h3 style="margin:18px 0 4px">${rk === 0 ? "⏳ Pending — UTR submitted" : rk === 1 ? "👀 Awaiting UTR — viewed QR, no UTR yet" : "Decided"}</h3>` : "";
+    lastRank = rk;
+    return heading + `<div class="req ${esc(r.status || "")}">
       <span class="badge">${esc(r.product.name)} · ${esc(r.product.price)}</span>
       <span class="badge ${esc(r.status || "")}">${esc(r.status || "?")}</span><br>
       <strong>${esc(r.email || "(no email)")}</strong><br>
-      <small>UTR: ${esc(r.utr || "")}${t ? "<br>Date: " + esc(t.toLocaleString("en-IN")) : ""}${r.note ? "<br>Note: " + esc(r.note) : ""}<br>UID: ${esc(r.uid)}</small>
-      ${r.status === "pending" ? `<div class="row">
-        <button class="approve" data-approve="${esc(r.docId)}">Approve ${esc(r.product.name)} — unlock Premium</button>
+      <small>UTR: ${esc(r.utr || "(not submitted yet)")}${t ? "<br>Date: " + esc(t.toLocaleString("en-IN")) : ""}${r.note ? "<br>Note: " + esc(r.note) : ""}<br>UID: ${esc(r.uid)}</small>
+      ${(r.status === "pending" || r.status === "awaiting_utr") ? `<div class="row">
+        <button class="approve" data-approve="${esc(r.docId)}">${r.status === "awaiting_utr" ? "Approve manually (verified via email / PhonePe)" : "Approve " + esc(r.product.name) + " — unlock Premium"}</button>
         <button class="reject" data-reject="${esc(r.docId)}">Reject</button></div>` : ""}
     </div>`;
   }).join("") || "<p>No requests yet.</p>";
@@ -140,7 +151,7 @@ async function decide(docId, approve) {
   const r = requests.find(x => x.docId === docId);
   if (!r || !isOwner(currentUser)) return;
   const p = r.product;
-  if (!confirm((approve ? "Approve" : "Reject") + " this " + p.name + " request? First verify the " + p.price + " payment / UTR in PhonePe.")) return;
+  if (!confirm((approve ? "Approve" : "Reject") + " this " + p.name + " request for " + (r.email || r.uid) + "? First verify the " + p.price + " payment" + (r.utr ? " / UTR " + r.utr : " (no UTR submitted — check their emailed screenshot)") + " in PhonePe.")) return;
   try {
     if (approve) {
       const entitlement = { email: r.email || "", approvedBy: currentUser.email };

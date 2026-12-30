@@ -246,11 +246,12 @@ document.getElementById("copy-mobile").addEventListener("click", function(){
 // so payment is always connected to an account (Syed's rule).
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
 const cfg = window.firebaseConfig || (typeof firebaseConfig !== "undefined" ? firebaseConfig : null);
 const gate=document.getElementById("signin-gate"), pay=document.getElementById("pay-area"),
       bar=document.getElementById("signedin-bar"), status=document.getElementById("gate-status");
 if(cfg){
-  const auth=getAuth(initializeApp(cfg));
+  const app=initializeApp(cfg); const auth=getAuth(app); const db=getFirestore(app);
   document.getElementById("gate-signin").addEventListener("click",async()=>{
     status.textContent="Opening Google sign-in…";
     try{ await signInWithPopup(auth,new GoogleAuthProvider()); }
@@ -260,8 +261,19 @@ if(cfg){
   onAuthStateChanged(auth,user=>{
     const on=!!user;
     gate.hidden=on; pay.hidden=!on; bar.hidden=!on;
-    if(on) document.getElementById("gate-email").textContent=user.email||user.uid;
+    if(on){ document.getElementById("gate-email").textContent=user.email||user.uid; markAwaitingUtr(user); }
   });
+  // Signed-in buyer is viewing the QR: record intent so the owner can
+  // see/approve them even if they pay but never submit a UTR.
+  async function markAwaitingUtr(user){
+    if(!user || !user.email) return;
+    try{
+      const ref=doc(db,"activationRequests",user.uid+"_budget");
+      const snap=await getDoc(ref);
+      if(snap.exists() && snap.data().status!=="rejected") return; // never downgrade pending/approved
+      await setDoc(ref,{uid:user.uid,product:"budget",email:user.email,utr:"",note:"Viewed payment QR — awaiting UTR",status:"awaiting_utr",createdAt:serverTimestamp()});
+    }catch(e){ /* rules may need republish; UTR submit/email backup still work */ }
+  }
 } else {
   status.textContent="Sign-in could not load. Please open the app, sign in there, and pay from the lock screen instead.";
 }
