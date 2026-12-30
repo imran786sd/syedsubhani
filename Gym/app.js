@@ -1,4 +1,4 @@
-import { auth, db, provider, signInWithPopup, signOut, onAuthStateChanged, collection, addDoc, query, onSnapshot, orderBy, doc, deleteDoc, updateDoc, where, getDocs,setDoc } from "./firebase-init.js";
+import { app, auth, db, provider, signInWithPopup, signOut, onAuthStateChanged, collection, addDoc, query, onSnapshot, orderBy, doc, deleteDoc, updateDoc, where, getDocs,setDoc } from "./firebase-init.js";
 import { getDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 // --- GLOBAL VARIABLES ---
@@ -325,6 +325,9 @@ function showPremiumLock(user, statusText){
             <li>Enter your UTR / transaction ID below and tap “I have paid — request activation”.</li>
             <li>After we verify, sign in again with the same Google account — full dashboard unlocks. Already paid? Do not pay again.</li>
           </ol>
+          <button type="button" id="lock-razorpay" style="width:100%;max-width:460px;padding:14px;border-radius:12px;border:0;cursor:pointer;font-weight:700;background:linear-gradient(120deg,#6366f1,#d946ef);color:#fff;margin:10px auto">Pay ${GYM_PRICE} with Razorpay — instant unlock</button>
+          <p id="lock-razorpay-status" role="status" aria-live="polite" style="color:#a5f3fc;line-height:1.6"></p>
+          <p style="color:#aab4d4">Or pay by UPI QR below and submit UTR:</p>
           <div id="lock-qr" style="background:#fff;border-radius:16px;padding:16px;width:fit-content;margin:10px auto;line-height:0" role="img" aria-label="UPI QR code for Gym Dashboard Premium payment"></div>
           <p>UPI ID: <code id="lock-upi" style="background:rgba(255,255,255,.1);padding:6px 10px;border-radius:8px">${GYM_UPI_ID}</code>
              <button type="button" id="lock-copy-upi" style="padding:8px 12px;border-radius:8px;border:0;cursor:pointer">Copy</button></p>
@@ -348,6 +351,14 @@ function showPremiumLock(user, statusText){
         const qrEl=o.querySelector("#lock-qr");
         if(window.QRCode){ new QRCode(qrEl,{text:"upi://pay?pa="+GYM_UPI_ID,width:220,height:220,correctLevel:QRCode.CorrectLevel.M}); }
         else qrEl.innerHTML='<p style="color:#111;line-height:1.5;padding:12px">QR could not load — pay to the UPI ID below, entering '+GYM_PRICE+' manually.</p>';
+        o.querySelector("#lock-razorpay").onclick=async()=>{
+            const st=o.querySelector("#lock-razorpay-status");
+            try{
+                const m=await import("../payments/razorpay-checkout.js");
+                await m.startRazorpayCheckout({app:app,user:currentUser,product:"gym",onStatus:t=>st.textContent=t});
+                setTimeout(()=>location.reload(),1200);
+            }catch(e){ if(e.message!=="dismissed" && !st.textContent) st.textContent=e.message; }
+        };
         o.querySelector("#lock-copy-upi").onclick=()=>{ if(navigator.clipboard) navigator.clipboard.writeText(GYM_UPI_ID); o.querySelector("#lock-msg").textContent="UPI ID copied."; };
         o.querySelector("#lock-signout").onclick=()=>window.handleLogout();
         o.querySelector("#lock-demo").onclick=()=>{ hidePremiumLock(); window.startDemoMode(); };

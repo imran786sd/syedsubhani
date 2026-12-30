@@ -129,7 +129,11 @@ footer a{color:var(--muted)}
 <p class="price-note" style="margin:0">✅ Signed in as <strong id="gate-email"></strong> — you can pay now. After paying, open the <a href="../../tracker/">Budget Tracker</a> and submit your UTR on the lock screen. <button type="button" id="gate-signout" class="copy-btn">Sign out</button></p>
 </div>
 <div id="pay-area" hidden>
-<h3 style="margin-bottom:6px">Pay <span class="price-inline">₹10</span> with PhonePe / any UPI app</h3>
+<h3 style="margin-bottom:6px">Pay ₹10 online — instant unlock</h3>
+<p class="price-note">Pay securely with Razorpay (UPI, cards, netbanking). Your account unlocks automatically after payment — no UTR, no waiting.</p>
+<button type="button" id="razorpay-pay" class="btn btn-primary" style="border:0;cursor:pointer;margin:10px 0">Pay ₹10 with Razorpay</button>
+<p class="price-note" id="razorpay-status" role="status" aria-live="polite"></p>
+<h3 style="margin:24px 0 6px">Or pay <span class="price-inline">₹10</span> with PhonePe / any UPI app</h3>
 <p class="price-note">Scan this QR code with PhonePe, Google Pay, Paytm or any UPI app, then <strong>enter <span class="price-inline">₹10</span> yourself</strong> and check the name shown in your app before paying. On the same phone, take a screenshot of the QR, open your UPI app's Scan option and upload it from your gallery.</p>
 <div class="qr-box" id="upi-qr" role="img" aria-label="UPI QR code for Budget Tracker Premium payment"></div>
 <div class="upi-id">
@@ -259,7 +263,7 @@ if(cfg){
   });
   document.getElementById("gate-signout").addEventListener("click",()=>signOut(auth));
   onAuthStateChanged(auth,user=>{
-    const on=!!user;
+    const on=!!user; window.__rzpUser=user; window.__rzpApp=app;
     gate.hidden=on; pay.hidden=!on; bar.hidden=!on;
     if(on){ document.getElementById("gate-email").textContent=user.email||user.uid; markAwaitingUtr(user); }
   });
@@ -274,6 +278,13 @@ if(cfg){
       await setDoc(ref,{uid:user.uid,product:"budget",email:user.email,utr:"",note:"Viewed payment QR — awaiting UTR",status:"awaiting_utr",createdAt:serverTimestamp()});
     }catch(e){ /* rules may need republish; UTR submit/email backup still work */ }
   }
+  document.getElementById("razorpay-pay").addEventListener("click",async()=>{
+    const st=document.getElementById("razorpay-status");
+    try{
+      const m=await import("../../payments/razorpay-checkout.js");
+      await m.startRazorpayCheckout({app:window.__rzpApp,user:window.__rzpUser,product:"budget",onStatus:t=>st.textContent=t});
+    }catch(e){ if(e.message!=="dismissed" && !st.textContent) st.textContent=e.message; }
+  });
 } else {
   status.textContent="Sign-in could not load. Please open the app, sign in there, and pay from the lock screen instead.";
 }

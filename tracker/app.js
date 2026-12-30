@@ -265,7 +265,7 @@ document.addEventListener("click", function(event) {
 
     async function initFirebase() {
         try {
-            const app = window.firebaseModules.initializeApp(firebaseConfig);
+            const app = window.firebaseModules.initializeApp(firebaseConfig); window.__rzpApp = app;
             auth = window.firebaseModules.getAuth(app);
             db = window.firebaseModules.getFirestore(app);
 
@@ -349,6 +349,17 @@ document.addEventListener("click", function(event) {
         lock.style.display = 'flex';
         showExistingActivationRequest(user.uid);
     }
+
+    window.payWithRazorpay = async function() {
+        const st = document.getElementById('razorpay-status');
+        try {
+            const m = await import("../payments/razorpay-checkout.js");
+            const user = auth && auth.currentUser;
+            await m.startRazorpayCheckout({ app: window.__rzpApp, user: user, product: "budget",
+                onStatus: function(t){ if (st) st.textContent = t; } });
+            setTimeout(function(){ location.reload(); }, 1200);
+        } catch (e) { if (st && e.message !== "dismissed" && !st.textContent) st.textContent = e.message; }
+    };
 
     window.copyLockUid = async function() {
         const uid = document.getElementById('lock-uid').textContent;

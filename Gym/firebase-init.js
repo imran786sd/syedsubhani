@@ -36,6 +36,7 @@ const provider = new GoogleAuthProvider();
 
 // 4. Export services so app.js can use them
 export { 
+    app,
     auth, 
     db, 
     provider, 
