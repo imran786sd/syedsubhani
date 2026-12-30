@@ -87,8 +87,14 @@ footer{text-align:center;color:#737373;padding:40px}
 .m-close{position:absolute;top:14px;right:14px;width:38px;height:38px;padding:0!important;border-radius:50%!important;display:grid;place-items:center;font-size:15px;z-index:3}
 .search input{background:none!important;color:#fff!important;padding:12px 18px!important}
 .hero .row .btn{flex:1 1 0;max-width:300px}
-@media(max-width:640px){.scene{height:224px}.grid{padding-inline:14px;gap:18px}.toolbar{padding-inline:14px}.hero{padding:34px 16px 20px}.hero .row{display:grid;grid-template-columns:1fr 1fr}.hero .row .btn{max-width:none;padding-inline:8px;font-size:.9rem}.panel{padding:18px 14px}.panel .scene{height:340px}.panel .t-h{font-size:26px}.t-h{font-size:19px}}
-.snap{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:640px){.scene{height:auto}.grid{padding-inline:14px;gap:18px}.toolbar{padding-inline:14px}.hero{padding:34px 16px 20px}.hero .row{display:grid;grid-template-columns:1fr 1fr}.hero .row .btn{max-width:none;padding-inline:8px;font-size:.9rem}.panel{padding:18px 14px}.panel .scene{height:auto;width:100%}.panel .t-h{font-size:26px}.t-h{font-size:19px}}
+.snap{width:100%;height:100%;object-fit:contain;object-position:center;display:block;background:#0b0b10}
+.scene{aspect-ratio:8/5;height:auto}
+.panel .scene{height:auto;width:min(100%,calc(66vh*1.6));margin-inline:auto}
+#mTitle,#mDesc{padding-right:58px}
+.m-close{background:#262626!important;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:5}
+#toast{position:fixed;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:60;max-width:min(92vw,520px);background:#fff;color:#111;border-radius:999px;padding:13px 20px;font-weight:800;box-shadow:0 18px 50px rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.3s;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 #promptbox{display:none;background:#0d0d0d;border:1px solid #2a2a2a;border-radius:20px;padding:18px;margin-top:16px}
 #promptbox pre{white-space:pre-wrap;word-break:break-word;background:#070707;border:1px solid #262626;border-radius:14px;padding:16px;max-height:46vh;overflow:auto;font:13px/1.65 ui-monospace,Menlo,Consolas,monospace;color:#e5e5e5}
 #promptbox .btn[disabled]{opacity:.45;cursor:not-allowed}
@@ -114,13 +120,13 @@ footer{text-align:center;color:#737373;padding:40px}
 <div class="panel" style="margin:12px 0"><b>3. Premium ₹100</b><p class="muted">One ₹100 unlock opens all premium template downloads on your Google account. Sign in first so payment links to you.</p></div></section>
 <footer>© Syed Subhani · Original templates · <a href="../privacy.html">Privacy</a></footer>
 
+<div id="toast" role="status" aria-live="polite"></div>
 <div class="modal" id="modal"><div class="panel">
 <button class="btn dark m-close" aria-label="Close" onclick="closeM()">✕</button>
 <h2 id="mTitle"></h2><p class="muted" id="mDesc"></p>
 <div class="scene" id="mScene"></div>
 <div class="row"><button class="btn" id="mDownload">Download HTML</button>
-<button class="btn dark" id="mView">View Prompt</button>
-<button class="btn dark" id="mCopy">Copy Prompt</button></div>
+<button class="btn dark" id="mView">View Prompt</button></div>
 <div id="promptbox"><div class="p-head"><b id="pTitle">Build prompt</b><span class="muted" id="pMeta"></span></div>
 <pre id="pText" tabindex="0"></pre>
 <div class="row"><button class="btn" id="pCopy">Copy full prompt</button>
@@ -141,7 +147,7 @@ footer{text-align:center;color:#737373;padding:40px}
 </div></div></div>
 
 <script src="data.js?v=prompt1"></script>
-<script src="snapshot.js?v=prompt1"></script>
+<script src="snapshot.js?v=prompt2"></script>
 <script src="prompt.js?v=prompt1"></script>
 <script>
 let shown=48,sort='latest',current=null,unlocked=false,user=null;
@@ -215,7 +221,7 @@ function renderPrompt(){if(!current)return;let full=buildTemplatePrompt(current)
  pCopy.disabled=pTxt.disabled=pMd.disabled=!ok;
  pCopy.textContent=ok?'Copy full prompt':'Unlock Premium to copy';
  pNote.textContent=ok?'Paste this into any AI builder, or download it as .txt / .md.':'This is a structured preview. The ₹100 Premium unlock opens the full prompt (view, copy, .txt/.md) for every premium template on your Google account.';
- mCopy.textContent=ok?'Copy Prompt':'Prompt Preview 🔒';}
+}
 window.refreshPromptAccess=function(){if(current){mDownload.textContent=current.free||unlocked?'Download HTML':'Unlock Premium — ₹100';renderPrompt()}};
 async function copyText(txt){try{await navigator.clipboard.writeText(txt);return true}catch(e){
  let ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);
@@ -223,19 +229,16 @@ async function copyText(txt){try{await navigator.clipboard.writeText(txt);return
 function downloadText(name,txt,type){let a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([txt],{type:type||'text/plain'}));a.download=name;a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+let toastTimer;function showToast(msg){mStatus.textContent=msg;toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),3400)}
 mView.onclick=()=>{promptbox.style.display='block';renderPrompt();promptbox.scrollIntoView({behavior:'smooth',block:'nearest'})};
 pClose.onclick=()=>{promptbox.style.display='none'};
-mCopy.onclick=async()=>{if(!canPrompt()){mView.onclick();paybox.style.display='block';
-  mStatus.textContent='Premium prompt preview shown — unlock ₹100 for the full prompt.';return}
- let ok=await copyText(buildTemplatePrompt(current));
- mStatus.textContent=ok?'Full prompt copied ✓ ('+buildTemplatePrompt(current).split('\n').length+' lines)':'Copy failed — open View Prompt and copy manually.'};
 pCopy.onclick=async()=>{if(!canPrompt())return;let ok=await copyText(buildTemplatePrompt(current));
- mStatus.textContent=ok?'Full prompt copied ✓':'Copy failed — select the text above and copy manually.'};
-pTxt.onclick=()=>{if(!canPrompt())return;downloadText(current.slug+'-prompt.txt',buildTemplatePrompt(current));mStatus.textContent='Prompt .txt downloaded ✓'};
-pMd.onclick=()=>{if(!canPrompt())return;downloadText(current.slug+'-prompt.md','# '+current.title+' — build prompt\n\n```text\n'+buildTemplatePrompt(current)+'\n```\n','text/markdown');mStatus.textContent='Prompt .md downloaded ✓'};
+ showToast(ok?'Full prompt copied ✓':'Copy failed — select the text above and copy manually.')};
+pTxt.onclick=()=>{if(!canPrompt())return;downloadText(current.slug+'-prompt.txt',buildTemplatePrompt(current));showToast('Prompt .txt downloaded ✓')};
+pMd.onclick=()=>{if(!canPrompt())return;downloadText(current.slug+'-prompt.md','# '+current.title+' — build prompt\n\n```text\n'+buildTemplatePrompt(current)+'\n```\n','text/markdown');showToast('Prompt .md downloaded ✓')};
 function downloadHTML(t){let html=`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t.title}</title><style>body{margin:0;font-family:system-ui;background:#070707;color:#fff}.hero{min-height:92vh;display:grid;place-items:center;text-align:center;padding:40px;background:radial-gradient(circle at 20% 20%,${t.c1}66,transparent 45%),radial-gradient(circle at 80% 80%,${t.c2}66,transparent 45%),#070707}h1{font-size:clamp(40px,8vw,84px);letter-spacing:-.04em;line-height:1.02;max-width:900px}p{color:#a3a3a3;max-width:620px;margin:20px auto;line-height:1.6}a{display:inline-block;background:#fff;color:#000;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:700}.card{animation:up .8s both}@keyframes up{from{opacity:0;transform:translateY(24px)}}</style></head><body><section class="hero"><div class="card"><small>${t.cat.toUpperCase()} · ${t.style.toUpperCase()}</small><h1>Your headline here.</h1><p>${t.desc} Replace this text with your product story.</p><a href="#">Get started</a></div></section></body></html>`;
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=t.slug+'.html';a.click()}
-mDownload.onclick=()=>{if(current.free||unlocked){downloadHTML(current);mStatus.textContent='Downloaded ✓'}else paybox.style.display='block'};
+mDownload.onclick=()=>{if(current.free||unlocked){downloadHTML(current);showToast('Downloaded ✓')}else paybox.style.display='block'};
 render();
 </script>
 <script src="../tracker/config.js"></script>
