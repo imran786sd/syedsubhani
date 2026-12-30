@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinic Appointments — Premium | Syed Subhani</title>
+<meta name="description" content="Clinic Appointments Premium: today's patient queue with tokens, booking, WhatsApp reminders, fee collection and daily summary for small clinics. ₹499 one-time.">
+<meta name="robots" content="noindex, follow">
+<link rel="icon" href="../favicon.ico">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#070714;--card:rgba(255,255,255,.06);--border:rgba(255,255,255,.13);--text:#f4f4fb;--muted:#b9b9d6;--accent:#2dd4bf;--accent2:#818cf8;--bad:#fb7185;--ok:#34d399;--warn:#fbbf24}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;min-height:100vh}
+.aurora{position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 50% at 15% 8%,rgba(45,212,191,.35),transparent 60%),radial-gradient(50% 40% at 88% 18%,rgba(99,102,241,.4),transparent 60%),radial-gradient(45% 45% at 50% 98%,rgba(217,70,239,.22),transparent 60%),var(--bg)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px 60px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0;flex-wrap:wrap;gap:12px}
+nav a{color:var(--text);text-decoration:none;font-weight:700}
+nav .who{color:var(--muted);font-size:.92rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hero{text-align:center;padding:42px 0 26px}
+.badge{display:inline-block;padding:6px 14px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--muted);font-size:.85rem;margin-bottom:16px}
+h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.15;margin-bottom:12px}
+h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);max-width:640px;margin:0 auto 24px}
+.btn{display:inline-block;padding:13px 26px;border-radius:14px;text-decoration:none;font-weight:700;border:0;cursor:pointer;font-size:1rem;transition:transform .15s,box-shadow .15s;background:var(--card);color:var(--text);border:1px solid var(--border)}
+.btn:hover{transform:translateY(-2px)}
+.btn-primary{background:linear-gradient(90deg,#0d9488,#6366f1);color:#fff;box-shadow:0 8px 30px rgba(45,212,191,.35);border:0}
+.btn-small{padding:8px 14px;font-size:.88rem;border-radius:10px}
+.btn-danger{border-color:rgba(251,113,133,.5);color:var(--bad)}
+.cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;backdrop-filter:blur(8px);margin-bottom:18px}
+.card h2{font-size:1.25rem;margin-bottom:6px}
+.card .sub{color:var(--muted);font-size:.94rem;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;text-align:center;backdrop-filter:blur(8px)}
+.stat b{font-size:1.7rem;display:block}
+.stat span{color:var(--muted);font-size:.88rem}
+label{display:block;font-weight:600;font-size:.92rem;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:rgba(0,0,0,.35);color:var(--text);font-size:1rem;font-family:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:16px}
+.toolbar>div{flex:1;min-width:160px}
+.appt{display:flex;gap:16px;align-items:flex-start;background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;flex-wrap:wrap}
+.token{flex:0 0 auto;width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#0d9488,#6366f1);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1.25rem;line-height:1}
+.token small{font-size:.58rem;font-weight:600;letter-spacing:.08em;opacity:.85}
+.appt-main{flex:1;min-width:200px}
+.appt-main h3{font-size:1.08rem}
+.appt-main p{color:var(--muted);font-size:.92rem}
+.pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:.78rem;font-weight:700;border:1px solid var(--border);margin-left:8px;vertical-align:middle}
+.pill.waiting{color:var(--warn);border-color:rgba(251,191,36,.5)}
+.pill.in-consultation{color:var(--accent);border-color:rgba(45,212,191,.5)}
+.pill.done{color:var(--ok);border-color:rgba(52,211,153,.5)}
+.pill.cancelled,.pill.no-show{color:var(--bad);border-color:rgba(251,113,133,.5)}
+.pill.paid{color:var(--ok)} .pill.unpaid{color:var(--warn)}
+.appt-actions{display:flex;gap:8px;flex-wrap:wrap}
+.appt-actions a{text-decoration:none}
+.empty{text-align:center;color:var(--muted);padding:36px 16px;border:1px dashed var(--border);border-radius:16px}
+.banner{border:1px solid rgba(251,191,36,.55);background:rgba(251,191,36,.1);border-radius:14px;padding:13px 18px;margin-bottom:18px;text-align:center;font-weight:600}
+.status-msg{color:var(--muted);margin-top:12px;min-height:1.4em}
+.qr-box{background:#fff;border-radius:18px;padding:18px;width:fit-content;margin:8px auto 18px;line-height:0}
+.upi-id{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:12px 0}
+.upi-id code{background:rgba(255,255,255,.1);border:1px solid var(--border);padding:10px 16px;border-radius:10px;word-break:break-all}
+.center{text-align:center}
+.hidden{display:none!important}
+footer{text-align:center;color:var(--muted);font-size:.9rem;padding:28px 0}
+footer a{color:var(--muted)}
+@media(max-width:560px){.appt{flex-direction:column}.token{width:48px;height:48px}.btn{padding:12px 20px}}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+<div class="wrap">
+<nav>
+<a href="../">Syed Subhani</a>
+<div class="who"><span id="who"></span><button type="button" id="signout" class="btn btn-small hidden">Sign out</button></div>
+</nav>
+
+<!-- Landing -->
+<section id="view-landing">
+<div class="hero">
+<span class="badge">★ Premium Software</span>
+<h1>Clinic Appointments <span class="grad">Premium</span></h1>
+<p>Today's patient queue with token numbers, easy booking, WhatsApp reminders, fee collection and a daily summary — built for small clinics, synced safely to your Google account.</p>
+<div class="cta">
+<button type="button" id="btn-demo" class="btn">▶ Try Demo (sample data)</button>
+<button type="button" id="btn-signin" class="btn btn-primary">Sign in with Google</button>
+</div>
+<p class="status-msg" id="landing-status" role="status" aria-live="polite"></p>
+</div>
+<div class="grid">
+<div class="card"><h2>🎟️ Token queue</h2><p class="sub">Every booking gets a token number. Move patients waiting → in consultation → done in one tap.</p></div>
+<div class="card"><h2>💬 WhatsApp reminders</h2><p class="sub">Send an appointment reminder to the patient's WhatsApp straight from the queue.</p></div>
+<div class="card"><h2>💰 Fees &amp; daily summary</h2><p class="sub">Mark consultation fees paid/unpaid and see today's counts and collections at a glance.</p></div>
+<div class="card"><h2>🔒 Minimal &amp; private</h2><p class="sub">Only name, phone, time and an optional reason — no diagnosis, prescriptions or medical records stored.</p></div>
+</div>
+</section>
+
+<!-- Premium lock -->
+<section id="view-lock" class="hidden">
+<div class="hero">
+<span class="badge">🔒 Premium required</span>
+<h1>Unlock Clinic Appointments</h1>
+<p>You're signed in as <strong id="lock-email"></strong>. Full use is <strong>₹499 one-time</strong>. Pay online for instant unlock, or pay by UPI QR and submit your UTR for approval.</p>
+</div>
+<div class="card center">
+<h2>Pay ₹499 online — instant unlock</h2>
+<p class="sub">Secure payment with Razorpay (UPI, cards, netbanking). Your account unlocks automatically after payment.</p>
+<button type="button" id="razorpay-pay" class="btn btn-primary">Pay ₹499 with Razorpay</button>
+<p class="status-msg" id="razorpay-status" role="status" aria-live="polite"></p>
+</div>
+<div class="card center">
+<h2>Or pay ₹499 with PhonePe / any UPI app</h2>
+<p class="sub">Scan the QR, <strong>enter ₹499 yourself</strong> and check the name shown in your app before paying. On the same phone, screenshot the QR and upload it from your gallery in the app's Scan option.</p>
+<div class="qr-box" id="upi-qr" role="img" aria-label="UPI QR code for Clinic Appointments Premium payment"></div>
+<div class="upi-id"><code id="upi-id-text">9533357614@ybl</code><button type="button" class="btn btn-small" id="copy-upi">Copy UPI ID</button></div>
+<div class="upi-id"><code id="mobile-text">9533357614</code><button type="button" class="btn btn-small" id="copy-mobile">Copy Mobile Number</button></div>
+<p class="status-msg" id="copy-status" aria-live="polite"></p>
+<label for="utr" style="text-align:left;max-width:520px;margin:18px auto 5px">UTR / transaction ID from your UPI app</label>
+<input id="utr" style="max-width:520px;margin:0 auto" placeholder="e.g. 412345678901" autocomplete="off">
+<p style="margin-top:14px"><button type="button" id="btn-utr" class="btn btn-primary">I have paid — request activation</button></p>
+<p class="status-msg" id="lock-status" role="status" aria-live="polite"></p>
+<p class="sub">Already paid? Do <strong>not</strong> pay again — submit your UTR above, or email <a href="mailto:projectaclassification@gmail.com" style="color:var(--accent)">projectaclassification@gmail.com</a> with your screenshot and User ID: <code id="lock-uid"></code></p>
+<p><button type="button" id="btn-lock-demo" class="btn">Continue with Demo</button></p>
+</div>
+</section>
+
+<!-- App -->
+<section id="view-app" class="hidden">
+<div class="banner hidden" id="demo-banner">Demo mode — sample data only. Nothing you do here is saved. <button type="button" id="btn-exit-demo" class="btn btn-small" style="margin-left:8px">Exit demo</button></div>
+<div class="hero" style="padding:18px 0 20px">
+<h1 id="clinic-title" style="font-size:clamp(1.7rem,5vw,2.6rem)">Clinic Appointments</h1>
+<p id="clinic-subtitle"></p>
+</div>
+
+<div class="card hidden" id="setup-card">
+<h2 id="setup-heading">Welcome — set up your clinic</h2>
+<p class="sub">One-time setup, saved to your account. You can change everything later in Settings below.</p>
+<form id="setup-form">
+<div class="form-grid">
+<div><label for="p-name">Clinic name *</label><input id="p-name" required maxlength="80" placeholder="e.g. City Care Clinic"></div>
+<div><label for="p-doctor">Doctor name</label><input id="p-doctor" maxlength="80" placeholder="e.g. Dr. A. Rahman"></div>
+<div><label for="p-phone">Clinic phone</label><input id="p-phone" maxlength="15" inputmode="tel" placeholder="10-digit mobile"></div>
+<div><label for="p-address">Address</label><input id="p-address" maxlength="160" placeholder="Street, area, city"></div>
+<div><label for="p-timings">Timings</label><input id="p-timings" maxlength="60" placeholder="e.g. 10 AM – 2 PM, 6 – 9 PM"></div>
+<div><label for="p-fee">Consultation fee (₹)</label><input id="p-fee" type="number" min="0" max="100000" step="1" value="300"></div>
+<div><label for="p-slot">Slot length (minutes)</label><select id="p-slot"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></div>
+</div>
+<p style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap"><button type="submit" class="btn btn-primary">Save clinic profile</button>
+<button type="button" id="btn-skip-setup" class="btn hidden">Skip for now</button></p>
+<p class="status-msg" id="setup-status" role="status" aria-live="polite"></p>
+</form>
+</div>
+
+<div id="app-main">
+<div class="stats" id="stats"></div>
+
+<div class="card">
+<h2>Book appointment</h2>
+<p class="sub">Token number is given automatically for that date.</p>
+<form id="book-form">
+<div class="form-grid">
+<div><label for="b-patient">Patient name *</label><input id="b-patient" required maxlength="80" placeholder="Patient full name"></div>
+<div><label for="b-phone">Mobile number *</label><input id="b-phone" required maxlength="15" inputmode="tel" placeholder="10-digit mobile"></div>
+<div><label for="b-date">Date *</label><input id="b-date" type="date" required></div>
+<div><label for="b-time">Time *</label><input id="b-time" type="time" required></div>
+<div><label for="b-reason">Reason (optional)</label><input id="b-reason" maxlength="120" placeholder="e.g. Fever, follow-up"></div>
+<div><label for="b-fee">Fee (₹)</label><input id="b-fee" type="number" min="0" max="100000" step="1"></div>
+</div>
+<p style="margin-top:18px"><button type="submit" class="btn btn-primary">Book &amp; give token</button></p>
+<p class="status-msg" id="book-status" role="status" aria-live="polite"></p>
+</form>
+</div>
+
+<div class="card">
+<h2 id="queue-heading">Appointments</h2>
+<p class="sub">Pick a date, or search any patient by name or mobile number.</p>
+<div class="toolbar">
+<div><label for="view-date">Date</label><input id="view-date" type="date"></div>
+<div><label for="search">Search patient</label><input id="search" placeholder="Name or mobile number"></div>
+<div style="flex:0 0 auto"><button type="button" id="btn-today" class="btn">Today</button></div>
+</div>
+<div id="queue"></div>
+</div>
+
+<div class="card">
+<h2>Settings</h2>
+<p class="sub">Edit your clinic profile, fee and slot length.</p>
+<button type="button" id="btn-edit-profile" class="btn">Edit clinic profile</button>
+</div>
+</div>
+</section>
+
+<footer><p><a href="../">Home</a> · <a href="../premium/clinic-appointments/">Clinic Appointments Premium</a> · <a href="../privacy.html">Privacy</a> · <a href="../contact.html">Contact</a></p>
+<p style="margin-top:8px">© Syed Subhani · syedsubhani.in</p></footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="../tracker/config.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+const OWNERS = ["subhanisyed440@gmail.com", "projectaclassification@gmail.com"];
+const UPI_ID = "9533357614@ybl", MOBILE_NUMBER = "9533357614";
+const $ = id => document.getElementById(id);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
+const fmtTime = t => { if (!t) return ""; let [h,m] = t.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + String(m).padStart(2,"0") + " " + ap; };
+const fmtDate = s => { if (!s) return ""; const d = new Date(s + "T00:00:00"); return d.toLocaleDateString("en-IN", {weekday:"short", day:"numeric", month:"short", year:"numeric"}); };
+const money = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+const digits = s => String(s || "").replace(/\D/g, "");
+const waNumber = s => { let d = digits(s); if (d.length === 10) d = "91" + d; return d; };
+
+let mode = "landing"; // landing | demo | lock | app
+let user = null, db = null, auth = null, app = null;
+let profile = null, appointments = [], unsub = null, setupSkipped = false;
+
+const cfg = window.firebaseConfig || (typeof firebaseConfig !== "undefined" ? firebaseConfig : null);
+if (cfg) { app = initializeApp(cfg); auth = getAuth(app); db = getFirestore(app); }
+
+function show(view) {
+  mode = view;
+  $("view-landing").classList.toggle("hidden", view !== "landing");
+  $("view-lock").classList.toggle("hidden", view !== "lock");
+  $("view-app").classList.toggle("hidden", !(view === "app" || view === "demo"));
+  $("demo-banner").classList.toggle("hidden", view !== "demo");
+  $("signout").classList.toggle("hidden", !user);
+  $("who").textContent = user ? (user.email || "") : "";
+}
+
+function demoData() {
+  const t = todayStr();
+  profile = { name: "City Care Clinic (Sample)", doctor: "Dr. Sample", phone: "9000000000", address: "Sample Street", timings: "10 AM – 2 PM, 6 – 9 PM", fee: 300, slot: 10, setupComplete: true };
+  appointments = [
+    { id: "d1", patient: "Ravi Kumar (sample)", phone: "9000000001", date: t, time: "10:00", reason: "Fever", token: 1, status: "done", fee: 300, paid: true },
+    { id: "d2", patient: "Priya Sharma (sample)", phone: "9000000002", date: t, time: "10:10", reason: "Follow-up", token: 2, status: "in-consultation", fee: 300, paid: true },
+    { id: "d3", patient: "Imran Sheikh (sample)", phone: "9000000003", date: t, time: "10:20", reason: "Cold & cough", token: 3, status: "waiting", fee: 300, paid: false },
+    { id: "d4", patient: "Anita Verma (sample)", phone: "9000000004", date: t, time: "10:30", reason: "", token: 4, status: "waiting", fee: 300, paid: false },
+  ];
+}
+function startDemo() { demoData(); show("demo"); syncProfileUI(); render(); }
+
+function syncProfileUI() {
+  const p = profile || {};
+  $("clinic-title").textContent = p.name || "Clinic Appointments";
+  $("clinic-subtitle").textContent = [p.doctor, p.timings, p.address].filter(Boolean).join(" · ");
+  if (document.activeElement !== $("b-fee")) $("b-fee").value = p.fee ?? 300;
+  const needsSetup = mode === "app" && !(p.setupComplete) && !setupSkipped;
+  $("setup-card").classList.toggle("hidden", !needsSetup && !setupCardForced);
+  $("btn-skip-setup").classList.toggle("hidden", !needsSetup);
+  $("setup-heading").textContent = p.setupComplete ? "Edit clinic profile" : "Welcome — set up your clinic";
+}
+let setupCardForced = false;
+function fillSetupForm() {
+  const p = profile || {};
+  $("p-name").value = p.name || ""; $("p-doctor").value = p.doctor || "";
+  $("p-phone").value = p.phone || ""; $("p-address").value = p.address || "";
+  $("p-timings").value = p.timings || ""; $("p-fee").value = p.fee ?? 300;
+  $("p-slot").value = String(p.slot || 10);
+}
+
+function render() {
+  const viewDate = $("view-date").value || todayStr();
+  const q = $("search").value.trim().toLowerCase();
+  const day = appointments.filter(a => a.date === viewDate);
+  const active = day.filter(a => !["cancelled","no-show"].includes(a.status));
+  const collected = day.filter(a => a.paid).reduce((s,a) => s + Number(a.fee || 0), 0);
+  const pendingFee = active.filter(a => !a.paid).reduce((s,a) => s + Number(a.fee || 0), 0);
+  $("stats").innerHTML = [
+    [active.length, "Appointments " + (viewDate === todayStr() ? "today" : "on " + fmtDate(viewDate))],
+    [day.filter(a => a.status === "waiting").length, "Waiting"],
+    [day.filter(a => a.status === "done").length, "Done"],
+    [money(collected), "Collected"],
+    [money(pendingFee), "Fees pending"],
+  ].map(([v,l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+
+  let list = q
+    ? appointments.filter(a => (a.patient || "").toLowerCase().includes(q) || digits(a.phone).includes(digits(q) || q))
+    : day;
+  list = [...list].sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time) || (a.token||0) - (b.token||0));
+  $("queue-heading").textContent = q ? "Search results" : (viewDate === todayStr() ? "Today's queue" : "Appointments — " + fmtDate(viewDate));
+  if (!list.length) {
+    $("queue").innerHTML = `<div class="empty">No appointments ${q ? "match your search" : "for this date yet"}.<br>Book the first one using the form above.</div>`;
+    return;
+  }
+  const clinicName = (profile && profile.name) || "our clinic";
+  $("queue").innerHTML = list.map(a => {
+    const waText = encodeURIComponent(`Hello ${a.patient}, this is a reminder from ${clinicName}. Your appointment is on ${fmtDate(a.date)} at ${fmtTime(a.time)} (Token ${a.token}). Please reach 10 minutes early.`);
+    const wa = waNumber(a.phone).length >= 12 ? `<a class="btn btn-small" target="_blank" rel="noopener noreferrer" href="https://wa.me/${waNumber(a.phone)}?text=${waText}">💬 WhatsApp</a>` : "";
+    const next = { waiting: [["in-consultation","▶ Start consultation"],["done","✓ Done"],["no-show","No-show"],["cancelled","Cancel"]],
+                   "in-consultation": [["done","✓ Done"],["waiting","Back to waiting"]] }[a.status] || [];
+    return `<div class="appt">
+      <div class="token"><small>TOKEN</small>${esc(a.token ?? "–")}</div>
+      <div class="appt-main">
+        <h3>${esc(a.patient)}<span class="pill ${esc(a.status)}">${esc(a.status.replace("-"," "))}</span><span class="pill ${a.paid ? "paid" : "unpaid"}">${a.paid ? "Fee paid" : "Fee pending"} · ${esc(money(a.fee))}</span></h3>
+        <p>🕐 ${esc(fmtDate(a.date))} · ${esc(fmtTime(a.time))} · 📱 ${esc(a.phone)}${a.reason ? " · " + esc(a.reason) : ""}</p>
+      </div>
+      <div class="appt-actions">
+        ${next.map(([s,l]) => `<button type="button" class="btn btn-small${s==="cancelled" ? " btn-danger" : ""}" data-action="status" data-id="${esc(a.id)}" data-status="${s}">${l}</button>`).join("")}
+        <button type="button" class="btn btn-small" data-action="fee" data-id="${esc(a.id)}">${a.paid ? "Mark fee unpaid" : "💰 Collect fee"}</button>
+        ${wa}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function saveAppointment(a) {
+  if (mode === "demo") { appointments.push(a); render(); return; }
+  const { id, ...data } = a; await addDoc(collection(db, "clinics", user.uid, "appointments"), { ...data, createdAt: serverTimestamp() });
+}
+async function patchAppointment(id, patch) {
+  if (mode === "demo") { Object.assign(appointments.find(a => a.id === id) || {}, patch); render(); return; }
+  await updateDoc(doc(db, "clinics", user.uid, "appointments", id), patch);
+}
+
+$("book-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const patient = $("b-patient").value.trim(), phone = digits($("b-phone").value);
+  const date = $("b-date").value, time = $("b-time").value;
+  const fee = Math.max(0, Number($("b-fee").value || 0));
+  if (patient.length < 2) return $("book-status").textContent = "Please enter the patient name.";
+  if (phone.length < 10 || phone.length > 15) return $("book-status").textContent = "Please enter a valid mobile number (at least 10 digits).";
+  if (!date || !time) return $("book-status").textContent = "Please pick a date and time.";
+  const token = Math.max(0, ...appointments.filter(a => a.date === date).map(a => Number(a.token || 0))) + 1;
+  $("book-status").textContent = "Booking…";
+  try {
+    await saveAppointment({ id: "local" + Date.now(), patient, phone, date, time, reason: $("b-reason").value.trim(), token, status: "waiting", fee, paid: false });
+    $("book-status").textContent = `✅ Booked — Token ${token} for ${patient} on ${fmtDate(date)} at ${fmtTime(time)}.`;
+    $("b-patient").value = ""; $("b-phone").value = ""; $("b-reason").value = "";
+    $("view-date").value = date; $("search").value = ""; render();
+  } catch (err) { $("book-status").textContent = "Could not book (" + (err.code || err.message) + "). Please try again."; }
+});
+
+$("queue").addEventListener("click", async e => {
+  const btn = e.target.closest("[data-action]"); if (!btn) return;
+  const a = appointments.find(x => x.id === btn.dataset.id); if (!a) return;
+  try {
+    if (btn.dataset.action === "status") await patchAppointment(a.id, { status: btn.dataset.status });
+    if (btn.dataset.action === "fee") await patchAppointment(a.id, { paid: !a.paid });
+  } catch (err) { alert("Could not update (" + (err.code || err.message) + ")."); }
+});
+
+$("setup-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const p = { name: $("p-name").value.trim(), doctor: $("p-doctor").value.trim(), phone: digits($("p-phone").value),
+    address: $("p-address").value.trim(), timings: $("p-timings").value.trim(),
+    fee: Math.max(0, Number($("p-fee").value || 0)), slot: Number($("p-slot").value || 10), setupComplete: true };
+  if (p.name.length < 2) return $("setup-status").textContent = "Please enter your clinic name.";
+  if (mode === "demo") { profile = p; setupCardForced = false; syncProfileUI(); render(); $("setup-status").textContent = "Demo only — not saved."; return; }
+  $("setup-status").textContent = "Saving…";
+  try {
+    await setDoc(doc(db, "clinics", user.uid, "settings", "config"), p, { merge: true });
+    profile = { ...(profile || {}), ...p }; setupCardForced = false; setupSkipped = false;
+    syncProfileUI(); render(); $("setup-status").textContent = "✅ Saved.";
+  } catch (err) { $("setup-status").textContent = "Could not save (" + (err.code || err.message) + ")."; }
+});
+$("btn-skip-setup").addEventListener("click", () => { setupSkipped = true; syncProfileUI(); });
+$("btn-edit-profile").addEventListener("click", () => { setupCardForced = true; fillSetupForm(); syncProfileUI(); $("setup-card").scrollIntoView({ behavior: "smooth" }); });
+
+$("view-date").addEventListener("change", render);
+$("search").addEventListener("input", render);
+$("btn-today").addEventListener("click", () => { $("view-date").value = todayStr(); $("search").value = ""; render(); });
+$("btn-demo").addEventListener("click", startDemo);
+$("btn-lock-demo").addEventListener("click", startDemo);
+$("btn-exit-demo").addEventListener("click", () => { appointments = []; profile = null; show(user ? "lock" : "landing"); if (user) enterLock(); });
+
+async function signIn() {
+  if (!auth) return $("landing-status").textContent = "Sign-in could not load. Please refresh and try again.";
+  $("landing-status").textContent = "Opening Google sign-in…";
+  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+  catch (e) { $("landing-status").textContent = "Sign-in did not complete (" + (e.code || e.message) + "). Please try again."; }
+}
+$("btn-signin").addEventListener("click", signIn);
+$("signout").addEventListener("click", async () => { if (unsub) unsub(); await signOut(auth); });
+
+function drawQR() {
+  const el = $("upi-qr"); if (el.dataset.done) return; el.dataset.done = "1";
+  if (window.QRCode) new QRCode(el, { text: "upi://pay?pa=" + UPI_ID, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+  else el.innerHTML = "<p style='color:#111;padding:12px'>QR could not load — please pay to the UPI ID below.</p>";
+}
+function copyText(value, label) {
+  const done = () => $("copy-status").textContent = label + " copied: " + value;
+  if (navigator.clipboard) navigator.clipboard.writeText(value).then(done, () => $("copy-status").textContent = label + ": " + value);
+  else $("copy-status").textContent = label + ": " + value;
+}
+$("copy-upi").addEventListener("click", () => copyText(UPI_ID, "UPI ID"));
+$("copy-mobile").addEventListener("click", () => copyText(MOBILE_NUMBER, "Mobile number"));
+
+async function markAwaitingUtr() {
+  try {
+    const ref = doc(db, "activationRequests", user.uid + "_clinic");
+    const snap = await getDoc(ref);
+    if (snap.exists()) {
+      const s = snap.data().status;
+      if (s === "pending") $("lock-status").textContent = "⏳ Your activation request is pending verification. You will unlock after approval — please do not pay again.";
+      if (s !== "rejected") return;
+    }
+    await setDoc(ref, { uid: user.uid, product: "clinic", email: user.email, utr: "", note: "Viewed payment QR — awaiting UTR", status: "awaiting_utr", createdAt: serverTimestamp() });
+  } catch (e) { /* rules may need republish; UTR/email backup still work */ }
+}
+function enterLock() {
+  $("lock-email").textContent = user.email || "";
+  $("lock-uid").textContent = user.uid;
+  show("lock"); drawQR(); markAwaitingUtr();
+}
+$("btn-utr").addEventListener("click", async () => {
+  const utr = $("utr").value.trim();
+  if (utr.length < 6) return $("lock-status").textContent = "Please enter your UTR / transaction ID (at least 6 characters) from the UPI app.";
+  $("lock-status").textContent = "Sending request…";
+  try {
+    await setDoc(doc(db, "activationRequests", user.uid + "_clinic"),
+      { uid: user.uid, product: "clinic", email: user.email, utr, note: "Clinic Appointments Premium ₹499", status: "pending", createdAt: serverTimestamp() });
+    $("lock-status").textContent = "✅ Request sent. After we verify your payment, sign in again and the full app unlocks. Please do not pay again.";
+  } catch (e) { $("lock-status").textContent = "Could not send (" + (e.code || e.message) + "). Email your screenshot + User ID as backup."; }
+});
+$("razorpay-pay").addEventListener("click", async () => {
+  const st = $("razorpay-status");
+  try {
+    const m = await import("../payments/razorpay-checkout.js?v=3");
+    const r = await m.startRazorpayCheckout({ app, user, product: "clinic", onStatus: t => st.textContent = t });
+    if (r && r.unlocked) setTimeout(() => location.reload(), 1200);
+  } catch (e) { if (e.message !== "dismissed") st.textContent = e.message; }
+});
+
+async function enterApp() {
+  show("app");
+  try {
+    const snap = await getDoc(doc(db, "clinics", user.uid, "settings", "config"));
+    profile = snap.exists() ? snap.data() : null;
+  } catch (e) { profile = null; }
+  fillSetupForm(); syncProfileUI(); render();
+  if (unsub) unsub();
+  unsub = onSnapshot(collection(db, "clinics", user.uid, "appointments"),
+    qs => { appointments = qs.docs.map(d => ({ id: d.id, ...d.data() })); render(); },
+    err => { $("queue").innerHTML = `<div class="empty">Could not load appointments (${esc(err.code || err.message)}).</div>`; });
+}
+
+$("view-date").value = todayStr();
+$("b-date").value = todayStr();
+if (auth) onAuthStateChanged(auth, async u => {
+  user = u;
+  if (!u) { if (mode !== "demo") show("landing"); else show("demo"); return; }
+  const owner = OWNERS.includes((u.email || "").toLowerCase());
+  let premium = owner || window.PREMIUM_LOCK === false;
+  if (!premium) {
+    try { const s = await getDoc(doc(db, "entitlements", u.uid)); premium = s.exists() && s.data().clinicPremium === true; }
+    catch (e) { premium = false; }
+  }
+  if (premium) enterApp(); else enterLock();
+});
+else show("landing");
+</script>
+</body>
+</html>

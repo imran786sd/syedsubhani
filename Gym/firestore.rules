@@ -1,20 +1,23 @@
 rules_version = '2';
 
-// ONE shared database (Mahira) for Budget Tracker + Gym Dashboard.
+// ONE shared database (Mahira) for Budget Tracker + Gym Dashboard + Clinic Appointments.
 // Publish ONLY in the Mahira project. Identical copy lives in
-// tracker/firestore.rules and Gym/firestore.rules — keep them in sync.
+// tracker/firestore.rules, Gym/firestore.rules and clinic/firestore.rules
+// — keep all copies in sync.
 // - entitlements/{uid}: own-read, owner-write. Product fields:
-//   budgetPremium (Budget), gymPremium (Gym). Legacy premium=true
-//   counts as Budget only. Owner accounts unlock both products.
-// - activationRequests/{uid}_{product}: product is 'budget' or 'gym',
-//   so one user can buy both. Buyer creates/updates only their own
+//   budgetPremium (Budget), gymPremium (Gym), clinicPremium (Clinic).
+//   Legacy premium=true counts as Budget only. Owner accounts unlock all.
+// - activationRequests/{uid}_{product}: product is 'budget', 'gym' or
+//   'clinic', so one user can buy several products. Buyer creates/updates only their own
 //   awaiting_utr/pending request; owner reads all and approves/rejects. Legacy
 //   activationRequests/{uid} (Budget, pre-merge) stays readable.
 // - users/{uid}: own Budget data, budgetPremium/legacy only.
 // - gyms/{uid}/**: own Gym data, gymPremium only.
+// - clinics/{uid}/**: own Clinic data, clinicPremium only.
 // - Everything else denied.
-// BEFORE publishing: set owner entitlement budgetPremium=true AND
-// gymPremium=true (console), then publish, then test unpaid accounts.
+// BEFORE publishing: set owner entitlement budgetPremium=true,
+// gymPremium=true AND clinicPremium=true (console), then publish,
+// then test unpaid accounts.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -44,6 +47,10 @@ service cloud.firestore {
       return isOwner() || (hasEntitlement(userId)
         && entitlement(userId).get('gymPremium', false) == true);
     }
+    function clinicPremium(userId) {
+      return isOwner() || (hasEntitlement(userId)
+        && entitlement(userId).get('clinicPremium', false) == true);
+    }
 
     match /entitlements/{userId} {
       allow read: if isOwner() || isSelf(userId);
@@ -57,7 +64,8 @@ service cloud.firestore {
         || (request.auth != null
             && (requestId == request.auth.uid
                 || requestId == request.auth.uid + '_budget'
-                || requestId == request.auth.uid + '_gym'));
+                || requestId == request.auth.uid + '_gym'
+                || requestId == request.auth.uid + '_clinic'));
       // Buyer writes: 'awaiting_utr' is auto-created when a signed-in
       // buyer views the payment QR (no UTR yet, utr == ''), so the owner
       // can see who intended to pay even if they never submit a UTR.
@@ -66,7 +74,7 @@ service cloud.firestore {
       allow create, update: if isOwner()
         || (request.auth != null
             && request.resource.data.uid == request.auth.uid
-            && request.resource.data.product in ['budget', 'gym']
+            && request.resource.data.product in ['budget', 'gym', 'clinic']
             && requestId == request.auth.uid + '_' + request.resource.data.product
             && request.resource.data.status in ['awaiting_utr', 'pending']
             && (resource == null
@@ -89,6 +97,13 @@ service cloud.firestore {
       allow read, write: if isSelf(userId) && gymPremium(userId);
       match /{document=**} {
         allow read, write: if isSelf(userId) && gymPremium(userId);
+      }
+    }
+
+    match /clinics/{userId} {
+      allow read, write: if isSelf(userId) && clinicPremium(userId);
+      match /{document=**} {
+        allow read, write: if isSelf(userId) && clinicPremium(userId);
       }
     }
 

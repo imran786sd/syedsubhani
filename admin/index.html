@@ -56,6 +56,7 @@ const OWNERS = ["subhanisyed440@gmail.com", "projectaclassification@gmail.com"];
 const PRODUCTS = {
   budget: { id: "budget", name: "Budget Tracker", price: "₹10",  field: "budgetPremium" },
   gym:    { id: "gym",    name: "Gym Dashboard",  price: "₹499", field: "gymPremium" },
+  clinic: { id: "clinic", name: "Clinic Appointments", price: "₹499", field: "clinicPremium" },
 };
 
 const cfg = (typeof firebaseConfig !== "undefined") ? firebaseConfig : window.firebaseConfig;
@@ -96,7 +97,7 @@ async function loadRequests() {
       const data = d.data() || {};
       // Legacy pre-merge docs: id is the uid, no product field = Budget.
       const product = PRODUCTS[data.product] || PRODUCTS.budget;
-      const uid = data.uid || d.id.replace(/_(budget|gym)$/, "");
+      const uid = data.uid || d.id.replace(/_(budget|gym|clinic)$/, "");
       requests.push({ docId: d.id, uid, product, ...data });
     });
     $("status").textContent = "";
