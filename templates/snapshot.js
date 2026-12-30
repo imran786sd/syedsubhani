@@ -209,9 +209,9 @@ function body(t,x,y,w,p,r){
 }
 function houseSnapshot(t,p){
  const stars=Array.from({length:46},(_,i)=>{const r=rng(t.id*97+i);return `<circle cx="${(r()*800).toFixed(0)}" cy="${(40+r()*190).toFixed(0)}" r="${(1+r()*1.8).toFixed(1)}" fill="#fff" opacity="${(.35+r()*.6).toFixed(2)}"/>`}).join("");
- const win=(x,y,w,h,label)=>rr(x,y,w,h,8,"#ffd98a","#ffffff55")+`<line x1="${x+w/2}" y1="${y}" x2="${x+w/2}" y2="${y+h}" stroke="#8a5a2b" stroke-width="3"/>`+txt(x+w/2,y+h+18,label,11,"#fff",800,"middle");
+ const win=(x,y,w,h,label)=>rr(x,y,w,h,8,"#ffd98a","#ffffff55")+`<line x1="${x+w/2}" y1="${y}" x2="${x+w/2}" y2="${y+h-18}" stroke="#8a5a2b" stroke-width="3"/>`+rr(x+5,y+h-19,w-10,15,7,"rgba(91,52,24,.88)")+txt(x+w/2,y+h-7,label,10,"#fff",800,"middle");
  return `<rect width="800" height="500" fill="#141433"/>${stars}
- <circle cx="690" cy="82" r="34" fill="#f7ead0"/><circle cx="676" cy="72" r="30" fill="#141433" opacity=".25"/>
+ <circle cx="742" cy="112" r="27" fill="#f7ead0"/><circle cx="731" cy="104" r="24" fill="#141433" opacity=".25"/>
  <path d="M0 430 Q200 390 400 425 T800 420 V500 H0Z" fill="#1d3a2a"/>
  <path d="M385 500 L408 392 L438 392 L478 500Z" fill="#d9c7a7"/>
  ${[70,120,640,710].map((x,i)=>`<path d="M${x} 430 L${x+26} ${330+i*8} L${x+52} 430Z" fill="#24513a"/><rect x="${x+22}" y="426" width="8" height="26" fill="#5b3a22"/>`).join("")}
@@ -221,11 +221,11 @@ function houseSnapshot(t,p){
  ${win(262,272,74,64,"Living")}${win(464,272,74,64,"Study")}${win(262,356,74,48,"Kitchen")}${win(464,356,74,48,"Bedroom")}
  <circle cx="400" cy="205" r="24" fill="#ffd98a" stroke="#8a3b2e" stroke-width="6"/>
  <path d="M92 468 C240 420 330 452 400 400 S590 330 690 372" fill="none" stroke="#ffb86b" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/>
- ${[["Street",92,468],["Living",250,438],["Study",470,382],["Bedroom",690,372]].map(c=>`<circle cx="${c[1]}" cy="${c[2]}" r="13" fill="#ffb86b"/>`+txt(c[1],c[2]-22,c[0],12,"#fff",900,"middle")).join("")}
+ ${[["Street",92,468],["Living",250,438],["Study",470,382],["Bedroom",690,372]].map(c=>`<circle cx="${c[1]}" cy="${c[2]}" r="13" fill="#ffb86b"/>`+rr(c[1]-34,c[2]-42,68,20,10,"rgba(10,10,28,.82)")+txt(c[1],c[2]-28,c[0],11,"#fff",900,"middle")).join("")}
  ${rr(28,28,330,86,18,"rgba(10,10,28,.78)","#ffffff33")}
  ${txt(48,62,"Nestpath — 3D home tour",22,"#fff",900)}${txt(48,90,"Scroll to walk room by room",14,"#d8d8ee",600)}
  ${rr(596,28,176,34,17,t.c1)}${txt(684,50,"PREMIUM ₹100",12,"#fff",900,"middle")}
- ${rr(28,448,250,34,17,"rgba(0,0,0,.55)")}${txt(44,470,"Scroll-driven WebGL walkthrough",12,"#fff",800)}`;
+ ${rr(522,448,250,34,17,"rgba(0,0,0,.55)")}${txt(538,470,"Scroll-driven WebGL walkthrough",12,"#fff",800)}`;
 }
 function snapshotSVG(t){
  const key=t.id+"|"+t.slug;
