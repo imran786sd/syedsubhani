@@ -1,13 +1,20 @@
 {
   "siteUrl": "https://syedsubhani.in",
   "siteName": "syedsubhani.in",
-  "pinsPerRun": 2,
+  "pinsPerRun": 20,
   "feedLimit": 100,
   "boards": {
     "workout-log": "Workout Log and Progress Tracker",
     "gym-plans": "Beginner Gym Workout Plans",
     "habits": "Healthy Habits and Wellness Tips",
-    "motivation": "Gym Motivation"
+    "motivation": "Gym Motivation",
+    "health-tips": "Health Tips and Healthy Habits",
+    "beauty-nails": "Beauty, Grooming and Nail Care Tips",
+    "fitness": "Fitness Tips and Workout Motivation",
+    "stress-relief": "Stress Relief and Calm Mind Tips",
+    "free-tools": "Free Online Tools and Calculators",
+    "business-dashboards": "Business Dashboard Software India",
+    "deals": "Shopping Deals and Price Compare India"
   },
   "themes": [
     {
@@ -37,6 +44,27 @@
       "accent": "#dc2626",
       "text": "#1c1917",
       "sub": "#57534e"
+    },
+    {
+      "bg1": "#831843",
+      "bg2": "#db2777",
+      "accent": "#fbcfe8",
+      "text": "#ffffff",
+      "sub": "#fce7f3"
+    },
+    {
+      "bg1": "#164e63",
+      "bg2": "#0891b2",
+      "accent": "#a5f3fc",
+      "text": "#ffffff",
+      "sub": "#cffafe"
+    },
+    {
+      "bg1": "#3b0764",
+      "bg2": "#7c3aed",
+      "accent": "#fde68a",
+      "text": "#ffffff",
+      "sub": "#ede9fe"
     }
   ]
 }
