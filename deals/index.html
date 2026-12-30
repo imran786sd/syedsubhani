@@ -57,35 +57,18 @@ details{background:var(--card);border:1px solid rgba(255,255,255,.14);border-rad
 <footer><span>© Syed Subhani · syedsubhani.in</span><span>Affiliate links via EarnKaro · Same price for you</span></footer>
 <noscript><p style="padding:0 32px">Deals: <a rel="sponsored nofollow noopener" href="https://fktr.in/tpxdwrx">Flipkart</a> · <a rel="sponsored nofollow noopener" href="https://myntr.it/9frMK4F">Myntra</a> · <a rel="sponsored nofollow noopener" href="https://ajiio.in/rt96Jy8">Ajio</a> · <a rel="sponsored nofollow noopener" href="https://bitli.in/0FyDkgo">JioMart</a></p></noscript>
 <script>
-/* ===== DEALS CONFIG — Toby: edit ONLY this block to refresh deals =====
-   No automatic live feed exists from EarnKaro, so deals are curated here.
-   Update updatedOn, deals[], stores[] links when new profit links are made. */
-const DEALS_CONFIG = {
-  updatedOn: "30 December 2026",
-  deals: [
-    {icon:"🛒", store:"Flipkart Sale", off:"Up to 80% off", text:"Big sale across mobiles, electronics, fashion and home. Check today's prices on Flipkart.", url:"https://fktr.in/tpxdwrx", cta:"Shop Flipkart Sale"},
-    {icon:"👕", store:"Myntra — Lee Clothing", off:"Min. 79% off · from ₹335", text:"Lee clothing at minimum 79% off, prices starting ₹335 as seen on 30 Dec 2026.", url:"https://myntr.it/9frMK4F", cta:"Shop Myntra Deal"},
-    {icon:"📱", store:"Flipkart Mobiles", off:"Mobile offers", text:"Phones and mobile accessories with sale pricing and exchange offers on Flipkart.", url:"https://fktr.in/DxlKgmc", cta:"Shop Mobiles"},
-    {icon:"👔", store:"Myntra Men", off:"Men's fashion sale", text:"Shirts, jeans, shoes and more for men, with Myntra sale discounts.", url:"https://myntr.it/E6O2jo7", cta:"Shop Men's Fashion"}
-  ],
-  stores: [
-    {icon:"🛒", name:"Flipkart", text:"Mobiles, electronics, fashion, home and more — India's big sale store.", url:"https://fktr.in/tpxdwrx", cta:"Shop Flipkart"},
-    {icon:"👗", name:"Myntra", text:"Fashion for men, women and kids — brands, shoes, watches and beauty.", url:"https://myntr.it/9frMK4F", cta:"Shop Myntra"},
-    {icon:"🧥", name:"Ajio", text:"Trendy fashion and footwear with frequent Ajio sale offers.", url:"https://ajiio.in/rt96Jy8", cta:"Shop Ajio"},
-    {icon:"🥦", name:"JioMart", text:"Groceries and daily essentials delivered to your home.", url:"https://bitli.in/0FyDkgo", cta:"Shop JioMart"}
-  ],
-  categories: [
-    {icon:"📱", name:"Mobiles & Electronics", text:"Phones and gadgets on Flipkart sale.", url:"https://fktr.in/DxlKgmc", cta:"See Mobile Deals"},
-    {icon:"👗", name:"Fashion", text:"Clothing, shoes and accessories on Myntra and Ajio.", url:"https://myntr.it/9frMK4F", cta:"See Fashion Deals"},
-    {icon:"🥦", name:"Groceries", text:"Daily essentials and groceries on JioMart.", url:"https://bitli.in/0FyDkgo", cta:"Shop Groceries"},
-    {icon:"🏠", name:"Home & Living", text:"Home, kitchen and living offers on Flipkart.", url:"https://fktr.in/tpxdwrx", cta:"See Home Deals"}
-  ]
-};
-/* ===== end config ===== */
+/* Embedded fallback config. Live data loads from deals.json (same folder),
+   which a weekly GitHub Action link-checks and date-stamps automatically.
+   No public EarnKaro API/feed exists, so prices are curated, not scraped. */
+const FALLBACK_CONFIG = {"updatedOn": "30 December 2026", "deals": [{"icon": "🛒", "store": "Flipkart Sale", "off": "Up to 80% off", "text": "Big sale across mobiles, electronics, fashion and home. Check today's prices on Flipkart.", "url": "https://fktr.in/tpxdwrx", "cta": "Shop Flipkart Sale"}, {"icon": "👕", "store": "Myntra — Lee Clothing", "off": "Min. 79% off · from ₹335", "text": "Lee clothing at minimum 79% off, prices starting ₹335 as seen on 30 Dec 2026.", "url": "https://myntr.it/9frMK4F", "cta": "Shop Myntra Deal"}, {"icon": "📱", "store": "Flipkart Mobiles", "off": "Mobile offers", "text": "Phones and mobile accessories with sale pricing and exchange offers on Flipkart.", "url": "https://fktr.in/DxlKgmc", "cta": "Shop Mobiles"}, {"icon": "👔", "store": "Myntra Men", "off": "Men's fashion sale", "text": "Shirts, jeans, shoes and more for men, with Myntra sale discounts.", "url": "https://myntr.it/E6O2jo7", "cta": "Shop Men's Fashion"}], "stores": [{"icon": "🛒", "name": "Flipkart", "text": "Mobiles, electronics, fashion, home and more — India's big sale store.", "url": "https://fktr.in/tpxdwrx", "cta": "Shop Flipkart"}, {"icon": "👗", "name": "Myntra", "text": "Fashion for men, women and kids — brands, shoes, watches and beauty.", "url": "https://myntr.it/9frMK4F", "cta": "Shop Myntra"}, {"icon": "🧥", "name": "Ajio", "text": "Trendy fashion and footwear with frequent Ajio sale offers.", "url": "https://ajiio.in/rt96Jy8", "cta": "Shop Ajio"}, {"icon": "🥦", "name": "JioMart", "text": "Groceries and daily essentials delivered to your home.", "url": "https://bitli.in/0FyDkgo", "cta": "Shop JioMart"}], "categories": [{"icon": "📱", "name": "Mobiles & Electronics", "text": "Phones and gadgets on Flipkart sale.", "url": "https://fktr.in/DxlKgmc", "cta": "See Mobile Deals"}, {"icon": "👗", "name": "Fashion", "text": "Clothing, shoes and accessories on Myntra and Ajio.", "url": "https://myntr.it/9frMK4F", "cta": "See Fashion Deals"}, {"icon": "🥦", "name": "Groceries", "text": "Daily essentials and groceries on JioMart.", "url": "https://bitli.in/0FyDkgo", "cta": "Shop Groceries"}, {"icon": "🏠", "name": "Home & Living", "text": "Home, kitchen and living offers on Flipkart.", "url": "https://fktr.in/tpxdwrx", "cta": "See Home Deals"}], "lastChecked": "2026-12-30", "note": "Curated EarnKaro profit links. No public EarnKaro API/feed exists, so product prices are not auto-pulled. Weekly GitHub Action verifies links and updates lastChecked. Edit deals/stores/categories here to refresh."};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const card=(x,title)=>`<article class="card"><div class="icon" aria-hidden="true">${esc(x.icon)}</div><h3>${esc(title)}</h3>${x.off?`<p class="off">${esc(x.off)}</p>`:""}<p>${esc(x.text)}</p><a class="btn" href="${esc(x.url)}" target="_blank" rel="sponsored nofollow noopener">${esc(x.cta)} →</a></article>`;
-document.getElementById("updated").textContent="Deals checked on "+DEALS_CONFIG.updatedOn+" · Offers can change on the store";
-document.getElementById("deals").innerHTML=DEALS_CONFIG.deals.map(d=>card(d,d.store)).join("");
-document.getElementById("stores").innerHTML=DEALS_CONFIG.stores.map(s=>card(s,s.name)).join("");
-document.getElementById("cats").innerHTML=DEALS_CONFIG.categories.map(c=>card(c,c.name)).join("");
+function render(cfg){
+ document.getElementById("updated").textContent="Deals checked on "+cfg.updatedOn+(cfg.lastChecked?" · Links auto-verified "+cfg.lastChecked:"")+" · Offers can change on the store";
+ document.getElementById("deals").innerHTML=cfg.deals.map(d=>card(d,d.store)).join("");
+ document.getElementById("stores").innerHTML=cfg.stores.map(s=>card(s,s.name)).join("");
+ document.getElementById("cats").innerHTML=cfg.categories.map(c=>card(c,c.name)).join("");
+}
+render(FALLBACK_CONFIG);
+fetch("deals.json",{cache:"no-cache"}).then(r=>r.ok?r.json():Promise.reject()).then(render).catch(()=>{});
 </script></body></html>
