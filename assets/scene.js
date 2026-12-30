@@ -67,7 +67,7 @@ function addMedia(card){
  if(card.querySelector(":scope > .scene-media"))return;
  var m=document.createElement("div");m.className="scene-media";m.setAttribute("aria-hidden","true");
  m.style.setProperty("--scene-accent",r[2]);
- m.innerHTML='<div class="mini">'+miniFor(title,href)+'</div><span class="scene-tag">'+esc(title.slice(0,34))+'</span>';
+ m.innerHTML='<div class="mini">'+miniFor(title,href)+'</div>';
  card.insertBefore(m,card.firstChild);
 }
 function decorate(root){
@@ -155,7 +155,7 @@ function preview(){
 function init(){navs();decorate();reveal();preview();hints();countUp(document);
  var mo=new MutationObserver(function(){navs();decorate();reveal();hints();});
  mo.observe(document.body,{childList:true,subtree:true});
- setTimeout(function(){mo.disconnect();},15000);
+ setTimeout(function(){mo.disconnect();document.querySelectorAll(".scene-reveal:not(.scene-in)").forEach(function(el){el.classList.add("scene-in");});},2500);
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
