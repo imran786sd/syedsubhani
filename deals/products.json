@@ -81,10 +81,36 @@
    "search": "https://www.tatacliq.com/search/?searchCategory=all&text={q}",
    "route": "Plain search; Cuelinks campaign may cover",
    "tags": "fashion electronics phone shoes"
+  },
+  {
+   "name": "Cashify",
+   "icon": "♻️",
+   "affiliate": "",
+   "search": "https://www.cashify.in/buy-refurbished-mobile-phones?q={q}",
+   "route": "Refurbished, plain until affiliate/Cuelinks",
+   "tags": "phone iphone refurbished second hand mobile laptop"
+  },
+  {
+   "name": "OLX",
+   "icon": "🏷️",
+   "affiliate": "",
+   "search": "https://www.olx.in/items/q-{q}",
+   "route": "Used listings, plain, verify seller",
+   "tags": "phone iphone used second hand fridge tv washing machine"
+  },
+  {
+   "name": "ControlZ",
+   "icon": "🔄",
+   "affiliate": "",
+   "search": "https://controlz.world/search?q={q}",
+   "route": "Refurbished, plain",
+   "tags": "phone iphone refurbished mobile"
   }
  ],
  "popular": [
   "Nokia phone",
+  "refurbished iPhone",
+  "iPhone 14",
   "iPhone 15",
   "washing machine",
   "earbuds",
@@ -93,9 +119,892 @@
   "kurti",
   "air fryer",
   "Samsung TV",
-  "laptop under 50000"
+  "laptop under 50000",
+  "iPhone 16",
+  "Samsung Galaxy S25",
+  "55 inch TV",
+  "fridge",
+  "AC",
+  "laptop",
+  "MacBook Air"
  ],
  "products": [
+  {
+   "name": "Apple iPhone 14 128GB",
+   "category": "Phones",
+   "keywords": "iphone 14 apple phone mobile refurbished cashify",
+   "icon": "📱",
+   "offers": [
+    {
+     "store": "Cashify",
+     "price": 34099,
+     "mrp": 59900,
+     "off": "43% off",
+     "condition": "Refurbished · 6-month warranty",
+     "rating": 4.8,
+     "url": "https://www.cashify.in/buy-refurbished-mobile-phones/renewed-apple-iphone-14/88934",
+     "checkedOn": "2026-12-30"
+    },
+    {
+     "store": "Tata CLiQ",
+     "price": 54865,
+     "mrp": 69275,
+     "off": "21% off",
+     "condition": "New",
+     "rating": null,
+     "url": "https://www.tatacliq.com/search/?searchCategory=all&text=iPhone+14+128GB",
+     "checkedOn": "2026-12-30"
+    },
+    {
+     "store": "Flipkart",
+     "price": 54999,
+     "mrp": 79900,
+     "off": "31% off",
+     "condition": "New",
+     "rating": 4.6,
+     "url": "https://www.flipkart.com/search?q=iPhone+14+128GB",
+     "checkedOn": "2026-12-30"
+    },
+    {
+     "store": "Amazon",
+     "price": 59900,
+     "mrp": 79900,
+     "off": "25% off",
+     "condition": "New · check stock",
+     "rating": null,
+     "url": "https://www.amazon.in/s?k=iPhone+14+128GB",
+     "checkedOn": "2026-12-30"
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 34099,
+     "store": "Cashify"
+    }
+   ]
+  },
+  {
+   "name": "Apple iPhone 15 128GB",
+   "category": "Phones",
+   "keywords": "iphone 15 apple phone mobile smartphone",
+   "icon": "📱",
+   "offers": [
+    {
+     "store": "Reliance Digital",
+     "price": 59900,
+     "mrp": 74900,
+     "off": "20% off",
+     "url": "https://www.reliancedigital.in/search?q=Apple+iPhone+15+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Croma",
+     "price": 59900,
+     "mrp": 74900,
+     "off": "20% off",
+     "url": "https://www.croma.com/searchB?q=Apple+iPhone+15+128GB%3Arelevance&text=Apple+iPhone+15+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Amazon",
+     "price": 63990,
+     "mrp": 74900,
+     "off": "15% off",
+     "url": "https://www.amazon.in/s?k=Apple+iPhone+15+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Flipkart",
+     "price": 69999,
+     "mrp": 74900,
+     "off": "7% off",
+     "url": "https://www.flipkart.com/search?q=Apple+iPhone+15+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "EarnKaro store route",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Cashify",
+     "price": 42499,
+     "mrp": 74900,
+     "off": "43% off",
+     "condition": "Refurbished · 6-month warranty",
+     "rating": 4.9,
+     "url": "https://www.cashify.in/buy-refurbished-mobile-phones/renewed-apple-iphone-15",
+     "checkedOn": "2026-12-30"
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 42499,
+     "store": "Cashify"
+    }
+   ]
+  },
+  {
+   "name": "Apple iPhone 16 128GB",
+   "category": "Phones",
+   "keywords": "iphone 16 apple phone mobile",
+   "icon": "📱",
+   "offers": [
+    {
+     "store": "Reliance Digital",
+     "price": 68990,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.reliancedigital.in/search?q=Apple+iPhone+16+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Flipkart",
+     "price": 69900,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.flipkart.com/search?q=Apple+iPhone+16+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "EarnKaro store route",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Amazon",
+     "price": 71999,
+     "mrp": 89900,
+     "off": "20% off",
+     "url": "https://www.amazon.in/s?k=Apple+iPhone+16+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 68990,
+     "store": "Reliance Digital"
+    }
+   ]
+  },
+  {
+   "name": "Samsung Galaxy S25 5G 128GB",
+   "category": "Phones",
+   "keywords": "samsung galaxy s25 phone mobile",
+   "icon": "📱",
+   "offers": [
+    {
+     "store": "Amazon",
+     "price": 56622,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.amazon.in/s?k=Samsung+Galaxy+S25+5G+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Flipkart",
+     "price": 57999,
+     "mrp": 104999,
+     "off": "45% off",
+     "url": "https://www.flipkart.com/search?q=Samsung+Galaxy+S25+5G+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "EarnKaro store route",
+     "condition": "New",
+     "rating": null
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 56622,
+     "store": "Amazon"
+    }
+   ]
+  },
+  {
+   "name": "Samsung Galaxy S24 5G 128GB",
+   "category": "Phones",
+   "keywords": "samsung galaxy s24 phone mobile",
+   "icon": "📱",
+   "offers": [
+    {
+     "store": "Flipkart",
+     "price": 49999,
+     "mrp": 74999,
+     "off": "33% off",
+     "url": "https://www.flipkart.com/search?q=Samsung+Galaxy+S24+5G+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "EarnKaro store route",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Amazon",
+     "price": 59999,
+     "mrp": 74999,
+     "off": "20% off",
+     "url": "https://www.amazon.in/s?k=Samsung+Galaxy+S24+5G+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 49999,
+     "store": "Flipkart"
+    }
+   ]
+  },
+  {
+   "name": "Samsung Galaxy S25 Ultra 256GB",
+   "category": "Phones",
+   "keywords": "samsung galaxy s25 ultra phone",
+   "icon": "📱",
+   "offers": [
+    {
+     "store": "Reliance Digital",
+     "price": 86999,
+     "mrp": 114999,
+     "off": "24% off",
+     "url": "https://www.reliancedigital.in/search?q=Samsung+Galaxy+S25+Ultra+256GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Flipkart",
+     "price": 88955,
+     "mrp": 129999,
+     "off": "32% off",
+     "url": "https://www.flipkart.com/search?q=Samsung+Galaxy+S25+Ultra+256GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "EarnKaro store route",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Amazon",
+     "price": 104999,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.amazon.in/s?k=Samsung+Galaxy+S25+Ultra+256GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 86999,
+     "store": "Reliance Digital"
+    }
+   ]
+  },
+  {
+   "name": "Redmi Note 14 Pro 5G 128GB",
+   "category": "Phones",
+   "keywords": "redmi note 14 pro phone mobile xiaomi",
+   "icon": "📱",
+   "offers": [
+    {
+     "store": "Flipkart",
+     "price": 27949,
+     "mrp": 28999,
+     "off": "4% off",
+     "url": "https://www.flipkart.com/search?q=Redmi+Note+14+Pro+5G+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "EarnKaro store route",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Amazon",
+     "price": 28990,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.amazon.in/s?k=Redmi+Note+14+Pro+5G+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 27949,
+     "store": "Flipkart"
+    }
+   ]
+  },
+  {
+   "name": "Vivo V40 5G 128GB",
+   "category": "Phones",
+   "keywords": "vivo v40 phone mobile",
+   "icon": "📱",
+   "offers": [
+    {
+     "store": "Flipkart",
+     "price": 34991,
+     "mrp": 39999,
+     "off": "13% off",
+     "url": "https://www.flipkart.com/search?q=Vivo+V40+5G+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "EarnKaro store route",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Croma",
+     "price": 36999,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.croma.com/searchB?q=Vivo+V40+5G+128GB%3Arelevance&text=Vivo+V40+5G+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 34991,
+     "store": "Flipkart"
+    }
+   ]
+  },
+  {
+   "name": "POCO X7 5G 128GB",
+   "category": "Phones",
+   "keywords": "poco x7 phone mobile",
+   "icon": "📱",
+   "offers": [
+    {
+     "store": "Flipkart",
+     "price": 17999,
+     "mrp": 24999,
+     "off": "28% off",
+     "url": "https://www.flipkart.com/search?q=POCO+X7+5G+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "EarnKaro store route",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Amazon",
+     "price": 22990,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.amazon.in/s?k=POCO+X7+5G+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 17999,
+     "store": "Flipkart"
+    }
+   ]
+  },
+  {
+   "name": "OnePlus Nord CE4 128GB",
+   "category": "Phones",
+   "keywords": "oneplus nord ce4 phone mobile",
+   "icon": "📱",
+   "offers": [
+    {
+     "store": "Flipkart",
+     "price": 19181,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.flipkart.com/search?q=OnePlus+Nord+CE4+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "EarnKaro store route",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Amazon",
+     "price": 22999,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.amazon.in/s?k=OnePlus+Nord+CE4+128GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 19181,
+     "store": "Flipkart"
+    }
+   ]
+  },
+  {
+   "name": "HP Victus 15 RTX 4050 Gaming Laptop",
+   "category": "Laptops",
+   "keywords": "hp victus laptop gaming",
+   "icon": "💻",
+   "offers": [
+    {
+     "store": "Reliance Digital",
+     "price": 112990,
+     "mrp": 121999,
+     "off": "7% off",
+     "url": "https://www.reliancedigital.in/search?q=HP+Victus+15+RTX+4050+Gaming+Laptop",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Flipkart",
+     "price": 120301,
+     "mrp": 139990,
+     "off": "14% off",
+     "url": "https://www.flipkart.com/search?q=HP+Victus+15+RTX+4050+Gaming+Laptop",
+     "checkedOn": "2026-12-30",
+     "affiliate": "EarnKaro store route",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Amazon",
+     "price": 125900,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.amazon.in/s?k=HP+Victus+15+RTX+4050+Gaming+Laptop",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 112990,
+     "store": "Reliance Digital"
+    }
+   ]
+  },
+  {
+   "name": "Lenovo IdeaPad Slim 3 Core 5 Laptop",
+   "category": "Laptops",
+   "keywords": "lenovo ideapad slim 3 laptop",
+   "icon": "💻",
+   "offers": [
+    {
+     "store": "Reliance Digital",
+     "price": 85990,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.reliancedigital.in/search?q=Lenovo+IdeaPad+Slim+3+Core+5+Laptop",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Amazon",
+     "price": 89990,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.amazon.in/s?k=Lenovo+IdeaPad+Slim+3+Core+5+Laptop",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Croma",
+     "price": 96990,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.croma.com/searchB?q=Lenovo+IdeaPad+Slim+3+Core+5+Laptop%3Arelevance&text=Lenovo+IdeaPad+Slim+3+Core+5+Laptop",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 85990,
+     "store": "Reliance Digital"
+    }
+   ]
+  },
+  {
+   "name": "Apple MacBook Air M2 256GB",
+   "category": "Laptops",
+   "keywords": "macbook air m2 apple laptop",
+   "icon": "💻",
+   "offers": [
+    {
+     "store": "Amazon",
+     "price": 69990,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.amazon.in/s?k=Apple+MacBook+Air+M2+256GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Flipkart",
+     "price": 89900,
+     "mrp": 89900,
+     "off": "",
+     "url": "https://www.flipkart.com/search?q=Apple+MacBook+Air+M2+256GB",
+     "checkedOn": "2026-12-30",
+     "affiliate": "EarnKaro store route",
+     "condition": "New",
+     "rating": null
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 69990,
+     "store": "Amazon"
+    }
+   ]
+  },
+  {
+   "name": "LG 7kg Front Load Washing Machine FHB1207Z2W",
+   "category": "Home & Kitchen",
+   "keywords": "lg washing machine front load 7kg",
+   "icon": "🧺",
+   "offers": [
+    {
+     "store": "Flipkart",
+     "price": 28990,
+     "mrp": 40190,
+     "off": "28% off",
+     "url": "https://www.flipkart.com/search?q=LG+7kg+Front+Load+Washing+Machine+FHB1207Z2W",
+     "checkedOn": "2026-12-30",
+     "affiliate": "EarnKaro store route",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Amazon",
+     "price": 28990,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.amazon.in/s?k=LG+7kg+Front+Load+Washing+Machine+FHB1207Z2W",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Reliance Digital",
+     "price": 31990,
+     "mrp": 46990,
+     "off": "32% off",
+     "url": "https://www.reliancedigital.in/search?q=LG+7kg+Front+Load+Washing+Machine+FHB1207Z2W",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 28990,
+     "store": "Flipkart"
+    }
+   ]
+  },
+  {
+   "name": "Sony Bravia 2 55 inch 4K TV K-55S25M2",
+   "category": "TV",
+   "keywords": "sony bravia 55 tv television 4k",
+   "icon": "📺",
+   "offers": [
+    {
+     "store": "Amazon",
+     "price": 70290,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.amazon.in/s?k=Sony+Bravia+2+55+inch+4K+TV+K-55S25M2",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Reliance Digital",
+     "price": 73990,
+     "mrp": 119900,
+     "off": "38% off",
+     "url": "https://www.reliancedigital.in/search?q=Sony+Bravia+2+55+inch+4K+TV+K-55S25M2",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 70290,
+     "store": "Amazon"
+    }
+   ]
+  },
+  {
+   "name": "Sony Bravia 2M2 55 inch 4K TV",
+   "category": "TV",
+   "keywords": "sony bravia 55 tv television",
+   "icon": "📺",
+   "offers": [
+    {
+     "store": "Amazon",
+     "price": 66990,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.amazon.in/s?k=Sony+Bravia+2M2+55+inch+4K+TV",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Reliance Digital",
+     "price": 66990,
+     "mrp": 119900,
+     "off": "44% off",
+     "url": "https://www.reliancedigital.in/search?q=Sony+Bravia+2M2+55+inch+4K+TV",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 66990,
+     "store": "Amazon"
+    }
+   ]
+  },
+  {
+   "name": "Samsung 236L Double Door Refrigerator",
+   "category": "Home & Kitchen",
+   "keywords": "samsung fridge refrigerator 236 double door",
+   "icon": "🧊",
+   "offers": [
+    {
+     "store": "Flipkart",
+     "price": 26990,
+     "mrp": 30999,
+     "off": "13% off",
+     "url": "https://www.flipkart.com/search?q=Samsung+236L+Double+Door+Refrigerator",
+     "checkedOn": "2026-12-30",
+     "affiliate": "EarnKaro store route",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Amazon",
+     "price": 26990,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.amazon.in/s?k=Samsung+236L+Double+Door+Refrigerator",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 26990,
+     "store": "Flipkart"
+    }
+   ]
+  },
+  {
+   "name": "Daikin 1.5 Ton 5 Star Inverter Split AC",
+   "category": "Home & Kitchen",
+   "keywords": "daikin ac air conditioner 1.5 ton",
+   "icon": "❄️",
+   "offers": [
+    {
+     "store": "Croma",
+     "price": 59790,
+     "mrp": 77200,
+     "off": "23% off",
+     "url": "https://www.croma.com/searchB?q=Daikin+1.5+Ton+5+Star+Inverter+Split+AC%3Arelevance&text=Daikin+1.5+Ton+5+Star+Inverter+Split+AC",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Amazon",
+     "price": 67650,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.amazon.in/s?k=Daikin+1.5+Ton+5+Star+Inverter+Split+AC",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 59790,
+     "store": "Croma"
+    }
+   ]
+  },
+  {
+   "name": "Daikin 1.42 Ton 3 Star Inverter AC",
+   "category": "Home & Kitchen",
+   "keywords": "daikin ac air conditioner",
+   "icon": "❄️",
+   "offers": [
+    {
+     "store": "Amazon",
+     "price": 39490,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.amazon.in/s?k=Daikin+1.42+Ton+3+Star+Inverter+AC",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Croma",
+     "price": 41990,
+     "mrp": 55100,
+     "off": "24% off",
+     "url": "https://www.croma.com/searchB?q=Daikin+1.42+Ton+3+Star+Inverter+AC%3Arelevance&text=Daikin+1.42+Ton+3+Star+Inverter+AC",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 39490,
+     "store": "Amazon"
+    }
+   ]
+  },
+  {
+   "name": "boAt Airdopes 141 Gen 2 Earbuds",
+   "category": "Earbuds",
+   "keywords": "boat airdopes 141 earbuds",
+   "icon": "🎧",
+   "offers": [
+    {
+     "store": "Amazon",
+     "price": 1099,
+     "mrp": null,
+     "off": "",
+     "url": "https://www.amazon.in/s?k=boAt+Airdopes+141+Gen+2+Earbuds",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Reliance Digital",
+     "price": 1099,
+     "mrp": 3499,
+     "off": "69% off",
+     "url": "https://www.reliancedigital.in/search?q=boAt+Airdopes+141+Gen+2+Earbuds",
+     "checkedOn": "2026-12-30",
+     "affiliate": "plain until Cuelinks/Associates",
+     "condition": "New",
+     "rating": null
+    },
+    {
+     "store": "Flipkart",
+     "price": 1299,
+     "mrp": 3990,
+     "off": "67% off",
+     "url": "https://www.flipkart.com/search?q=boAt+Airdopes+141+Gen+2+Earbuds",
+     "checkedOn": "2026-12-30",
+     "affiliate": "EarnKaro store route",
+     "condition": "New",
+     "rating": null
+    }
+   ],
+   "trackingSince": "2026-12-30",
+   "history": [
+    {
+     "date": "2026-12-30",
+     "price": 1099,
+     "store": "Amazon"
+    }
+   ]
+  },
   {
    "name": "Infinix Hot 70 Pro 5G 128GB",
    "category": "Phones",
@@ -107,7 +1016,9 @@
      "price": null,
      "off": "Check live price",
      "url": "https://fktr.in/sOYj1S5",
-     "checkedOn": "2026-12-30"
+     "checkedOn": "2026-12-30",
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -124,7 +1035,9 @@
      "price": null,
      "off": "Check live price",
      "url": "https://fktr.in/JgKGvft",
-     "checkedOn": "2026-12-30"
+     "checkedOn": "2026-12-30",
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -142,7 +1055,9 @@
      "off": "54% off",
      "url": "https://fktr.in/kD5roqz",
      "checkedOn": "2026-12-30",
-     "mrp": 24563
+     "mrp": 24563,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -166,7 +1081,9 @@
      "off": "49% off",
      "url": "https://fktr.in/TcHP077",
      "checkedOn": "2026-12-30",
-     "mrp": 28669
+     "mrp": 28669,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -190,7 +1107,9 @@
      "off": "80% off",
      "url": "https://fktr.in/ZvoJV6n",
      "checkedOn": "2026-12-30",
-     "mrp": 2995
+     "mrp": 2995,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -214,7 +1133,9 @@
      "off": "83% off",
      "url": "https://fktr.in/aNra2df",
      "checkedOn": "2026-12-30",
-     "mrp": 2876
+     "mrp": 2876,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -238,7 +1159,9 @@
      "off": "85% off",
      "url": "https://fktr.in/6aYXjLu",
      "checkedOn": "2026-12-30",
-     "mrp": 3993
+     "mrp": 3993,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -262,7 +1185,9 @@
      "off": "70% off",
      "url": "https://fktr.in/24Ddguf",
      "checkedOn": "2026-12-30",
-     "mrp": 4997
+     "mrp": 4997,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -286,7 +1211,9 @@
      "off": "69% off",
      "url": "https://fktr.in/kZxiRlx",
      "checkedOn": "2026-12-30",
-     "mrp": 2903
+     "mrp": 2903,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -310,7 +1237,9 @@
      "off": "60% off",
      "url": "https://fktr.in/pnYuBNz",
      "checkedOn": "2026-12-30",
-     "mrp": 682
+     "mrp": 682,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -334,7 +1263,9 @@
      "off": "51% off",
      "url": "https://fktr.in/Pl52G1z",
      "checkedOn": "2026-12-30",
-     "mrp": 3298
+     "mrp": 3298,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -358,7 +1289,9 @@
      "off": "49% off",
      "url": "https://fktr.in/4cb6t38",
      "checkedOn": "2026-12-30",
-     "mrp": 5880
+     "mrp": 5880,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -382,7 +1315,9 @@
      "off": "77% off",
      "url": "https://fktr.in/kWr0yvo",
      "checkedOn": "2026-12-30",
-     "mrp": 10865
+     "mrp": 10865,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -406,7 +1341,9 @@
      "off": "39% off",
      "url": "https://myntr.it/3FMjXhO",
      "checkedOn": "2026-12-30",
-     "mrp": 648
+     "mrp": 648,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -430,7 +1367,9 @@
      "off": "40% off",
      "url": "https://myntr.it/bbspuDk",
      "checkedOn": "2026-12-30",
-     "mrp": 798
+     "mrp": 798,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -454,7 +1393,9 @@
      "off": "39% off",
      "url": "https://myntr.it/p7FbeLR",
      "checkedOn": "2026-12-30",
-     "mrp": 2293
+     "mrp": 2293,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -478,7 +1419,9 @@
      "off": "74% off",
      "url": "https://myntr.it/dKlY7vg",
      "checkedOn": "2026-12-30",
-     "mrp": 2596
+     "mrp": 2596,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -502,7 +1445,9 @@
      "off": "78% off",
      "url": "https://myntr.it/2JoveVt",
      "checkedOn": "2026-12-30",
-     "mrp": 2195
+     "mrp": 2195,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -526,7 +1471,9 @@
      "off": "67% off",
      "url": "https://myntr.it/0Z9yOu5",
      "checkedOn": "2026-12-30",
-     "mrp": 2079
+     "mrp": 2079,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -550,7 +1497,9 @@
      "off": "71% off",
      "url": "https://myntr.it/y8X9O0m",
      "checkedOn": "2026-12-30",
-     "mrp": 5003
+     "mrp": 5003,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -574,7 +1523,9 @@
      "off": "76% off",
      "url": "https://myntr.it/griHun0",
      "checkedOn": "2026-12-30",
-     "mrp": 5967
+     "mrp": 5967,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -598,7 +1549,9 @@
      "off": "60% off",
      "url": "https://ajiio.in/bWZp42u",
      "checkedOn": "2026-12-30",
-     "mrp": 2000
+     "mrp": 2000,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -622,7 +1575,9 @@
      "off": "83% off",
      "url": "https://ajiio.in/1DatKZ3",
      "checkedOn": "2026-12-30",
-     "mrp": 6900
+     "mrp": 6900,
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -645,7 +1600,9 @@
      "price": null,
      "off": "Check price on JioMart",
      "url": "https://bitli.in/vrGo01c",
-     "checkedOn": "2026-12-30"
+     "checkedOn": "2026-12-30",
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -662,7 +1619,9 @@
      "price": null,
      "off": "Check price on JioMart",
      "url": "https://bitli.in/o5oq0df",
-     "checkedOn": "2026-12-30"
+     "checkedOn": "2026-12-30",
+     "condition": "New",
+     "rating": null
     }
    ],
    "trackingSince": "2026-12-30",
@@ -671,30 +1630,53 @@
  ],
  "suggestions": [
   "24 Mantra Moong Dal 1kg",
+  "55 inch TV",
   "5g phone",
+  "AC",
   "Aashirvaad Multigrain Atta 1kg",
   "Anouk Kurti",
   "Anouk Saree",
+  "Apple MacBook Air M2 256GB",
+  "Apple iPhone 14 128GB",
+  "Apple iPhone 15 128GB",
+  "Apple iPhone 16 128GB",
   "Aroma NB126 Earbuds",
+  "Daikin 1.42 Ton 3 Star Inverter AC",
+  "Daikin 1.5 Ton 5 Star Inverter Split AC",
   "GameSir Smartwatch",
+  "HP Victus 15 RTX 4050 Gaming Laptop",
   "Highlander Jeans",
   "Infinix Hot 70 Pro 5G 128GB",
   "Josmos Sneakers",
   "KENT Air Fryer",
+  "LG 7kg Front Load Washing Machine FHB1207Z2W",
+  "Lenovo IdeaPad Slim 3 Core 5 Laptop",
   "Levi's Men T-Shirt",
+  "MacBook Air",
   "Mivi DuoPods Zig Earbuds",
   "Mivi Duopods B1 Earbuds",
   "Noise AMOLED Smartwatch",
   "Nokia phone",
+  "OnePlus Nord CE4 128GB",
+  "POCO X7 5G 128GB",
   "Pepe Jeans Jeans",
   "Pepe Jeans Men T-Shirt",
   "Performax Running Shoes",
   "Pigeon 7.5L Air Fryer",
   "Red Tape Running Shoes",
+  "Redmi Note 14 Pro 5G 128GB",
   "Reebok Lite 5 Shoes",
   "SZN Kurti",
+  "Samsung 236L Double Door Refrigerator",
+  "Samsung Galaxy S24 5G 128GB",
+  "Samsung Galaxy S25",
+  "Samsung Galaxy S25 5G 128GB",
+  "Samsung Galaxy S25 Ultra 256GB",
   "Samsung TV",
   "Sangria Saree",
+  "Sony Bravia 2 55 inch 4K TV K-55S25M2",
+  "Sony Bravia 2M2 55 inch 4K TV",
+  "Vivo V40 5G 128GB",
   "ac",
   "air conditioner",
   "air fryer",
@@ -702,6 +1684,7 @@
   "baby clothes",
   "backpack",
   "bed",
+  "boAt Airdopes 141 Gen 2 Earbuds",
   "chair",
   "cycle",
   "dal",
@@ -711,7 +1694,9 @@
   "groceries",
   "headphones",
   "helmet",
+  "iPhone 14",
   "iPhone 15",
+  "iPhone 16",
   "iphone",
   "jeans",
   "kurti",
@@ -731,6 +1716,7 @@
   "realme phone",
   "redmi phone",
   "refrigerator",
+  "refurbished iPhone",
   "rice",
   "running shoes",
   "samsung phone",
