@@ -8,7 +8,7 @@ rules_version = '2';
 //   counts as Budget only. Owner accounts unlock both products.
 // - activationRequests/{uid}_{product}: product is 'budget' or 'gym',
 //   so one user can buy both. Buyer creates/updates only their own
-//   pending request; owner reads all and approves/rejects. Legacy
+//   awaiting_utr/pending request; owner reads all and approves/rejects. Legacy
 //   activationRequests/{uid} (Budget, pre-merge) stays readable.
 // - users/{uid}: own Budget data, budgetPremium/legacy only.
 // - gyms/{uid}/**: own Gym data, gymPremium only.
@@ -58,16 +58,24 @@ service cloud.firestore {
             && (requestId == request.auth.uid
                 || requestId == request.auth.uid + '_budget'
                 || requestId == request.auth.uid + '_gym'));
+      // Buyer writes: 'awaiting_utr' is auto-created when a signed-in
+      // buyer views the payment QR (no UTR yet, utr == ''), so the owner
+      // can see who intended to pay even if they never submit a UTR.
+      // Adding the UTR updates the same doc to 'pending'. A buyer can
+      // never move an approved request back, or approve themselves.
       allow create, update: if isOwner()
         || (request.auth != null
             && request.resource.data.uid == request.auth.uid
             && request.resource.data.product in ['budget', 'gym']
             && requestId == request.auth.uid + '_' + request.resource.data.product
-            && request.resource.data.status == 'pending'
+            && request.resource.data.status in ['awaiting_utr', 'pending']
+            && (resource == null
+                || resource.data.status in ['awaiting_utr', 'pending', 'rejected'])
             && request.resource.data.email == request.auth.token.email
             && request.resource.data.utr is string
-            && request.resource.data.utr.size() >= 6
             && request.resource.data.utr.size() <= 64
+            && (request.resource.data.status == 'awaiting_utr'
+                || request.resource.data.utr.size() >= 6)
             && request.resource.data.keys().hasOnly(
                  ['uid', 'product', 'email', 'utr', 'note', 'status', 'createdAt']));
       allow delete: if isOwner();
