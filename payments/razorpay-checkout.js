@@ -42,7 +42,7 @@ async function workerPost(path, user, body) {
     throw e;
   } finally { clearTimeout(timer); }
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(data.error || ("payment server " + r.status));
+  if (!r.ok) throw new Error((data.error || ("payment server " + r.status)) + (data.code ? " [" + data.code + "]" : ""));
   return data;
 }
 
@@ -86,8 +86,9 @@ export async function startRazorpayCheckout({ user, product, onStatus }) {
           say("✅ Payment verified — Premium unlocked for this account. Sign in again / reload to enter.");
           resolve({ unlocked: true });
         } catch (e) {
-          say("Payment done but unlock verification failed — do NOT pay again. Email us your payment ID: " + resp.razorpay_payment_id);
-          reject(e);
+          const msg = "Payment done but unlock verification failed — do NOT pay again. Email us your payment ID: " + resp.razorpay_payment_id + " (" + e.message + ")";
+          say(msg);
+          reject(new Error(msg));
         }
       },
     });

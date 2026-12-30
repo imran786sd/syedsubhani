@@ -354,10 +354,10 @@ function showPremiumLock(user, statusText){
         o.querySelector("#lock-razorpay").onclick=async()=>{
             const st=o.querySelector("#lock-razorpay-status");
             try{
-                const m=await import("../payments/razorpay-checkout.js");
+                const m=await import("../payments/razorpay-checkout.js?v=2");
                 await m.startRazorpayCheckout({app:app,user:currentUser,product:"gym",onStatus:t=>st.textContent=t});
                 setTimeout(()=>location.reload(),1200);
-            }catch(e){ if(e.message!=="dismissed" && !st.textContent) st.textContent=e.message; }
+            }catch(e){ if(e.message!=="dismissed") st.textContent=e.message; }
         };
         o.querySelector("#lock-copy-upi").onclick=()=>{ if(navigator.clipboard) navigator.clipboard.writeText(GYM_UPI_ID); o.querySelector("#lock-msg").textContent="UPI ID copied."; };
         o.querySelector("#lock-signout").onclick=()=>window.handleLogout();

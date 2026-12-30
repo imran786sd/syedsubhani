@@ -51,14 +51,15 @@ const json = (req, obj, status = 200) => new Response(JSON.stringify(obj),
   { status, headers: { "Content-Type": "application/json", ...cors(req) } });
 // Every upstream call gets a hard timeout so a slow dependency surfaces as a
 // clear error instead of hanging the buyer on "Preparing secure payment…".
+function stageError(code, message) { const e = new Error(message); e.code = code; return e; }
 async function fetchTimeout(url, options = {}, ms = 12000, label = "upstream") {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), ms);
   try {
     return await fetch(url, { ...options, signal: ctrl.signal });
   } catch (e) {
-    if (e && e.name === "AbortError") throw new Error(label + " timed out — please retry or use UPI QR.");
-    throw new Error(label + " unreachable: " + (e.message || e));
+    if (e && e.name === "AbortError") throw stageError(label.toLowerCase().replace(/[^a-z]+/g, "_") + "_timeout", label + " timed out — please retry or use UPI QR.");
+    throw stageError(label.toLowerCase().replace(/[^a-z]+/g, "_") + "_unreachable", label + " unreachable: " + (e.message || e));
   } finally { clearTimeout(timer); }
 }
 
@@ -89,16 +90,20 @@ async function verifyFirebaseToken(token) {
 }
 async function requireUser(req) {
   const m = (req.headers.get("Authorization") || "").match(/^Bearer (.+)$/);
-  if (!m) throw new Error("Sign in with Google first.");
-  return verifyFirebaseToken(m[1]);
+  if (!m) throw stageError("auth_missing", "Sign in with Google first.");
+  try { return await verifyFirebaseToken(m[1]); }
+  catch (e) { if (e.code) throw e; throw stageError("auth_verify", "Sign-in verification failed: " + e.message); }
 }
 
 // ---- Firestore REST via service-account OAuth (JWT -> access token) ----
 let tokenCache = { at: 0, token: null };
 async function googleAccessToken(env) {
   if (tokenCache.token && Date.now() - tokenCache.at < 50 * 60e3) return tokenCache.token;
-  if (!env.FIREBASE_SERVICE_ACCOUNT_JSON) throw new Error("Server setup incomplete: Firebase key missing.");
-  const sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON);
+  if (!env.FIREBASE_SERVICE_ACCOUNT_JSON) throw stageError("firebase_json_missing", "Server setup incomplete: Firebase key missing.");
+  let sa;
+  try { sa = JSON.parse(env.FIREBASE_SERVICE_ACCOUNT_JSON); }
+  catch (e) { throw stageError("firebase_json_parse", "Server setup error: Firebase key is not valid JSON."); }
+  if (!sa.client_email || !sa.private_key) throw stageError("firebase_json_fields", "Server setup error: Firebase key missing fields.");
   const now = Math.floor(Date.now() / 1000);
   const unsigned = b64urlJson({ alg: "RS256", typ: "JWT" }) + "." + b64urlJson({
     iss: sa.client_email, scope: "https://www.googleapis.com/auth/datastore",
@@ -111,7 +116,7 @@ async function googleAccessToken(env) {
   const r = await fetchTimeout("https://oauth2.googleapis.com/token", { method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
     body: "grant_type=urn:ietf:params:oauth:grant-type:jwt-bearer&assertion=" + jwt }, 12000, "Google token");
-  if (!r.ok) throw new Error("google token failed " + r.status);
+  if (!r.ok) throw stageError("google_token_http_" + r.status, "Google token failed (" + r.status + ") — check Firebase service account key.");
   tokenCache = { at: Date.now(), token: (await r.json()).access_token };
   return tokenCache.token;
 }
@@ -121,7 +126,7 @@ async function fs(env, method, path, body) {
     headers: { Authorization: "Bearer " + await googleAccessToken(env), "Content-Type": "application/json" },
     body: body ? JSON.stringify(body) : undefined }, 12000, "Database");
   if (r.status === 404) return null;
-  if (!r.ok) throw new Error("firestore " + r.status);
+  if (!r.ok) throw stageError("firestore_http_" + r.status, "Database request failed (" + r.status + ").");
   return r.json();
 }
 const S = (v) => ({ stringValue: String(v) });
@@ -151,12 +156,13 @@ async function grant(env, { uid, product, paymentId, orderId, email }) {
     { status: S("paid"), paymentId: S(paymentId), paidAt: T() });
 }
 async function razorpay(env, path, options = {}) {
+  if (!env.RAZORPAY_KEY_SECRET) throw stageError("razorpay_secret_missing", "Server setup incomplete: Razorpay secret missing.");
   const r = await fetchTimeout("https://api.razorpay.com/v1" + path, { ...options,
     headers: { "Content-Type": "application/json",
       Authorization: "Basic " + btoa((env.RAZORPAY_KEY_ID || RAZORPAY_KEY_ID) + ":" + env.RAZORPAY_KEY_SECRET) } },
     15000, "Razorpay");
   const data = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error("Razorpay request failed (" + r.status + ")" + ((data.error && data.error.description) ? ": " + data.error.description : ""));
+  if (!r.ok) throw stageError("razorpay_http_" + r.status, "Razorpay request failed (" + r.status + ")" + ((data.error && data.error.description) ? ": " + data.error.description : "") + " — check Razorpay key/KYC.");
   return data;
 }
 function productOrThrow(product) {
@@ -215,8 +221,9 @@ export default {
             payment.currency !== "INR" || !["captured", "authorized"].includes(payment.status) ||
             notes.uid !== user.uid || notes.product !== product || order.amount !== p.amountPaise)
           return json(req, { error: "Payment does not match this account/product." }, 403);
-        await grant(env, { uid: user.uid, product, paymentId: razorpay_payment_id,
-          orderId: razorpay_order_id, email: user.email });
+        try { await grant(env, { uid: user.uid, product, paymentId: razorpay_payment_id,
+          orderId: razorpay_order_id, email: user.email }); }
+        catch (e) { if (e.code) throw e; throw stageError("grant_failed", "Unlock failed: " + e.message); }
         return json(req, { ok: true, product, unlocked: true });
       }
 
@@ -241,7 +248,7 @@ export default {
       return json(req, { error: "not found" }, 404);
     } catch (e) {
       console.error(e);
-      return json(req, { error: e.message || "error" }, 500);
+      return json(req, { error: e.message || "error", code: e.code || "worker_error" }, 500);
     }
   },
 };
