@@ -51,4 +51,4 @@ say('Done: merged '+files.length+' PDFs into '+count+' pages.');
 return '<p>Pages are combined in the order First → Second → Third PDF. Everything runs locally in your browser — documents are never uploaded.</p><button onclick="window._run()">Merge PDFs</button><div id="status">Choose at least two PDFs above, then merge.</div>';
 }
 function calc(){try{const vals={};vals.file1=$('file1').files;vals.file2=$('file2').files;vals.file3=$('file3').files;const v=id=>vals[id];Object.keys(vals).forEach(k=>{try{v[k]=vals[k]}catch(e){}});$('e').textContent='';$('out').innerHTML=compute(v)}catch(err){$('e').textContent=err.message||'Please check your inputs.'}}
-calc();</script></body></html>
+calc();</script><section style="max-width:980px;margin:24px auto;padding:20px;font-family:system-ui"><h2>Related tools</h2><p><a href="/tools/compress-pdf/">Compress PDF</a> · <a href="/tools/split-pdf/">Split PDF</a> · <a href="/tools/image-to-pdf/">Image to PDF</a> · <a href="/tools/">All 122+ Free Tools</a> · <a href="/premium/">100 Premium Dashboards</a></p></section></body></html>
