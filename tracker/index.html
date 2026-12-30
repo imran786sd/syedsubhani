@@ -108,8 +108,12 @@
             <button class="google-btn" onclick="copyLockUid()" style="margin-top:14px;">
                 <i class="fa-solid fa-copy"></i> Copy my User ID
             </button>
+            <button class="google-btn" id="razorpay-pay" onclick="payWithRazorpay()" style="margin-top:10px; width:100%;">
+                <i class="fa-solid fa-bolt"></i> Pay ₹10 with Razorpay — instant unlock
+            </button>
+            <p id="razorpay-status" role="status" aria-live="polite" style="font-size:0.85rem; margin-top:8px;"></p>
             <a class="google-btn" href="../premium/budget-tracker/" style="margin-top:10px; text-decoration:none; display:flex; align-items:center; justify-content:center; gap:8px;">
-                <i class="fa-solid fa-qrcode"></i> Buy Premium — ₹10 (UPI QR)
+                <i class="fa-solid fa-qrcode"></i> Or Buy Premium — ₹10 (UPI QR)
             </a>
             <div style="text-align:left; margin-top:16px;">
                 <label for="activation-utr" style="font-size:0.85rem;"><strong>UTR / transaction ID</strong> (from your UPI app, required)</label>
@@ -590,7 +594,7 @@
 
     <script src="config.js"></script>
     <script type="module" src="firebase-init.js"></script>
-    <script src="app.js?v=awaiting-utr-1" defer></script>
+    <script src="app.js?v=razorpay-1" defer></script>
 
 </body>
 </html>

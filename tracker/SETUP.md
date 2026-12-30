@@ -161,3 +161,7 @@ document, ID = buyer UID, field `budgetPremium` boolean `true`.
 > entitlement `budgetPremium: true` AND `gymPremium: true` (console,
 > your UID) so neither app locks you out. Console access bypasses
 > rules, so you can always fix things there.
+
+## Razorpay automatic unlock (hosted site)
+See `../functions/RAZORPAY_SETUP.md` — Blaze plan, Secret Manager
+secrets, deploy, webhook. Until deployed, UPI QR + UTR approval applies.

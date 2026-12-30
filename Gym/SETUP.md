@@ -193,3 +193,7 @@ lock screen shown, no `gyms/` or `users/` data readable, UTR request
 appears in `/admin/`, approve → sign in again unlocks that product
 only. Do not publish these rules in the old `the-ultimate-gym-2`
 project — hosted Gym no longer uses it. Console access bypasses rules.
+
+## Razorpay automatic unlock (hosted site)
+See `../functions/RAZORPAY_SETUP.md` — Blaze plan, Secret Manager
+secrets, deploy, webhook. Until deployed, UPI QR + UTR approval applies.
