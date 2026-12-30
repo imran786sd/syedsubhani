@@ -1,5 +1,5 @@
 // sw.js - Service Worker
-const CACHE_NAME = "gym-app-v4";
+const CACHE_NAME = "gym-app-v5";
 const ASSETS = [
   "./",
   "./index.html",

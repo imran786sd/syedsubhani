@@ -1,17 +1,20 @@
 rules_version = '2';
 
-// Gym Dashboard Premium — Firestore Security Rules (premium lock + activation)
-// Project: the-ultimate-gym-2
-// - entitlements/{uid}: user reads own; ONLY owner writes (approve/revoke).
-// - activationRequests/{uid}: user creates/updates ONLY own request, status
-//   must stay 'pending', email must be their own, UTR required. Owner approves.
-// - gyms/{uid}/**: read/write ONLY own gym AND only with premium entitlement.
-// - Everything else is denied.
-//
-// IMPORTANT: BEFORE publishing these rules, create the owner's entitlement
-// (Firestore -> Data -> entitlements -> Add document, ID = owner UID,
-// premium = true boolean) or the owner will be locked out of gym data.
-// Deploy: Firebase console -> Firestore -> Rules -> paste -> Publish
+// ONE shared database (Mahira) for Budget Tracker + Gym Dashboard.
+// Publish ONLY in the Mahira project. Identical copy lives in
+// tracker/firestore.rules and Gym/firestore.rules — keep them in sync.
+// - entitlements/{uid}: own-read, owner-write. Product fields:
+//   budgetPremium (Budget), gymPremium (Gym). Legacy premium=true
+//   counts as Budget only. Owner accounts unlock both products.
+// - activationRequests/{uid}_{product}: product is 'budget' or 'gym',
+//   so one user can buy both. Buyer creates/updates only their own
+//   pending request; owner reads all and approves/rejects. Legacy
+//   activationRequests/{uid} (Budget, pre-merge) stays readable.
+// - users/{uid}: own Budget data, budgetPremium/legacy only.
+// - gyms/{uid}/**: own Gym data, gymPremium only.
+// - Everything else denied.
+// BEFORE publishing: set owner entitlement budgetPremium=true AND
+// gymPremium=true (console), then publish, then test unpaid accounts.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -23,14 +26,23 @@ service cloud.firestore {
              'projectaclassification@gmail.com'
            ];
     }
-
     function isSelf(userId) {
       return request.auth != null && request.auth.uid == userId;
     }
-
-    function isPremium(userId) {
-      return exists(/databases/$(database)/documents/entitlements/$(userId))
-        && get(/databases/$(database)/documents/entitlements/$(userId)).data.premium == true;
+    function entitlement(userId) {
+      return get(/databases/$(database)/documents/entitlements/$(userId)).data;
+    }
+    function hasEntitlement(userId) {
+      return exists(/databases/$(database)/documents/entitlements/$(userId));
+    }
+    function budgetPremium(userId) {
+      return isOwner() || (hasEntitlement(userId)
+        && (entitlement(userId).get('budgetPremium', false) == true
+            || entitlement(userId).get('premium', false) == true));
+    }
+    function gymPremium(userId) {
+      return isOwner() || (hasEntitlement(userId)
+        && entitlement(userId).get('gymPremium', false) == true);
     }
 
     match /entitlements/{userId} {
@@ -38,26 +50,37 @@ service cloud.firestore {
       allow write: if isOwner();
     }
 
-    match /activationRequests/{userId} {
-      allow read: if isOwner() || isSelf(userId);
+    match /activationRequests/{requestId} {
+      // Owner reads all. Buyer reads own new ({uid}_budget/{uid}_gym)
+      // and own legacy ({uid}) requests only.
+      allow read: if isOwner()
+        || (request.auth != null
+            && (requestId == request.auth.uid
+                || requestId == request.auth.uid + '_budget'
+                || requestId == request.auth.uid + '_gym'));
       allow create, update: if isOwner()
-        || (isSelf(userId)
+        || (request.auth != null
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.product in ['budget', 'gym']
+            && requestId == request.auth.uid + '_' + request.resource.data.product
             && request.resource.data.status == 'pending'
             && request.resource.data.email == request.auth.token.email
             && request.resource.data.utr is string
             && request.resource.data.utr.size() >= 6
             && request.resource.data.utr.size() <= 64
             && request.resource.data.keys().hasOnly(
-                 ['email', 'utr', 'note', 'status', 'createdAt']));
+                 ['uid', 'product', 'email', 'utr', 'note', 'status', 'createdAt']));
       allow delete: if isOwner();
     }
 
-    // Gym data: own gym only, and only for premium (paid/approved) owners.
-    match /gyms/{userId} {
-      allow read, write: if isSelf(userId) && isPremium(userId);
+    match /users/{userId} {
+      allow read, write: if isSelf(userId) && budgetPremium(userId);
+    }
 
+    match /gyms/{userId} {
+      allow read, write: if isSelf(userId) && gymPremium(userId);
       match /{document=**} {
-        allow read, write: if isSelf(userId) && isPremium(userId);
+        allow read, write: if isSelf(userId) && gymPremium(userId);
       }
     }
 

@@ -281,7 +281,7 @@ document.addEventListener("click", function(event) {
                         return;
                     }
                     if (PREMIUM_LOCK && !user.isAnonymous) {
-                        window.isPremium = await checkEntitlement(user.uid);
+                        window.isPremium = await checkEntitlement(user);
                         if (currentUserUID !== user.uid) return; // switched while checking
                         if (!window.isPremium) { showPremiumLock(user); return; }
                     }
@@ -311,11 +311,17 @@ document.addEventListener("click", function(event) {
     }
 
 
-    async function checkEntitlement(uid) {
+    const OWNER_EMAILS = ["subhanisyed440@gmail.com", "projectaclassification@gmail.com"];
+    async function checkEntitlement(user) {
+        // One shared Mahira database: product field budgetPremium unlocks
+        // Budget Tracker; legacy premium=true (pre-merge) counts as Budget
+        // only. Owner accounts unlock both products.
+        if (user && OWNER_EMAILS.includes(String(user.email || "").toLowerCase())) return true;
         try {
             const snap = await window.firebaseModules.getDoc(
-                window.firebaseModules.doc(db, "entitlements", uid));
-            return snap.exists() && snap.data() && snap.data().premium === true;
+                window.firebaseModules.doc(db, "entitlements", user.uid));
+            const d = snap.exists() ? (snap.data() || {}) : {};
+            return d.budgetPremium === true || d.premium === true;
         } catch (e) {
             console.warn("Entitlement check failed:", e);
             return false;
@@ -361,7 +367,9 @@ document.addEventListener("click", function(event) {
         btn.disabled = true; statusEl.textContent = "Sending your activation request…";
         try {
             const fm = window.firebaseModules;
-            await fm.setDoc(fm.doc(db, "activationRequests", currentUserUID), {
+            await fm.setDoc(fm.doc(db, "activationRequests", currentUserUID + "_budget"), {
+                uid: currentUserUID,
+                product: "budget",
                 email: currentUserEmail || "",
                 utr: utr.slice(0, 64),
                 note: (noteEl.value || "").trim().slice(0, 500),
@@ -379,7 +387,8 @@ document.addEventListener("click", function(event) {
     async function showExistingActivationRequest(uid) {
         try {
             const fm = window.firebaseModules;
-            const snap = await fm.getDoc(fm.doc(db, "activationRequests", uid));
+            let snap = await fm.getDoc(fm.doc(db, "activationRequests", uid + "_budget"));
+            if (!snap.exists()) snap = await fm.getDoc(fm.doc(db, "activationRequests", uid)); // legacy pre-merge request
             if (!snap.exists()) return;
             const d = snap.data() || {};
             const statusEl = document.getElementById('activation-status');

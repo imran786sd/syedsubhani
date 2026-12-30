@@ -13,7 +13,9 @@ screen (enter ₹499 manually), submit your UTR with “I have paid —
 request activation”, and access unlocks after owner verification. You
 never touch Firebase, databases, or rules.
 
-- Your gym's data is stored in the owner's Firebase project, under your
+- Your gym's data is stored in the owner's Firebase project (**Mahira**
+  — the ONE shared database for Gym Dashboard + Budget Tracker; the
+  hosted Gym loads `../tracker/config.js`), under your
   own private path (`gyms/{your-id}/…` — profile, members, plans,
   payments, attendance).
 - Firestore Security Rules (see `firestore.rules` in this folder) lock
@@ -55,10 +57,9 @@ clicking in the Firebase console.
 2. Copy the `firebaseConfig` values shown.
 3. In this `Gym/` folder: copy `config.example.js` to `config.js` and
    paste your values in (replace values only, keep the same shape).
-4. **Also** put the same values into the inline `firebaseConfig` in
-   `firebase-init.js` — that file carries its own copy today, and both
-   files must point at your project or sign-in/data will go to the
-   wrong database.
+   `window.firebaseConfig` there overrides the hosted shared config —
+   your copy uses **your own project only**, fully separate. No other
+   file needs editing.
 
 ### Step 5 — Deploy the security rules (one command)
 From inside this `Gym/` folder:
@@ -77,11 +78,12 @@ firebase deploy --only firestore:rules
 
 That publishes `firestore.rules`: each signed-in gym owner can access
 **only** `gyms/{their-own-id}/**`; `entitlements/{uid}` is own-read /
-owner-write and `activationRequests/{uid}` is own-pending / owner (see
+owner-write and `activationRequests/{uid}_gym` is own-pending / owner (see
 "Owner only" below); everything else is denied.
 
 > **Premium gating is now built in.** `firestore.rules` gates
-> `gyms/{userId}/**` behind `entitlements/{uid}.premium == true`.
+> `gyms/{userId}/**` behind `entitlements/{uid}.gymPremium == true`
+> (legacy `premium: true` is Budget Tracker only and never unlocks Gym).
 > Self-host buyers set `window.PREMIUM_LOCK = false` in `config.js`
 > (already in `config.example.js`) so their own copy is unlocked; if you
 > keep the lock on for your own buyers, create an entitlement for
@@ -161,24 +163,33 @@ even though the rules stop other app users from seeing it.
 
 ## Owner only — entitlements & activation requests (₹499 premium)
 
-The premium flow mirrors Budget Tracker:
+Hosted Gym and Budget Tracker share **one database (Mahira)** and one
+Google sign-in. Product fields keep purchases separate:
 
 - Buyer: Google sign-in → lock screen → pays ₹499 via static PhonePe/UPI
   QR (`upi://pay?pa=9533357614@ybl`, amount entered manually) → submits
-  UTR on the lock screen → `activationRequests/{uid}` (status `pending`).
-- Owner: open `Gym/admin.html`, sign in with an owner Google account,
+  UTR → `activationRequests/{uid}_gym` with `product: "gym"` (status
+  `pending`). The same user can separately buy Budget
+  (`{uid}_budget`) — requests never overwrite each other.
+- Owner: open **`/admin/`**, sign in once with an owner Google account,
   verify the ₹499 payment/UTR in PhonePe, then Approve (writes
-  `entitlements/{uid}` `premium: true`) or Reject.
+  `entitlements/{uid}` `gymPremium: true` — Gym only) or Reject.
 - `entitlements/{uid}` — buyer reads their own; **only** a verified
   owner email (`subhanisyed440@gmail.com` or
   `projectaclassification@gmail.com`) can write (approve/revoke).
-- `activationRequests/{uid}` — buyer creates/updates **only their own**
-  request with status `pending`; they cannot approve themselves.
+  `budgetPremium` unlocks Budget, `gymPremium` unlocks Gym, legacy
+  `premium: true` counts as Budget only, owner accounts unlock both.
+- `activationRequests/{uid}_{product}` — buyer creates/updates **only
+  their own** request with status `pending`; they cannot approve
+  themselves. Legacy `activationRequests/{uid}` Budget requests remain
+  readable in `/admin/`.
 
-**Before publishing the updated rules** in the hosted project
-(`the-ultimate-gym-2`): create your own entitlement first (Firestore →
-Data → `entitlements` → Add document, ID = your UID, field `premium`
-boolean `true`), then publish `firestore.rules`, then verify with a
-second (unpaid) account that it sees the lock screen and cannot read
-`gyms/` data. Console access bypasses rules, so you can always fix
-things there.
+**Before publishing the combined rules:** publish
+`firestore.rules` (identical in `Gym/` and `tracker/`) **only in the
+Mahira project**, after first setting your owner entitlement
+`budgetPremium: true` AND `gymPremium: true` (Firestore → Data →
+`entitlements` → your UID). Then verify with a second unpaid account:
+lock screen shown, no `gyms/` or `users/` data readable, UTR request
+appears in `/admin/`, approve → sign in again unlocks that product
+only. Do not publish these rules in the old `the-ultimate-gym-2`
+project — hosted Gym no longer uses it. Console access bypasses rules.

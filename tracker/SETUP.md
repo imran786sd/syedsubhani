@@ -14,8 +14,10 @@ then on the tracker lock screen enter your UTR/transaction ID and tap
 and approves your account (email is only a backup).
 
 - You never touch Firebase, databases, or rules.
-- Your data is stored in the owner's Firebase project, in your own
-  private document (`users/{your-id}`).
+- Your data is stored in the owner's Firebase project (**Mahira** —
+  the ONE shared database for Budget Tracker + Gym Dashboard), in your
+  own private document (`users/{your-id}`). One Google sign-in works
+  for both apps; each app unlocks only with its own product field.
 - Firestore Security Rules (see `firestore.rules` in this folder) lock
   every user to **only their own document** — nobody else can read or
   change your data, not even other signed-in users.
@@ -77,7 +79,8 @@ That publishes `firestore.rules`: each signed-in user can access
 > **Self-host note:** your copy has `window.PREMIUM_LOCK = false` in
 > `config.js` (from `config.example.js`), so the app itself won't lock
 > you. But these rules still require an `entitlements/{your-uid}`
-> document with `premium: true` before `users/{your-uid}` can be read
+> document with `budgetPremium: true` (legacy `premium: true` also
+> counts as Budget) before `users/{your-uid}` can be read
 > or written — create it once for yourself (steps below), or simplify
 > the `users` rule in your own project. Your choice; it's your database.
 
@@ -131,25 +134,30 @@ Semi-automatic flow (no payment gateway needed):
 
 1. Buyer signs in with Google, pays ₹10 by UPI QR, then submits
    **“I have paid — request activation”** with their UTR on the lock
-   screen. This writes `activationRequests/{their-uid}` (status
-   `pending`). Buyers can only create/update their own request with
+   screen. This writes `activationRequests/{their-uid}_budget` with
+   `product: "budget"` (status `pending`), so the same user can also
+   buy Gym (`{uid}_gym`) without overwriting this request. Buyers can only create/update their own request with
    status `pending` — they cannot approve themselves or read others'.
-2. Owner opens **`tracker/admin.html`**, signs in with the owner Google
+2. Owner opens **`/admin/`** (one page, one sign-in for both apps),
+   signs in with the owner Google
    account (`subhanisyed440@gmail.com` or
    `projectaclassification@gmail.com`), checks the UTR against PhonePe,
-   and taps **Approve** (writes `entitlements/{uid}` `premium: true`)
+   and taps **Approve** (writes `entitlements/{uid}`
+   `budgetPremium: true` — Budget only, never Gym)
    or **Reject**. Only a verified owner email can do this — enforced by
    `firestore.rules` (`isOwner()`), not just by the page.
 3. Buyer signs in again — full tracker unlocks. Revoke any time by
-   setting `premium` to `false` / deleting the entitlement in console.
+   setting `budgetPremium` (and legacy `premium`) to `false` in console.
 
 Email backup: if a buyer emails screenshot/UTR + UID instead, approve
 manually in the console: Firestore → Data → `entitlements` → Add
-document, ID = buyer UID, field `premium` boolean `true`.
+document, ID = buyer UID, field `budgetPremium` boolean `true`.
 
-> ⚠️ **Publish the rules in `firestore.rules`** (Firestore → Rules →
-> paste → Publish) — until then activation requests and owner approval
-> will fail with permission errors, and the premium lock is UI-only.
-> Create an entitlement for YOURSELF first (console, your own UID) so
-> the `users` rule does not lock you out of your own data. Console
-> access bypasses rules, so you can always fix things there.
+> ⚠️ **Publish the combined rules in `firestore.rules`** in the
+> **Mahira** project only (Firestore → Rules → paste → Publish) — the
+> identical file in `Gym/firestore.rules` is the same combined ruleset;
+> do not publish it in the old Gym project. Until published, the new
+> product fields/request IDs are UI-only. First set YOUR owner
+> entitlement `budgetPremium: true` AND `gymPremium: true` (console,
+> your UID) so neither app locks you out. Console access bypasses
+> rules, so you can always fix things there.

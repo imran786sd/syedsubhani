@@ -22,22 +22,23 @@ h1{margin:.2em 0}h2{margin:.2em 0 .4em}button{padding:10px 16px;border-radius:10
 <div class="wrap">
 <div class="card">
 <h1>Unified Admin — Premium Approvals</h1>
-<p><small>Owner only — one page for every premium product. Sign in once per product below
-(each product has its own Firebase project, so each needs its own Google sign-in;
-sessions stay saved on this device). Security is enforced by Firestore Rules —
-only a verified owner email can read requests or write entitlements.</small></p>
-<div class="grid" id="products"></div>
-<div class="row"><button class="plain" id="refresh">Refresh all requests</button></div>
+<p><small>Owner only — Budget Tracker and Gym Dashboard now share ONE
+Firebase database (Mahira), so there is ONE Google sign-in for every
+product. Security is enforced by Firestore Rules — only a verified owner
+email can read requests or write entitlements.</small></p>
+<div class="row">
+  <button class="plain" id="signin">Sign in with Google (owner)</button>
+  <button class="plain" id="signout" style="display:none">Sign out</button>
+  <button class="plain" id="refresh">Refresh requests</button>
+</div>
+<p><small id="who">Checking sign-in…</small></p>
 <p id="status" role="status" aria-live="polite"></p>
 </div>
 <div class="card"><h2>All requests <small>(pending first)</small></h2><div id="list"><p>Sign in above to load requests.</p></div></div>
 </div>
 
-<!-- Product Firebase configs (public web config, same as each app uses) -->
+<!-- Shared Mahira config (same public web config Budget Tracker uses) -->
 <script src="../tracker/config.js"></script>
-<script>window.__budgetConfig = (typeof firebaseConfig !== "undefined") ? firebaseConfig : window.firebaseConfig;</script>
-<script src="../Gym/config.js"></script>
-<script>window.__gymConfig = window.firebaseConfig;</script>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
@@ -46,75 +47,59 @@ import { getFirestore, collection, getDocs, doc, setDoc, updateDoc, serverTimest
 
 const OWNERS = ["subhanisyed440@gmail.com", "projectaclassification@gmail.com"];
 
-/* ── Extensible product list ──────────────────────────────────────────────
-   To add a future premium app: add one entry here with its name, price and
-   Firebase web config (load its config.js above like the others, or paste
-   the config object). It must use the same collections:
-   activationRequests/{uid} and entitlements/{uid}. Nothing else changes. */
-const PRODUCTS = [
-  { id: "budget-tracker", name: "Budget Tracker", price: "₹10", config: window.__budgetConfig },
-  { id: "gym-dashboard",  name: "Gym Dashboard",  price: "₹499", config: window.__gymConfig },
-];
+/* One database, product field decides what approval unlocks.
+   Future premium app: add one entry (id used in activationRequests
+   doc id {uid}_{id} + product field, entitlement field to set). */
+const PRODUCTS = {
+  budget: { id: "budget", name: "Budget Tracker", price: "₹10",  field: "budgetPremium" },
+  gym:    { id: "gym",    name: "Gym Dashboard",  price: "₹499", field: "gymPremium" },
+};
+
+const cfg = (typeof firebaseConfig !== "undefined") ? firebaseConfig : window.firebaseConfig;
+const app = initializeApp(cfg);
+const auth = getAuth(app);
+const db = getFirestore(app);
+let currentUser = null;
+let requests = [];
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const isOwner = u => !!u && OWNERS.includes((u.email || "").toLowerCase());
 
-for (const p of PRODUCTS) {
-  p.app = initializeApp(p.config, p.id);
-  p.auth = getAuth(p.app);
-  p.db = getFirestore(p.app);
-  p.user = null; p.requests = []; p.error = "";
-}
+$("signin").onclick = () => signInWithPopup(auth, new GoogleAuthProvider())
+  .catch(e => $("status").textContent = "Sign-in failed: " + (e.code || e.message));
+$("signout").onclick = () => signOut(auth);
+$("refresh").onclick = loadRequests;
 
-$("products").innerHTML = PRODUCTS.map(p => `
-  <div class="prod" id="prod-${esc(p.id)}">
-    <strong>${esc(p.name)}</strong> <span class="badge">${esc(p.price)}</span><br>
-    <small id="who-${esc(p.id)}">Checking sign-in…</small>
-    <div class="row">
-      <button class="plain" data-signin="${esc(p.id)}">Sign in — ${esc(p.name)}</button>
-      <button class="plain" data-signout="${esc(p.id)}" style="display:none">Sign out</button>
-    </div>
-  </div>`).join("");
-
-document.querySelectorAll("[data-signin]").forEach(b => b.onclick = () => {
-  const p = PRODUCTS.find(x => x.id === b.dataset.signin);
-  signInWithPopup(p.auth, new GoogleAuthProvider()).catch(e => $("status").textContent = p.name + " sign-in failed: " + (e.code || e.message));
+onAuthStateChanged(auth, user => {
+  currentUser = user;
+  const owner = isOwner(user);
+  $("who").innerHTML = user
+    ? (owner ? '<span class="ok">Signed in as ' + esc(user.email) + " (owner)</span>"
+             : '<span class="warn">Signed in as ' + esc(user.email) + " — NOT an owner account, no access.</span>")
+    : "Not signed in.";
+  $("signin").style.display = user ? "none" : "";
+  $("signout").style.display = user ? "" : "none";
+  if (owner) loadRequests(); else { requests = []; render(); }
 });
-document.querySelectorAll("[data-signout]").forEach(b => b.onclick = () => {
-  const p = PRODUCTS.find(x => x.id === b.dataset.signout);
-  signOut(p.auth);
-});
-$("refresh").onclick = loadAll;
 
-for (const p of PRODUCTS) {
-  onAuthStateChanged(p.auth, user => {
-    p.user = user;
-    const owner = isOwner(user);
-    $("who-" + p.id).innerHTML = user
-      ? (owner ? '<span class="ok">Signed in as ' + esc(user.email) + " (owner)</span>"
-               : '<span class="warn">Signed in as ' + esc(user.email) + " — NOT an owner account, no access.</span>")
-      : "Not signed in.";
-    document.querySelector('[data-signin="' + p.id + '"]').style.display = user ? "none" : "";
-    document.querySelector('[data-signout="' + p.id + '"]').style.display = user ? "" : "none";
-    if (owner) loadProduct(p); else { p.requests = []; render(); }
-  });
-}
-
-async function loadProduct(p) {
+async function loadRequests() {
+  if (!isOwner(currentUser)) return;
   try {
-    const snap = await getDocs(collection(p.db, "activationRequests"));
-    p.requests = []; p.error = "";
-    snap.forEach(d => p.requests.push({ uid: d.id, product: p, ...d.data() }));
+    const snap = await getDocs(collection(db, "activationRequests"));
+    requests = [];
+    snap.forEach(d => {
+      const data = d.data() || {};
+      // Legacy pre-merge docs: id is the uid, no product field = Budget.
+      const product = PRODUCTS[data.product] || PRODUCTS.budget;
+      const uid = data.uid || d.id.replace(/_(budget|gym)$/, "");
+      requests.push({ docId: d.id, uid, product, ...data });
+    });
+    $("status").textContent = "";
   } catch (e) {
-    p.requests = [];
-    p.error = p.name + ": could not load (" + (e.code || e.message) + ") — are its Firestore rules published?";
+    requests = [];
+    $("status").textContent = "Could not load requests (" + (e.code || e.message) + ") — are the combined Firestore rules published in Mahira?";
   }
-  render();
-}
-async function loadAll() {
-  $("status").textContent = "Loading…";
-  await Promise.all(PRODUCTS.filter(p => isOwner(p.user)).map(loadProduct));
   render();
 }
 
@@ -123,18 +108,18 @@ function when(r) {
   return t && !isNaN(t) ? t : null;
 }
 function render() {
-  const all = PRODUCTS.flatMap(p => p.requests);
-  all.sort((a, b) => {
+  const all = [...requests].sort((a, b) => {
     const pa = a.status === "pending" ? 0 : 1, pb = b.status === "pending" ? 0 : 1;
     if (pa !== pb) return pa - pb;
     return (when(b)?.getTime() || 0) - (when(a)?.getTime() || 0);
   });
-  const pending = all.filter(r => r.status === "pending").length;
-  const errs = PRODUCTS.map(p => p.error).filter(Boolean);
-  const signed = PRODUCTS.filter(p => isOwner(p.user)).length;
-  $("status").textContent = signed === 0
-    ? "Sign in to at least one product above."
-    : pending + " pending request(s), " + all.length + " total, across " + signed + "/" + PRODUCTS.length + " signed-in product(s)." + (errs.length ? " " + errs.join(" ") : "");
+  if (isOwner(currentUser)) {
+    const pending = all.filter(r => r.status === "pending").length;
+    if (!$("status").textContent.startsWith("Could not"))
+      $("status").textContent = pending + " pending request(s), " + all.length + " total.";
+  } else {
+    $("status").textContent = currentUser ? "This account is not an owner — no access." : "Sign in with the owner Google account.";
+  }
   $("list").innerHTML = all.map(r => {
     const t = when(r);
     return `<div class="req ${r.status === "pending" ? "pending" : ""}">
@@ -143,26 +128,30 @@ function render() {
       <strong>${esc(r.email || "(no email)")}</strong><br>
       <small>UTR: ${esc(r.utr || "")}${t ? "<br>Date: " + esc(t.toLocaleString("en-IN")) : ""}${r.note ? "<br>Note: " + esc(r.note) : ""}<br>UID: ${esc(r.uid)}</small>
       ${r.status === "pending" ? `<div class="row">
-        <button class="approve" data-approve="${esc(r.product.id)}|${esc(r.uid)}">Approve ${esc(r.product.name)} — unlock Premium</button>
-        <button class="reject" data-reject="${esc(r.product.id)}|${esc(r.uid)}">Reject</button></div>` : ""}
+        <button class="approve" data-approve="${esc(r.docId)}">Approve ${esc(r.product.name)} — unlock Premium</button>
+        <button class="reject" data-reject="${esc(r.docId)}">Reject</button></div>` : ""}
     </div>`;
   }).join("") || "<p>No requests yet.</p>";
   document.querySelectorAll("[data-approve]").forEach(b => b.onclick = () => decide(b.dataset.approve, true));
   document.querySelectorAll("[data-reject]").forEach(b => b.onclick = () => decide(b.dataset.reject, false));
 }
 
-async function decide(key, approve) {
-  const [pid, uid] = key.split("|");
-  const p = PRODUCTS.find(x => x.id === pid);
-  if (!p || !isOwner(p.user)) return;
+async function decide(docId, approve) {
+  const r = requests.find(x => x.docId === docId);
+  if (!r || !isOwner(currentUser)) return;
+  const p = r.product;
   if (!confirm((approve ? "Approve" : "Reject") + " this " + p.name + " request? First verify the " + p.price + " payment / UTR in PhonePe.")) return;
   try {
-    if (approve) await setDoc(doc(p.db, "entitlements", uid),
-      { premium: true, approvedAt: serverTimestamp(), approvedBy: p.auth.currentUser.email }, { merge: true });
-    await updateDoc(doc(p.db, "activationRequests", uid),
-      { status: approve ? "approved" : "rejected", decidedAt: serverTimestamp(), decidedBy: p.auth.currentUser.email });
+    if (approve) {
+      const entitlement = { email: r.email || "", approvedBy: currentUser.email };
+      entitlement[p.field] = true;                       // budgetPremium / gymPremium only
+      entitlement[p.id + "ApprovedAt"] = serverTimestamp();
+      await setDoc(doc(db, "entitlements", r.uid), entitlement, { merge: true });
+    }
+    await updateDoc(doc(db, "activationRequests", r.docId),
+      { status: approve ? "approved" : "rejected", decidedAt: serverTimestamp(), decidedBy: currentUser.email });
     $("status").textContent = approve ? "✅ " + p.name + " approved — buyer signs in again to unlock." : p.name + " request rejected.";
-    loadProduct(p);
+    loadRequests();
   } catch (e) { $("status").textContent = "Failed: " + (e.code || e.message); }
 }
 </script>

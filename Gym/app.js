@@ -357,8 +357,8 @@ function showPremiumLock(user, statusText){
             if(!currentUser){ msg.textContent="Please sign in with Google first."; return; }
             if(utr.length<6){ msg.textContent="Please enter your UTR / transaction ID (at least 6 characters) from your UPI app."; return; }
             try{
-                await setDoc(doc(db,"activationRequests",currentUser.uid),
-                    {email:currentUser.email||"",utr:utr,note:note,status:"pending",createdAt:serverTimestamp()});
+                await setDoc(doc(db,"activationRequests",currentUser.uid+"_gym"),
+                    {uid:currentUser.uid,product:"gym",email:currentUser.email||"",utr:utr,note:note,status:"pending",createdAt:serverTimestamp()});
                 msg.textContent="✅ Request sent. After we verify your "+GYM_PRICE+" payment, sign in again with the same Google account to unlock.";
             }catch(e){ msg.textContent="Could not send request ("+(e.code||e.message)+"). Email your UTR + User ID to projectaclassification@gmail.com as a backup."; }
         };
@@ -372,12 +372,15 @@ async function checkPremiumEntitlement(user){
     if(user && GYM_OWNER_EMAILS.includes(String(user.email||"").toLowerCase())) return true; // owner never locked out of UI; rules still gate data
     try{
         const snap=await getDoc(doc(db,"entitlements",user.uid));
-        return snap.exists() && snap.data() && snap.data().premium===true;
+        // One shared Mahira database: only gymPremium unlocks Gym.
+        // Legacy premium=true was Budget Tracker only and does NOT count.
+        const d=snap.exists()?(snap.data()||{}):{};
+        return d.gymPremium===true;
     }catch(e){ return false; }
 }
 async function activationStatusText(user){
     try{
-        const snap=await getDoc(doc(db,"activationRequests",user.uid));
+        const snap=await getDoc(doc(db,"activationRequests",user.uid+"_gym"));
         if(!snap.exists()) return "Premium required — follow the steps below.";
         const s=snap.data().status;
         if(s==="pending") return "⏳ Your activation request is pending verification. No need to pay again — sign in again after approval.";
