@@ -1,11 +1,13 @@
 // Shared Razorpay Checkout (Budget ₹10 / Gym ₹499).
-// Public Key ID only — the secret stays in Firebase Secret Manager.
-// Sign-in first is enforced by callers + the callable (auth required).
-// If Cloud Functions are not deployed yet, this fails gracefully and
-// the existing UPI QR + UTR flow remains the fallback.
-import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-functions.js";
-
+// Backend: FREE Cloudflare Worker (worker/SETUP.md) — no Firebase Blaze.
+// Public Key ID only; secrets live in Cloudflare via `wrangler secret put`.
+// Sign-in first enforced here + Worker verifies the Firebase ID token.
+// Until WORKER_URL is set to the real deployed URL, this fails gracefully
+// and the UPI QR + UTR flow remains the fallback.
 export const RAZORPAY_KEY_ID = "rzp_live_UIC9pvGsiFMmFs";
+// TODO Syed: replace YOUR-SUBDOMAIN with your workers.dev subdomain
+// after `wrangler deploy` (see worker/SETUP.md step 4). URL is public.
+export const WORKER_URL = "https://syedsubhani-razorpay.YOUR-SUBDOMAIN.workers.dev";
 const LABELS = { budget: "Budget Tracker Premium — ₹10", gym: "Gym Dashboard Premium — ₹499" };
 
 function loadCheckout() {
@@ -18,22 +20,30 @@ function loadCheckout() {
     document.head.appendChild(s);
   });
 }
+async function workerPost(path, user, body) {
+  const token = await user.getIdToken();
+  const r = await fetch(WORKER_URL + path, { method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+    body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || ("payment server " + r.status));
+  return data;
+}
 
-// app: Firebase app (Mahira). user: signed-in Firebase user.
-// onStatus(text): progress messages. Resolves {unlocked:true} on success.
-export async function startRazorpayCheckout({ app, user, product, onStatus }) {
+// user: signed-in Firebase user. onStatus(text): progress messages.
+// Resolves {unlocked:true} on success. `app` kept for caller compatibility.
+export async function startRazorpayCheckout({ user, product, onStatus }) {
   const say = (t) => { try { onStatus && onStatus(t); } catch (e) {} };
   if (!user || user.isAnonymous) throw new Error("Please sign in with Google first.");
   if (!LABELS[product]) throw new Error("Unknown product.");
+  if (WORKER_URL.includes("YOUR-SUBDOMAIN"))
+    throw new Error("Online payment is not active yet — please use the UPI QR below instead.");
   say("Preparing secure payment…");
-  const functions = getFunctions(app, "asia-south1");
-  const createOrder = httpsCallable(functions, "createRazorpayOrder");
-  const verifyPayment = httpsCallable(functions, "verifyRazorpayPayment");
   let order;
   try {
-    order = (await createOrder({ product })).data;
+    order = await workerPost("/create-order", user, { product });
   } catch (e) {
-    throw new Error("Online payment is not active yet — please use the UPI QR below instead. (" + (e.code || e.message || "unavailable") + ")");
+    throw new Error("Online payment is not active yet — please use the UPI QR below instead. (" + e.message + ")");
   }
   if (order.alreadyPremium) { say("✅ This account is already Premium — sign in again to unlock."); return { unlocked: true, alreadyPremium: true }; }
   await loadCheckout();
@@ -51,7 +61,7 @@ export async function startRazorpayCheckout({ app, user, product, onStatus }) {
       handler: async (resp) => {
         try {
           say("Payment received — verifying and unlocking…");
-          await verifyPayment({ product,
+          await workerPost("/verify", user, { product,
             razorpay_order_id: resp.razorpay_order_id,
             razorpay_payment_id: resp.razorpay_payment_id,
             razorpay_signature: resp.razorpay_signature });

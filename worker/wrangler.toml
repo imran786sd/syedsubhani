@@ -1,0 +1,9 @@
+name = "syedsubhani-razorpay"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+# FREE plan: 100,000 requests/day, no card required.
+# Secrets (never put values here):
+#   wrangler secret put RAZORPAY_KEY_SECRET
+#   wrangler secret put RAZORPAY_WEBHOOK_SECRET
+#   wrangler secret put FIREBASE_SERVICE_ACCOUNT_JSON
