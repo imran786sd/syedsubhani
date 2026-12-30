@@ -2,12 +2,11 @@
 // Backend: FREE Cloudflare Worker (worker/SETUP.md) — no Firebase Blaze.
 // Public Key ID only; secrets live in Cloudflare via `wrangler secret put`.
 // Sign-in first enforced here + Worker verifies the Firebase ID token.
-// Until WORKER_URL is set to the real deployed URL, this fails gracefully
+// If the Worker is unreachable, this fails gracefully
 // and the UPI QR + UTR flow remains the fallback.
 export const RAZORPAY_KEY_ID = "rzp_live_UIC9pvGsiFMmFs";
-// TODO Syed: replace YOUR-SUBDOMAIN with your workers.dev subdomain
-// after `wrangler deploy` (see worker/SETUP.md step 4). URL is public.
-export const WORKER_URL = "https://syedsubhani-razorpay.YOUR-SUBDOMAIN.workers.dev";
+// Deployed Worker URL (public).
+export const WORKER_URL = "https://syedsubhani-razorpay.subhanisyed440.workers.dev";
 const LABELS = { budget: "Budget Tracker Premium — ₹10", gym: "Gym Dashboard Premium — ₹499" };
 
 function loadCheckout() {
