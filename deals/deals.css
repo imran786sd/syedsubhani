@@ -57,3 +57,5 @@ footer{background:#070b1f;color:#94a3b8;padding:34px 20px;text-align:center;line
 .affsmall{font-size:13px;font-weight:800;color:#059669;text-decoration:none;text-align:center}
 .pill.Amazon{background:#fff7ed}.pill.Meesho{background:#fdf2f8;color:#be185d}.pill.Croma{background:#ecfdf5;color:#047857}
 @media(max-width:760px){.livegrid{grid-template-columns:1fr 1fr;gap:10px}.livecard{padding:13px}}
+
+#results{scroll-margin-top:16px}.livecard{position:relative;cursor:pointer}.livecard .stretch::after{content:"";position:absolute;inset:0;border-radius:20px}.cardlink,.namelink{text-decoration:none;color:inherit;display:block}.namelink:hover{text-decoration:underline}
