@@ -88,12 +88,17 @@ footer{text-align:center;color:#737373;padding:40px}
 .search input{background:none!important;color:#fff!important;padding:12px 18px!important}
 .hero .row .btn{flex:1 1 0;max-width:300px}
 @media(max-width:640px){.scene{height:224px}.grid{padding-inline:14px;gap:18px}.toolbar{padding-inline:14px}.hero{padding:34px 16px 20px}.hero .row{display:grid;grid-template-columns:1fr 1fr}.hero .row .btn{max-width:none;padding-inline:8px;font-size:.9rem}.panel{padding:18px 14px}.panel .scene{height:340px}.panel .t-h{font-size:26px}.t-h{font-size:19px}}
+.snap{width:100%;height:100%;object-fit:cover;display:block}
+#promptbox{display:none;background:#0d0d0d;border:1px solid #2a2a2a;border-radius:20px;padding:18px;margin-top:16px}
+#promptbox pre{white-space:pre-wrap;word-break:break-word;background:#070707;border:1px solid #262626;border-radius:14px;padding:16px;max-height:46vh;overflow:auto;font:13px/1.65 ui-monospace,Menlo,Consolas,monospace;color:#e5e5e5}
+#promptbox .btn[disabled]{opacity:.45;cursor:not-allowed}
+.p-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <nav><b>Syed Subhani</b><a href="../">Home</a><a href="../tools/">Free Tools</a><a href="../premium/">Premium</a><a href="../deals/">Shopping</a><a href="../search/">Price Search</a><a href="./">Templates</a></nav>
 <header class="hero"><span class="badge">✦ 500 original templates · Free + Premium</span>
 <h1>Templates that make websites look expensive.</h1>
-<p class="sub">Animated hero, landing, pricing, dashboard, ecommerce and 15 more categories. Preview, copy the prompt, download clean HTML. Premium unlocks every premium template for ₹100 one-time.</p>
+<p class="sub">Animated hero, landing, pricing, dashboard, ecommerce and 15 more categories. See a rich snapshot of the finished website, copy a detailed 150+ line build prompt, or download clean HTML. Premium unlocks every premium template for ₹100 one-time.</p>
 <div class="search"><input id="q" placeholder="Search hero, pricing, dashboard…"><button class="btn" onclick="render()">Search</button></div>
 <div class="row" style="justify-content:center"><button class="btn" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Browse templates</button>
 <button class="btn dark" id="unlockBtn">Unlock Premium — ₹100</button></div>
@@ -104,8 +109,8 @@ footer{text-align:center;color:#737373;padding:40px}
 <main class="grid" id="grid"></main>
 <div style="text-align:center;padding-bottom:50px"><button class="btn dark" id="more">Load more</button></div>
 <section style="max-width:900px;margin:auto;padding:20px 5vw 60px"><h2>How it works</h2>
-<div class="panel" style="margin:12px 0"><b>1. Preview</b><p class="muted">Tap any card to see the animated scene, layout and features.</p></div>
-<div class="panel" style="margin:12px 0"><b>2. Copy prompt or download</b><p class="muted">Copy an original build prompt for any AI builder, or download a standalone HTML file you can edit.</p></div>
+<div class="panel" style="margin:12px 0"><b>1. Snapshot preview</b><p class="muted">Every card shows a snapshot of the website that template builds — real headline, layout, cards, charts and forms, not skeleton lines. Tap for the large view.</p></div>
+<div class="panel" style="margin:12px 0"><b>2. Detailed prompt or download</b><p class="muted">Every template has an original 150+ line build prompt (tech stack, design tokens, exact content, animation, responsive, verification) to copy or download as .txt/.md for any AI builder — plus a standalone HTML download. Free templates include the full prompt; premium prompts unlock with the ₹100 pack.</p></div>
 <div class="panel" style="margin:12px 0"><b>3. Premium ₹100</b><p class="muted">One ₹100 unlock opens all premium template downloads on your Google account. Sign in first so payment links to you.</p></div></section>
 <footer>© Syed Subhani · Original templates · <a href="../privacy.html">Privacy</a></footer>
 
@@ -114,7 +119,15 @@ footer{text-align:center;color:#737373;padding:40px}
 <h2 id="mTitle"></h2><p class="muted" id="mDesc"></p>
 <div class="scene" id="mScene"></div>
 <div class="row"><button class="btn" id="mDownload">Download HTML</button>
+<button class="btn dark" id="mView">View Prompt</button>
 <button class="btn dark" id="mCopy">Copy Prompt</button></div>
+<div id="promptbox"><div class="p-head"><b id="pTitle">Build prompt</b><span class="muted" id="pMeta"></span></div>
+<pre id="pText" tabindex="0"></pre>
+<div class="row"><button class="btn" id="pCopy">Copy full prompt</button>
+<button class="btn dark" id="pTxt">Download .txt</button>
+<button class="btn dark" id="pMd">Download .md</button>
+<button class="btn dark" id="pClose">Close</button></div>
+<p class="muted" id="pNote"></p></div>
 <p class="muted" id="mStatus"></p>
 <div id="paybox"><h3>Unlock all premium templates — ₹100</h3>
 <p class="muted">Step 1 sign in with Google. Step 2 pay ₹100 with Razorpay, or scan PhonePe/UPI QR and submit UTR. Access unlocks on this account.</p>
@@ -127,7 +140,9 @@ footer{text-align:center;color:#737373;padding:40px}
 <button class="btn dark" id="submitUtr">I have paid — request activation</button></div>
 </div></div></div>
 
-<script src="data.js"></script>
+<script src="data.js?v=prompt1"></script>
+<script src="snapshot.js?v=prompt1"></script>
+<script src="prompt.js?v=prompt1"></script>
 <script>
 let shown=48,sort='latest',current=null,unlocked=false,user=null;
 const cats=[...new Set(TEMPLATES.map(t=>t.cat))];
@@ -173,12 +188,12 @@ function tplRender(t,large){
 }
 
 function filtered(){let q=document.getElementById('q').value.toLowerCase(),c=cat.value,t=tier.value;
- let a=TEMPLATES.filter(x=>(c=='All styles'||x.cat==c)&&(t=='all'||(t=='free')==x.free)&&(x.title+' '+x.cat+' '+x.style).toLowerCase().includes(q));
+ let a=TEMPLATES.filter(x=>(c=='All styles'||x.cat==c)&&(t=='all'||(t=='free')==x.free)&&(x.title+' '+x.cat+' '+x.style+' '+x.layout+' '+x.anim+' '+x.slug+' '+x.desc).toLowerCase().includes(q));
  return sort=='popular'?a.sort((x,y)=>y.pop-x.pop):a.sort((x,y)=>y.id-x.id)}
 function render(){let a=filtered();grid.innerHTML=a.slice(0,shown).map((t,i)=>`
 <article class="card" style="animation-delay:${(i%12)*50}ms" onclick="openM(${t.id})">
-<div class="scene" style="--c1:${t.c1};--c2:${t.c2}">${tplRender(t)}</div>
-<div class="foot"><div><b>${t.title}</b><small>${t.anim} animation · ${t.layout} layout</small></div>
+<div class="scene" style="--c1:${t.c1};--c2:${t.c2}"><img class="snap" loading="lazy" decoding="async" alt="${t.title} website snapshot preview" src="${templateSnapshotURI(t)}"></div>
+<div class="foot"><div><b>${t.title}</b><small>${t.anim} animation · ${t.layout} layout · detailed prompt</small></div>
 <div class="price ${t.free?'free':''}">${t.free?'Free':'₹100'}</div></div></article>`).join('')||'<p class="muted">No templates match. Try another search.</p>';
  more.style.display=a.length>shown?'':'none'}
 q.oninput=()=>{shown=48;render()};cat.onchange=tier.onchange=()=>{shown=48;render()};
@@ -186,14 +201,38 @@ more.onclick=()=>{shown+=48;render()};
 latest.onclick=()=>{sort='latest';latest.classList.add('on');popular.classList.remove('on');render()};
 popular.onclick=()=>{sort='popular';popular.classList.add('on');latest.classList.remove('on');render()};
 function openM(id){current=TEMPLATES.find(t=>t.id==id);mTitle.textContent=current.title;mDesc.textContent=current.desc;
- mScene.style.setProperty('--c1',current.c1);mScene.style.setProperty('--c2',current.c2);mScene.innerHTML=tplRender(current,true);
+ mScene.style.setProperty('--c1',current.c1);mScene.style.setProperty('--c2',current.c2);mScene.innerHTML='<img class="snap" alt="'+current.title+' website snapshot preview" src="'+templateSnapshotURI(current)+'">';promptbox.style.display='none';renderPrompt();
  mDownload.textContent=current.free||unlocked?'Download HTML':'Unlock Premium — ₹100';
  paybox.style.display='none';mStatus.textContent='';modal.classList.add('open')}
 function closeM(){modal.classList.remove('open')}
 modal.onclick=e=>{if(e.target==modal)closeM()};
 unlockBtn.onclick=()=>{openM(TEMPLATES.find(t=>!t.free).id);paybox.style.display='block'};
-mCopy.onclick=async()=>{let p=`Build an original ${current.style} ${current.cat} website section, ${current.layout} layout, ${current.anim} animation, colors ${current.c1} to ${current.c2}, near-black premium gallery style, pill buttons, responsive mobile single column, clean HTML/CSS/JS, no copied assets.`;
- await navigator.clipboard.writeText(p);mStatus.textContent='Prompt copied ✓'};
+function canPrompt(){return !!current&&(current.free||unlocked)}
+function renderPrompt(){if(!current)return;let full=buildTemplatePrompt(current),lines=full.split('\n').length,ok=canPrompt();
+ pTitle.textContent=(ok?'Full build prompt — ':'Prompt preview — ')+current.title;
+ pMeta.textContent=lines+' lines · '+full.length.toLocaleString('en-IN')+' characters'+(ok?'':' · preview only');
+ pText.textContent=ok?full:buildTemplatePromptPreview(current);
+ pCopy.disabled=pTxt.disabled=pMd.disabled=!ok;
+ pCopy.textContent=ok?'Copy full prompt':'Unlock Premium to copy';
+ pNote.textContent=ok?'Paste this into any AI builder, or download it as .txt / .md.':'This is a structured preview. The ₹100 Premium unlock opens the full prompt (view, copy, .txt/.md) for every premium template on your Google account.';
+ mCopy.textContent=ok?'Copy Prompt':'Prompt Preview 🔒';}
+window.refreshPromptAccess=function(){if(current){mDownload.textContent=current.free||unlocked?'Download HTML':'Unlock Premium — ₹100';renderPrompt()}};
+async function copyText(txt){try{await navigator.clipboard.writeText(txt);return true}catch(e){
+ let ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);
+ ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
+function downloadText(name,txt,type){let a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([txt],{type:type||'text/plain'}));a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+mView.onclick=()=>{promptbox.style.display='block';renderPrompt();promptbox.scrollIntoView({behavior:'smooth',block:'nearest'})};
+pClose.onclick=()=>{promptbox.style.display='none'};
+mCopy.onclick=async()=>{if(!canPrompt()){mView.onclick();paybox.style.display='block';
+  mStatus.textContent='Premium prompt preview shown — unlock ₹100 for the full prompt.';return}
+ let ok=await copyText(buildTemplatePrompt(current));
+ mStatus.textContent=ok?'Full prompt copied ✓ ('+buildTemplatePrompt(current).split('\n').length+' lines)':'Copy failed — open View Prompt and copy manually.'};
+pCopy.onclick=async()=>{if(!canPrompt())return;let ok=await copyText(buildTemplatePrompt(current));
+ mStatus.textContent=ok?'Full prompt copied ✓':'Copy failed — select the text above and copy manually.'};
+pTxt.onclick=()=>{if(!canPrompt())return;downloadText(current.slug+'-prompt.txt',buildTemplatePrompt(current));mStatus.textContent='Prompt .txt downloaded ✓'};
+pMd.onclick=()=>{if(!canPrompt())return;downloadText(current.slug+'-prompt.md','# '+current.title+' — build prompt\n\n```text\n'+buildTemplatePrompt(current)+'\n```\n','text/markdown');mStatus.textContent='Prompt .md downloaded ✓'};
 function downloadHTML(t){let html=`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t.title}</title><style>body{margin:0;font-family:system-ui;background:#070707;color:#fff}.hero{min-height:92vh;display:grid;place-items:center;text-align:center;padding:40px;background:radial-gradient(circle at 20% 20%,${t.c1}66,transparent 45%),radial-gradient(circle at 80% 80%,${t.c2}66,transparent 45%),#070707}h1{font-size:clamp(40px,8vw,84px);letter-spacing:-.04em;line-height:1.02;max-width:900px}p{color:#a3a3a3;max-width:620px;margin:20px auto;line-height:1.6}a{display:inline-block;background:#fff;color:#000;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:700}.card{animation:up .8s both}@keyframes up{from{opacity:0;transform:translateY(24px)}}</style></head><body><section class="hero"><div class="card"><small>${t.cat.toUpperCase()} · ${t.style.toUpperCase()}</small><h1>Your headline here.</h1><p>${t.desc} Replace this text with your product story.</p><a href="#">Get started</a></div></section></body></html>`;
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=t.slug+'.html';a.click()}
 mDownload.onclick=()=>{if(current.free||unlocked){downloadHTML(current);mStatus.textContent='Downloaded ✓'}else paybox.style.display='block'};
@@ -212,7 +251,7 @@ onAuthStateChanged(auth,async u=>{user=u;if(!u)return;
  try{let s=await getDoc(doc(db,"entitlements",u.uid));
   unlocked=OWNERS.includes(u.email)||(s.exists()&&s.data().templatesPremium===true);
   if(unlocked){document.getElementById('authState').textContent='Premium templates unlocked ✓';
-   document.getElementById('mDownload').textContent='Download HTML';}
+   document.getElementById('mDownload').textContent='Download HTML';if(window.refreshPromptAccess)refreshPromptAccess();}
   else{let r=doc(db,"activationRequests",u.uid+"_templates"),old=await getDoc(r);
    if(!old.exists())await setDoc(r,{uid:u.uid,email:u.email,product:"templates",status:"awaiting_utr",utr:"",createdAt:serverTimestamp()});}
  }catch(e){}});
@@ -220,7 +259,7 @@ signIn.onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>paySt
 razorpay.onclick=async()=>{if(!user){payStatus.textContent='Sign in first.';return}
  try{let m=await import("../payments/razorpay-checkout.js?v=3");
   await m.startRazorpayCheckout({user,product:"templates",onStatus:t=>payStatus.textContent=t});
-  unlocked=true;payStatus.textContent='Unlocked ✓ Download now.';mDownload.textContent='Download HTML';
+  unlocked=true;payStatus.textContent='Unlocked ✓ Download now.';mDownload.textContent='Download HTML';if(window.refreshPromptAccess)refreshPromptAccess();
  }catch(e){payStatus.textContent=e.message+' Use UPI QR below.'}};
 submitUtr.onclick=async()=>{if(!user){payStatus.textContent='Sign in first.';return}
  let v=utr.value.trim();if(v.length<6){payStatus.textContent='Enter valid UTR.';return}
