@@ -1,88 +1,109 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="teal">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Clinic Appointments — Premium | Syed Subhani</title>
-<meta name="description" content="Clinic Appointments Premium: today's patient queue with tokens, booking, WhatsApp reminders, fee collection and daily summary for small clinics. ₹499 one-time.">
+<title>Clinic Dashboard — Premium | Syed Subhani</title>
+<meta name="description" content="Clinic Dashboard Premium: appointments and token queue, patients, doctors and services, billing and invoices, prescriptions, lab orders, medicine inventory, staff, expenses, follow-ups, enquiries and reports for clinics. ₹499 one-time.">
 <meta name="robots" content="noindex, follow">
 <link rel="icon" href="../favicon.ico">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#070714;--card:rgba(255,255,255,.06);--border:rgba(255,255,255,.13);--text:#f4f4fb;--muted:#b9b9d6;--accent:#2dd4bf;--accent2:#818cf8;--bad:#fb7185;--ok:#34d399;--warn:#fbbf24}
+:root{--bg:#070714;--card:rgba(255,255,255,.06);--card2:rgba(0,0,0,.28);--border:rgba(255,255,255,.14);--text:#f4f4fb;--muted:#b9b9d6;--accent:#2dd4bf;--accent2:#818cf8;--grad:linear-gradient(90deg,#0d9488,#6366f1);--bad:#fb7185;--ok:#34d399;--warn:#fbbf24;--input:rgba(0,0,0,.35)}
+html[data-theme="violet"]{--accent:#a78bfa;--accent2:#f472b6;--grad:linear-gradient(90deg,#7c3aed,#db2777)}
+html[data-theme="ocean"]{--accent:#38bdf8;--accent2:#2dd4bf;--grad:linear-gradient(90deg,#0369a1,#0d9488)}
+html[data-theme="emerald"]{--accent:#34d399;--accent2:#a3e635;--grad:linear-gradient(90deg,#047857,#65a30d)}
+html[data-theme="sunset"]{--accent:#fb923c;--accent2:#f43f5e;--grad:linear-gradient(90deg,#ea580c,#e11d48)}
+html[data-theme="rose"]{--accent:#fb7185;--accent2:#c084fc;--grad:linear-gradient(90deg,#e11d48,#9333ea)}
+html[data-theme="gold"]{--accent:#fbbf24;--accent2:#fb923c;--grad:linear-gradient(90deg,#b45309,#ea580c)}
+html[data-theme="light"]{--bg:#eef2f7;--card:rgba(255,255,255,.82);--card2:rgba(255,255,255,.65);--border:rgba(15,23,42,.14);--text:#14202e;--muted:#526174;--input:#fff}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55;min-height:100vh}
-.aurora{position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 50% at 15% 8%,rgba(45,212,191,.35),transparent 60%),radial-gradient(50% 40% at 88% 18%,rgba(99,102,241,.4),transparent 60%),radial-gradient(45% 45% at 50% 98%,rgba(217,70,239,.22),transparent 60%),var(--bg)}
-.wrap{max-width:1240px;margin:0 auto;padding:0 18px 60px}
-nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0;flex-wrap:wrap;gap:12px}
-nav a{color:var(--text);text-decoration:none;font-weight:700}
-nav .who{color:var(--muted);font-size:.92rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.hero{text-align:center;padding:42px 0 26px}
-.badge{display:inline-block;padding:6px 14px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--muted);font-size:.85rem;margin-bottom:16px}
-h1{font-size:clamp(2rem,6vw,3.2rem);line-height:1.15;margin-bottom:12px}
-h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{color:var(--muted);max-width:640px;margin:0 auto 24px}
-.btn{display:inline-block;padding:13px 26px;border-radius:14px;text-decoration:none;font-weight:700;border:0;cursor:pointer;font-size:1rem;transition:transform .15s,box-shadow .15s;background:var(--card);color:var(--text);border:1px solid var(--border)}
-.btn:hover{transform:translateY(-2px)}
-.btn-primary{background:linear-gradient(90deg,#0d9488,#6366f1);color:#fff;box-shadow:0 8px 30px rgba(45,212,191,.35);border:0}
-.btn-small{padding:8px 14px;font-size:.88rem;border-radius:10px}
-.btn-danger{border-color:rgba(251,113,133,.5);color:var(--bad)}
+.aurora{position:fixed;inset:0;z-index:-1;background:radial-gradient(60% 50% at 12% 5%,color-mix(in srgb,var(--accent) 32%,transparent),transparent 60%),radial-gradient(50% 42% at 90% 15%,color-mix(in srgb,var(--accent2) 36%,transparent),transparent 60%),radial-gradient(45% 45% at 50% 100%,rgba(217,70,239,.18),transparent 60%),var(--bg)}
+.wrap{max-width:1560px;margin:0 auto;padding:0 18px 60px}
+nav.top{display:flex;justify-content:space-between;align-items:center;padding:18px 0;flex-wrap:wrap;gap:12px}
+nav.top a{color:var(--text);text-decoration:none;font-weight:800}
+.who{color:var(--muted);font-size:.92rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hero{text-align:center;padding:38px 0 24px}
+.badge{display:inline-block;padding:6px 14px;border:1px solid var(--border);border-radius:999px;background:var(--card);color:var(--muted);font-size:.85rem;margin-bottom:14px}
+h1{font-size:clamp(2rem,6vw,3.3rem);line-height:1.12;margin-bottom:12px}
+.grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);max-width:760px;margin:0 auto 22px}
+.btn{display:inline-block;padding:11px 22px;border-radius:13px;text-decoration:none;font-weight:700;cursor:pointer;font-size:.98rem;background:var(--card);color:var(--text);border:1px solid var(--border);font-family:inherit}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:var(--grad);color:#fff;border:0;box-shadow:0 8px 28px color-mix(in srgb,var(--accent) 35%,transparent)}
+.btn-small{padding:7px 13px;font-size:.87rem;border-radius:10px}
+.btn-danger{border-color:rgba(251,113,133,.55);color:var(--bad)}
 .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
-.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;backdrop-filter:blur(8px);margin-bottom:18px}
-.card h2{font-size:1.25rem;margin-bottom:6px}
-.card .sub{color:var(--muted);font-size:.94rem;margin-bottom:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:18px}
-.stat{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;text-align:center;backdrop-filter:blur(8px)}
-.stat b{font-size:1.7rem;display:block}
-.stat span{color:var(--muted);font-size:.88rem}
-label{display:block;font-weight:600;font-size:.92rem;margin:12px 0 5px}
-input,select,textarea{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--border);background:rgba(0,0,0,.35);color:var(--text);font-size:1rem;font-family:inherit}
+.card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:22px;backdrop-filter:blur(8px);margin-bottom:18px;box-shadow:0 14px 36px rgba(0,0,0,.18)}
+.card h2{font-size:1.22rem;margin-bottom:5px}.card h3{margin-bottom:5px}
+.sub{color:var(--muted);font-size:.94rem;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:13px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:16px;text-align:center}
+.stat b{font-size:1.55rem;display:block}.stat span{color:var(--muted);font-size:.86rem}
+label{display:block;font-weight:600;font-size:.9rem;margin:11px 0 4px}
+input,select,textarea{width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--border);background:var(--input);color:var(--text);font-size:1rem;font-family:inherit}
+textarea{min-height:74px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
-.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
-.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:16px}
-.toolbar>div{flex:1;min-width:160px}
-.appt{display:flex;gap:16px;align-items:flex-start;background:rgba(0,0,0,.25);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;flex-wrap:wrap}
-.token{flex:0 0 auto;width:56px;height:56px;border-radius:16px;background:linear-gradient(135deg,#0d9488,#6366f1);display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1.25rem;line-height:1}
-.token small{font-size:.58rem;font-weight:600;letter-spacing:.08em;opacity:.85}
-.appt-main{flex:1;min-width:200px}
-.appt-main h3{font-size:1.08rem}
-.appt-main p{color:var(--muted);font-size:.92rem}
-.pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:.78rem;font-weight:700;border:1px solid var(--border);margin-left:8px;vertical-align:middle}
-.pill.waiting{color:var(--warn);border-color:rgba(251,191,36,.5)}
-.pill.in-consultation{color:var(--accent);border-color:rgba(45,212,191,.5)}
-.pill.done{color:var(--ok);border-color:rgba(52,211,153,.5)}
-.pill.cancelled,.pill.no-show{color:var(--bad);border-color:rgba(251,113,133,.5)}
-.pill.paid{color:var(--ok)} .pill.unpaid{color:var(--warn)}
-.appt-actions{display:flex;gap:8px;flex-wrap:wrap}
-.appt-actions a{text-decoration:none}
-.empty{text-align:center;color:var(--muted);padding:36px 16px;border:1px dashed var(--border);border-radius:16px}
-.banner{border:1px solid rgba(251,191,36,.55);background:rgba(251,191,36,.1);border-radius:14px;padding:13px 18px;margin-bottom:18px;text-align:center;font-weight:600}
-.status-msg{color:var(--muted);margin-top:12px;min-height:1.4em}
-.qr-box{background:#fff;border-radius:18px;padding:18px;width:fit-content;margin:8px auto 18px;line-height:0}
-.upi-id{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:12px 0}
-.upi-id code{background:rgba(255,255,255,.1);border:1px solid var(--border);padding:10px 16px;border-radius:10px;word-break:break-all}
-.center{text-align:center}
-.hidden{display:none!important}
-footer{text-align:center;color:var(--muted);font-size:.9rem;padding:28px 0}
-footer a{color:var(--muted)}
-@media(max-width:560px){.appt{flex-direction:column}.token{width:48px;height:48px}.btn{padding:12px 20px}}
-@media(prefers-reduced-motion:reduce){.btn{transition:none}}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0 15px}
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;margin-bottom:14px}
+.toolbar>div{flex:1;min-width:155px}
+.layout{display:grid;grid-template-columns:228px 1fr;gap:18px;align-items:start}
+.sidebar{position:sticky;top:14px;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:14px;backdrop-filter:blur(8px)}
+.sidebar button{display:flex;width:100%;gap:9px;align-items:center;text-align:left;padding:10px 12px;margin:2px 0;border:0;border-radius:11px;background:transparent;color:var(--text);font:inherit;font-weight:650;cursor:pointer}
+.sidebar button.active{background:var(--grad);color:#fff}
+.sidebar button:hover{background:var(--card2)}.sidebar button.active:hover{background:var(--grad)}
+.theme-dots{display:flex;gap:7px;flex-wrap:wrap;padding:10px 4px 2px}
+.theme-dots button{width:26px;height:26px;padding:0;border-radius:50%;border:2px solid var(--border)}
+.tab{display:none}.tab.active{display:block}
+.item{display:flex;gap:14px;align-items:flex-start;background:var(--card2);border:1px solid var(--border);border-radius:16px;padding:15px;margin-bottom:11px;flex-wrap:wrap}
+.item-main{flex:1;min-width:210px}.item-main p{color:var(--muted);font-size:.92rem}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.actions a{text-decoration:none}
+.token{flex:0 0 auto;width:56px;height:56px;border-radius:16px;background:var(--grad);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;font-size:1.22rem;line-height:1}
+.token small{font-size:.56rem;letter-spacing:.08em}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.76rem;font-weight:700;border:1px solid var(--border);margin-left:7px;vertical-align:middle;color:var(--muted)}
+.pill.waiting,.pill.pending,.pill.unpaid{color:var(--warn)} .pill.done,.pill.paid,.pill.ready,.pill.completed{color:var(--ok)}
+.pill.cancelled,.pill.no-show,.pill.overdue,.pill.low{color:var(--bad)} .pill.in-consultation,.pill.in-progress{color:var(--accent)}
+.empty{text-align:center;color:var(--muted);padding:30px 14px;border:1px dashed var(--border);border-radius:16px}
+.banner{border:1px solid rgba(251,191,36,.55);background:rgba(251,191,36,.1);border-radius:14px;padding:12px 17px;margin-bottom:16px;text-align:center;font-weight:600}
+.status-msg{color:var(--muted);margin-top:11px;min-height:1.35em}
+.qr-box{background:#fff;border-radius:18px;padding:18px;width:fit-content;margin:8px auto 16px;line-height:0}
+.upi-id{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:11px 0}
+.upi-id code{background:var(--card);border:1px solid var(--border);padding:9px 15px;border-radius:10px;word-break:break-all}
+.center{text-align:center}.hidden{display:none!important}
+.logo{width:64px;height:64px;object-fit:cover;border-radius:16px;border:1px solid var(--border)}
+.head-row{display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap}
+.bars{display:flex;gap:10px;align-items:end;height:150px;padding-top:12px}
+.bar-col{flex:1;text-align:center;color:var(--muted);font-size:.78rem}
+.bar{margin:0 auto 6px;width:min(46px,80%);border-radius:9px 9px 3px 3px;background:var(--grad);min-height:4px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
+.cal div{border:1px solid var(--border);border-radius:11px;padding:9px 5px;text-align:center;background:var(--card2);cursor:pointer;min-height:58px}
+.cal div.today{outline:2px solid var(--accent)} .cal div.sel{background:var(--grad);color:#fff}
+.cal small{display:block;color:var(--muted)} .cal div.sel small{color:#fff}
+.cal .dow{cursor:default;font-weight:700;min-height:auto}
+table{width:100%;border-collapse:collapse;font-size:.94rem}th,td{padding:9px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+.table-wrap{overflow-x:auto}
+footer{text-align:center;color:var(--muted);font-size:.9rem;padding:26px 0}footer a{color:var(--muted)}
+#print-area{display:none}
+@media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow-x:auto;gap:4px}.sidebar button{width:auto;white-space:nowrap}.theme-dots{display:none}}
+@media(max-width:560px){.item{flex-direction:column}.grid2{grid-template-columns:1fr}.btn{padding:11px 17px}}
+@media print{body>*{display:none!important}#print-area{display:block!important;color:#111;background:#fff;font-family:system-ui,sans-serif;padding:24px}#print-area table{color:#111}#print-area th,#print-area td{border-bottom:1px solid #ccc}}
 </style>
 </head>
 <body>
 <div class="aurora" aria-hidden="true"></div>
 <div class="wrap">
-<nav>
+<nav class="top">
 <a href="../">Syed Subhani</a>
 <div class="who"><span id="who"></span><button type="button" id="signout" class="btn btn-small hidden">Sign out</button></div>
 </nav>
 
-<!-- Landing -->
 <section id="view-landing">
 <div class="hero">
-<span class="badge">★ Premium Software</span>
-<h1>Clinic Appointments <span class="grad">Premium</span></h1>
-<p>Today's patient queue with token numbers, easy booking, WhatsApp reminders, fee collection and a daily summary — built for small clinics, synced safely to your Google account.</p>
+<span class="badge">★ Premium Software — Full Clinic Dashboard</span>
+<h1>Clinic Dashboard <span class="grad">Premium</span></h1>
+<p>Run the whole clinic from one dashboard: appointments and token queue, patients, doctors and services, billing and invoices, prescriptions, lab orders, medicine inventory, staff, expenses, follow-ups, enquiries and reports — synced safely to your Google account.</p>
 <div class="cta">
 <button type="button" id="btn-demo" class="btn">▶ Try Demo (sample data)</button>
 <button type="button" id="btn-signin" class="btn btn-primary">Sign in with Google</button>
@@ -90,18 +111,19 @@ footer a{color:var(--muted)}
 <p class="status-msg" id="landing-status" role="status" aria-live="polite"></p>
 </div>
 <div class="grid">
-<div class="card"><h2>🎟️ Token queue</h2><p class="sub">Every booking gets a token number. Move patients waiting → in consultation → done in one tap.</p></div>
-<div class="card"><h2>💬 WhatsApp reminders</h2><p class="sub">Send an appointment reminder to the patient's WhatsApp straight from the queue.</p></div>
-<div class="card"><h2>💰 Fees &amp; daily summary</h2><p class="sub">Mark consultation fees paid/unpaid and see today's counts and collections at a glance.</p></div>
-<div class="card"><h2>🔒 Minimal &amp; private</h2><p class="sub">Only name, phone, time and an optional reason — no diagnosis, prescriptions or medical records stored.</p></div>
+<div class="card"><h2>🎟️ Appointments &amp; queue</h2><p class="sub">Tokens, walk-ins, multi-doctor schedule, calendar month view, reschedule and WhatsApp reminders.</p></div>
+<div class="card"><h2>🧑‍🤝‍🧑 Patients</h2><p class="sub">Directory with visit history, dues, notes, ID card printing and call/WhatsApp links.</p></div>
+<div class="card"><h2>🧾 Billing &amp; prescriptions</h2><p class="sub">Invoices with your clinic logo, discounts, balance collection, and printable clinic-entered prescriptions.</p></div>
+<div class="card"><h2>🧪 Lab, stock &amp; staff</h2><p class="sub">Lab/test tracking, medicine inventory with low-stock and expiry alerts, staff list and expenses.</p></div>
+<div class="card"><h2>🔔 Action center</h2><p class="sub">Follow-ups due, pending dues, low stock and expiring medicines — everything needing attention in one place.</p></div>
+<div class="card"><h2>📊 Reports &amp; themes</h2><p class="sub">Monthly collections, dues and patient reports with CSV export, backup/restore, logo upload and 8 glossy themes.</p></div>
 </div>
 </section>
 
-<!-- Premium lock -->
 <section id="view-lock" class="hidden">
 <div class="hero">
 <span class="badge">🔒 Premium required</span>
-<h1>Unlock Clinic Appointments</h1>
+<h1>Unlock Clinic Dashboard</h1>
 <p>You're signed in as <strong id="lock-email"></strong>. Full use is <strong>₹499 one-time</strong>. Pay online for instant unlock, or pay by UPI QR and submit your UTR for approval.</p>
 </div>
 <div class="card center">
@@ -113,7 +135,7 @@ footer a{color:var(--muted)}
 <div class="card center">
 <h2>Or pay ₹499 with PhonePe / any UPI app</h2>
 <p class="sub">Scan the QR, <strong>enter ₹499 yourself</strong> and check the name shown in your app before paying. On the same phone, screenshot the QR and upload it from your gallery in the app's Scan option.</p>
-<div class="qr-box" id="upi-qr" role="img" aria-label="UPI QR code for Clinic Appointments Premium payment"></div>
+<div class="qr-box" id="upi-qr" role="img" aria-label="UPI QR code for Clinic Dashboard Premium payment"></div>
 <div class="upi-id"><code id="upi-id-text">9533357614@ybl</code><button type="button" class="btn btn-small" id="copy-upi">Copy UPI ID</button></div>
 <div class="upi-id"><code id="mobile-text">9533357614</code><button type="button" class="btn btn-small" id="copy-mobile">Copy Mobile Number</button></div>
 <p class="status-msg" id="copy-status" aria-live="polite"></p>
@@ -126,98 +148,333 @@ footer a{color:var(--muted)}
 </div>
 </section>
 
-<!-- App -->
 <section id="view-app" class="hidden">
-<div class="banner hidden" id="demo-banner">Demo mode — sample data only. Nothing you do here is saved. <button type="button" id="btn-exit-demo" class="btn btn-small" style="margin-left:8px">Exit demo</button></div>
-<div class="hero" style="padding:18px 0 20px">
-<h1 id="clinic-title" style="font-size:clamp(1.7rem,5vw,2.6rem)">Clinic Appointments</h1>
-<p id="clinic-subtitle"></p>
+<div class="banner hidden" id="demo-banner">Demo mode — rich sample data only. Nothing you do here is saved. <button type="button" id="btn-exit-demo" class="btn btn-small" style="margin-left:8px">Exit demo</button></div>
+<div class="hero" style="padding:14px 0 18px">
+<div class="head-row"><img id="clinic-logo" class="logo hidden" alt="Clinic logo"><div>
+<h1 id="clinic-title" style="font-size:clamp(1.7rem,5vw,2.7rem);margin-bottom:4px">Clinic Dashboard</h1>
+<p id="clinic-subtitle" style="margin:0"></p></div></div>
+<div style="max-width:640px;margin:16px auto 0;text-align:left">
+<label for="global-search">🔎 Search everything — patient, phone, bill, enquiry…</label>
+<input id="global-search" placeholder="Type to search across the whole clinic">
+<div id="global-results"></div>
+</div>
 </div>
 
 <div class="card hidden" id="setup-card">
 <h2 id="setup-heading">Welcome — set up your clinic</h2>
-<p class="sub">One-time setup, saved to your account. You can change everything later in Settings below.</p>
-<form id="setup-form">
-<div class="form-grid">
-<div><label for="p-name">Clinic name *</label><input id="p-name" required maxlength="80" placeholder="e.g. City Care Clinic"></div>
-<div><label for="p-doctor">Doctor name</label><input id="p-doctor" maxlength="80" placeholder="e.g. Dr. A. Rahman"></div>
-<div><label for="p-phone">Clinic phone</label><input id="p-phone" maxlength="15" inputmode="tel" placeholder="10-digit mobile"></div>
-<div><label for="p-address">Address</label><input id="p-address" maxlength="160" placeholder="Street, area, city"></div>
-<div><label for="p-timings">Timings</label><input id="p-timings" maxlength="60" placeholder="e.g. 10 AM – 2 PM, 6 – 9 PM"></div>
-<div><label for="p-fee">Consultation fee (₹)</label><input id="p-fee" type="number" min="0" max="100000" step="1" value="300"></div>
-<div><label for="p-slot">Slot length (minutes)</label><select id="p-slot"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></div>
+<p class="sub">One-time setup, saved to your account. Change everything later in Settings.</p>
+<form id="setup-form"><div class="form-grid">
+<div><label>Clinic name *</label><input name="name" required maxlength="80" placeholder="e.g. City Care Clinic"></div>
+<div><label>Main doctor</label><input name="doctor" maxlength="80" placeholder="e.g. Dr. A. Rahman"></div>
+<div><label>Clinic phone</label><input name="phone" maxlength="15" inputmode="tel"></div>
+<div><label>Address</label><input name="address" maxlength="160"></div>
+<div><label>Timings</label><input name="timings" maxlength="60" placeholder="10 AM – 2 PM, 6 – 9 PM"></div>
+<div><label>Consultation fee (₹)</label><input name="fee" type="number" min="0" max="100000" value="300"></div>
+<div><label>Slot length (minutes)</label><select name="slot"><option>5</option><option selected>10</option><option>15</option><option>20</option><option>30</option></select></div>
 </div>
-<p style="margin-top:18px;display:flex;gap:12px;flex-wrap:wrap"><button type="submit" class="btn btn-primary">Save clinic profile</button>
+<p style="margin-top:16px;display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn-primary" type="submit">Save clinic profile</button>
 <button type="button" id="btn-skip-setup" class="btn hidden">Skip for now</button></p>
-<p class="status-msg" id="setup-status" role="status" aria-live="polite"></p>
-</form>
+<p class="status-msg" id="setup-status"></p></form>
 </div>
 
-<div id="app-main">
-<div class="stats" id="stats"></div>
+<div class="layout" id="app-main">
+<aside class="sidebar" id="sidebar">
+<button type="button" data-tab="dashboard" class="active">🏠 Dashboard</button>
+<button type="button" data-tab="appointments">🎟️ Appointments</button>
+<button type="button" data-tab="patients">🧑‍🤝‍🧑 Patients</button>
+<button type="button" data-tab="doctors">👨‍⚕️ Doctors &amp; Services</button>
+<button type="button" data-tab="billing">🧾 Billing</button>
+<button type="button" data-tab="prescriptions">💊 Prescriptions</button>
+<button type="button" data-tab="lab">🧪 Lab / Tests</button>
+<button type="button" data-tab="inventory">📦 Inventory</button>
+<button type="button" data-tab="staff">👥 Staff &amp; Expenses</button>
+<button type="button" data-tab="followups">🔔 Follow-ups</button>
+<button type="button" data-tab="leads">📥 Enquiries</button>
+<button type="button" data-tab="reports">📊 Reports</button>
+<button type="button" data-tab="settings">⚙️ Settings</button>
+<div class="theme-dots" id="theme-dots" aria-label="Theme picker"></div>
+</aside>
+<main>
+<section class="tab active" id="tab-dashboard">
+<div class="stats" id="dash-stats"></div>
+<div class="grid2">
+<div class="card"><h2>🔔 Action center</h2><p class="sub">Follow-ups, dues, low stock and expiring medicines needing attention.</p><div id="action-center"></div></div>
+<div class="card"><h2>📈 Last 7 days</h2><p class="sub">Appointments per day.</p><div class="bars" id="chart-week"></div>
+<h3 style="margin-top:16px">Collections</h3><div class="bars" id="chart-money"></div></div>
+</div>
+<div class="card"><h2>🎟️ Today's queue</h2><p class="sub">Live token queue for today.</p><div id="dash-queue"></div></div>
+</section>
 
-<div class="card">
-<h2>Book appointment</h2>
-<p class="sub">Token number is given automatically for that date.</p>
-<form id="book-form">
-<div class="form-grid">
-<div><label for="b-patient">Patient name *</label><input id="b-patient" required maxlength="80" placeholder="Patient full name"></div>
-<div><label for="b-phone">Mobile number *</label><input id="b-phone" required maxlength="15" inputmode="tel" placeholder="10-digit mobile"></div>
-<div><label for="b-date">Date *</label><input id="b-date" type="date" required></div>
-<div><label for="b-time">Time *</label><input id="b-time" type="time" required></div>
-<div><label for="b-reason">Reason (optional)</label><input id="b-reason" maxlength="120" placeholder="e.g. Fever, follow-up"></div>
-<div><label for="b-fee">Fee (₹)</label><input id="b-fee" type="number" min="0" max="100000" step="1"></div>
+<section class="tab" id="tab-appointments">
+<div class="card"><h2 id="book-heading">Book appointment</h2><p class="sub">Token is automatic for that date. Pick an existing patient or type a new one.</p>
+<form id="form-appointments"><input type="hidden" name="id"><div class="form-grid">
+<div><label>Existing patient</label><select name="patientId" id="b-patient-select"><option value="">— New / type below —</option></select></div>
+<div><label>Patient name *</label><input name="patient" required maxlength="80"></div>
+<div><label>Mobile *</label><input name="phone" required maxlength="15" inputmode="tel"></div>
+<div><label>Doctor</label><select name="doctorId" id="b-doctor-select"><option value="">— Any / main doctor —</option></select></div>
+<div><label>Service</label><select name="serviceId" id="b-service-select"><option value="">— Consultation —</option></select></div>
+<div><label>Date *</label><input name="date" type="date" required></div>
+<div><label>Time *</label><input name="time" type="time" required></div>
+<div><label>Reason</label><input name="reason" maxlength="140"></div>
+<div><label>Fee (₹)</label><input name="fee" type="number" min="0" max="100000"></div>
+<div><label>Follow-up date</label><input name="followUp" type="date"></div>
+<div><label>Type</label><select name="type"><option value="booked">Booked</option><option value="walk-in">Walk-in</option></select></div>
 </div>
-<p style="margin-top:18px"><button type="submit" class="btn btn-primary">Book &amp; give token</button></p>
-<p class="status-msg" id="book-status" role="status" aria-live="polite"></p>
-</form>
-</div>
+<p style="margin-top:15px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn btn-primary" type="submit">Book &amp; give token</button>
+<button class="btn hidden" type="button" id="book-cancel-edit">Cancel edit</button></p>
+<p class="status-msg" id="book-status"></p></form></div>
+<div class="card"><h2>🗓️ Calendar</h2><div class="toolbar"><div><label>Month</label><input type="month" id="cal-month"></div></div><div class="cal" id="calendar"></div></div>
+<div class="card"><h2 id="queue-heading">Appointments</h2>
+<div class="toolbar"><div><label>Date</label><input type="date" id="view-date"></div>
+<div><label>Doctor filter</label><select id="filter-doctor"><option value="">All doctors</option></select></div>
+<div><label>Search</label><input id="search-appt" placeholder="Name or mobile"></div>
+<div style="flex:0 0 auto"><button type="button" class="btn" id="btn-today">Today</button></div></div>
+<div id="queue"></div></div>
+</section>
 
-<div class="card">
-<h2 id="queue-heading">Appointments</h2>
-<p class="sub">Pick a date, or search any patient by name or mobile number.</p>
-<div class="toolbar">
-<div><label for="view-date">Date</label><input id="view-date" type="date"></div>
-<div><label for="search">Search patient</label><input id="search" placeholder="Name or mobile number"></div>
-<div style="flex:0 0 auto"><button type="button" id="btn-today" class="btn">Today</button></div>
+<section class="tab" id="tab-patients">
+<div class="card"><h2 id="patient-heading">Add patient</h2>
+<form id="form-patients"><input type="hidden" name="id"><div class="form-grid">
+<div><label>Name *</label><input name="name" required maxlength="80"></div>
+<div><label>Mobile *</label><input name="phone" required maxlength="15" inputmode="tel"></div>
+<div><label>Age</label><input name="age" type="number" min="0" max="130"></div>
+<div><label>Gender</label><select name="gender"><option value="">—</option><option>Female</option><option>Male</option><option>Other</option></select></div>
+<div><label>Address</label><input name="address" maxlength="160"></div>
+<div><label>Blood group</label><input name="blood" maxlength="6" placeholder="e.g. O+"></div>
 </div>
-<div id="queue"></div>
-</div>
+<label>Notes / allergies (entered by clinic)</label><textarea name="notes" maxlength="500"></textarea>
+<p style="margin-top:14px;display:flex;gap:10px"><button class="btn btn-primary" type="submit">Save patient</button>
+<button class="btn hidden" type="button" data-cancel-edit="patients">Cancel edit</button></p>
+<p class="status-msg" data-form-status="patients"></p></form></div>
+<div class="card"><h2>Patients</h2><div class="toolbar"><div><label>Search</label><input id="search-patient" placeholder="Name or mobile"></div></div>
+<div id="patient-list"></div></div>
+<div class="card hidden" id="patient-detail-card"><h2>Patient history</h2><div id="patient-detail"></div></div>
+</section>
 
-<div class="card">
-<h2>Settings</h2>
-<p class="sub">Edit your clinic profile, fee and slot length.</p>
-<button type="button" id="btn-edit-profile" class="btn">Edit clinic profile</button>
-</div>
+<section class="tab" id="tab-doctors">
+<div class="grid2">
+<div class="card"><h2>Add / edit doctor</h2>
+<form id="form-doctors"><input type="hidden" name="id"><div class="form-grid">
+<div><label>Name *</label><input name="name" required maxlength="80" placeholder="Dr. …"></div>
+<div><label>Specialization</label><input name="specialization" maxlength="80"></div>
+<div><label>Timings</label><input name="timings" maxlength="60"></div>
+<div><label>Consultation fee (₹)</label><input name="fee" type="number" min="0" max="100000"></div>
+<div><label>Phone</label><input name="phone" maxlength="15"></div>
+</div><p style="margin-top:14px;display:flex;gap:10px"><button class="btn btn-primary" type="submit">Save doctor</button>
+<button class="btn hidden" type="button" data-cancel-edit="doctors">Cancel</button></p>
+<p class="status-msg" data-form-status="doctors"></p></form>
+<div id="doctor-list" style="margin-top:14px"></div></div>
+<div class="card"><h2>Services &amp; treatments</h2><p class="sub">Prices shown here are used when booking and billing.</p>
+<form id="form-services"><input type="hidden" name="id"><div class="form-grid">
+<div><label>Service name *</label><input name="name" required maxlength="90"></div>
+<div><label>Price (₹) *</label><input name="price" type="number" min="0" max="1000000" required></div>
+<div><label>Duration (min)</label><input name="duration" type="number" min="0" max="600"></div>
+</div><p style="margin-top:14px;display:flex;gap:10px"><button class="btn btn-primary" type="submit">Save service</button>
+<button class="btn hidden" type="button" data-cancel-edit="services">Cancel</button></p>
+<p class="status-msg" data-form-status="services"></p></form>
+<div id="service-list" style="margin-top:14px"></div></div>
 </div>
 </section>
 
-<footer><p><a href="../">Home</a> · <a href="../premium/clinic-appointments/">Clinic Appointments Premium</a> · <a href="../privacy.html">Privacy</a> · <a href="../contact.html">Contact</a></p>
+<section class="tab" id="tab-billing">
+<div class="card"><h2 id="bill-heading">Create bill</h2>
+<form id="form-bills"><input type="hidden" name="id"><input type="hidden" name="appointmentId"><div class="form-grid">
+<div><label>Patient name *</label><input name="patient" required maxlength="80"></div>
+<div><label>Mobile</label><input name="phone" maxlength="15"></div>
+<div><label>Description *</label><input name="description" required maxlength="180" placeholder="Consultation / service / medicines"></div>
+<div><label>Date *</label><input name="date" type="date" required></div>
+<div><label>Amount (₹) *</label><input name="amount" type="number" min="0" max="1000000" required></div>
+<div><label>Discount (₹)</label><input name="discount" type="number" min="0" max="1000000" value="0"></div>
+<div><label>Paid now (₹)</label><input name="paidAmount" type="number" min="0" max="1000000" value="0"></div>
+<div><label>Payment method</label><select name="method"><option>Cash</option><option>UPI</option><option>Card</option><option>Other</option></select></div>
+</div><p style="margin-top:14px;display:flex;gap:10px"><button class="btn btn-primary" type="submit">Save bill</button>
+<button class="btn hidden" type="button" data-cancel-edit="bills">Cancel edit</button></p>
+<p class="status-msg" data-form-status="bills"></p></form></div>
+<div class="stats" id="bill-stats"></div>
+<div class="card"><h2>Bills &amp; payment history</h2><div class="toolbar"><div><label>Search</label><input id="search-bill" placeholder="Patient or description"></div>
+<div style="flex:0 0 auto"><button class="btn" type="button" data-csv="bills">⬇ CSV</button></div></div>
+<div id="bill-list"></div></div>
+</section>
+
+<section class="tab" id="tab-prescriptions">
+<div class="card"><h2>New prescription</h2><p class="sub">Medicines are entered by the doctor/clinic only — this software does not suggest or generate medical advice.</p>
+<form id="form-prescriptions"><input type="hidden" name="id"><div class="form-grid">
+<div><label>Patient name *</label><input name="patient" required maxlength="80"></div>
+<div><label>Mobile</label><input name="phone" maxlength="15"></div>
+<div><label>Doctor</label><input name="doctor" maxlength="80"></div>
+<div><label>Date *</label><input name="date" type="date" required></div>
+</div>
+<label>Medicines — one per line: name, dosage, duration</label>
+<textarea name="medicines" required maxlength="2000" placeholder="e.g. Paracetamol 500mg — 1 tablet, morning &amp; night, 3 days"></textarea>
+<label>Advice / notes (clinic-entered)</label><textarea name="advice" maxlength="800"></textarea>
+<p style="margin-top:14px;display:flex;gap:10px"><button class="btn btn-primary" type="submit">Save prescription</button>
+<button class="btn hidden" type="button" data-cancel-edit="prescriptions">Cancel edit</button></p>
+<p class="status-msg" data-form-status="prescriptions"></p></form></div>
+<div class="card"><h2>Prescriptions</h2><div id="rx-list"></div></div>
+</section>
+
+<section class="tab" id="tab-lab">
+<div class="card"><h2>Lab / test order</h2>
+<form id="form-labOrders"><input type="hidden" name="id"><div class="form-grid">
+<div><label>Patient name *</label><input name="patient" required maxlength="80"></div>
+<div><label>Mobile</label><input name="phone" maxlength="15"></div>
+<div><label>Test name *</label><input name="test" required maxlength="120" placeholder="e.g. CBC, Blood sugar"></div>
+<div><label>Date *</label><input name="date" type="date" required></div>
+<div><label>Status</label><select name="status"><option value="pending">Pending</option><option value="in-progress">Sample taken / in progress</option><option value="ready">Report ready</option><option value="completed">Completed / given</option></select></div>
+<div><label>Charge (₹)</label><input name="charge" type="number" min="0" max="1000000"></div>
+</div>
+<label>Result note (entered by clinic)</label><textarea name="result" maxlength="1000"></textarea>
+<p style="margin-top:14px;display:flex;gap:10px"><button class="btn btn-primary" type="submit">Save lab order</button>
+<button class="btn hidden" type="button" data-cancel-edit="labOrders">Cancel edit</button></p>
+<p class="status-msg" data-form-status="labOrders"></p></form></div>
+<div class="card"><h2>Lab orders</h2><div id="lab-list"></div></div>
+</section>
+
+<section class="tab" id="tab-inventory">
+<div class="card"><h2>Medicine / stock item</h2>
+<form id="form-inventory"><input type="hidden" name="id"><div class="form-grid">
+<div><label>Item name *</label><input name="name" required maxlength="100"></div>
+<div><label>Quantity *</label><input name="qty" type="number" min="0" max="1000000" required></div>
+<div><label>Unit</label><input name="unit" maxlength="20" placeholder="tablets / strips / bottles"></div>
+<div><label>Low-stock alert at</label><input name="lowAt" type="number" min="0" max="100000" value="10"></div>
+<div><label>Expiry date</label><input name="expiry" type="date"></div>
+<div><label>Price (₹)</label><input name="price" type="number" min="0" max="1000000"></div>
+</div><p style="margin-top:14px;display:flex;gap:10px"><button class="btn btn-primary" type="submit">Save item</button>
+<button class="btn hidden" type="button" data-cancel-edit="inventory">Cancel edit</button></p>
+<p class="status-msg" data-form-status="inventory"></p></form></div>
+<div class="stats" id="inv-stats"></div>
+<div class="card"><h2>Inventory</h2><div id="inv-list"></div></div>
+</section>
+
+<section class="tab" id="tab-staff">
+<div class="grid2">
+<div class="card"><h2>Staff</h2>
+<form id="form-staff"><input type="hidden" name="id"><div class="form-grid">
+<div><label>Name *</label><input name="name" required maxlength="80"></div>
+<div><label>Role</label><input name="role" maxlength="60" placeholder="Nurse / reception / compounder"></div>
+<div><label>Phone</label><input name="phone" maxlength="15"></div>
+<div><label>Monthly salary (₹)</label><input name="salary" type="number" min="0" max="10000000"></div>
+</div><p style="margin-top:14px;display:flex;gap:10px"><button class="btn btn-primary" type="submit">Save staff</button>
+<button class="btn hidden" type="button" data-cancel-edit="staff">Cancel</button></p>
+<p class="status-msg" data-form-status="staff"></p></form>
+<div id="staff-list" style="margin-top:14px"></div></div>
+<div class="card"><h2>Expenses</h2>
+<form id="form-expenses"><input type="hidden" name="id"><div class="form-grid">
+<div><label>Expense *</label><input name="title" required maxlength="100"></div>
+<div><label>Amount (₹) *</label><input name="amount" type="number" min="0" max="10000000" required></div>
+<div><label>Date *</label><input name="date" type="date" required></div>
+<div><label>Category</label><select name="category"><option>Rent</option><option>Salary</option><option>Medicines</option><option>Electricity</option><option>Equipment</option><option>Marketing</option><option>Other</option></select></div>
+</div><p style="margin-top:14px;display:flex;gap:10px"><button class="btn btn-primary" type="submit">Save expense</button>
+<button class="btn hidden" type="button" data-cancel-edit="expenses">Cancel</button></p>
+<p class="status-msg" data-form-status="expenses"></p></form>
+<div id="expense-list" style="margin-top:14px"></div></div>
+</div>
+</section>
+
+<section class="tab" id="tab-followups">
+<div class="card"><h2>🔔 Follow-ups &amp; reminders</h2><p class="sub">Due today, overdue and coming in the next 7 days — send a WhatsApp reminder in one tap.</p>
+<div id="followup-list"></div></div>
+</section>
+
+<section class="tab" id="tab-leads">
+<div class="card"><h2>Add enquiry</h2>
+<form id="form-leads"><input type="hidden" name="id"><div class="form-grid">
+<div><label>Name *</label><input name="name" required maxlength="80"></div>
+<div><label>Mobile *</label><input name="phone" required maxlength="15"></div>
+<div><label>Enquiry about</label><input name="interest" maxlength="140"></div>
+<div><label>Status</label><select name="status"><option value="new">New</option><option value="contacted">Contacted</option><option value="converted">Converted</option><option value="closed">Closed</option></select></div>
+</div><p style="margin-top:14px;display:flex;gap:10px"><button class="btn btn-primary" type="submit">Save enquiry</button>
+<button class="btn hidden" type="button" data-cancel-edit="leads">Cancel edit</button></p>
+<p class="status-msg" data-form-status="leads"></p></form></div>
+<div class="card"><h2>Enquiries</h2><div id="lead-list"></div></div>
+</section>
+
+<section class="tab" id="tab-reports">
+<div class="card"><h2>📊 Monthly report</h2>
+<div class="toolbar"><div><label>Month</label><input type="month" id="report-month"></div>
+<div style="flex:0 0 auto;display:flex;gap:8px;flex-wrap:wrap">
+<button class="btn" type="button" id="btn-print-report">🖨️ Print report</button>
+<button class="btn" type="button" data-csv="appointments">Appointments CSV</button>
+<button class="btn" type="button" data-csv="bills">Bills CSV</button>
+<button class="btn" type="button" data-csv="patients">Patients CSV</button>
+<button class="btn" type="button" data-csv="expenses">Expenses CSV</button>
+</div></div>
+<div class="stats" id="report-stats"></div>
+<div class="table-wrap" id="report-table"></div></div>
+</section>
+
+<section class="tab" id="tab-settings">
+<div class="card"><h2>⚙️ Clinic profile &amp; settings</h2>
+<form id="settings-form"><div class="form-grid">
+<div><label>Clinic name *</label><input name="name" required maxlength="80"></div>
+<div><label>Main doctor</label><input name="doctor" maxlength="80"></div>
+<div><label>Clinic phone</label><input name="phone" maxlength="15"></div>
+<div><label>Address</label><input name="address" maxlength="160"></div>
+<div><label>Timings</label><input name="timings" maxlength="60"></div>
+<div><label>Consultation fee (₹)</label><input name="fee" type="number" min="0" max="100000"></div>
+<div><label>Slot length (minutes)</label><select name="slot"><option>5</option><option>10</option><option>15</option><option>20</option><option>30</option></select></div>
+<div><label>Theme</label><select name="theme" id="theme-select">
+<option value="teal">Teal Indigo</option><option value="violet">Midnight Violet</option><option value="ocean">Ocean</option>
+<option value="emerald">Emerald</option><option value="sunset">Sunset</option><option value="rose">Rose</option>
+<option value="gold">Gold</option><option value="light">Light</option></select></div>
+</div>
+<label>Clinic logo</label>
+<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+<img id="logo-preview" class="logo hidden" alt="Clinic logo preview">
+<input type="file" id="logo-file" accept="image/png,image/jpeg,image/webp" style="max-width:320px">
+<button type="button" class="btn btn-small" id="logo-remove">Remove logo</button></div>
+<p style="margin-top:16px"><button class="btn btn-primary" type="submit">Save settings</button></p>
+<p class="status-msg" id="settings-status"></p></form></div>
+<div class="card"><h2>💾 Backup &amp; restore</h2>
+<p class="sub">Export all clinic data as JSON. Restore replaces current data after confirmation — keep your backup file safe, it contains patient details.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+<button class="btn" type="button" id="btn-backup">⬇ Export backup JSON</button>
+<input type="file" id="restore-file" accept="application/json,.json" style="max-width:320px">
+<button class="btn btn-danger" type="button" id="btn-restore">Restore from file</button></div>
+<p class="status-msg" id="backup-status"></p></div>
+</section>
+</main>
+</div>
+</section>
+
+<footer><p><a href="../">Home</a> · <a href="../premium/clinic-appointments/">Clinic Dashboard Premium</a> · <a href="../privacy.html">Privacy</a> · <a href="../contact.html">Contact</a></p>
 <p style="margin-top:8px">© Syed Subhani · syedsubhani.in</p></footer>
 </div>
+<div id="print-area"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="../tracker/config.js"></script>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, collection, addDoc, onSnapshot, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 const OWNERS = ["subhanisyed440@gmail.com", "projectaclassification@gmail.com"];
 const UPI_ID = "9533357614@ybl", MOBILE_NUMBER = "9533357614";
+const COLLS = ["patients","appointments","doctors","services","bills","prescriptions","labOrders","inventory","staff","expenses","leads"];
+const NUMFIELDS = ["fee","slot","age","price","duration","amount","discount","paidAmount","charge","qty","lowAt","salary","token"];
 const $ = id => document.getElementById(id);
-const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); };
-const fmtTime = t => { if (!t) return ""; let [h,m] = t.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + String(m).padStart(2,"0") + " " + ap; };
-const fmtDate = s => { if (!s) return ""; const d = new Date(s + "T00:00:00"); return d.toLocaleDateString("en-IN", {weekday:"short", day:"numeric", month:"short", year:"numeric"}); };
+const esc = v => String(v ?? "").replace(/[&<>\"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dstr = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+const todayStr = () => dstr(new Date());
+const addDays = (s,n) => { const d = new Date(s + "T00:00:00"); d.setDate(d.getDate()+n); return dstr(d); };
+const fmtTime = t => { if (!t) return ""; let [h,m] = t.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + String(m||0).padStart(2,"0") + " " + ap; };
+const fmtDate = s => { if (!s) return ""; const d = new Date(s + "T00:00:00"); return isNaN(d) ? s : d.toLocaleDateString("en-IN", {weekday:"short", day:"numeric", month:"short", year:"numeric"}); };
 const money = n => "₹" + Number(n || 0).toLocaleString("en-IN");
 const digits = s => String(s || "").replace(/\D/g, "");
 const waNumber = s => { let d = digits(s); if (d.length === 10) d = "91" + d; return d; };
+const waLink = (phone, text) => waNumber(phone).length >= 12 ? `<a class="btn btn-small" target="_blank" rel="noopener noreferrer" href="https://wa.me/${waNumber(phone)}?text=${encodeURIComponent(text)}">💬 WhatsApp</a>` : "";
+const callLink = phone => digits(phone).length >= 10 ? `<a class="btn btn-small" href="tel:${esc(digits(phone))}">📞 Call</a>` : "";
+const byDate = (a,b) => String(a.date||"").localeCompare(String(b.date||"")) || String(a.time||"").localeCompare(String(b.time||""));
+const billTotal = b => Math.max(0, Number(b.amount||0) - Number(b.discount||0));
+const billDue = b => Math.max(0, billTotal(b) - Number(b.paidAmount||0));
+const clinicName = () => (profile && profile.name) || "our clinic";
 
-let mode = "landing"; // landing | demo | lock | app
-let user = null, db = null, auth = null, app = null;
-let profile = null, appointments = [], unsub = null, setupSkipped = false;
-
+let mode = "landing", user = null, db = null, auth = null, app = null;
+let profile = null, setupSkipped = false, setupCardForced = false, selectedPatient = null, pendingLogo = undefined;
+let state = {}; COLLS.forEach(c => state[c] = []);
+let unsubs = [];
 const cfg = window.firebaseConfig || (typeof firebaseConfig !== "undefined" ? firebaseConfig : null);
 if (cfg) { app = initializeApp(cfg); auth = getAuth(app); db = getFirestore(app); }
 
@@ -230,143 +487,646 @@ function show(view) {
   $("signout").classList.toggle("hidden", !user);
   $("who").textContent = user ? (user.email || "") : "";
 }
+function setTheme(t) {
+  document.documentElement.dataset.theme = t || "teal";
+  const sel = $("theme-select"); if (sel) sel.value = t || "teal";
+}
+const THEMES = [["teal","#2dd4bf"],["violet","#a78bfa"],["ocean","#38bdf8"],["emerald","#34d399"],["sunset","#fb923c"],["rose","#fb7185"],["gold","#fbbf24"],["light","#e2e8f0"]];
+$("theme-dots").innerHTML = THEMES.map(([t,c]) => `<button type="button" data-theme-pick="${t}" title="${t} theme" aria-label="${t} theme" style="background:${c}"></button>`).join("");
+$("theme-dots").addEventListener("click", e => {
+  const b = e.target.closest("[data-theme-pick]"); if (!b) return;
+  setTheme(b.dataset.themePick);
+  if (profile) profile.theme = b.dataset.themePick;
+  if (mode === "app" && user) setDoc(doc(db,"clinics",user.uid,"settings","config"), {theme:b.dataset.themePick}, {merge:true}).catch(()=>{});
+});
+$("sidebar").addEventListener("click", e => {
+  const b = e.target.closest("[data-tab]"); if (!b) return;
+  document.querySelectorAll("#sidebar [data-tab]").forEach(x => x.classList.toggle("active", x === b));
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("active", x.id === "tab-" + b.dataset.tab));
+  window.scrollTo({top:0, behavior:"smooth"});
+});
+function gotoTab(t) { const b = document.querySelector(`#sidebar [data-tab="${t}"]`); if (b) b.click(); }
+
+async function saveItem(coll, item) {
+  if (mode === "demo") {
+    if (!item.id) item.id = "demo" + Date.now() + Math.floor(Math.random()*999);
+    const i = state[coll].findIndex(x => x.id === item.id);
+    if (i >= 0) state[coll][i] = {...state[coll][i], ...item}; else state[coll].push(item);
+    renderAll(); return item;
+  }
+  const {id, ...data} = item;
+  if (id) { await setDoc(doc(db,"clinics",user.uid,coll,id), data, {merge:true}); return item; }
+  const ref = await addDoc(collection(db,"clinics",user.uid,coll), {...data, createdAt: serverTimestamp()});
+  return {...item, id: ref.id};
+}
+async function patchItem(coll, id, patch) {
+  if (mode === "demo") { Object.assign(state[coll].find(x => x.id === id) || {}, patch); renderAll(); return; }
+  await updateDoc(doc(db,"clinics",user.uid,coll,id), patch);
+}
+async function deleteItem(coll, id) {
+  if (!confirm("Delete this record? This cannot be undone.")) return;
+  if (mode === "demo") { state[coll] = state[coll].filter(x => x.id !== id); renderAll(); return; }
+  await deleteDoc(doc(db,"clinics",user.uid,coll,id));
+}
+function formData(form) {
+  const o = {};
+  new FormData(form).forEach((v,k) => { o[k] = NUMFIELDS.includes(k) ? Math.max(0, Number(v || 0)) : String(v).trim(); });
+  return o;
+}
+function fillForm(coll, item) {
+  const form = $("form-" + coll); if (!form) return;
+  form.reset();
+  Object.entries(item).forEach(([k,v]) => { if (form.elements[k]) form.elements[k].value = v ?? ""; });
+  const cancel = form.querySelector("[data-cancel-edit]"); if (cancel) cancel.classList.remove("hidden");
+  form.scrollIntoView({behavior:"smooth"});
+}
+COLLS.filter(c => c !== "appointments").forEach(coll => {
+  const form = $("form-" + coll); if (!form) return;
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const st = document.querySelector(`[data-form-status="${coll}"]`);
+    try {
+      const item = formData(form);
+      if (coll === "bills" && !item.id && item.paidAmount > 0)
+        item.payments = [{amount:item.paidAmount, date:item.date, method:item.method}];
+      await saveItem(coll, item);
+      if (st) st.textContent = mode === "demo" ? "✅ Saved in demo (not stored)." : "✅ Saved.";
+      form.reset(); initFormDefaults();
+      const cancel = form.querySelector("[data-cancel-edit]"); if (cancel) cancel.classList.add("hidden");
+    } catch (err) { if (st) st.textContent = "Could not save (" + (err.code || err.message) + ")."; }
+  });
+});
+document.querySelectorAll("[data-cancel-edit]").forEach(b => b.addEventListener("click", () => {
+  const form = $("form-" + b.dataset.cancelEdit); form.reset(); initFormDefaults(); b.classList.add("hidden");
+}));
+function initFormDefaults() {
+  document.querySelectorAll('input[type="date"]').forEach(i => { if (!i.value && i.name === "date") i.value = todayStr(); });
+  const bf = document.querySelector('#form-appointments [name="fee"]');
+  if (bf && !bf.value) bf.value = (profile && profile.fee) ?? 300;
+  const bd = document.querySelector('#form-appointments [name="date"]'); if (bd && !bd.value) bd.value = todayStr();
+  const bt = document.querySelector('#form-appointments [name="time"]'); if (bt && !bt.value) bt.value = "10:00";
+}
 
 function demoData() {
-  const t = todayStr();
-  profile = { name: "City Care Clinic (Sample)", doctor: "Dr. Sample", phone: "9000000000", address: "Sample Street", timings: "10 AM – 2 PM, 6 – 9 PM", fee: 300, slot: 10, setupComplete: true };
-  appointments = [
-    { id: "d1", patient: "Ravi Kumar (sample)", phone: "9000000001", date: t, time: "10:00", reason: "Fever", token: 1, status: "done", fee: 300, paid: true },
-    { id: "d2", patient: "Priya Sharma (sample)", phone: "9000000002", date: t, time: "10:10", reason: "Follow-up", token: 2, status: "in-consultation", fee: 300, paid: true },
-    { id: "d3", patient: "Imran Sheikh (sample)", phone: "9000000003", date: t, time: "10:20", reason: "Cold & cough", token: 3, status: "waiting", fee: 300, paid: false },
-    { id: "d4", patient: "Anita Verma (sample)", phone: "9000000004", date: t, time: "10:30", reason: "", token: 4, status: "waiting", fee: 300, paid: false },
-  ];
+  const t = todayStr(), y = addDays(t,-1), tm = addDays(t,1), wk = addDays(t,6);
+  profile = {name:"City Care Clinic (Sample)", doctor:"Dr. A. Rahman", phone:"9000000000", address:"Sample Street, Hyderabad", timings:"10 AM – 2 PM, 6 – 9 PM", fee:300, slot:10, theme:"teal", setupComplete:true};
+  state.doctors = [
+    {id:"doc1",name:"Dr. A. Rahman",specialization:"General Physician",timings:"10 AM – 2 PM",fee:300,phone:"9000000010"},
+    {id:"doc2",name:"Dr. S. Khan",specialization:"Dental",timings:"6 – 9 PM",fee:500,phone:"9000000011"}];
+  state.services = [
+    {id:"sv1",name:"General consultation",price:300,duration:10},
+    {id:"sv2",name:"Dental cleaning",price:800,duration:30},
+    {id:"sv3",name:"ECG",price:400,duration:15},
+    {id:"sv4",name:"Dressing",price:200,duration:10}];
+  state.patients = [
+    {id:"p1",name:"Ravi Kumar (sample)",phone:"9000000001",age:42,gender:"Male",address:"Sample Nagar",blood:"O+",notes:"Allergy: penicillin (sample)"},
+    {id:"p2",name:"Priya Sharma (sample)",phone:"9000000002",age:31,gender:"Female",address:"Sample Colony",blood:"B+",notes:""},
+    {id:"p3",name:"Imran Sheikh (sample)",phone:"9000000003",age:55,gender:"Male",address:"Old Town (sample)",blood:"A+",notes:"BP patient (sample)"},
+    {id:"p4",name:"Anita Verma (sample)",phone:"9000000004",age:27,gender:"Female",address:"Lake View (sample)",blood:"AB+",notes:""}];
+  state.appointments = [
+    {id:"a1",patientId:"p1",patient:"Ravi Kumar (sample)",phone:"9000000001",doctorId:"doc1",serviceId:"sv1",date:t,time:"10:00",reason:"Fever",token:1,status:"done",fee:300,paid:true,type:"booked",followUp:wk},
+    {id:"a2",patientId:"p2",patient:"Priya Sharma (sample)",phone:"9000000002",doctorId:"doc1",serviceId:"sv1",date:t,time:"10:10",reason:"Follow-up",token:2,status:"in-consultation",fee:300,paid:true,type:"booked",followUp:""},
+    {id:"a3",patientId:"p3",patient:"Imran Sheikh (sample)",phone:"9000000003",doctorId:"doc1",serviceId:"sv3",date:t,time:"10:20",reason:"Chest check / ECG",token:3,status:"waiting",fee:400,paid:false,type:"walk-in",followUp:""},
+    {id:"a4",patientId:"p4",patient:"Anita Verma (sample)",phone:"9000000004",doctorId:"doc2",serviceId:"sv2",date:t,time:"18:00",reason:"Dental cleaning",token:4,status:"waiting",fee:800,paid:false,type:"booked",followUp:""},
+    {id:"a5",patientId:"p1",patient:"Ravi Kumar (sample)",phone:"9000000001",doctorId:"doc1",serviceId:"sv1",date:y,time:"11:00",reason:"Fever first visit",token:1,status:"done",fee:300,paid:true,type:"booked",followUp:t},
+    {id:"a6",patientId:"p2",patient:"Priya Sharma (sample)",phone:"9000000002",doctorId:"doc2",serviceId:"sv2",date:tm,time:"18:30",reason:"Dental review",token:1,status:"waiting",fee:500,paid:false,type:"booked",followUp:""}];
+  state.bills = [
+    {id:"bl1",patient:"Ravi Kumar (sample)",phone:"9000000001",description:"Consultation",date:t,amount:300,discount:0,paidAmount:300,method:"UPI",payments:[{amount:300,date:t,method:"UPI"}]},
+    {id:"bl2",patient:"Imran Sheikh (sample)",phone:"9000000003",description:"ECG + consultation",date:t,amount:700,discount:100,paidAmount:200,method:"Cash",payments:[{amount:200,date:t,method:"Cash"}]},
+    {id:"bl3",patient:"Priya Sharma (sample)",phone:"9000000002",description:"Consultation",date:y,amount:300,discount:0,paidAmount:300,method:"Cash",payments:[{amount:300,date:y,method:"Cash"}]}];
+  state.prescriptions = [
+    {id:"rx1",patient:"Ravi Kumar (sample)",phone:"9000000001",doctor:"Dr. A. Rahman",date:t,medicines:"Sample medicine 500mg — 1 tablet morning & night, 3 days\nSample syrup — 5ml twice daily, 5 days",advice:"Rest and fluids (sample advice entered by clinic)."}];
+  state.labOrders = [
+    {id:"lb1",patient:"Imran Sheikh (sample)",phone:"9000000003",test:"ECG",date:t,status:"in-progress",charge:400,result:""},
+    {id:"lb2",patient:"Priya Sharma (sample)",phone:"9000000002",test:"CBC",date:y,status:"ready",charge:350,result:"Report ready to collect (sample)."}];
+  state.inventory = [
+    {id:"in1",name:"Paracetamol 500mg (sample)",qty:240,unit:"tablets",lowAt:50,expiry:addDays(t,180),price:2},
+    {id:"in2",name:"ORS packets (sample)",qty:8,unit:"packets",lowAt:20,expiry:addDays(t,90),price:25},
+    {id:"in3",name:"Sample syrup 100ml",qty:15,unit:"bottles",lowAt:5,expiry:addDays(t,20),price:120},
+    {id:"in4",name:"Gloves (sample)",qty:90,unit:"pairs",lowAt:30,expiry:addDays(t,365),price:10}];
+  state.staff = [
+    {id:"st1",name:"Nurse Sample",role:"Nurse",phone:"9000000020",salary:18000},
+    {id:"st2",name:"Reception Sample",role:"Reception",phone:"9000000021",salary:14000}];
+  state.expenses = [
+    {id:"ex1",title:"Clinic rent (sample)",amount:15000,date:t.slice(0,8)+"01",category:"Rent"},
+    {id:"ex2",title:"Electricity (sample)",amount:2400,date:y,category:"Electricity"}];
+  state.leads = [
+    {id:"ld1",name:"New Enquiry (sample)",phone:"9000000030",interest:"Dental cleaning price",status:"new"},
+    {id:"ld2",name:"Follow-up Enquiry (sample)",phone:"9000000031",interest:"General consultation timings",status:"contacted"}];
 }
-function startDemo() { demoData(); show("demo"); syncProfileUI(); render(); }
+function startDemo() { demoData(); show("demo"); syncProfileUI(); initFormDefaults(); renderAll(); }
 
 function syncProfileUI() {
   const p = profile || {};
-  $("clinic-title").textContent = p.name || "Clinic Appointments";
-  $("clinic-subtitle").textContent = [p.doctor, p.timings, p.address].filter(Boolean).join(" · ");
-  if (document.activeElement !== $("b-fee")) $("b-fee").value = p.fee ?? 300;
-  const needsSetup = mode === "app" && !(p.setupComplete) && !setupSkipped;
+  $("clinic-title").textContent = p.name || "Clinic Dashboard";
+  $("clinic-subtitle").textContent = [p.doctor, p.timings, p.address, p.phone].filter(Boolean).join(" · ");
+  const logo = $("clinic-logo");
+  if (p.logo) { logo.src = p.logo; logo.classList.remove("hidden"); } else logo.classList.add("hidden");
+  setTheme(p.theme || "teal");
+  const needsSetup = mode === "app" && !p.setupComplete && !setupSkipped;
   $("setup-card").classList.toggle("hidden", !needsSetup && !setupCardForced);
   $("btn-skip-setup").classList.toggle("hidden", !needsSetup);
   $("setup-heading").textContent = p.setupComplete ? "Edit clinic profile" : "Welcome — set up your clinic";
+  const sf = $("settings-form");
+  ["name","doctor","phone","address","timings","fee","slot","theme"].forEach(k => { if (sf.elements[k]) sf.elements[k].value = p[k] ?? (k==="fee"?300:k==="slot"?10:k==="theme"?"teal":""); });
+  const lp = $("logo-preview");
+  if (p.logo) { lp.src = p.logo; lp.classList.remove("hidden"); } else lp.classList.add("hidden");
 }
-let setupCardForced = false;
-function fillSetupForm() {
-  const p = profile || {};
-  $("p-name").value = p.name || ""; $("p-doctor").value = p.doctor || "";
-  $("p-phone").value = p.phone || ""; $("p-address").value = p.address || "";
-  $("p-timings").value = p.timings || ""; $("p-fee").value = p.fee ?? 300;
-  $("p-slot").value = String(p.slot || 10);
+function doctorName(id) { const d = state.doctors.find(x => x.id === id); return d ? d.name : ((profile && profile.doctor) || "Doctor"); }
+function serviceName(id) { const s = state.services.find(x => x.id === id); return s ? s.name : "Consultation"; }
+function refreshSelects() {
+  const keep = id => $(id).value;
+  const pv = keep("b-patient-select"), dv = keep("b-doctor-select"), sv = keep("b-service-select"), fv = keep("filter-doctor");
+  $("b-patient-select").innerHTML = `<option value="">— New / type below —</option>` + state.patients.map(p => `<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.phone)}</option>`).join("");
+  const docOpts = state.doctors.map(d => `<option value="${esc(d.id)}">${esc(d.name)}${d.specialization ? " · " + esc(d.specialization) : ""} · ${esc(money(d.fee))}</option>`).join("");
+  $("b-doctor-select").innerHTML = `<option value="">— Any / main doctor —</option>` + docOpts;
+  $("filter-doctor").innerHTML = `<option value="">All doctors</option>` + docOpts;
+  $("b-service-select").innerHTML = `<option value="">— Consultation —</option>` + state.services.map(s => `<option value="${esc(s.id)}">${esc(s.name)} · ${esc(money(s.price))}</option>`).join("");
+  $("b-patient-select").value = pv; $("b-doctor-select").value = dv; $("b-service-select").value = sv; $("filter-doctor").value = fv;
 }
+$("b-patient-select").addEventListener("change", e => {
+  const p = state.patients.find(x => x.id === e.target.value); if (!p) return;
+  const f = $("form-appointments"); f.elements.patient.value = p.name; f.elements.phone.value = p.phone;
+});
+$("b-doctor-select").addEventListener("change", e => {
+  const d = state.doctors.find(x => x.id === e.target.value);
+  if (d && d.fee) $("form-appointments").elements.fee.value = d.fee;
+});
+$("b-service-select").addEventListener("change", e => {
+  const s = state.services.find(x => x.id === e.target.value);
+  if (s) $("form-appointments").elements.fee.value = s.price;
+});
 
-function render() {
-  const viewDate = $("view-date").value || todayStr();
-  const q = $("search").value.trim().toLowerCase();
-  const day = appointments.filter(a => a.date === viewDate);
-  const active = day.filter(a => !["cancelled","no-show"].includes(a.status));
-  const collected = day.filter(a => a.paid).reduce((s,a) => s + Number(a.fee || 0), 0);
-  const pendingFee = active.filter(a => !a.paid).reduce((s,a) => s + Number(a.fee || 0), 0);
-  $("stats").innerHTML = [
-    [active.length, "Appointments " + (viewDate === todayStr() ? "today" : "on " + fmtDate(viewDate))],
-    [day.filter(a => a.status === "waiting").length, "Waiting"],
-    [day.filter(a => a.status === "done").length, "Done"],
-    [money(collected), "Collected"],
-    [money(pendingFee), "Fees pending"],
+function apptCard(a) {
+  const next = {waiting:[["in-consultation","▶ Start"],["done","✓ Done"],["no-show","No-show"],["cancelled","Cancel"]],
+                "in-consultation":[["done","✓ Done"],["waiting","Back to waiting"]]}[a.status] || [];
+  const wa = waLink(a.phone, `Hello ${a.patient}, reminder from ${clinicName()}: appointment on ${fmtDate(a.date)} at ${fmtTime(a.time)} (Token ${a.token}) with ${doctorName(a.doctorId)}. Please reach 10 minutes early.`);
+  return `<div class="item"><div class="token"><small>TOKEN</small>${esc(a.token ?? "–")}</div>
+  <div class="item-main"><h3>${esc(a.patient)}<span class="pill ${esc(a.status)}">${esc(String(a.status||"").replace("-"," "))}</span><span class="pill ${a.paid?"paid":"unpaid"}">${a.paid?"Fee paid":"Fee pending"} · ${esc(money(a.fee))}</span>${a.type==="walk-in"?'<span class="pill">walk-in</span>':""}</h3>
+  <p>🕐 ${esc(fmtDate(a.date))} · ${esc(fmtTime(a.time))} · 👨‍⚕️ ${esc(doctorName(a.doctorId))} · ${esc(serviceName(a.serviceId))} · 📱 ${esc(a.phone)}${a.reason?" · "+esc(a.reason):""}${a.followUp?" · 🔔 Follow-up "+esc(fmtDate(a.followUp)):""}</p></div>
+  <div class="actions">
+  ${next.map(([s,l]) => `<button type="button" class="btn btn-small${s==="cancelled"?" btn-danger":""}" data-act="appt-status" data-id="${esc(a.id)}" data-status="${s}">${l}</button>`).join("")}
+  <button type="button" class="btn btn-small" data-act="appt-fee" data-id="${esc(a.id)}">${a.paid?"Mark unpaid":"💰 Collect fee"}</button>
+  <button type="button" class="btn btn-small" data-act="edit" data-coll="appointments" data-id="${esc(a.id)}">✏️ Reschedule</button>
+  <button type="button" class="btn btn-small" data-act="appt-bill" data-id="${esc(a.id)}">🧾 Bill</button>
+  <button type="button" class="btn btn-small" data-act="appt-rx" data-id="${esc(a.id)}">💊 Prescription</button>
+  <button type="button" class="btn btn-small" data-act="appt-lab" data-id="${esc(a.id)}">🧪 Lab</button>
+  <button type="button" class="btn btn-small" data-act="print-token" data-id="${esc(a.id)}">🖨️ Token slip</button>
+  ${wa}${callLink(a.phone)}
+  <button type="button" class="btn btn-small btn-danger" data-act="delete" data-coll="appointments" data-id="${esc(a.id)}">Delete</button>
+  </div></div>`;
+}
+function actionItems() {
+  const t = todayStr(), soon = addDays(t,7), out = [];
+  state.appointments.filter(a => a.followUp && a.followUp <= soon && a.status !== "cancelled")
+    .sort((a,b) => a.followUp.localeCompare(b.followUp))
+    .forEach(a => out.push({icon:"🔔", text:`Follow-up ${a.followUp < t ? "OVERDUE" : a.followUp === t ? "today" : fmtDate(a.followUp)} — ${a.patient}`, wa:waLink(a.phone, `Hello ${a.patient}, this is ${clinicName()}. Your follow-up visit is due${a.followUp===t?" today":" on "+fmtDate(a.followUp)}. Please visit us or reply to book a time.`)}));
+  state.bills.filter(b => billDue(b) > 0).forEach(b => out.push({icon:"💰", text:`Due ${money(billDue(b))} — ${b.patient} (${b.description})`,
+    wa:waLink(b.phone, `Hello ${b.patient}, gentle reminder from ${clinicName()}: ${money(billDue(b))} is pending for ${b.description}. Thank you.`)}));
+  state.inventory.filter(i => Number(i.qty) <= Number(i.lowAt||0)).forEach(i => out.push({icon:"📦", text:`Low stock — ${i.name}: ${i.qty} ${i.unit||""} left`}));
+  state.inventory.filter(i => i.expiry && i.expiry <= addDays(t,30)).forEach(i => out.push({icon:"⏰", text:`${i.expiry < t ? "EXPIRED" : "Expiring"} ${fmtDate(i.expiry)} — ${i.name}`}));
+  state.labOrders.filter(l => l.status === "ready").forEach(l => out.push({icon:"🧪", text:`Lab report ready — ${l.patient} (${l.test})`,
+    wa:waLink(l.phone, `Hello ${l.patient}, your ${l.test} report is ready at ${clinicName()}. Please collect it.`)}));
+  state.leads.filter(l => l.status === "new").forEach(l => out.push({icon:"📥", text:`New enquiry — ${l.name}${l.interest?": "+l.interest:""}`,
+    wa:waLink(l.phone, `Hello ${l.name}, thank you for enquiring at ${clinicName()}. How can we help you?`)}));
+  return out;
+}
+function bars(el, rows) {
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  $(el).innerHTML = rows.map(([l,v,fmt]) => `<div class="bar-col"><div>${esc(fmt ? fmt(v) : v)}</div><div class="bar" style="height:${Math.max(4, Math.round(v/max*92))}px"></div>${esc(l)}</div>`).join("");
+}
+function renderDashboard() {
+  const t = todayStr(), month = t.slice(0,7);
+  const today = state.appointments.filter(a => a.date === t && !["cancelled","no-show"].includes(a.status));
+  const collToday = state.bills.filter(b => b.date === t).reduce((s,b) => s + Number(b.paidAmount||0), 0)
+    + today.filter(a => a.paid).reduce((s,a) => s + 0, 0);
+  const collMonth = state.bills.filter(b => String(b.date||"").startsWith(month)).reduce((s,b) => s + Number(b.paidAmount||0), 0);
+  const dues = state.bills.reduce((s,b) => s + billDue(b), 0);
+  const expMonth = state.expenses.filter(e => String(e.date||"").startsWith(month)).reduce((s,e) => s + Number(e.amount||0), 0);
+  const newPatients = state.patients.length;
+  $("dash-stats").innerHTML = [
+    [today.length,"Appointments today"],[today.filter(a=>a.status==="waiting").length,"Waiting"],
+    [today.filter(a=>a.status==="done").length,"Done today"],[money(collToday),"Collected today (bills)"],
+    [money(collMonth),"Collected this month"],[money(dues),"Pending dues"],
+    [state.appointments.filter(a=>a.followUp && a.followUp<=todayStr()).length,"Follow-ups due"],
+    [newPatients,"Total patients"],[money(expMonth),"Expenses this month"],
+    [state.inventory.filter(i=>Number(i.qty)<=Number(i.lowAt||0)).length,"Low-stock items"]
   ].map(([v,l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
-
-  let list = q
-    ? appointments.filter(a => (a.patient || "").toLowerCase().includes(q) || digits(a.phone).includes(digits(q) || q))
-    : day;
-  list = [...list].sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time) || (a.token||0) - (b.token||0));
+  const acts = actionItems();
+  $("action-center").innerHTML = acts.length ? acts.slice(0,14).map(a =>
+    `<div class="item"><div class="item-main"><p style="color:var(--text)">${a.icon} ${esc(a.text)}</p></div><div class="actions">${a.wa||""}</div></div>`).join("")
+    : `<div class="empty">🎉 Nothing needs attention right now.</div>`;
+  const days = [...Array(7)].map((_,i) => addDays(t, i-6));
+  bars("chart-week", days.map(d => [new Date(d+"T00:00:00").toLocaleDateString("en-IN",{weekday:"short"}),
+    state.appointments.filter(a => a.date === d && a.status !== "cancelled").length]));
+  bars("chart-money", days.map(d => [new Date(d+"T00:00:00").toLocaleDateString("en-IN",{weekday:"short"}),
+    state.bills.filter(b => b.date === d).reduce((s,b) => s + Number(b.paidAmount||0), 0), v => money(v)]));
+  const q = [...today].sort(byDate);
+  $("dash-queue").innerHTML = q.length ? q.map(apptCard).join("") : `<div class="empty">No appointments today yet. Book one in Appointments.</div>`;
+}
+function renderAppointments() {
+  const viewDate = $("view-date").value || todayStr();
+  const q = $("search-appt").value.trim().toLowerCase(), doc = $("filter-doctor").value;
+  let list = state.appointments.filter(a => (q ? ((a.patient||"").toLowerCase().includes(q) || digits(a.phone).includes(digits(q)||q)) : a.date === viewDate)
+    && (!doc || a.doctorId === doc));
+  list = [...list].sort(byDate);
   $("queue-heading").textContent = q ? "Search results" : (viewDate === todayStr() ? "Today's queue" : "Appointments — " + fmtDate(viewDate));
-  if (!list.length) {
-    $("queue").innerHTML = `<div class="empty">No appointments ${q ? "match your search" : "for this date yet"}.<br>Book the first one using the form above.</div>`;
-    return;
+  $("queue").innerHTML = list.length ? list.map(apptCard).join("")
+    : `<div class="empty">No appointments ${q ? "match your search" : "for this date yet"}. Book the first one above.</div>`;
+  // calendar
+  const mv = $("cal-month").value || todayStr().slice(0,7);
+  const [yy,mm] = mv.split("-").map(Number);
+  const first = new Date(yy, mm-1, 1), startPad = first.getDay(), dim = new Date(yy, mm, 0).getDate();
+  let html = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d => `<div class="dow">${d}</div>`).join("");
+  for (let i=0;i<startPad;i++) html += `<div style="visibility:hidden"></div>`;
+  for (let d=1; d<=dim; d++) {
+    const ds = `${yy}-${String(mm).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const n = state.appointments.filter(a => a.date === ds && a.status !== "cancelled").length;
+    html += `<div data-cal-date="${ds}" class="${ds===todayStr()?"today":""} ${ds===viewDate?"sel":""}"><b>${d}</b><small>${n ? n + " appt" + (n>1?"s":"") : ""}</small></div>`;
   }
-  const clinicName = (profile && profile.name) || "our clinic";
-  $("queue").innerHTML = list.map(a => {
-    const waText = encodeURIComponent(`Hello ${a.patient}, this is a reminder from ${clinicName}. Your appointment is on ${fmtDate(a.date)} at ${fmtTime(a.time)} (Token ${a.token}). Please reach 10 minutes early.`);
-    const wa = waNumber(a.phone).length >= 12 ? `<a class="btn btn-small" target="_blank" rel="noopener noreferrer" href="https://wa.me/${waNumber(a.phone)}?text=${waText}">💬 WhatsApp</a>` : "";
-    const next = { waiting: [["in-consultation","▶ Start consultation"],["done","✓ Done"],["no-show","No-show"],["cancelled","Cancel"]],
-                   "in-consultation": [["done","✓ Done"],["waiting","Back to waiting"]] }[a.status] || [];
-    return `<div class="appt">
-      <div class="token"><small>TOKEN</small>${esc(a.token ?? "–")}</div>
-      <div class="appt-main">
-        <h3>${esc(a.patient)}<span class="pill ${esc(a.status)}">${esc(a.status.replace("-"," "))}</span><span class="pill ${a.paid ? "paid" : "unpaid"}">${a.paid ? "Fee paid" : "Fee pending"} · ${esc(money(a.fee))}</span></h3>
-        <p>🕐 ${esc(fmtDate(a.date))} · ${esc(fmtTime(a.time))} · 📱 ${esc(a.phone)}${a.reason ? " · " + esc(a.reason) : ""}</p>
-      </div>
-      <div class="appt-actions">
-        ${next.map(([s,l]) => `<button type="button" class="btn btn-small${s==="cancelled" ? " btn-danger" : ""}" data-action="status" data-id="${esc(a.id)}" data-status="${s}">${l}</button>`).join("")}
-        <button type="button" class="btn btn-small" data-action="fee" data-id="${esc(a.id)}">${a.paid ? "Mark fee unpaid" : "💰 Collect fee"}</button>
-        ${wa}
-      </div>
-    </div>`;
-  }).join("");
+  $("calendar").innerHTML = html;
 }
+$("calendar").addEventListener("click", e => {
+  const c = e.target.closest("[data-cal-date]"); if (!c) return;
+  $("view-date").value = c.dataset.calDate; $("search-appt").value = ""; renderAppointments();
+});
+$("cal-month").addEventListener("change", renderAppointments);
+$("view-date").addEventListener("change", renderAppointments);
+$("search-appt").addEventListener("input", renderAppointments);
+$("filter-doctor").addEventListener("change", renderAppointments);
+$("btn-today").addEventListener("click", () => { $("view-date").value = todayStr(); $("search-appt").value=""; renderAppointments(); });
 
-async function saveAppointment(a) {
-  if (mode === "demo") { appointments.push(a); render(); return; }
-  const { id, ...data } = a; await addDoc(collection(db, "clinics", user.uid, "appointments"), { ...data, createdAt: serverTimestamp() });
-}
-async function patchAppointment(id, patch) {
-  if (mode === "demo") { Object.assign(appointments.find(a => a.id === id) || {}, patch); render(); return; }
-  await updateDoc(doc(db, "clinics", user.uid, "appointments", id), patch);
-}
-
-$("book-form").addEventListener("submit", async e => {
+$("form-appointments").addEventListener("submit", async e => {
   e.preventDefault();
-  const patient = $("b-patient").value.trim(), phone = digits($("b-phone").value);
-  const date = $("b-date").value, time = $("b-time").value;
-  const fee = Math.max(0, Number($("b-fee").value || 0));
-  if (patient.length < 2) return $("book-status").textContent = "Please enter the patient name.";
-  if (phone.length < 10 || phone.length > 15) return $("book-status").textContent = "Please enter a valid mobile number (at least 10 digits).";
-  if (!date || !time) return $("book-status").textContent = "Please pick a date and time.";
-  const token = Math.max(0, ...appointments.filter(a => a.date === date).map(a => Number(a.token || 0))) + 1;
-  $("book-status").textContent = "Booking…";
+  const f = e.target, item = formData(f), st = $("book-status");
+  if (item.patient.length < 2) return st.textContent = "Please enter the patient name.";
+  if (digits(item.phone).length < 10) return st.textContent = "Please enter a valid mobile number.";
+  item.phone = digits(item.phone);
+  if (!item.id) {
+    item.token = Math.max(0, ...state.appointments.filter(a => a.date === item.date).map(a => Number(a.token||0))) + 1;
+    item.status = "waiting"; item.paid = false;
+  } else {
+    const old = state.appointments.find(a => a.id === item.id) || {};
+    item.token = old.token; item.status = old.status; item.paid = old.paid;
+  }
+  st.textContent = "Booking…";
   try {
-    await saveAppointment({ id: "local" + Date.now(), patient, phone, date, time, reason: $("b-reason").value.trim(), token, status: "waiting", fee, paid: false });
-    $("book-status").textContent = `✅ Booked — Token ${token} for ${patient} on ${fmtDate(date)} at ${fmtTime(time)}.`;
-    $("b-patient").value = ""; $("b-phone").value = ""; $("b-reason").value = "";
-    $("view-date").value = date; $("search").value = ""; render();
-  } catch (err) { $("book-status").textContent = "Could not book (" + (err.code || err.message) + "). Please try again."; }
+    if (!item.patientId) {
+      const existing = state.patients.find(p => digits(p.phone) === item.phone);
+      if (existing) item.patientId = existing.id;
+      else { const np = await saveItem("patients", {name:item.patient, phone:item.phone, age:"", gender:"", address:"", blood:"", notes:""}); item.patientId = np.id || ""; }
+    }
+    await saveItem("appointments", item);
+    st.textContent = `✅ Booked — Token ${item.token} for ${item.patient} on ${fmtDate(item.date)} at ${fmtTime(item.time)}.`;
+    f.reset(); initFormDefaults(); $("book-cancel-edit").classList.add("hidden"); $("book-heading").textContent = "Book appointment";
+    $("view-date").value = item.date; renderAll();
+  } catch (err) { st.textContent = "Could not book (" + (err.code || err.message) + ")."; }
+});
+$("book-cancel-edit").addEventListener("click", () => { $("form-appointments").reset(); initFormDefaults(); $("book-cancel-edit").classList.add("hidden"); $("book-heading").textContent = "Book appointment"; });
+
+function patientTotals(p) {
+  const bills = state.bills.filter(b => digits(b.phone) === digits(p.phone) || b.patient === p.name);
+  return {paid: bills.reduce((s,b)=>s+Number(b.paidAmount||0),0), due: bills.reduce((s,b)=>s+billDue(b),0),
+          visits: state.appointments.filter(a => a.patientId === p.id || digits(a.phone) === digits(p.phone)).length};
+}
+function renderPatients() {
+  const q = $("search-patient").value.trim().toLowerCase();
+  const list = state.patients.filter(p => !q || p.name.toLowerCase().includes(q) || digits(p.phone).includes(digits(q)||q));
+  $("patient-list").innerHTML = list.length ? list.map(p => { const t = patientTotals(p); return `<div class="item">
+    <div class="item-main"><h3>${esc(p.name)}${t.due?`<span class="pill unpaid">Due ${esc(money(t.due))}</span>`:""}</h3>
+    <p>📱 ${esc(p.phone)}${p.age?" · "+esc(p.age)+" yrs":""}${p.gender?" · "+esc(p.gender):""}${p.blood?" · 🩸 "+esc(p.blood):""} · ${t.visits} visit(s) · Paid ${esc(money(t.paid))}${p.address?" · "+esc(p.address):""}${p.notes?"<br>📝 "+esc(p.notes):""}</p></div>
+    <div class="actions">
+    <button type="button" class="btn btn-small" data-act="patient-view" data-id="${esc(p.id)}">History</button>
+    <button type="button" class="btn btn-small" data-act="patient-book" data-id="${esc(p.id)}">🎟️ Book</button>
+    <button type="button" class="btn btn-small" data-act="print-id" data-id="${esc(p.id)}">🪪 ID card</button>
+    <button type="button" class="btn btn-small" data-act="edit" data-coll="patients" data-id="${esc(p.id)}">✏️ Edit</button>
+    ${waLink(p.phone, `Hello ${p.name}, this is ${clinicName()}.`)}${callLink(p.phone)}
+    <button type="button" class="btn btn-small btn-danger" data-act="delete" data-coll="patients" data-id="${esc(p.id)}">Delete</button>
+    </div></div>`; }).join("")
+    : `<div class="empty">No patients yet. Add the first patient above — bookings also create patients automatically.</div>`;
+  const card = $("patient-detail-card");
+  const p = state.patients.find(x => x.id === selectedPatient);
+  if (!p) { card.classList.add("hidden"); return; }
+  card.classList.remove("hidden");
+  const visits = state.appointments.filter(a => a.patientId === p.id || digits(a.phone) === digits(p.phone)).sort(byDate).reverse();
+  const bills = state.bills.filter(b => digits(b.phone) === digits(p.phone) || b.patient === p.name);
+  const rxs = state.prescriptions.filter(r => digits(r.phone) === digits(p.phone) || r.patient === p.name);
+  const labs = state.labOrders.filter(l => digits(l.phone) === digits(p.phone) || l.patient === p.name);
+  $("patient-detail").innerHTML = `<h3>${esc(p.name)} · ${esc(p.phone)}</h3>
+  <p class="sub">${p.notes ? "📝 " + esc(p.notes) : "No notes."}</p>
+  <h3>Visits (${visits.length})</h3>${visits.length ? visits.map(a=>`<p>• ${esc(fmtDate(a.date))} ${esc(fmtTime(a.time))} — ${esc(doctorName(a.doctorId))}, ${esc(serviceName(a.serviceId))}${a.reason?", "+esc(a.reason):""} <span class="pill ${esc(a.status)}">${esc(a.status)}</span></p>`).join("") : "<p class='sub'>No visits yet.</p>"}
+  <h3 style="margin-top:12px">Bills (${bills.length})</h3>${bills.length ? bills.map(b=>`<p>• ${esc(fmtDate(b.date))} — ${esc(b.description)}: ${esc(money(billTotal(b)))}${billDue(b)?", due "+esc(money(billDue(b))):", paid"}</p>`).join("") : "<p class='sub'>No bills yet.</p>"}
+  <h3 style="margin-top:12px">Prescriptions (${rxs.length})</h3>${rxs.length ? rxs.map(r=>`<p>• ${esc(fmtDate(r.date))} — ${esc(String(r.medicines||"").split("\n")[0])}…</p>`).join("") : "<p class='sub'>None yet.</p>"}
+  <h3 style="margin-top:12px">Lab (${labs.length})</h3>${labs.length ? labs.map(l=>`<p>• ${esc(fmtDate(l.date))} — ${esc(l.test)} <span class="pill ${esc(l.status)}">${esc(l.status)}</span>${l.result?" · "+esc(l.result):""}</p>`).join("") : "<p class='sub'>None yet.</p>"}`;
+}
+$("search-patient").addEventListener("input", renderPatients);
+
+function simpleList(el, items, main, coll, extra) {
+  $(el).innerHTML = items.length ? items.map(i => `<div class="item"><div class="item-main">${main(i)}</div>
+    <div class="actions">${extra ? extra(i) : ""}
+    <button type="button" class="btn btn-small" data-act="edit" data-coll="${coll}" data-id="${esc(i.id)}">✏️ Edit</button>
+    <button type="button" class="btn btn-small btn-danger" data-act="delete" data-coll="${coll}" data-id="${esc(i.id)}">Delete</button></div></div>`).join("")
+    : `<div class="empty">Nothing here yet — add the first one above.</div>`;
+}
+function renderDoctors() {
+  simpleList("doctor-list", state.doctors, d => `<h3>${esc(d.name)}<span class="pill paid">${esc(money(d.fee))}</span></h3>
+    <p>${esc(d.specialization||"")}${d.timings?" · 🕐 "+esc(d.timings):""}${d.phone?" · 📱 "+esc(d.phone):""} · ${state.appointments.filter(a=>a.doctorId===d.id && a.date===todayStr()).length} appointment(s) today</p>`, "doctors");
+  simpleList("service-list", state.services, s => `<h3>${esc(s.name)}<span class="pill paid">${esc(money(s.price))}</span></h3>
+    <p>${s.duration ? esc(s.duration) + " minutes" : ""}</p>`, "services");
+}
+function renderBilling() {
+  const q = $("search-bill").value.trim().toLowerCase(), t = todayStr(), month = t.slice(0,7);
+  $("bill-stats").innerHTML = [
+    [money(state.bills.filter(b=>b.date===t).reduce((s,b)=>s+Number(b.paidAmount||0),0)),"Collected today"],
+    [money(state.bills.filter(b=>String(b.date||"").startsWith(month)).reduce((s,b)=>s+Number(b.paidAmount||0),0)),"Collected this month"],
+    [money(state.bills.reduce((s,b)=>s+billDue(b),0)),"Total dues pending"],
+    [state.bills.length,"Total bills"]
+  ].map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+  const list = [...state.bills].sort(byDate).reverse().filter(b => !q || (b.patient+" "+b.description).toLowerCase().includes(q));
+  $("bill-list").innerHTML = list.length ? list.map(b => `<div class="item"><div class="item-main">
+    <h3>${esc(b.patient)}<span class="pill ${billDue(b)?"unpaid":"paid"}">${billDue(b)?"Due "+esc(money(billDue(b))):"Fully paid"}</span></h3>
+    <p>🧾 ${esc(b.description)} · ${esc(fmtDate(b.date))} · Total ${esc(money(billTotal(b)))}${Number(b.discount)?" (discount "+esc(money(b.discount))+")":""} · Paid ${esc(money(b.paidAmount))} ${esc(b.method||"")}
+    ${(b.payments||[]).length ? "<br>Payments: " + b.payments.map(p=>esc(money(p.amount))+" on "+esc(fmtDate(p.date))+" ("+esc(p.method||"")+ ")").join(", ") : ""}</p></div>
+    <div class="actions">
+    ${billDue(b) ? `<button type="button" class="btn btn-small" data-act="bill-collect" data-id="${esc(b.id)}">💰 Collect ${esc(money(billDue(b)))}</button>` : ""}
+    <button type="button" class="btn btn-small" data-act="print-bill" data-id="${esc(b.id)}">🖨️ Invoice</button>
+    <button type="button" class="btn btn-small" data-act="edit" data-coll="bills" data-id="${esc(b.id)}">✏️ Edit</button>
+    ${waLink(b.phone, `Hello ${b.patient}, your bill at ${clinicName()} for ${b.description} is ${money(billTotal(b))}${billDue(b)?", pending "+money(billDue(b)):" (paid)"}. Thank you.`)}
+    <button type="button" class="btn btn-small btn-danger" data-act="delete" data-coll="bills" data-id="${esc(b.id)}">Delete</button>
+    </div></div>`).join("")
+    : `<div class="empty">No bills yet. Create one above, or tap 🧾 Bill on any appointment.</div>`;
+}
+$("search-bill").addEventListener("input", renderBilling);
+function renderRx() {
+  simpleList("rx-list", [...state.prescriptions].sort(byDate).reverse(), r =>
+    `<h3>${esc(r.patient)}</h3><p>${esc(fmtDate(r.date))} · ${esc(r.doctor||"")}<br>${esc(r.medicines).replace(/\n/g,"<br>")}${r.advice?"<br>📝 "+esc(r.advice):""}</p>`,
+    "prescriptions", r => `<button type="button" class="btn btn-small" data-act="print-rx" data-id="${esc(r.id)}">🖨️ Print</button>`);
+}
+function renderLab() {
+  simpleList("lab-list", [...state.labOrders].sort(byDate).reverse(), l =>
+    `<h3>${esc(l.test)}<span class="pill ${esc(l.status)}">${esc(String(l.status).replace("-"," "))}</span></h3>
+     <p>${esc(l.patient)} · ${esc(fmtDate(l.date))}${l.charge?" · "+esc(money(l.charge)):""}${l.result?"<br>Result: "+esc(l.result):""}</p>`,
+    "labOrders", l => `${l.status!=="ready"&&l.status!=="completed"?`<button type="button" class="btn btn-small" data-act="lab-next" data-id="${esc(l.id)}">Mark ${l.status==="pending"?"sample taken":"report ready"}</button>`:""}${waLink(l.phone, `Hello ${l.patient}, update from ${clinicName()}: your ${l.test} report status is ${l.status}.`)}`);
+}
+function renderInventory() {
+  const t = todayStr();
+  $("inv-stats").innerHTML = [
+    [state.inventory.length,"Stock items"],
+    [state.inventory.filter(i=>Number(i.qty)<=Number(i.lowAt||0)).length,"Low stock"],
+    [state.inventory.filter(i=>i.expiry && i.expiry<=addDays(t,30)).length,"Expiring in 30 days"],
+    [money(state.inventory.reduce((s,i)=>s+Number(i.qty||0)*Number(i.price||0),0)),"Stock value"]
+  ].map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+  simpleList("inv-list", state.inventory, i => {
+    const low = Number(i.qty) <= Number(i.lowAt||0), exp = i.expiry && i.expiry <= addDays(t,30);
+    return `<h3>${esc(i.name)}${low?'<span class="pill low">LOW STOCK</span>':""}${exp?`<span class="pill overdue">${i.expiry<t?"EXPIRED":"EXPIRING"}</span>`:""}</h3>
+    <p>📦 ${esc(i.qty)} ${esc(i.unit||"")} · Alert at ${esc(i.lowAt)}${i.expiry?" · Expiry "+esc(fmtDate(i.expiry)):""}${i.price?" · "+esc(money(i.price)):""}</p>`;
+  }, "inventory", i => `<button type="button" class="btn btn-small" data-act="inv-plus" data-id="${esc(i.id)}">+10</button>
+    <button type="button" class="btn btn-small" data-act="inv-minus" data-id="${esc(i.id)}">−1 used</button>`);
+}
+function renderStaff() {
+  simpleList("staff-list", state.staff, s => `<h3>${esc(s.name)}</h3><p>${esc(s.role||"")}${s.phone?" · 📱 "+esc(s.phone):""}${s.salary?" · Salary "+esc(money(s.salary))+"/month":""}</p>`,
+    "staff", s => callLink(s.phone));
+  const month = todayStr().slice(0,7);
+  const total = state.expenses.filter(e=>String(e.date||"").startsWith(month)).reduce((s,e)=>s+Number(e.amount||0),0);
+  simpleList("expense-list", [...state.expenses].sort(byDate).reverse(), e =>
+    `<h3>${esc(e.title)}<span class="pill">${esc(money(e.amount))}</span></h3><p>${esc(fmtDate(e.date))} · ${esc(e.category||"")}</p>`, "expenses");
+  $("expense-list").insertAdjacentHTML("afterbegin", `<p class="sub">Expenses this month: <b>${esc(money(total))}</b> · Staff salaries: <b>${esc(money(state.staff.reduce((s,x)=>s+Number(x.salary||0),0)))}/month</b></p>`);
+}
+function renderFollowups() {
+  const t = todayStr(), soon = addDays(t,7);
+  const list = state.appointments.filter(a => a.followUp && a.followUp <= soon && a.status !== "cancelled")
+    .sort((a,b)=>a.followUp.localeCompare(b.followUp));
+  $("followup-list").innerHTML = list.length ? list.map(a => `<div class="item"><div class="item-main">
+    <h3>${esc(a.patient)}<span class="pill ${a.followUp<t?"overdue":a.followUp===t?"waiting":""}">${a.followUp<t?"OVERDUE":a.followUp===t?"Due today":"Due "+esc(fmtDate(a.followUp))}</span></h3>
+    <p>Last visit ${esc(fmtDate(a.date))} with ${esc(doctorName(a.doctorId))}${a.reason?" · "+esc(a.reason):""} · 📱 ${esc(a.phone)}</p></div>
+    <div class="actions">
+    <button type="button" class="btn btn-small" data-act="followup-book" data-id="${esc(a.id)}">🎟️ Book follow-up</button>
+    ${waLink(a.phone, `Hello ${a.patient}, this is ${clinicName()}. Your follow-up visit is due${a.followUp===t?" today":" on "+fmtDate(a.followUp)}. Please visit us or reply to book a time.`)}${callLink(a.phone)}
+    </div></div>`).join("")
+    : `<div class="empty">No follow-ups due in the next 7 days. Set a follow-up date while booking.</div>`;
+}
+function renderLeads() {
+  simpleList("lead-list", state.leads, l => `<h3>${esc(l.name)}<span class="pill ${l.status==="new"?"waiting":l.status==="converted"?"done":""}">${esc(l.status)}</span></h3>
+    <p>📱 ${esc(l.phone)}${l.interest?" · "+esc(l.interest):""}</p>`, "leads",
+    l => `${l.status!=="converted"?`<button type="button" class="btn btn-small" data-act="lead-convert" data-id="${esc(l.id)}">🎟️ Convert to appointment</button>`:""}${waLink(l.phone, `Hello ${l.name}, thank you for enquiring at ${clinicName()}. How can we help you?`)}${callLink(l.phone)}`);
+}
+function renderReports() {
+  const mv = $("report-month").value || todayStr().slice(0,7);
+  const appts = state.appointments.filter(a => String(a.date||"").startsWith(mv) && a.status !== "cancelled");
+  const bills = state.bills.filter(b => String(b.date||"").startsWith(mv));
+  const collected = bills.reduce((s,b)=>s+Number(b.paidAmount||0),0);
+  const dues = bills.reduce((s,b)=>s+billDue(b),0);
+  const expenses = state.expenses.filter(e=>String(e.date||"").startsWith(mv)).reduce((s,e)=>s+Number(e.amount||0),0);
+  const patients = new Set(appts.map(a=>digits(a.phone))).size;
+  $("report-stats").innerHTML = [
+    [appts.length,"Appointments"],[patients,"Patients seen"],[appts.filter(a=>a.status==="done").length,"Completed"],
+    [money(collected),"Collected"],[money(dues),"Dues from month bills"],[money(expenses),"Expenses"],
+    [money(collected-expenses),"Collections − expenses"],[state.prescriptions.filter(r=>String(r.date||"").startsWith(mv)).length,"Prescriptions"],
+    [state.labOrders.filter(l=>String(l.date||"").startsWith(mv)).length,"Lab orders"]
+  ].map(([v,l])=>`<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+  const byDoc = {};
+  appts.forEach(a => { const n = doctorName(a.doctorId); byDoc[n] = (byDoc[n]||0)+1; });
+  $("report-table").innerHTML = `<table><tr><th>Doctor</th><th>Appointments in ${esc(mv)}</th></tr>
+    ${Object.entries(byDoc).map(([n,c])=>`<tr><td>${esc(n)}</td><td>${c}</td></tr>`).join("") || '<tr><td colspan="2">No appointments this month.</td></tr>'}</table>`;
+}
+$("report-month").addEventListener("change", renderReports);
+function renderGlobal() {
+  const q = $("global-search").value.trim().toLowerCase(), box = $("global-results");
+  if (q.length < 2) { box.innerHTML = ""; return; }
+  const hit = (s) => String(s||"").toLowerCase().includes(q) || digits(s).includes(digits(q)||q);
+  const rows = [];
+  state.patients.filter(p=>hit(p.name)||hit(p.phone)).slice(0,5).forEach(p=>rows.push(`<div class="item"><div class="item-main"><p>🧑 ${esc(p.name)} · ${esc(p.phone)}</p></div><div class="actions"><button type="button" class="btn btn-small" data-act="patient-view" data-id="${esc(p.id)}">Open</button></div></div>`));
+  state.appointments.filter(a=>hit(a.patient)||hit(a.phone)).slice(0,5).forEach(a=>rows.push(`<div class="item"><div class="item-main"><p>🎟️ ${esc(a.patient)} · ${esc(fmtDate(a.date))} ${esc(fmtTime(a.time))} · Token ${esc(a.token)}</p></div></div>`));
+  state.bills.filter(b=>hit(b.patient)||hit(b.description)).slice(0,5).forEach(b=>rows.push(`<div class="item"><div class="item-main"><p>🧾 ${esc(b.patient)} · ${esc(b.description)} · ${esc(money(billTotal(b)))}</p></div></div>`));
+  state.leads.filter(l=>hit(l.name)||hit(l.phone)).slice(0,3).forEach(l=>rows.push(`<div class="item"><div class="item-main"><p>📥 ${esc(l.name)} · ${esc(l.interest||"")}</p></div></div>`));
+  state.inventory.filter(i=>hit(i.name)).slice(0,3).forEach(i=>rows.push(`<div class="item"><div class="item-main"><p>📦 ${esc(i.name)} · ${esc(i.qty)} ${esc(i.unit||"")} left</p></div></div>`));
+  box.innerHTML = rows.length ? rows.join("") : `<div class="empty">No matches for “${esc(q)}”.</div>`;
+}
+$("global-search").addEventListener("input", renderGlobal);
+function renderAll() {
+  refreshSelects(); renderDashboard(); renderAppointments(); renderPatients(); renderDoctors();
+  renderBilling(); renderRx(); renderLab(); renderInventory(); renderStaff(); renderFollowups(); renderLeads(); renderReports();
+}
+
+function printHTML(title, body) {
+  const p = profile || {};
+  $("print-area").innerHTML = `<div style="text-align:center;border-bottom:2px solid #0d9488;padding-bottom:12px;margin-bottom:16px">
+    ${p.logo ? `<img src="${esc(p.logo)}" style="width:64px;height:64px;object-fit:cover;border-radius:12px">` : ""}
+    <h1 style="font-size:24px;margin:6px 0 2px">${esc(p.name || "Clinic")}</h1>
+    <p style="color:#555">${esc([p.doctor,p.address,p.phone,p.timings].filter(Boolean).join(" · "))}</p>
+    <h2 style="font-size:17px;margin-top:10px">${esc(title)}</h2></div>${body}
+    <p style="margin-top:26px;color:#777;font-size:12px">Printed from Clinic Dashboard Premium · syedsubhani.in</p>`;
+  window.print();
+}
+function download(name, text, type) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type: type || "text/csv"}));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const csvCell = v => `"${String(v ?? "").replace(/"/g,'""')}"`;
+function exportCSV(coll) {
+  const rows = state[coll]; if (!rows.length) return alert("Nothing to export yet.");
+  const keys = [...new Set(rows.flatMap(r => Object.keys(r).filter(k => k !== "payments")))];
+  download(`clinic-${coll}.csv`, [keys.join(","), ...rows.map(r => keys.map(k => csvCell(r[k])).join(","))].join("\n"));
+}
+document.querySelectorAll("[data-csv]").forEach(b => b.addEventListener("click", () => exportCSV(b.dataset.csv)));
+$("btn-print-report").addEventListener("click", () => {
+  printHTML("Monthly Report — " + ($("report-month").value || todayStr().slice(0,7)),
+    $("report-stats").innerHTML.replace(/class="stat"/g,'style="display:inline-block;margin:8px 18px 8px 0"') + $("report-table").innerHTML);
 });
 
-$("queue").addEventListener("click", async e => {
-  const btn = e.target.closest("[data-action]"); if (!btn) return;
-  const a = appointments.find(x => x.id === btn.dataset.id); if (!a) return;
+document.addEventListener("click", async e => {
+  const btn = e.target.closest("[data-act]"); if (!btn) return;
+  const act = btn.dataset.act, id = btn.dataset.id, coll = btn.dataset.coll;
   try {
-    if (btn.dataset.action === "status") await patchAppointment(a.id, { status: btn.dataset.status });
-    if (btn.dataset.action === "fee") await patchAppointment(a.id, { paid: !a.paid });
-  } catch (err) { alert("Could not update (" + (err.code || err.message) + ")."); }
+    if (act === "delete") await deleteItem(coll, id);
+    else if (act === "edit") {
+      const item = state[coll].find(x => x.id === id); if (!item) return;
+      if (coll === "appointments") { gotoTab("appointments"); fillForm(coll, item); $("book-cancel-edit").classList.remove("hidden"); $("book-heading").textContent = "Reschedule / edit appointment"; }
+      else fillForm(coll, item);
+    }
+    else if (act === "appt-status") await patchItem("appointments", id, {status: btn.dataset.status});
+    else if (act === "appt-fee") { const a = state.appointments.find(x=>x.id===id); await patchItem("appointments", id, {paid: !a.paid}); }
+    else if (act === "appt-bill" || act === "appt-rx" || act === "appt-lab") {
+      const a = state.appointments.find(x=>x.id===id); if (!a) return;
+      if (act === "appt-bill") { gotoTab("billing"); const f = $("form-bills"); f.reset(); initFormDefaults();
+        f.elements.patient.value = a.patient; f.elements.phone.value = a.phone; f.elements.appointmentId.value = a.id;
+        f.elements.description.value = serviceName(a.serviceId); f.elements.amount.value = a.fee || 0;
+        f.elements.paidAmount.value = a.paid ? (a.fee || 0) : 0; f.scrollIntoView({behavior:"smooth"}); }
+      if (act === "appt-rx") { gotoTab("prescriptions"); const f = $("form-prescriptions"); f.reset(); initFormDefaults();
+        f.elements.patient.value = a.patient; f.elements.phone.value = a.phone; f.elements.doctor.value = doctorName(a.doctorId); f.scrollIntoView({behavior:"smooth"}); }
+      if (act === "appt-lab") { gotoTab("lab"); const f = $("form-labOrders"); f.reset(); initFormDefaults();
+        f.elements.patient.value = a.patient; f.elements.phone.value = a.phone; f.scrollIntoView({behavior:"smooth"}); }
+    }
+    else if (act === "bill-collect") {
+      const b = state.bills.find(x=>x.id===id); if (!b) return;
+      const due = billDue(b);
+      await patchItem("bills", id, {paidAmount: billTotal(b), payments: [...(b.payments||[]), {amount:due, date:todayStr(), method:"Cash"}]});
+    }
+    else if (act === "lab-next") { const l = state.labOrders.find(x=>x.id===id);
+      await patchItem("labOrders", id, {status: l.status === "pending" ? "in-progress" : "ready"}); }
+    else if (act === "inv-plus") { const i = state.inventory.find(x=>x.id===id); await patchItem("inventory", id, {qty: Number(i.qty||0)+10}); }
+    else if (act === "inv-minus") { const i = state.inventory.find(x=>x.id===id); await patchItem("inventory", id, {qty: Math.max(0, Number(i.qty||0)-1)}); }
+    else if (act === "patient-view") { selectedPatient = id; gotoTab("patients"); renderPatients();
+      $("patient-detail-card").scrollIntoView({behavior:"smooth"}); }
+    else if (act === "patient-book" || act === "followup-book" || act === "lead-convert") {
+      gotoTab("appointments"); const f = $("form-appointments"); f.reset(); initFormDefaults();
+      if (act === "patient-book") { const p = state.patients.find(x=>x.id===id);
+        f.elements.patientId.value = id; f.elements.patient.value = p.name; f.elements.phone.value = p.phone; }
+      if (act === "followup-book") { const a = state.appointments.find(x=>x.id===id);
+        f.elements.patientId.value = a.patientId || ""; f.elements.patient.value = a.patient; f.elements.phone.value = a.phone;
+        f.elements.doctorId.value = a.doctorId || ""; f.elements.reason.value = "Follow-up"; }
+      if (act === "lead-convert") { const l = state.leads.find(x=>x.id===id);
+        f.elements.patient.value = l.name; f.elements.phone.value = l.phone; f.elements.reason.value = l.interest || "";
+        await patchItem("leads", id, {status:"converted"}); }
+      f.scrollIntoView({behavior:"smooth"});
+    }
+    else if (act === "print-token") { const a = state.appointments.find(x=>x.id===id);
+      printHTML("Token Slip", `<div style="text-align:center"><div style="font-size:64px;font-weight:800">${esc(a.token)}</div>
+      <p style="font-size:19px"><b>${esc(a.patient)}</b></p><p>${esc(fmtDate(a.date))} · ${esc(fmtTime(a.time))}</p>
+      <p>${esc(doctorName(a.doctorId))} · ${esc(serviceName(a.serviceId))}</p><p>Please wait for your token number.</p></div>`); }
+    else if (act === "print-id") { const p = state.patients.find(x=>x.id===id); const t = patientTotals(p);
+      printHTML("Patient ID Card", `<div style="border:2px solid #0d9488;border-radius:16px;padding:20px;max-width:420px;margin:0 auto">
+      <h2 style="margin-bottom:8px">${esc(p.name)}</h2><p>📱 ${esc(p.phone)}${p.age?" · "+esc(p.age)+" yrs":""}${p.gender?" · "+esc(p.gender):""}${p.blood?" · Blood "+esc(p.blood):""}</p>
+      <p>${esc(p.address||"")}</p><p>Visits: ${t.visits} · Patient ID: ${esc(String(p.id).slice(0,10))}</p></div>`); }
+    else if (act === "print-bill") { const b = state.bills.find(x=>x.id===id);
+      printHTML("Invoice / Receipt", `<p><b>Patient:</b> ${esc(b.patient)} ${b.phone?"· "+esc(b.phone):""}<br><b>Date:</b> ${esc(fmtDate(b.date))}</p>
+      <table><tr><th>Description</th><th>Amount</th></tr><tr><td>${esc(b.description)}</td><td>${esc(money(b.amount))}</td></tr>
+      ${Number(b.discount)?`<tr><td>Discount</td><td>− ${esc(money(b.discount))}</td></tr>`:""}
+      <tr><td><b>Total</b></td><td><b>${esc(money(billTotal(b)))}</b></td></tr>
+      <tr><td>Paid (${esc(b.method||"")})</td><td>${esc(money(b.paidAmount))}</td></tr>
+      <tr><td><b>Balance due</b></td><td><b>${esc(money(billDue(b)))}</b></td></tr></table>
+      <p style="margin-top:16px">Thank you for visiting ${esc(clinicName())}. Get well soon!</p>`); }
+    else if (act === "print-rx") { const r = state.prescriptions.find(x=>x.id===id);
+      printHTML("Prescription", `<p><b>Patient:</b> ${esc(r.patient)} ${r.phone?"· "+esc(r.phone):""}<br>
+      <b>Doctor:</b> ${esc(r.doctor||"")}<br><b>Date:</b> ${esc(fmtDate(r.date))}</p>
+      <h3 style="margin:16px 0 8px">℞ Medicines (as entered by the doctor/clinic)</h3>
+      <table><tr><th>Medicine — dosage — duration</th></tr>${String(r.medicines||"").split("\n").filter(Boolean).map(m=>`<tr><td>${esc(m)}</td></tr>`).join("")}</table>
+      ${r.advice?`<p style="margin-top:14px"><b>Advice:</b> ${esc(r.advice)}</p>`:""}
+      <p style="margin-top:34px">Doctor signature: ______________________</p>`); }
+  } catch (err) { alert("Could not complete (" + (err.code || err.message) + ")."); }
 });
 
+$("logo-file").addEventListener("change", e => {
+  const file = e.target.files[0]; if (!file) return;
+  if (!["image/png","image/jpeg","image/webp"].includes(file.type)) return $("settings-status").textContent = "Please choose a PNG, JPG or WebP image.";
+  const img = new Image();
+  img.onload = () => {
+    const scale = Math.min(1, 256 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width*scale); c.height = Math.round(img.height*scale);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    pendingLogo = c.toDataURL("image/png");
+    const lp = $("logo-preview"); lp.src = pendingLogo; lp.classList.remove("hidden");
+    $("settings-status").textContent = "Logo ready — tap Save settings.";
+    URL.revokeObjectURL(img.src);
+  };
+  img.src = URL.createObjectURL(file);
+});
+$("logo-remove").addEventListener("click", () => { pendingLogo = ""; $("logo-preview").classList.add("hidden"); $("settings-status").textContent = "Logo will be removed on Save."; });
+async function saveProfile(p, statusEl) {
+  if (pendingLogo !== undefined) p.logo = pendingLogo;
+  else if (profile && profile.logo) p.logo = profile.logo;
+  p.setupComplete = true; p.phone = digits(p.phone);
+  if (mode === "demo") { profile = {...(profile||{}), ...p}; pendingLogo = undefined; syncProfileUI(); renderAll(); statusEl.textContent = "Demo only — not saved."; return; }
+  await setDoc(doc(db,"clinics",user.uid,"settings","config"), p, {merge:true});
+  profile = {...(profile||{}), ...p}; pendingLogo = undefined; setupCardForced = false; setupSkipped = false;
+  syncProfileUI(); renderAll(); statusEl.textContent = "✅ Saved.";
+}
 $("setup-form").addEventListener("submit", async e => {
-  e.preventDefault();
-  const p = { name: $("p-name").value.trim(), doctor: $("p-doctor").value.trim(), phone: digits($("p-phone").value),
-    address: $("p-address").value.trim(), timings: $("p-timings").value.trim(),
-    fee: Math.max(0, Number($("p-fee").value || 0)), slot: Number($("p-slot").value || 10), setupComplete: true };
+  e.preventDefault(); const p = formData(e.target);
   if (p.name.length < 2) return $("setup-status").textContent = "Please enter your clinic name.";
-  if (mode === "demo") { profile = p; setupCardForced = false; syncProfileUI(); render(); $("setup-status").textContent = "Demo only — not saved."; return; }
-  $("setup-status").textContent = "Saving…";
-  try {
-    await setDoc(doc(db, "clinics", user.uid, "settings", "config"), p, { merge: true });
-    profile = { ...(profile || {}), ...p }; setupCardForced = false; setupSkipped = false;
-    syncProfileUI(); render(); $("setup-status").textContent = "✅ Saved.";
-  } catch (err) { $("setup-status").textContent = "Could not save (" + (err.code || err.message) + ")."; }
+  try { await saveProfile({...p, theme:(profile&&profile.theme)||"teal"}, $("setup-status")); }
+  catch (err) { $("setup-status").textContent = "Could not save (" + (err.code||err.message) + ")."; }
+});
+$("settings-form").addEventListener("submit", async e => {
+  e.preventDefault(); const p = formData(e.target);
+  if (p.name.length < 2) return $("settings-status").textContent = "Please enter your clinic name.";
+  try { await saveProfile(p, $("settings-status")); }
+  catch (err) { $("settings-status").textContent = "Could not save (" + (err.code||err.message) + ")."; }
 });
 $("btn-skip-setup").addEventListener("click", () => { setupSkipped = true; syncProfileUI(); });
-$("btn-edit-profile").addEventListener("click", () => { setupCardForced = true; fillSetupForm(); syncProfileUI(); $("setup-card").scrollIntoView({ behavior: "smooth" }); });
 
-$("view-date").addEventListener("change", render);
-$("search").addEventListener("input", render);
-$("btn-today").addEventListener("click", () => { $("view-date").value = todayStr(); $("search").value = ""; render(); });
+$("btn-backup").addEventListener("click", () => {
+  download("clinic-backup-" + todayStr() + ".json",
+    JSON.stringify({app:"clinic-dashboard", version:2, exportedAt:new Date().toISOString(), profile, data:state}, null, 2), "application/json");
+  $("backup-status").textContent = "✅ Backup downloaded. Keep it private — it contains patient details.";
+});
+$("btn-restore").addEventListener("click", async () => {
+  const file = $("restore-file").files[0], st = $("backup-status");
+  if (!file) return st.textContent = "Choose a backup JSON file first.";
+  let parsed;
+  try { parsed = JSON.parse(await file.text()); } catch { return st.textContent = "That file is not valid JSON."; }
+  if (!parsed || typeof parsed !== "object" || !parsed.data || !COLLS.every(c => parsed.data[c] === undefined || Array.isArray(parsed.data[c])))
+    return st.textContent = "That does not look like a Clinic Dashboard backup.";
+  if (!confirm("Restore will REPLACE all current clinic data with this backup. Continue?")) return;
+  try {
+    if (mode === "demo") {
+      COLLS.forEach(c => state[c] = parsed.data[c] || []);
+      if (parsed.profile) profile = parsed.profile;
+      syncProfileUI(); renderAll(); st.textContent = "✅ Restored into demo only — nothing saved."; return;
+    }
+    for (const coll of COLLS) {
+      const ops = [];
+      state[coll].forEach(i => ops.push(["delete", doc(db,"clinics",user.uid,coll,i.id)]));
+      (parsed.data[coll] || []).forEach(i => { const {id, ...data} = i; if (id) ops.push(["set", doc(db,"clinics",user.uid,coll,String(id)), data]); });
+      for (let s = 0; s < ops.length; s += 400) {
+        const batch = writeBatch(db);
+        ops.slice(s, s+400).forEach(([op, ref, data]) => op === "delete" ? batch.delete(ref) : batch.set(ref, data));
+        await batch.commit();
+      }
+    }
+    if (parsed.profile) await setDoc(doc(db,"clinics",user.uid,"settings","config"), parsed.profile, {merge:true});
+    st.textContent = "✅ Restore complete.";
+  } catch (err) { st.textContent = "Restore failed (" + (err.code||err.message) + "). Your previous data may be partly replaced — restore again from the same backup."; }
+});
+
 $("btn-demo").addEventListener("click", startDemo);
 $("btn-lock-demo").addEventListener("click", startDemo);
-$("btn-exit-demo").addEventListener("click", () => { appointments = []; profile = null; show(user ? "lock" : "landing"); if (user) enterLock(); });
-
+$("btn-exit-demo").addEventListener("click", () => {
+  COLLS.forEach(c => state[c] = []); profile = null; selectedPatient = null;
+  show(user ? "lock" : "landing"); if (user) enterLock();
+});
 async function signIn() {
   if (!auth) return $("landing-status").textContent = "Sign-in could not load. Please refresh and try again.";
   $("landing-status").textContent = "Opening Google sign-in…";
@@ -374,11 +1134,11 @@ async function signIn() {
   catch (e) { $("landing-status").textContent = "Sign-in did not complete (" + (e.code || e.message) + "). Please try again."; }
 }
 $("btn-signin").addEventListener("click", signIn);
-$("signout").addEventListener("click", async () => { if (unsub) unsub(); await signOut(auth); });
+$("signout").addEventListener("click", async () => { unsubs.forEach(u => u()); unsubs = []; await signOut(auth); });
 
 function drawQR() {
   const el = $("upi-qr"); if (el.dataset.done) return; el.dataset.done = "1";
-  if (window.QRCode) new QRCode(el, { text: "upi://pay?pa=" + UPI_ID, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+  if (window.QRCode) new QRCode(el, {text:"upi://pay?pa=" + UPI_ID, width:220, height:220, correctLevel:QRCode.CorrectLevel.M});
   else el.innerHTML = "<p style='color:#111;padding:12px'>QR could not load — please pay to the UPI ID below.</p>";
 }
 function copyText(value, label) {
@@ -388,65 +1148,58 @@ function copyText(value, label) {
 }
 $("copy-upi").addEventListener("click", () => copyText(UPI_ID, "UPI ID"));
 $("copy-mobile").addEventListener("click", () => copyText(MOBILE_NUMBER, "Mobile number"));
-
 async function markAwaitingUtr() {
   try {
     const ref = doc(db, "activationRequests", user.uid + "_clinic");
     const snap = await getDoc(ref);
     if (snap.exists()) {
-      const s = snap.data().status;
-      if (s === "pending") $("lock-status").textContent = "⏳ Your activation request is pending verification. You will unlock after approval — please do not pay again.";
-      if (s !== "rejected") return;
+      if (snap.data().status === "pending") $("lock-status").textContent = "⏳ Your activation request is pending verification. You will unlock after approval — please do not pay again.";
+      if (snap.data().status !== "rejected") return;
     }
-    await setDoc(ref, { uid: user.uid, product: "clinic", email: user.email, utr: "", note: "Viewed payment QR — awaiting UTR", status: "awaiting_utr", createdAt: serverTimestamp() });
-  } catch (e) { /* rules may need republish; UTR/email backup still work */ }
+    await setDoc(ref, {uid:user.uid, product:"clinic", email:user.email, utr:"", note:"Viewed payment QR — awaiting UTR", status:"awaiting_utr", createdAt:serverTimestamp()});
+  } catch (e) { /* UTR/email backup still work */ }
 }
-function enterLock() {
-  $("lock-email").textContent = user.email || "";
-  $("lock-uid").textContent = user.uid;
-  show("lock"); drawQR(); markAwaitingUtr();
-}
+function enterLock() { $("lock-email").textContent = user.email || ""; $("lock-uid").textContent = user.uid; show("lock"); drawQR(); markAwaitingUtr(); }
 $("btn-utr").addEventListener("click", async () => {
   const utr = $("utr").value.trim();
-  if (utr.length < 6) return $("lock-status").textContent = "Please enter your UTR / transaction ID (at least 6 characters) from the UPI app.";
+  if (utr.length < 6) return $("lock-status").textContent = "Please enter your UTR / transaction ID (at least 6 characters).";
   $("lock-status").textContent = "Sending request…";
   try {
-    await setDoc(doc(db, "activationRequests", user.uid + "_clinic"),
-      { uid: user.uid, product: "clinic", email: user.email, utr, note: "Clinic Appointments Premium ₹499", status: "pending", createdAt: serverTimestamp() });
-    $("lock-status").textContent = "✅ Request sent. After we verify your payment, sign in again and the full app unlocks. Please do not pay again.";
-  } catch (e) { $("lock-status").textContent = "Could not send (" + (e.code || e.message) + "). Email your screenshot + User ID as backup."; }
+    await setDoc(doc(db,"activationRequests",user.uid+"_clinic"),
+      {uid:user.uid, product:"clinic", email:user.email, utr, note:"Clinic Dashboard Premium ₹499", status:"pending", createdAt:serverTimestamp()});
+    $("lock-status").textContent = "✅ Request sent. After verification, sign in again and the full dashboard unlocks. Please do not pay again.";
+  } catch (e) { $("lock-status").textContent = "Could not send (" + (e.code||e.message) + "). Email your screenshot + User ID as backup."; }
 });
 $("razorpay-pay").addEventListener("click", async () => {
   const st = $("razorpay-status");
   try {
     const m = await import("../payments/razorpay-checkout.js?v=3");
-    const r = await m.startRazorpayCheckout({ app, user, product: "clinic", onStatus: t => st.textContent = t });
+    const r = await m.startRazorpayCheckout({app, user, product:"clinic", onStatus:t => st.textContent = t});
     if (r && r.unlocked) setTimeout(() => location.reload(), 1200);
   } catch (e) { if (e.message !== "dismissed") st.textContent = e.message; }
 });
 
 async function enterApp() {
   show("app");
-  try {
-    const snap = await getDoc(doc(db, "clinics", user.uid, "settings", "config"));
-    profile = snap.exists() ? snap.data() : null;
-  } catch (e) { profile = null; }
-  fillSetupForm(); syncProfileUI(); render();
-  if (unsub) unsub();
-  unsub = onSnapshot(collection(db, "clinics", user.uid, "appointments"),
-    qs => { appointments = qs.docs.map(d => ({ id: d.id, ...d.data() })); render(); },
-    err => { $("queue").innerHTML = `<div class="empty">Could not load appointments (${esc(err.code || err.message)}).</div>`; });
+  try { const snap = await getDoc(doc(db,"clinics",user.uid,"settings","config")); profile = snap.exists() ? snap.data() : null; }
+  catch (e) { profile = null; }
+  syncProfileUI(); initFormDefaults(); renderAll();
+  unsubs.forEach(u => u()); unsubs = COLLS.map(coll =>
+    onSnapshot(collection(db,"clinics",user.uid,coll),
+      qs => { state[coll] = qs.docs.map(d => ({id:d.id, ...d.data()})); renderAll(); },
+      err => { $("dash-queue").innerHTML = `<div class="empty">Could not load ${esc(coll)} (${esc(err.code||err.message)}).</div>`; }));
 }
-
 $("view-date").value = todayStr();
-$("b-date").value = todayStr();
+$("cal-month").value = todayStr().slice(0,7);
+$("report-month").value = todayStr().slice(0,7);
+initFormDefaults();
 if (auth) onAuthStateChanged(auth, async u => {
   user = u;
-  if (!u) { if (mode !== "demo") show("landing"); else show("demo"); return; }
+  if (!u) { show(mode === "demo" ? "demo" : "landing"); return; }
   const owner = OWNERS.includes((u.email || "").toLowerCase());
   let premium = owner || window.PREMIUM_LOCK === false;
   if (!premium) {
-    try { const s = await getDoc(doc(db, "entitlements", u.uid)); premium = s.exists() && s.data().clinicPremium === true; }
+    try { const s = await getDoc(doc(db,"entitlements",u.uid)); premium = s.exists() && s.data().clinicPremium === true; }
     catch (e) { premium = false; }
   }
   if (premium) enterApp(); else enterLock();
