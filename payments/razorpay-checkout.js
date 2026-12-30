@@ -7,7 +7,8 @@
 export const RAZORPAY_KEY_ID = "rzp_live_UIC9pvGsiFMmFs";
 // Deployed Worker URL (public).
 export const WORKER_URL = "https://syedsubhani-razorpay.subhanisyed440.workers.dev";
-const LABELS = { budget: "Budget Tracker Premium — ₹10", gym: "Gym Dashboard Premium — ₹499", clinic: "Clinic Appointments Premium — ₹499" };
+import { ALL_PRODUCTS } from "../dashboards/config.js?v=1";
+const LABELS = Object.fromEntries(ALL_PRODUCTS.map(p => [p.id, p.name + " Premium — ₹" + p.price]));
 
 const TIMEOUT_MS = 20000;
 function withTimeout(promise, ms, label) {
