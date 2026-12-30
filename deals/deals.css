@@ -49,3 +49,11 @@ footer{background:#070b1f;color:#94a3b8;padding:34px 20px;text-align:center;line
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.visual{height:104px;font-size:50px}.body{padding:12px}.name{font-size:14px;min-height:54px}.price{font-size:20px}.actions{flex-direction:column}.hist{padding:10px}.statgrid{grid-template-columns:repeat(2,1fr)}.mvis{width:76px;height:76px;flex-basis:76px;font-size:40px}.search button{padding:0 16px}.nav{display:none}.cats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:380px){.grid{grid-template-columns:1fr 1fr}.name{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.livegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin:14px 0 8px}
+.livecard{background:linear-gradient(160deg,#fff,#eef2ff);border:1px solid #e2e8f0;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:7px;box-shadow:0 10px 28px #0f172a12;transition:.2s}
+.livecard:hover{transform:translateY(-4px);box-shadow:0 20px 40px #0f172a22}
+.liveic{font-size:38px}.livecard span{color:#64748b;font-size:13px}.livecard .route{font-size:12px}
+.affsmall{font-size:13px;font-weight:800;color:#059669;text-decoration:none;text-align:center}
+.pill.Amazon{background:#fff7ed}.pill.Meesho{background:#fdf2f8;color:#be185d}.pill.Croma{background:#ecfdf5;color:#047857}
+@media(max-width:760px){.livegrid{grid-template-columns:1fr 1fr;gap:10px}.livecard{padding:13px}}
