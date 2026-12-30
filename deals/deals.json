@@ -1,0 +1,99 @@
+{
+  "updatedOn": "30 December 2026",
+  "deals": [
+    {
+      "icon": "🛒",
+      "store": "Flipkart Sale",
+      "off": "Up to 80% off",
+      "text": "Big sale across mobiles, electronics, fashion and home. Check today's prices on Flipkart.",
+      "url": "https://fktr.in/tpxdwrx",
+      "cta": "Shop Flipkart Sale"
+    },
+    {
+      "icon": "👕",
+      "store": "Myntra — Lee Clothing",
+      "off": "Min. 79% off · from ₹335",
+      "text": "Lee clothing at minimum 79% off, prices starting ₹335 as seen on 30 Dec 2026.",
+      "url": "https://myntr.it/9frMK4F",
+      "cta": "Shop Myntra Deal"
+    },
+    {
+      "icon": "📱",
+      "store": "Flipkart Mobiles",
+      "off": "Mobile offers",
+      "text": "Phones and mobile accessories with sale pricing and exchange offers on Flipkart.",
+      "url": "https://fktr.in/DxlKgmc",
+      "cta": "Shop Mobiles"
+    },
+    {
+      "icon": "👔",
+      "store": "Myntra Men",
+      "off": "Men's fashion sale",
+      "text": "Shirts, jeans, shoes and more for men, with Myntra sale discounts.",
+      "url": "https://myntr.it/E6O2jo7",
+      "cta": "Shop Men's Fashion"
+    }
+  ],
+  "stores": [
+    {
+      "icon": "🛒",
+      "name": "Flipkart",
+      "text": "Mobiles, electronics, fashion, home and more — India's big sale store.",
+      "url": "https://fktr.in/tpxdwrx",
+      "cta": "Shop Flipkart"
+    },
+    {
+      "icon": "👗",
+      "name": "Myntra",
+      "text": "Fashion for men, women and kids — brands, shoes, watches and beauty.",
+      "url": "https://myntr.it/9frMK4F",
+      "cta": "Shop Myntra"
+    },
+    {
+      "icon": "🧥",
+      "name": "Ajio",
+      "text": "Trendy fashion and footwear with frequent Ajio sale offers.",
+      "url": "https://ajiio.in/rt96Jy8",
+      "cta": "Shop Ajio"
+    },
+    {
+      "icon": "🥦",
+      "name": "JioMart",
+      "text": "Groceries and daily essentials delivered to your home.",
+      "url": "https://bitli.in/0FyDkgo",
+      "cta": "Shop JioMart"
+    }
+  ],
+  "categories": [
+    {
+      "icon": "📱",
+      "name": "Mobiles & Electronics",
+      "text": "Phones and gadgets on Flipkart sale.",
+      "url": "https://fktr.in/DxlKgmc",
+      "cta": "See Mobile Deals"
+    },
+    {
+      "icon": "👗",
+      "name": "Fashion",
+      "text": "Clothing, shoes and accessories on Myntra and Ajio.",
+      "url": "https://myntr.it/9frMK4F",
+      "cta": "See Fashion Deals"
+    },
+    {
+      "icon": "🥦",
+      "name": "Groceries",
+      "text": "Daily essentials and groceries on JioMart.",
+      "url": "https://bitli.in/0FyDkgo",
+      "cta": "Shop Groceries"
+    },
+    {
+      "icon": "🏠",
+      "name": "Home & Living",
+      "text": "Home, kitchen and living offers on Flipkart.",
+      "url": "https://fktr.in/tpxdwrx",
+      "cta": "See Home Deals"
+    }
+  ],
+  "lastChecked": "2026-12-30",
+  "note": "Curated EarnKaro profit links. No public EarnKaro API/feed exists, so product prices are not auto-pulled. Weekly GitHub Action verifies links and updates lastChecked. Edit deals/stores/categories here to refresh."
+}
