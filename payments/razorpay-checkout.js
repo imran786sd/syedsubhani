@@ -9,21 +9,38 @@ export const RAZORPAY_KEY_ID = "rzp_live_UIC9pvGsiFMmFs";
 export const WORKER_URL = "https://syedsubhani-razorpay.subhanisyed440.workers.dev";
 const LABELS = { budget: "Budget Tracker Premium — ₹10", gym: "Gym Dashboard Premium — ₹499" };
 
+const TIMEOUT_MS = 20000;
+function withTimeout(promise, ms, label) {
+  let t;
+  return Promise.race([promise,
+    new Promise((_, reject) => { t = setTimeout(() =>
+      reject(new Error(label + " timed out — please retry, or use the UPI QR below instead.")), ms); })])
+    .finally(() => clearTimeout(t));
+}
 function loadCheckout() {
   if (window.Razorpay) return Promise.resolve();
-  return new Promise((resolve, reject) => {
+  return withTimeout(new Promise((resolve, reject) => {
     const s = document.createElement("script");
     s.src = "https://checkout.razorpay.com/v1/checkout.js";
     s.onload = resolve;
-    s.onerror = () => reject(new Error("Razorpay Checkout could not load."));
+    s.onerror = () => reject(new Error("Razorpay Checkout could not load — please use the UPI QR below instead."));
     document.head.appendChild(s);
-  });
+  }), TIMEOUT_MS, "Razorpay Checkout loading");
 }
 async function workerPost(path, user, body) {
-  const token = await user.getIdToken();
-  const r = await fetch(WORKER_URL + path, { method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-    body: JSON.stringify(body) });
+  const token = await withTimeout(user.getIdToken(), TIMEOUT_MS, "Sign-in check");
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  let r;
+  try {
+    r = await fetch(WORKER_URL + path, { method: "POST", signal: ctrl.signal,
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify(body) });
+  } catch (e) {
+    if (e && e.name === "AbortError")
+      throw new Error("Payment server timed out — please retry, or use the UPI QR below instead.");
+    throw e;
+  } finally { clearTimeout(timer); }
   const data = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.error || ("payment server " + r.status));
   return data;
@@ -45,7 +62,9 @@ export async function startRazorpayCheckout({ user, product, onStatus }) {
     throw new Error("Online payment is not active yet — please use the UPI QR below instead. (" + e.message + ")");
   }
   if (order.alreadyPremium) { say("✅ This account is already Premium — sign in again to unlock."); return { unlocked: true, alreadyPremium: true }; }
-  await loadCheckout();
+  try { await loadCheckout(); } catch (e) {
+    throw new Error(e.message + " (No charge made.)");
+  }
   return new Promise((resolve, reject) => {
     const rzp = new window.Razorpay({
       key: order.keyId || RAZORPAY_KEY_ID,
