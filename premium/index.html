@@ -13,7 +13,7 @@
 .hub-card .ic{font-size:2rem}.hub-card h3{margin:8px 0 4px}.hub-card p{color:var(--muted);margin:4px 0 14px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.chips button{padding:8px 15px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:700;cursor:pointer}
 .chips button.active{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#0b0b1e;border:none}</style>
-</head><body><div class="wrap">
+<link rel="stylesheet" href="/assets/scene.css?v=1"></head><body><div class="wrap">
 <div class="topbar"><div class="brand"><a href="../">Syed Subhani</a> · Premium Software</div></div>
 <div class="hero"><span class="badge">★ 100 Premium Dashboards</span>
 <h1>One dashboard for <span class="grad">every business</span></h1>
@@ -51,4 +51,4 @@ chips.addEventListener("click", e => { const b = e.target.closest("[data-cat]");
   cat = b.dataset.cat; chips.querySelectorAll("button").forEach(x=>x.classList.toggle("active", x===b)); render(); });
 document.getElementById("hub-search").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); render(); });
 render();
-</script></body></html>
+</script><script src="/assets/scene.js?v=1" defer></script></body></html>

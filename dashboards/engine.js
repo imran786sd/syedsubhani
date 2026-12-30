@@ -657,3 +657,6 @@ if (auth) onAuthStateChanged(auth, async u => {
   if (premium) enterApp(); else if (mode!=="demo") enterLock();
 });
 else show("landing");
+
+/* scene gallery animations */
+(function(){var l=document.createElement('link');l.rel='stylesheet';l.href='/assets/scene.css?v=1';document.head.appendChild(l);var sc=document.createElement('script');sc.src='/assets/scene.js?v=1';sc.defer=true;document.body.appendChild(sc);})();
