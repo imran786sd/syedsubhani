@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>100 Premium Dashboards — ₹499 each | Syed Subhani</title>
+<meta name="description" content="100 full business dashboards — salon, tuition, kirana, rental, restaurant, clinic, gym and 93 more sectors. Demo first, Google sign-in, ₹499 one-time.">
+<link rel="canonical" href="https://syedsubhani.in/premium/">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="../dashboards/engine.css?v=1">
+<style>.hub-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:16px;margin-top:20px}
+.hub-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px}
+.hub-card .ic{font-size:2rem}.hub-card h3{margin:8px 0 4px}.hub-card p{color:var(--muted);margin:4px 0 14px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.chips button{padding:8px 15px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--text);font-weight:700;cursor:pointer}
+.chips button.active{background:linear-gradient(90deg,var(--accent),var(--accent2));color:#0b0b1e;border:none}</style>
+</head><body><div class="wrap">
+<div class="topbar"><div class="brand"><a href="../">Syed Subhani</a> · Premium Software</div></div>
+<div class="hero"><span class="badge">★ 100 Premium Dashboards</span>
+<h1>One dashboard for <span class="grad">every business</span></h1>
+<p>Full dashboards for 100 sectors — bookings, customers, billing, dues, inventory, staff, expenses, WhatsApp reminders and reports. Try the demo, sign in with Google, unlock for ₹499 one-time (Budget Tracker ₹10).</p>
+<div style="max-width:640px;margin:20px auto 0;text-align:left"><label for="hub-search">🔎 Search your business</label>
+<input id="hub-search" placeholder="Salon, kirana, tuition, restaurant, rental…"></div>
+<div class="chips" id="hub-chips"></div></div>
+<div class="hub-grid" id="hub-grid"></div>
+<footer><p><a href="../">Home</a> · <a href="../tools/">Free Tools</a> · <a href="../privacy.html">Privacy</a> · <a href="../contact.html">Contact</a></p>
+<p>© Syed Subhani · syedsubhani.in</p></footer></div>
+<script type="module">
+import { ALL_PRODUCTS } from "../dashboards/config.js?v=1";
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cats = ["All", ...new Set(ALL_PRODUCTS.map(p=>p.category))];
+let cat = "All", q = "";
+const chips = document.getElementById("hub-chips"), grid = document.getElementById("hub-grid");
+chips.innerHTML = cats.map(c=>`<button type="button" data-cat="${esc(c)}" class="${c==="All"?"active":""}">${esc(c)}</button>`).join("");
+function render() {
+  const list = ALL_PRODUCTS.filter(p => (cat==="All"||p.category===cat) &&
+    (p.name+" "+p.category+" "+p.tagline).toLowerCase().includes(q));
+  grid.innerHTML = list.length ? list.map(p=>`<article class="hub-card" id="${esc(p.slug)}">
+    <div class="ic" style="color:${esc(p.color)}"><i class="fa-solid ${esc(p.icon)}"></i></div>
+    <h3>${esc(p.name)} Premium</h3><p>${esc(p.tagline)}</p>
+    <p><strong>₹${p.price}</strong> <span style="color:var(--muted)">one-time</span></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn btn-primary btn-small" href="../${esc(p.url)}">Buy — ₹${p.price}</a>
+      <a class="btn btn-small" href="../${esc(p.demo)}">Try Demo</a></div></article>`).join("")
+    : `<div class="empty">No dashboard matches. Try another search.</div>`;
+}
+chips.addEventListener("click", e => { const b = e.target.closest("[data-cat]"); if (!b) return;
+  cat = b.dataset.cat; chips.querySelectorAll("button").forEach(x=>x.classList.toggle("active", x===b)); render(); });
+document.getElementById("hub-search").addEventListener("input", e => { q = e.target.value.trim().toLowerCase(); render(); });
+render();
+</script></body></html>

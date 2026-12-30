@@ -1,0 +1,102 @@
+rules_version = '2';
+
+// ONE shared database (Mahira) for 100 premium dashboards.
+// Publish ONLY in the Mahira project. Identical copies in tracker/,
+// Gym/, clinic/ and dashboards/ firestore.rules — keep in sync.
+// - entitlements/{uid}: own-read, owner-write. Field per product:
+//   budgetPremium, gymPremium, clinicPremium, salonPremium, ... (100 total).
+//   Legacy premium=true counts as Budget only. Owners unlock all.
+// - activationRequests/{uid}_{product}: buyer creates/updates only their
+//   own awaiting_utr/pending request; owner reads all, approves/rejects.
+// - users/{uid} Budget, gyms/{uid}/** Gym, clinics/{uid}/** Clinic.
+// - dashboards/{product}/users/{uid}/** : 97 engine dashboards, gated by
+//   entitlement field product + 'Premium' (dynamic check).
+// - Everything else denied.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in [
+             'subhanisyed440@gmail.com',
+             'projectaclassification@gmail.com'
+           ];
+    }
+    function isSelf(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+    function entitlement(userId) {
+      return get(/databases/$(database)/documents/entitlements/$(userId)).data;
+    }
+    function hasEntitlement(userId) {
+      return exists(/databases/$(database)/documents/entitlements/$(userId));
+    }
+    function hasProduct(userId, product) {
+      return isOwner() || (hasEntitlement(userId)
+        && entitlement(userId).get(product + 'Premium', false) == true);
+    }
+    function budgetPremium(userId) {
+      return isOwner() || (hasEntitlement(userId)
+        && (entitlement(userId).get('budgetPremium', false) == true
+            || entitlement(userId).get('premium', false) == true));
+    }
+
+    match /entitlements/{userId} {
+      allow read: if isOwner() || isSelf(userId);
+      allow write: if isOwner();
+    }
+
+    match /activationRequests/{requestId} {
+      allow read: if isOwner()
+        || (request.auth != null
+            && (requestId == request.auth.uid
+                || resource.data.uid == request.auth.uid));
+      allow create, update: if isOwner()
+        || (request.auth != null
+            && request.resource.data.uid == request.auth.uid
+            && request.resource.data.product in ['budget', 'gym', 'clinic', 'salon', 'tuition', 'kirana', 'rental', 'restaurant', 'cafe', 'bakery', 'pharmacy', 'dentalClinic', 'physiotherapy', 'veterinary', 'petGrooming', 'hotel', 'lodge', 'travelAgency', 'taxiFleet', 'drivingSchool', 'coachingInstitute', 'school', 'preschool', 'library', 'bookstore', 'mobileRepair', 'electronicsRepair', 'computerService', 'cctvService', 'plumbing', 'electrician', 'carpentry', 'paintingService', 'interiorDesign', 'construction', 'realEstate', 'lawyer', 'accounting', 'insuranceAgent', 'loanAgent', 'photography', 'weddingPlanner', 'eventManagement', 'catering', 'laundry', 'dryCleaning', 'tailoringBoutique', 'jewelleryShop', 'opticalShop', 'footwearShop', 'clothingStore', 'furnitureShop', 'hardwareShop', 'paintShop', 'electricalShop', 'farmAgriculture', 'dairy', 'poultryFarm', 'fishery', 'nurseryGarden', 'florist', 'giftShop', 'toyShop', 'sportsShop', 'cycleShop', 'bikeService', 'carService', 'carWash', 'garageWorkshop', 'tyreShop', 'petrolPump', 'gasAgency', 'waterSupply', 'courier', 'logistics', 'warehouse', 'printingPress', 'cyberCafe', 'makeupArtist', 'spa', 'yogaStudio', 'danceAcademy', 'musicAcademy', 'martialArts', 'swimmingPool', 'hostel', 'pgAccommodation', 'marriageHall', 'ngoTrust', 'apartmentSociety', 'parking', 'securityAgency', 'housekeeping', 'pestControl', 'packersMovers', 'sweetShop', 'juiceShop', 'cloudKitchen', 'wholesaleGrocery', 'medicalLab']
+            && requestId == request.auth.uid + '_' + request.resource.data.product
+            && request.resource.data.status in ['awaiting_utr', 'pending']
+            && (resource == null
+                || resource.data.status in ['awaiting_utr', 'pending', 'rejected'])
+            && request.resource.data.email == request.auth.token.email
+            && request.resource.data.utr is string
+            && request.resource.data.utr.size() <= 64
+            && (request.resource.data.status == 'awaiting_utr'
+                || request.resource.data.utr.size() >= 6)
+            && request.resource.data.keys().hasOnly(
+                 ['uid', 'product', 'email', 'utr', 'note', 'status', 'createdAt']));
+      allow delete: if isOwner();
+    }
+
+    match /users/{userId} {
+      allow read, write: if isSelf(userId) && budgetPremium(userId);
+    }
+
+    match /gyms/{userId} {
+      allow read, write: if isSelf(userId) && hasProduct(userId, 'gym');
+      match /{document=**} {
+        allow read, write: if isSelf(userId) && hasProduct(userId, 'gym');
+      }
+    }
+
+    match /clinics/{userId} {
+      allow read, write: if isSelf(userId) && hasProduct(userId, 'clinic');
+      match /{document=**} {
+        allow read, write: if isSelf(userId) && hasProduct(userId, 'clinic');
+      }
+    }
+
+    match /dashboards/{product}/users/{userId} {
+      allow read, write: if isSelf(userId) && hasProduct(userId, product);
+      match /{document=**} {
+        allow read, write: if isSelf(userId) && hasProduct(userId, product);
+      }
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

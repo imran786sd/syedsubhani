@@ -1,23 +1,17 @@
 rules_version = '2';
 
-// ONE shared database (Mahira) for Budget Tracker + Gym Dashboard + Clinic Appointments.
-// Publish ONLY in the Mahira project. Identical copy lives in
-// tracker/firestore.rules, Gym/firestore.rules and clinic/firestore.rules
-// — keep all copies in sync.
-// - entitlements/{uid}: own-read, owner-write. Product fields:
-//   budgetPremium (Budget), gymPremium (Gym), clinicPremium (Clinic).
-//   Legacy premium=true counts as Budget only. Owner accounts unlock all.
-// - activationRequests/{uid}_{product}: product is 'budget', 'gym' or
-//   'clinic', so one user can buy several products. Buyer creates/updates only their own
-//   awaiting_utr/pending request; owner reads all and approves/rejects. Legacy
-//   activationRequests/{uid} (Budget, pre-merge) stays readable.
-// - users/{uid}: own Budget data, budgetPremium/legacy only.
-// - gyms/{uid}/**: own Gym data, gymPremium only.
-// - clinics/{uid}/**: own Clinic data, clinicPremium only.
+// ONE shared database (Mahira) for 100 premium dashboards.
+// Publish ONLY in the Mahira project. Identical copies in tracker/,
+// Gym/, clinic/ and dashboards/ firestore.rules — keep in sync.
+// - entitlements/{uid}: own-read, owner-write. Field per product:
+//   budgetPremium, gymPremium, clinicPremium, salonPremium, ... (100 total).
+//   Legacy premium=true counts as Budget only. Owners unlock all.
+// - activationRequests/{uid}_{product}: buyer creates/updates only their
+//   own awaiting_utr/pending request; owner reads all, approves/rejects.
+// - users/{uid} Budget, gyms/{uid}/** Gym, clinics/{uid}/** Clinic.
+// - dashboards/{product}/users/{uid}/** : 97 engine dashboards, gated by
+//   entitlement field product + 'Premium' (dynamic check).
 // - Everything else denied.
-// BEFORE publishing: set owner entitlement budgetPremium=true,
-// gymPremium=true AND clinicPremium=true (console), then publish,
-// then test unpaid accounts.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -38,18 +32,14 @@ service cloud.firestore {
     function hasEntitlement(userId) {
       return exists(/databases/$(database)/documents/entitlements/$(userId));
     }
+    function hasProduct(userId, product) {
+      return isOwner() || (hasEntitlement(userId)
+        && entitlement(userId).get(product + 'Premium', false) == true);
+    }
     function budgetPremium(userId) {
       return isOwner() || (hasEntitlement(userId)
         && (entitlement(userId).get('budgetPremium', false) == true
             || entitlement(userId).get('premium', false) == true));
-    }
-    function gymPremium(userId) {
-      return isOwner() || (hasEntitlement(userId)
-        && entitlement(userId).get('gymPremium', false) == true);
-    }
-    function clinicPremium(userId) {
-      return isOwner() || (hasEntitlement(userId)
-        && entitlement(userId).get('clinicPremium', false) == true);
     }
 
     match /entitlements/{userId} {
@@ -58,23 +48,14 @@ service cloud.firestore {
     }
 
     match /activationRequests/{requestId} {
-      // Owner reads all. Buyer reads own new ({uid}_budget/{uid}_gym)
-      // and own legacy ({uid}) requests only.
       allow read: if isOwner()
         || (request.auth != null
             && (requestId == request.auth.uid
-                || requestId == request.auth.uid + '_budget'
-                || requestId == request.auth.uid + '_gym'
-                || requestId == request.auth.uid + '_clinic'));
-      // Buyer writes: 'awaiting_utr' is auto-created when a signed-in
-      // buyer views the payment QR (no UTR yet, utr == ''), so the owner
-      // can see who intended to pay even if they never submit a UTR.
-      // Adding the UTR updates the same doc to 'pending'. A buyer can
-      // never move an approved request back, or approve themselves.
+                || resource.data.uid == request.auth.uid));
       allow create, update: if isOwner()
         || (request.auth != null
             && request.resource.data.uid == request.auth.uid
-            && request.resource.data.product in ['budget', 'gym', 'clinic']
+            && request.resource.data.product in ['budget', 'gym', 'clinic', 'salon', 'tuition', 'kirana', 'rental', 'restaurant', 'cafe', 'bakery', 'pharmacy', 'dentalClinic', 'physiotherapy', 'veterinary', 'petGrooming', 'hotel', 'lodge', 'travelAgency', 'taxiFleet', 'drivingSchool', 'coachingInstitute', 'school', 'preschool', 'library', 'bookstore', 'mobileRepair', 'electronicsRepair', 'computerService', 'cctvService', 'plumbing', 'electrician', 'carpentry', 'paintingService', 'interiorDesign', 'construction', 'realEstate', 'lawyer', 'accounting', 'insuranceAgent', 'loanAgent', 'photography', 'weddingPlanner', 'eventManagement', 'catering', 'laundry', 'dryCleaning', 'tailoringBoutique', 'jewelleryShop', 'opticalShop', 'footwearShop', 'clothingStore', 'furnitureShop', 'hardwareShop', 'paintShop', 'electricalShop', 'farmAgriculture', 'dairy', 'poultryFarm', 'fishery', 'nurseryGarden', 'florist', 'giftShop', 'toyShop', 'sportsShop', 'cycleShop', 'bikeService', 'carService', 'carWash', 'garageWorkshop', 'tyreShop', 'petrolPump', 'gasAgency', 'waterSupply', 'courier', 'logistics', 'warehouse', 'printingPress', 'cyberCafe', 'makeupArtist', 'spa', 'yogaStudio', 'danceAcademy', 'musicAcademy', 'martialArts', 'swimmingPool', 'hostel', 'pgAccommodation', 'marriageHall', 'ngoTrust', 'apartmentSociety', 'parking', 'securityAgency', 'housekeeping', 'pestControl', 'packersMovers', 'sweetShop', 'juiceShop', 'cloudKitchen', 'wholesaleGrocery', 'medicalLab']
             && requestId == request.auth.uid + '_' + request.resource.data.product
             && request.resource.data.status in ['awaiting_utr', 'pending']
             && (resource == null
@@ -94,16 +75,23 @@ service cloud.firestore {
     }
 
     match /gyms/{userId} {
-      allow read, write: if isSelf(userId) && gymPremium(userId);
+      allow read, write: if isSelf(userId) && hasProduct(userId, 'gym');
       match /{document=**} {
-        allow read, write: if isSelf(userId) && gymPremium(userId);
+        allow read, write: if isSelf(userId) && hasProduct(userId, 'gym');
       }
     }
 
     match /clinics/{userId} {
-      allow read, write: if isSelf(userId) && clinicPremium(userId);
+      allow read, write: if isSelf(userId) && hasProduct(userId, 'clinic');
       match /{document=**} {
-        allow read, write: if isSelf(userId) && clinicPremium(userId);
+        allow read, write: if isSelf(userId) && hasProduct(userId, 'clinic');
+      }
+    }
+
+    match /dashboards/{product}/users/{userId} {
+      allow read, write: if isSelf(userId) && hasProduct(userId, product);
+      match /{document=**} {
+        allow read, write: if isSelf(userId) && hasProduct(userId, product);
       }
     }
 
