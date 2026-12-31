@@ -578,7 +578,7 @@ function businessPrompt(t){
  push(`from the token/copy blocks without touching scene code.`);
  return L.join("\n");
 }
-function buildPrompt(t){
+function buildPromptRaw(t){
  if(t.cat==="Business 3D")return businessPrompt(t)+"\n"+deepBusiness(t);
  if(t.slug==="scroll-3d-house-walkthrough")return housePrompt(t)+"\n"+deepRegular(t);
  const cat=CAT[t.cat]||CAT.Hero, sty=STYLE[t.style]||STYLE.Aurora;
@@ -935,6 +935,175 @@ function deepRegular(t){
  push(``,`End of deep blueprint for "${t.title}". Use given values exactly.`);
  return L.join("\n");
 }
+
+/* Canonical STEP order matching the reference structure (original content):
+   1 tech · 2 tokens · 3 header · 4 backdrop · 5 text system · 6 exact
+   content · 7 markers · 8 form · 9 dock/rail · 10 responsive ·
+   11 renderer/lighting · 12 textures · 13 objects/camera · 14+ extras */
+function canonicalizePrompt(t,raw){
+ const sep="────────────────────────────────────────";
+ const lines=raw.split("\n");
+ const blocks=[];let pre=[],cur=null;
+ for(let i=0;i<lines.length;i++){
+  if(lines[i]===sep&&/^STEP \d+ — /.test(lines[i+1]||"")){
+   cur={title:lines[i+1].replace(/^STEP \d+ — /,""),body:[]};blocks.push(cur);i+=2;continue;}
+  if(cur)cur.body.push(lines[i]);else pre.push(lines[i]);
+ }
+ const slotOf=title=>{
+  const x=title.toLowerCase();
+  if(/tech stack/.test(x))return 1;
+  if(/design tokens/.test(x))return 2;
+  if(/header/.test(x))return 3;
+  if(/backdrop/.test(x))return 4;
+  if(/text system/.test(x))return 5;
+  if(/markers|hotspot/.test(x)&&!/form|dock/.test(x))return 7;
+  if(/form panel|brief form|booking form/.test(x))return 8;
+  if(/dock|progress rail/.test(x))return 9;
+  if(/responsive|camera math|layout grid/.test(x))return 10;
+  if(/renderer|lighting|post-processing/.test(x))return 11;
+  if(/textures/.test(x))return 12;
+  if(/scene|camera|object|zone blueprint|animation timeline|3d/.test(x))return 13;
+  if(/sections|exact copy|layout and sections|content/.test(x))return 6;
+  return 99;
+ };
+ const slots={};const extras=[];
+ blocks.forEach(b=>{let n=slotOf(b.title);
+  if(n===99){extras.push(b);return}
+  (slots[n]=slots[n]||[]).push(b);});
+ const biz=t.biz, svc=biz?biz.services:[];
+ const money=n=>n>0?"₹"+Number(n).toLocaleString("en-IN"):"Free / on request";
+ const name=biz?biz.name:t.title;
+ const inject={
+ 4:[`- #col: fixed left 0 top 0 bottom 0, width min(760px,100vw), z-index 8,`,
+    `  pointer-events none, background rgb(var(--bg-rgb)) cross-fading 1.2s.`,
+    `- Mask: linear-gradient(90deg,#000 0%,rgba(0,0,0,.86) 40%,`,
+    `  rgba(0,0,0,.4) 70%,transparent 100%) (+ -webkit- prefix).`,
+    `- Opacity 0 → .on opacity 1, transition .9s cubic-bezier(.2,.7,.2,1).`,
+    `- Per-section backdrop triplets (derive from ${t.c1} → ${t.c2}, darken`,
+    `  to 12–22% lightness): hero, then one per section/zone, listed as`,
+    `  --bg-rgb values in code so copy contrast stays ≥4.5:1.`,
+    `- Mobile ≤900px: #col becomes bottom sheet, height 72vh, mask`,
+    `  linear-gradient(0deg,#000 0%,rgba(0,0,0,.85) 55%,transparent 100%);`,
+    `  contact state .full height 100vh with top+bottom darkening.`],
+ 5:[`- .hero/.sec: fixed, left 56px, top 50%, z-index 10; .sec width`,
+    `  min(470px,calc(100vw - 112px)), .hero min(620px,calc(100vw - 112px)).`,
+    `- Hidden: opacity 0, translateY(calc(-50% + 24px)), pointer-events`,
+    `  none. Visible .on: opacity 1, translateY(-50%), pointer-events auto.`,
+    `  Transition opacity .8s / transform .9s cubic-bezier(.2,.7,.2,1).`,
+    `- Per-section tokens --c (accent), --ink (heading), --sub (secondary):`,
+    `  hero --c ${t.c1}; rotate toward ${t.c2} per section; --ink near-white`,
+    `  on dark zones / near-black on light; --sub = --ink at 78–82% alpha.`,
+    `- Eyebrow .eb: mono 11.5px, letter-spacing .16em, uppercase, var(--c).`,
+    `- H1 clamp(46px,4.5vw,82px) lh .98 ls -.05em weight 500; H2`,
+    `  clamp(42px,3.7vw,66px) lh .98 ls -.048em; <em> serif italic var(--c).`,
+    `- .lead 18px lh 1.5 var(--sub) max-width 400px. .acts flex gap 22px`,
+    `  margin-top 30px. .btn height 46px padding 0 20px radius 999px`,
+    `  background var(--c), ink text, 15px/500, hover translateY(-1px).`,
+    `- .facts: 3 columns gap 18px, border-top 1px rgba(255,255,255,.18),`,
+    `  number 46px/500 ls -.05em, caption 13px var(--sub).`,
+    `- .list/.item rows: grid 34px|1fr|auto, min-height 48px, hairline`,
+    `  borders, hover padding-left 8px + soft gradient wash.`,
+    `- .badges: pill spans height 34px, 6px accent dot ::before.`],
+ 7:biz?svc.map((sv,i)=>`- Marker ${i+1}: "${sv[0]} — ${money(sv[1])}" at the ${sv[0]} station;`)
+    .concat([`- Marker ${svc.length+1}: "Book in 30 seconds" at the booking desk.`,
+    `- Dot 26×26px circle, background var(--c), mono 11px ink number,`,
+    `  ring ::after inset -6px, animation ring 2.4s ease-out infinite`,
+    `  (scale .8 opacity .9 → scale 1.9 opacity 0). Label pill: padding`,
+    `  7px 11px radius 999px rgba(16,11,40,.78) blur 8px, 13px nowrap.`,
+    `- Show only in section range [start+.01, end-.012], projected z<1,`,
+    `  safe area desktop x>40% width, x<width-260, y 80..height-110;`,
+    `  mobile dots only, y<40% height. Tap scrolls to its section + glows.`])
+   :[`- Numbered hotspot markers project from scene/section anchor points:`,
+    `  26×26px accent dot, mono 11px number, expanding ring 2.4s, label`,
+    `  pill rgba(16,11,40,.78) blur 8px padding 7px 11px radius 999px.`,
+    `- One marker per STEP 6 block (label = block name + key value).`,
+    `- Show only while its section is active and inside the safe area:`,
+    `  desktop x>40% width, x<width-260, y 80..height-110; mobile dots`,
+    `  only, y<40% height. Tap scrolls to the block and highlights it.`],
+ 8:[`- .panel: fixed z-index 12 radius 18px background rgba(22,14,50,.62)`,
+    `  border 1px rgba(255,255,255,.16) backdrop blur(18px) saturate(1.3);`,
+    `  hidden opacity 0 translateY(16px); .on opacity 1 transform none;`,
+    `  transition .8s cubic-bezier(.2,.7,.2,1).`,
+    `- Form panel: right 48px bottom 108px width 360px padding 22px 20px`,
+    `  18px; visible when scroll progress p>.84 (or contact in view).`,
+    `- Title mono 10.5px ls .16em accent. Labels mono 10px ls .12em`,
+    `  uppercase. Inputs: transparent, bottom border 1px`,
+    `  rgba(255,255,255,.22), padding 9px 0 10px, 16px, focus border .6.`,
+    biz?`- Fields: name, phone (WhatsApp, 10-digit), service chips (${svc.map(x=>x[0]).join(" / ")}), day, time, notes.`
+       :`- Fields: name, choice chips (multi-select pills height 32px),`,
+    `  message. Chips .on fill accent, ink text.`,
+    `- Send button: full width height 48px radius 12px accent background,`,
+    `  label left + "→" right, hover brightness(1.08). Submit is`,
+    `  client-only: preventDefault, success state "Thanks, {first name} —`,
+    `  brief drafted" + "✓" for 3200ms, then restore. Validate inline.`],
+ 9:[`- Dock: fixed left 50% bottom 20px translateX(-50%) z-index 30, flex`,
+    `  gap 4px padding 6px radius 16px rgba(20,14,46,.62) border 1px`,
+    `  rgba(255,255,255,.14) backdrop blur 16px. Buttons height 40px`,
+    `  padding 0 14px radius 11px, mono number + label, each with its own`,
+    `  --c; active .on fills var(--c) with ink text.`,
+    `- Progress rail: fixed right 30px, vertically centred, column gap`,
+    `  10px, bars 3×26px radius 3px rgba(255,255,255,.2), fill from top`,
+    `  in section colour, height clamp((p-start+.04)/(end-start),0,1).`,
+    `- Active rule by scroll progress p with explicit thresholds per`,
+    `  section; nav clicks smooth-scrollTo fraction of max scroll`,
+    `  (logo 0, sections evenly spaced, contact/CTA 1).`,
+    `- Mobile: rail hidden, dock numbers only, labels hidden.`],
+ 11:[`- Renderer: WebGLRenderer antialias true, powerPreference`,
+    `  'high-performance', pixelRatio min(devicePixelRatio,1.5),`,
+    `  outputColorSpace SRGB, ACESFilmicToneMapping exposure 1.15–1.2.`,
+    `- Shadows PCFSoft, autoUpdate false, needsUpdate once on first frame`,
+    `  (static scene). Fog FogExp2(scene dusk colour, .0125).`,
+    `- Camera PerspectiveCamera fov 40 start, near .05, far 600.`,
+    `- Environment PMREM RoomEnvironment, envMapIntensity .12 on every`,
+    `  MeshStandardMaterial so practical lights dominate.`,
+    `- Lighting: one cool directional key with shadows, warm point light`,
+    `  per zone/room (intensity/distance/decay specified in STEP 13),`,
+    `  emissive accents ${t.c1}/${t.c2} for signs, lamps, screens.`,
+    `- Post: EffectComposer HalfFloat render target samples 4 →`,
+    `  RenderPass → UnrealBloomPass(strength .5, radius .5, threshold`,
+    `  1.05) → OutputPass. Composer pixel ratio = renderer pixel ratio.`,
+    `- Non-WebGL templates: same lighting feel via layered gradients,`,
+    `  glass panels and contact shadows; never a flat blank panel.`],
+ 12:[`- Helper ctex(w,h,draw,repeat): canvas → CanvasTexture, SRGB,`,
+    `  anisotropy 8, optional RepeatWrapping. Helper noise(n,alpha,`,
+    `  colours): n 1px dots (10% 2px) at alpha×rnd(). Seeded PRNG only.`,
+    `- Wait for fonts before drawing text textures (max 2.5s).`,
+    `- Floor: chevron/herringbone or tile canvas 1024², plank/tile hues`,
+    `  derived from ${t.c1}, gap stroke 2px, noise 40000 at .12, repeat 2×2`,
+    `  per 6m room. Wall panels 256², seam every 1.2m (world-size UVs`,
+    `  u=metres/1.2, v=metres/1.5), tinted per zone by material colour.`,
+    `- Rug 1024×680: framed bands, border squares, field diamonds,`,
+    `  central medallion, corner roundels, noise 70000 at .2.`,
+    `- Signs/posters/price boards/screens/clock: canvas textures with`,
+    `  exact STEP 6 copy and prices, text contrast ≥4.5:1 at final size.`,
+    `- Sky backdrop canvas: gradient + sun/moon + clouds, cover-fitted`,
+    `  (see STEP 10). No external image files anywhere.`]
+ };
+ const titles={1:"Tech stack and assets",2:"Design tokens (CSS) — global",
+  3:"Header (fixed, all sections)",4:"Left text backdrop (#col)",
+  5:"Section text system (shared styles)",6:"Section content (exact copy)",
+  7:"3D scene markers (numbered hotspots)",8:"Form panel (contact / booking)",
+  9:"Bottom dock + right progress rail",
+  10:"Responsive: desktop, tablet, mobile",
+  11:"Renderer, lighting model, post-processing",
+  12:"Procedural canvas textures (exact)",
+  13:"Objects, zones and camera path (exact values)"};
+ const fixRefs=x=>x.replace(/STEP 4 blocks?/g,"STEP 6 blocks")
+   .replace(/STEP 14/g,"STEP 13").replace(/STEP 6 table/g,"STEP 13 table")
+   .replace(/STEP 13 — Bespoke/g,"Bespoke");
+ const out=[...pre];
+ for(let n=1;n<=13;n++){
+  out.push(sep,`STEP ${n} — ${titles[n]}`,sep);
+  if(inject[n])out.push(...inject[n],``);
+  (slots[n]||[]).forEach(b=>{out.push(...b.body.map(fixRefs));});
+  if(!slots[n]&&!inject[n])out.push(`- Build this layer exactly as specified for ${name}; values in STEP 2/6 govern.`,``);
+ }
+ extras.forEach((b,i)=>{
+  out.push(sep,`STEP ${14+i} — ${b.title}`,sep,...b.body.map(fixRefs));
+ });
+ return out.join("\n").replace(/\n{4,}/g,"\n\n\n");
+}
+function buildPrompt(t){return canonicalizePrompt(t,buildPromptRaw(t));}
 
 function previewPrompt(t){
  const full=buildPrompt(t),lines=full.split("\n");
