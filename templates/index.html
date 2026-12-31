@@ -158,8 +158,68 @@ h1{font-size:clamp(42px,6.4vw,76px);letter-spacing:-.045em}
 #promptbox pre{max-height:none;overflow:visible}
 body.modal-open{overflow:hidden}
 @media(max-width:640px){.toolbar{top:64px;padding:10px 14px;gap:8px}.toolbar select{max-width:46vw}.seg{order:3}.panel{padding:18px 14px}.m-actions{bottom:-18px;margin:14px -14px -18px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}.m-actions .btn{flex:1 1 140px}}
+
+/* Light media-first gallery — compact, first card above fold */
+body{background:#f6f6f4;color:#111}
+nav{height:56px;padding:0 clamp(14px,3vw,36px);background:rgba(255,255,255,.9);border-bottom:1px solid #e7e7e2;color:#111}
+nav b{font-size:16px}nav a{color:#555;font-size:13.5px}nav a:hover{color:#000}
+.nav-cta{margin-left:8px;border:0;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;background:#111;color:#fff;white-space:nowrap}
+.nav-cta.ghost{background:#fff;color:#111;border:1px solid #ddd}
+.hero{max-width:760px;padding:30px 18px 14px;text-align:center}
+.badge{background:#fff;border:1px solid #e3e3de;color:#444;padding:6px 12px;font-size:12px}
+h1{font-size:clamp(34px,5vw,54px);margin:14px 0 8px;color:#0a0a0a}
+.sub{font-size:15px;max-width:560px;margin:auto;color:#666;line-height:1.5}
+.search{max-width:560px;background:#fff;border:1px solid #e0e0da;padding:4px;margin:18px auto 0;box-shadow:0 8px 28px rgba(0,0,0,.06)}
+.search input{padding:11px 16px!important;color:#111;background:transparent}
+.hero .row{margin-top:12px;gap:10px}.hero .row .btn{min-width:0;padding:11px 20px;font-size:14px}
+#authState{font-size:12px;margin-top:10px;color:#888}
+.toolbar{top:56px;max-width:1400px;padding:10px clamp(14px,3vw,36px);background:rgba(246,246,244,.92);border-bottom:1px solid #e7e7e2;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.toolbar::-webkit-scrollbar{display:none}
+.toolbar select{background:#fff;border:1px solid #ddd;color:#111;padding:9px 12px;font-size:13.5px;border-radius:999px}
+.seg{background:#ebebe7;border:0;padding:3px;flex:0 0 auto}
+.seg button{padding:8px 16px;font-size:13.5px;color:#444;border-radius:999px}
+.seg button.on{background:#111;color:#fff}
+#filterBtn{flex:0 0 auto;border:1px solid #ddd;background:#fff;color:#111;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer}
+.toolbar select{display:none}.toolbar.filters-open{flex-wrap:wrap}.toolbar.filters-open select{display:block}
+.grid{grid-template-columns:repeat(3,1fr);gap:20px;padding:18px clamp(14px,3vw,36px) 30px;max-width:1400px}
+.card{background:#fff;border:1px solid #e6e6e0;border-radius:18px;box-shadow:0 4px 18px rgba(0,0,0,.05)}
+.card:hover{transform:translateY(-3px);border-color:#d4d4cc;box-shadow:0 14px 34px rgba(0,0,0,.10)}
+.card .scene{aspect-ratio:16/9;border-radius:0}
+.tagchip{top:12px;left:12px;padding:5px 11px;font-size:10.5px}
+.foot{height:80px;box-sizing:border-box;padding:13px 16px;align-items:center;background:#fff;gap:12px}
+.foot>div{min-width:0;flex:1}
+.foot b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;-webkit-line-clamp:1}
+.foot small{font-size:12.5px;color:#888;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.price{background:#f2f2ee;border:0;color:#111;padding:7px 12px;font-size:13px;white-space:nowrap}
+.price.free{color:#15803d}
+#count{color:#999}
+.faq details{background:#fff;border-color:#e6e6e0}.faq details p{color:#666}
+footer{color:#888}
+.modal{background:rgba(20,20,20,.55);backdrop-filter:blur(6px)}
+.panel{background:#fff;color:#111;max-width:880px;border-radius:22px;padding:18px}
+.panel h2{font-size:21px;margin:2px 44px 4px 0;letter-spacing:-.02em}
+#mDesc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:#666;font-size:14px;margin:0 0 12px}
+.panel .scene{aspect-ratio:16/9;border-radius:14px;overflow:hidden}
+.m-actions{position:static;margin:14px 0 0;padding:0;background:none;border:0;backdrop-filter:none;align-items:center}
+.m-actions .btn{flex:1 1 auto;padding:14px 20px;font-size:15px;border-radius:999px}
+.m-actions .icon-btn{flex:0 0 46px;width:46px;height:46px;padding:0;border-radius:50%;background:#f2f2ee;color:#111;border:1px solid #e3e3de;font-size:17px;cursor:pointer}
+.m-actions .icon-btn.fav-on{background:#111;color:#fff}
+#promptbox{background:#fafaf8;border:1px solid #e6e6e0;border-radius:16px;padding:14px;margin-top:14px;color:#111}
+#promptbox pre{background:#111;color:#e8e8e8;max-height:190px;overflow:hidden;position:relative}
+#promptbox.expanded pre{max-height:62vh;overflow:auto}
+#pExpand{width:100%;margin-top:10px;border:1px solid #ddd;background:#fff;color:#111;border-radius:999px;padding:10px;font-weight:700;cursor:pointer}
+#paybox{background:#fafaf8;border:1px solid #e6e6e0;border-radius:16px;padding:16px;margin-top:14px;color:#111}
+.muted{color:#777}
+@media(max-width:1024px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){
+ nav{gap:12px;padding:0 14px}nav a:not(:last-of-type){display:none}
+ .hero{padding:22px 16px 10px}h1{font-size:36px}.sub{font-size:14px}
+ .grid{grid-template-columns:1fr;gap:18px;padding:14px 14px 26px}
+ .toolbar{padding:9px 14px}.seg button{padding:8px 13px}
+ .panel{padding:14px}.m-actions .btn{flex:1 1 150px}
+}
 </style></head><body>
-<nav><b>Syed Subhani</b><a href="../">Home</a><a href="../tools/">Free Tools</a><a href="../premium/">Premium</a><a href="../deals/">Shopping</a><a href="../search/">Price Search</a><a href="./">Templates</a></nav>
+<nav><b>Syed Subhani</b><a href="../">Home</a><a href="../tools/">Free Tools</a><a href="../premium/">Premium</a><a href="../deals/">Shopping</a><a href="../search/">Price Search</a><a href="./">Templates</a><button class="nav-cta ghost" id="navSignIn">Sign in</button><button class="nav-cta" id="navUnlock">Unlock ₹100</button></nav>
 <header class="hero"><span class="badge">✦ 600 animated templates · 105 free</span>
 <h1>Templates that<br>move people.</h1>
 <p class="sub">Live animated website templates and 100 Business 3D prompts — salon, gym, clinic, restaurant and every sector. Preview the world, copy the detailed prompt, download the HTML.</p>
@@ -167,7 +227,7 @@ body.modal-open{overflow:hidden}
 <div class="row" style="justify-content:center"><button class="btn" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Browse templates</button>
 <button class="btn dark" id="unlockBtn">Unlock Premium — ₹100</button></div>
 <p class="muted" id="authState">Free templates download instantly. Premium: sign in first, then pay.</p></header>
-<div class="toolbar"><select id="cat" aria-label="Category"><option>All categories</option></select>
+<div class="toolbar" id="toolbar"><button id="filterBtn" aria-expanded="false">⚙ Filters</button><select id="cat" aria-label="Category"><option>All categories</option></select>
 <select id="tier" aria-label="Tier" style="display:none"><option value="all">Free + Premium</option><option value="free">Free only</option><option value="premium">Premium only</option></select>
 <div class="seg" role="tablist"><button data-seg="all" class="on">All</button><button data-seg="free">Free</button><button data-seg="premium">Premium</button><button data-seg="biz">Business 3D</button></div>
 <select id="sortSel" aria-label="Sort" style="margin-left:auto"><option value="featured">Featured mix</option><option value="latest">Latest</option><option value="popular">Popular</option></select></div>
@@ -186,14 +246,16 @@ body.modal-open{overflow:hidden}
 <button class="btn dark m-close" aria-label="Close" onclick="closeM()">✕</button>
 <h2 id="mTitle"></h2><p class="muted" id="mDesc"></p>
 <div class="scene" id="mScene"></div>
-<div class="m-actions"><button class="btn" id="mDownload">Download HTML</button>
-<button class="btn dark" id="mView">View Prompt</button>
-<button class="btn dark" id="mCopy" style="display:none">Copy Prompt</button>
-<button class="btn dark" id="mTxt" style="display:none">Download .txt</button>
-<button class="btn dark" id="mMd" style="display:none">Download .md</button></div>
+<div class="m-actions"><button class="btn" id="mCopy">Copy Prompt</button>
+<button class="icon-btn" id="mDownload" title="Download HTML" aria-label="Download HTML">⬇</button>
+<button class="icon-btn" id="mView" title="View prompt" aria-label="View prompt">👁</button>
+<button class="icon-btn" id="mTxt" title="Download .txt" aria-label="Download prompt text">TXT</button>
+<button class="icon-btn" id="mMd" title="Download .md" aria-label="Download prompt markdown">MD</button>
+<button class="icon-btn" id="mShare" title="Share" aria-label="Share template">↗</button>
+<button class="icon-btn" id="mFav" title="Favourite" aria-label="Favourite template">♡</button></div>
 <p class="muted" id="ownerNote" style="display:none">👑 Owner access — you are signed in as the owner, so every premium prompt and download is open without payment. Buyers see the ₹100 lock.</p>
 <div id="promptbox"><div class="p-head"><b id="pTitle">Build prompt</b><span class="muted" id="pMeta"></span></div>
-<pre id="pText" tabindex="0"></pre>
+<pre id="pText" tabindex="0"></pre><button id="pExpand">Expand prompt ↓</button>
 <div class="row"><button class="btn" id="pCopy">Copy full prompt</button>
 <button class="btn dark" id="pTxt">Download .txt</button>
 <button class="btn dark" id="pMd">Download .md</button>
@@ -276,16 +338,16 @@ function filtered(){let q=document.getElementById('q').value.toLowerCase(),c=cat
 function render(){let a=filtered();grid.innerHTML=a.slice(0,shown).map((t,i)=>`
 <article class="card" style="animation-delay:${(i%12)*50}ms" onclick="openM(${t.id})">
 <div class="scene" style="--c1:${t.c1};--c2:${t.c2}"><img class="snap" loading="lazy" decoding="async" alt="" aria-hidden="true" src="${templateSnapshotURI(t)}"><canvas class="live3d" data-live3d="${t.id}"></canvas><span class="tagchip ${t.free?'free':''}">${t.free?(t.cat==='Business 3D'?'FREE SAMPLE':'FREE'):'PREMIUM ₹100'}</span></div>
-<div class="foot"><div><b>${Live3D.concept(t).name} — ${t.title}</b><small>${t.cat} · ${t.cat==='Business 3D'?'900+ line 3D prompt':t.anim+' · '+t.layout}</small></div>
+<div class="foot"><div><b>${Live3D.concept(t).name} — ${t.title}</b><small>${t.cat} · ${t.cat==='Business 3D'?'1,000+ line prompt':'400+ line prompt'} · ${t.anim}</small></div>
 <div class="price ${t.free?'free':''}" aria-label="${t.free?'Free download':'Premium unlock 100 rupees'}">${t.free?'↓ Free':'🔒 ₹100'}</div></div></article>`).join('')||'<p class="muted">No templates match. Try another search.</p>';
  more.style.display=a.length>shown?'':'none';document.getElementById('count').textContent='Showing '+Math.min(shown,a.length)+' of '+a.length+' templates';if(window.Live3D)Live3D.refresh(grid)}
 q.oninput=()=>{shown=24;render()};cat.onchange=tier.onchange=()=>{shown=24;render()};
 document.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-seg]').forEach(x=>x.classList.toggle('on',x===b));let v=b.dataset.seg;if(v==='biz'){cat.value='All categories';tier.value='all'}else{tier.value=v}shown=24;render()});
 sortSel.onchange=()=>{sort=sortSel.value;shown=24;render()};
 more.onclick=()=>{shown+=24;render()};
-function setDownloadBtn(){if(!current)return;let ok=current.free||unlocked;mDownload.textContent=ok?'⬇ Download HTML':'🔒 Download locked — Unlock ₹100';mDownload.classList.toggle('locked',!ok);mDownload.setAttribute('aria-label',ok?'Download HTML':'Download locked, unlock premium for 100 rupees');
-['mCopy','mTxt','mMd'].forEach(id=>document.getElementById(id).style.display=ok?'':'none');
-mView.textContent=ok?'Prompt below ↓':'View Prompt Preview';
+function setDownloadBtn(){if(!current)return;let ok=current.free||unlocked;mDownload.textContent=ok?'⬇':'🔒';mDownload.classList.toggle('locked',!ok);mDownload.setAttribute('aria-label',ok?'Download HTML':'Download locked, unlock premium for 100 rupees');
+['mTxt','mMd'].forEach(id=>document.getElementById(id).style.display=ok?'':'none');mCopy.textContent=ok?'Copy Prompt':'Unlock Premium — ₹100';mDownload.title=ok?'Download HTML':'Download locked — Unlock ₹100';
+mView.textContent='👁';
 document.getElementById('ownerNote').style.display=(window.isTemplateOwner&&!current.free)?'block':'none'}window.setDownloadBtn=setDownloadBtn;
 function openM(id){current=TEMPLATES.find(t=>t.id==id);mTitle.textContent=Live3D.concept(current).name+' — '+current.title;mDesc.textContent=current.desc;
  mScene.style.setProperty('--c1',current.c1);mScene.style.setProperty('--c2',current.c2);mScene.innerHTML='<img class="snap" alt="" aria-hidden="true" src="'+templateSnapshotURI(current)+'"><canvas class="live3d" data-live3d="'+current.id+'" data-live3d-large></canvas><span class="live3d-hint">✦ '+Live3D.concept(current).name+' — move / touch for parallax · tap hotspots</span>';if(window.Live3D)Live3D.refresh(mScene);promptbox.style.display=(current.free||unlocked)?'block':'none';renderPrompt();
@@ -347,6 +409,19 @@ pMd.onclick=async()=>{try{downloadText(current.slug+'-prompt.md','# '+current.ti
 mDownload.onclick=async()=>{try{let d=await fetchTemplate('html');downloadText(d.filename,d.content,'text/html');showToast('Downloaded ✓')}catch(e){blocked(e)}};
 mCopy.onclick=()=>pCopy.onclick();mTxt.onclick=()=>pTxt.onclick();mMd.onclick=()=>pMd.onclick();
 try{let qp=new URLSearchParams(location.search).get('q');if(qp){q.value=qp;if(/salon|gym|clinic|restaurant|kirana|tuition/i.test(qp)){cat.value='All categories';document.querySelectorAll('[data-seg]').forEach(x=>x.classList.toggle('on',x.dataset.seg==='biz'))}}}catch(e){}
+
+filterBtn.onclick=()=>{let o=toolbar.classList.toggle('filters-open');filterBtn.setAttribute('aria-expanded',o)};
+navUnlock.onclick=()=>unlockBtn.click();
+navSignIn.onclick=()=>{unlockBtn.click();setTimeout(()=>signIn.click(),350)};
+pExpand.onclick=()=>{let o=promptbox.classList.toggle('expanded');pExpand.textContent=o?'Collapse prompt ↑':'Expand prompt ↓'};
+mShare.onclick=async()=>{let url=location.origin+location.pathname+'?q='+encodeURIComponent(current.slug);
+ try{if(navigator.share)await navigator.share({title:current.title,url});else{await copyText(url);showToast('Link copied ✓')}}catch(e){}};
+function syncFav(){let favs=[];try{favs=JSON.parse(localStorage.getItem('tplFavs')||'[]')}catch(e){}
+ let on=current&&favs.includes(current.id);mFav.textContent=on?'♥':'♡';mFav.classList.toggle('fav-on',!!on)}
+mFav.onclick=()=>{let favs=[];try{favs=JSON.parse(localStorage.getItem('tplFavs')||'[]')}catch(e){}
+ favs=favs.includes(current.id)?favs.filter(x=>x!==current.id):[...favs,current.id];
+ try{localStorage.setItem('tplFavs',JSON.stringify(favs))}catch(e){}syncFav();showToast(favs.includes(current.id)?'Saved to favourites ♥':'Removed from favourites')};
+let _openM=openM;openM=function(id){_openM(id);promptbox.classList.remove('expanded');pExpand.textContent='Expand prompt ↓';syncFav()};
 render();
 </script>
 <script src="../tracker/config.js"></script>
