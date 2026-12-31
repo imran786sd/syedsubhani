@@ -329,7 +329,11 @@ ${sceneFor(p,t)}
 async function main() {
 const done = new Set(state.released.map(r => r.id));
 const focusRank = b => { const i = FOCUS_BOARDS.indexOf(b); return i < 0 ? 99 : i; };
-const batch = queue.filter(p => !done.has(p.id) && !duplicateIds.has(p.id)).slice(0, cfg.pinsPerRun);
+const unreleased = queue.filter(p => !done.has(p.id) && !duplicateIds.has(p.id));
+// Instagram reel pins release first so the reels feed/board never starves
+// behind the much larger beauty/health/fitness queue.
+const batch = [...unreleased.filter(p => p.board === 'instagram-reels'),
+               ...unreleased.filter(p => p.board !== 'instagram-reels')].slice(0, cfg.pinsPerRun);
 const imgDir = path.join(ROOT, 'pins', 'img');
 fs.mkdirSync(imgDir, { recursive: true });
 async function renderPin(p) {
@@ -370,7 +374,8 @@ for (const board of Object.keys(cfg.boards)) {
   const rel = state.released.filter(r => byId[r.id] && byId[r.id].board === board && !duplicateIds.has(r.id))
     .filter(r => { const p=byId[r.id], k=textKey(p.headline)+'|'+p.id; if(seenFeed.has(k)) return false; seenFeed.add(k); return true; })
     .slice(-cfg.feedLimit).reverse();
-  if (!rel.length) continue;
+  // Always write the feed file for every configured board (even before its
+  // first release) so Pinterest can connect it; empty channel is valid RSS.
   const items = rel.map(r => {
     const p = byId[r.id];
     const img = `${cfg.siteUrl}/pins/img/${p.id}.${ext}`;
