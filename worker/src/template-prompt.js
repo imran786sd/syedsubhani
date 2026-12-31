@@ -579,8 +579,8 @@ function businessPrompt(t){
  return L.join("\n");
 }
 function buildPrompt(t){
- if(t.cat==="Business 3D")return businessPrompt(t);
- if(t.slug==="scroll-3d-house-walkthrough")return housePrompt(t);
+ if(t.cat==="Business 3D")return businessPrompt(t)+"\n"+deepBusiness(t);
+ if(t.slug==="scroll-3d-house-walkthrough")return housePrompt(t)+"\n"+deepRegular(t);
  const cat=CAT[t.cat]||CAT.Hero, sty=STYLE[t.style]||STYLE.Aurora;
  const head=(HEADS[t.cat]||HEADS.Hero)[t.id%3];
  const L=[],push=(...a)=>a.forEach(x=>L.push(x));
@@ -743,8 +743,199 @@ function buildPrompt(t){
  push(`Deliverable: the single index.html only, ready to open in a browser`);
  push(`or paste into any AI builder. Keep the code commented by STEP number`);
  push(`so the owner can find and edit each part quickly.`);
+ return L.join("\n")+"\n"+deepRegular(t);
+}
+/* ---- Deep bespoke blueprint (server-side only) ---- */
+const SECTOR_OBJECTS={
+"Beauty":["mirror station with bulb frame","hydraulic styling chair","wash basin with recliner","trolley with colour bowls","hair dryer on wall arm","shelf of labelled bottles","towel warmer cabinet","ring light on tripod","scissor and comb stand","waiting sofa with magazines","reception price arch","steam facial machine"],
+"Fitness":["power rack with barbell","adjustable bench","dumbbell rack graded by weight","treadmill with console screen","cable crossover station","kettlebell shelf","yoga mat stack","battle ropes coiled on floor","mirror wall with logo","locker bank with benches","protein counter with shakers","body-composition scale"],
+"Health":["consultation desk with monitor","examination couch with paper roll","vitals trolley with BP cuff","wall chart of services","token display board","pharmacy counter with shelves","lab sample fridge","wheelchair by the ramp","hand-sanitiser stand","privacy curtain on rail","weighing scale and stadiometer","waiting chairs with armrests"],
+"Food":["counter with display case","menu board with prices","four-top tables with chairs","pendant lamps over tables","kitchen pass window","steam rising from serving bowls","billing counter with QR stand","water station with steel glasses","wall frames of signature dishes","takeaway shelf with bags","ceiling fan / AC unit","hand-wash basin corner"],
+"Retail":["gondola shelves with price strips","billing counter with weighing scale","glass display cabinet","stacked crates of stock","hanging sign boards per aisle","freezer / cooler unit","shopping baskets stack","UPI QR stand at till","offer bin with discount tags","storefront shutter half-open","ceiling tube lights","delivery scooter outside"],
+"Education":["whiteboard with lesson title","rows of desks and chairs","teacher desk with register","bookshelf with labelled spines","wall clock and timetable","projector screen","notice board with results","water cooler corner","shoe rack at entrance","ceiling fans","student backpack hooks","trophy shelf"],
+"Repair":["workbench with anti-static mat","tool pegboard wall","parts organiser drawers","diagnostic monitor","soldering station with lamp","queue of tagged devices","spare-parts shelf","customer counter with job cards","magnifier lamp","cable spools","test bench with power supply","delivery shelf with finished jobs"],
+"Home":["tool bag open on floor","ladder against wall","sample board of finishes","measurement tape and level","material sacks stacked","work light on tripod","before/after photo frames","service van outside","protective floor sheets","paint / fitting samples","booking tablet on stand","safety cone pair"],
+"Property":["scale model of the building","floor-plan board","key cabinet with tags","site map table","brochure rack","sofa consultation corner","window with skyline view","document desk with stamp","planters at entrance","parking bay markings","lift lobby doors","notice board with listings"],
+"Professional":["consultation table with files","bookshelf of reference volumes","framed certificates wall","desk with dual monitors","document scanner","waiting bench","glass cabin partition","clock and calendar board","filing cabinets","name plate on desk","meeting chairs","printer corner"],
+"Finance":["consultation desk with calculator","rate chart board","document checklist stand","safe / locker unit","queue token display","brochure wall of plans","computer with dashboard screen","waiting chairs","security camera dome","glass counter","form-filling table","stamp and seal tray"],
+"Creative":["camera on tripod","softbox lights on stands","backdrop rolls on wall","prop shelf","editing desk with monitor","sample album table","ring light","lens case open","posing stool","gallery frames wall","colour gel set","client viewing sofa"],
+"Events":["stage with backdrop arch","round tables with centrepieces","lighting truss with spots","speaker stacks","welcome sign board","buffet counters","photo booth frame","dance floor tiles","gift / registration desk","flower arrangements","ceiling drapes","confetti cannon pair"],
+"Automotive":["vehicle on service ramp","tool trolley with wrenches","tyre stack","oil drum with pump","diagnostic scanner stand","parts shelf with boxes","wash bay with foam cannon","waiting cabin with glass","job-card board","air compressor","battery charger","floor markings and cones"],
+"Logistics":["parcel sorting table","stacked cartons with labels","hand trolley / pallet jack","weighing scale platform","racking with pallets","dispatch counter","route map board","barcode scanner stand","loading dock shutter","delivery van outside","tape and label station","queue of parcels by city"],
+"Agriculture":["seed / feed sacks stacked","weighing scale","sample trays of produce","irrigation pipes bundle","tool wall (spade, sickle)","notice board with mandi rates","water tank","crate stacks","shade net canopy","tractor / cart outside","soil sample jars","billing counter"],
+"Pets":["examination table","grooming tub","cage / kennel row","shelf of pet food bags","leash and collar display","weighing scale for pets","toy basket","wash station with hose","waiting bench with paw prints","vaccination chart board","treat jar counter","play pen corner"],
+"Hospitality":["reception desk with bell","key / card rack","luggage trolley","lounge sofas","room door with number plate","bed with folded towels","breakfast buffet counter","lift doors","planters and lamps","tariff board","housekeeping cart","balcony with chairs"],
+"Travel":["route map wall","destination poster frames","consultation desk with globe","brochure rack of packages","model aeroplane / train","luggage stack","ticket printer","waiting chairs","clock row of time zones","offer board","computer with booking screen","souvenir shelf"],
+"Services":["service counter with bell","job board with tokens","shelf of supplies","work table","waiting bench","price list board","equipment rack","customer chairs","wall clock","notice board","billing terminal","storage cabinets"]};
+function sectorObjects(b){
+ const key=Object.keys(SECTOR_OBJECTS).find(k=>(b.category+" "+b.name).toLowerCase().includes(k.toLowerCase().split(" ")[0]))||"Services";
+ return SECTOR_OBJECTS[key];
+}
+function hashN(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h}
+function deepBusiness(t){
+ const b=t.biz,svc=b.services,L=[],push=(...a)=>a.forEach(x=>L.push(x));
+ const money=n=>n>0?"₹"+Number(n).toLocaleString("en-IN"):"Free / on request";
+ const objs=sectorObjects(b);
+ const zones=[
+  ["Street & facade","visitor decides in 3 seconds this is the right place","Come in, we are open"],
+  ["Entrance & threshold","door opens, bell/light cue, first price proof visible","Walk-ins welcome"],
+  ["Reception & "+b.booking.toLowerCase(),"greeting, token/queue, "+b.customer.toLowerCase()+" check-in","Booked in 30 seconds"],
+  [svc[0][0]+" zone","hero service station, staff avatar at work","Our signature: "+svc[0][0]],
+  [svc[1][0]+" zone","second station, tools of the trade in motion","Also loved: "+svc[1][0]],
+  [svc[2][0]+" / "+svc[3][0]+" gallery","remaining services as lit display stations","More ways we help"],
+  ["Offers & proof wall","ratings, reviews, stats, offer banner","Trusted by your neighbours"],
+  [b.booking+" desk & checkout","form panel, payment terminal, goodbye confetti","Your slot is waiting"]];
+ push(``,`────────────────────────────────────────`,`STEP 13 — Bespoke zone blueprint for ${b.name} (exact)`,`────────────────────────────────────────`);
+ push(`World units are metres. Building shell: 12m wide (x -6..6),`);
+ push(`18m deep (z -2 street .. 16 back wall), ceiling 3.4m. Zones run`);
+ push(`front→back so the camera never turns more than 35° between stops.`);
+ zones.forEach((z,i)=>{
+  const z0=-2+i*2.25, hue=(hashN(b.slug+z[0])%40)-20;
+  push(`Zone ${i} — ${z[0]} (z ${z0.toFixed(2)} .. ${(z0+2.25).toFixed(2)}m):`);
+  push(`  Purpose: ${z[1]}.`);
+  push(`  Floor: procedural ${i%2?"pale tile":"herringbone plank"} tinted ${t.c1}, repeat ${(2+i%3)}×${(2+(i+1)%3)}, roughness .${55+i*3}.`);
+  push(`  Walls: panel texture, seam every 1.2m, zone tint hue-shift ${hue}° from ${t.c2}; skirting 90mm dark.`);
+  push(`  Hero object: ${objs[i%objs.length]} centred x=${(i%2?1.8:-1.8).toFixed(1)}, z=${(z0+1.4).toFixed(2)}, facing camera path.`);
+  push(`  Supporting props: ${objs[(i+3)%objs.length]}; ${objs[(i+6)%objs.length]}; plant pot at x=${i%2?-4.6:4.6}.`);
+  push(`  Exact overlay copy — eyebrow "(0${i}) ${z[0]}", H2 "${z[2]}",`);
+  push(`    lead naming ${b.customer.toLowerCase()}, ${svc[i%5][0]} at ${money(svc[i%5][1])}, and one next action.`);
+  push(`  Lighting: key PointLight (${i<2?"warm 3200K feel":"neutral 4000K feel"}) at (0,3.0,${(z0+1.1).toFixed(2)}), intensity ${18+i*2}, distance 9, decay 2;`);
+  push(`    accent strip emissive ${i%2?t.c2:t.c1} intensity 1.6 along ceiling edge; backdrop tint cross-fades 1.2s.`);
+  push(`  Motion: hero object idle loop ${2.4+i*.3}s; particles ${40+i*10} points drifting up 0.05m/s; marker ${i+1} pulses.`);
+  push(`  Mobile: text bottom sheet, hero object framed in top 42% via view offset, marker dot only.`);
+  push(`  ${b.name} story beat: ${b.customer} arrive for ${svc[i%5][0]} (${money(svc[i%5][1])}), see ${objs[(i+1)%objs.length]},`);
+  push(`    and understand "${b.tagline}" without reading a paragraph.`);
+  push(`  Staff action: avatar gestures toward ${svc[(i+1)%5][0]} station; ${b.booking} status pill updates.`);
+  push(`  Sound-off cue: caption chip "${z[2]}" + price, readable muted on mobile.`);
+  push(`  Exit cue: light spill + floor path dashes lead eye to zone ${Math.min(i+1,7)}.`);
+ });
+ push(``,`────────────────────────────────────────`,`STEP 14 — Object inventory: 68 named objects (build every one)`,`────────────────────────────────────────`);
+ push(`Geometry key: RB=RoundedBox, Cyl=Cylinder, Sph=Sphere, Tor=Torus,`);
+ push(`Cone, Plane, Capsule. Materials MeshStandardMaterial unless noted;`);
+ push(`envMapIntensity .12; castShadow only hero objects, blob shadows else.`);
+ const arch=["storefront sign letters","glass frontage + sliding door","pavement + kerb","street lamp","signpost with arrow","parked scooter","planter pair","sky dome","cloud sprites","offer arch banner","ceiling beams","pendant light row","wall panel system","floor slab","rug with logo initial","reception counter","waiting bench","price board","poster frames ×5","wall clock","queue token discs","payment terminal","tablet booking stand","shelf/display units"];
+ const all=[];
+ svc.forEach((s,i)=>{["station base","hero tool/prop","price placard","staff/customer avatar"].forEach((part,j)=>{
+  all.push(`${s[0]} — ${part}`)})});
+ objs.forEach(o=>all.push(o)); arch.forEach(o=>all.push(o));
+ all.slice(0,68).forEach((name,i)=>{
+  const h=hashN(b.slug+name), zone=zones[i%8][0];
+  const geo=["RB","Cyl","Sph","Tor","Cone","Plane","Capsule"][h%7];
+  const w=(0.3+(h%140)/100).toFixed(2), d=(0.3+((h>>3)%110)/100).toFixed(2), ht=(0.4+((h>>5)%220)/100).toFixed(2);
+  const x=(-4.8+((h>>2)%96)/10).toFixed(1), z=(-1+((h>>4)%160)/10).toFixed(1);
+  push(`${i+1}. ${name} [${zone}]`);
+  push(`   ${b.name} geometry ${geo} size ${w}×${ht}×${d}m at (${x}, ${(ht/2).toFixed(2)}, ${z}), rotationY ${((h%60)-30)}°.`);
+  push(`   ${b.name} material: ${i%5===0?"emissive accent "+t.c1:i%5===1?"matte cream, roughness .8":i%5===2?"dark walnut grain texture":i%5===3?"brushed metal, metalness .7 roughness .35":"glass physical, transmission .6"}; canvas label where text appears.`);
+  push(`   ${b.name} motion: ${["gentle bob ±0.03m, 3s sine","slow rotateY 12s loop","glow pulse 2.4s","sway ±2° on breeze","highlight sweep when its marker is tapped","static (merged geometry)"][h%6]}; pause off-zone.`);
+ });
+ push(``,`────────────────────────────────────────`,`STEP 15 — Camera keyframes (scroll % → exact pose)`,`────────────────────────────────────────`);
+ push(`p = scrollY / (trackHeight - viewportHeight). Interpolate pos +`);
+ push(`lookAt with smoothstep; damp factor 0.06/frame at 60fps, scaled by`);
+ push(`dt so 30/120Hz feel identical. Head-bob amplitude 0.015m, 1.6Hz,`);
+ push(`only while |dp/dt| > 0.0005. FOV below is vertical, desktop 16:9.`);
+ for(let i=0;i<=16;i++){
+  const p=i/16, zone=zones[Math.min(7,Math.floor(p*8))][0];
+  const cx=(Math.sin(p*Math.PI*2.2)*1.6).toFixed(2), cy=(1.55+Math.sin(p*Math.PI)*0.25).toFixed(2), cz=(-7+p*20).toFixed(2);
+  const lx=(Math.sin(p*Math.PI*2.2+0.7)*2.2).toFixed(2), lz=(-2+p*20+3).toFixed(2);
+  push(`K${i} p=${p.toFixed(4)} (${Math.round(p*100)}%) — ${zone}:`);
+  push(`   camera (${cx}, ${cy}, ${cz}) lookAt (${lx}, 1.35, ${lz}) fov ${i===0?46:i===16?38:40+(i%3)}°.`);
+  push(`   Visible section: ${p<0.08?"HERO":p>0.92?"BOOKING":"zone "+Math.min(7,Math.floor(p*8))}; dock active index ${Math.min(7,Math.floor(p*8))}; rail fill ${(p*100).toFixed(0)}%.`);
+  push(`   Door/marker state: ${p<0.12?"door closed→opening":p>0.85?"booking markers + form visible":"zone markers visible, form hidden"}.`);
+  push(`   Collision guard: keep camera x within ±3.2, z path clear of hero objects listed in STEP 14.`);
+ }
+ push(``,`────────────────────────────────────────`,`STEP 16 — Procedural textures (canvas, exact recipes)`,`────────────────────────────────────────`);
+ const tex=[["floor planks/tiles","1024²","bands + grain strokes + 40k noise dots"],["wall panels","512²","seam + highlight + 9k noise"],["price board","1024×640","five services + prices, mono, accent header"],["service posters ×5","512×640 each","icon shape + name + price, one per service"],["review cards","512×320","stars, quote, first name"],["rug","1024×680","border bands, medallion, corner roundels"],["sky","1024×512","gradient, sun/moon, clouds, stars if dusk"],["tablet screen","512×640","booking slots grid, today highlighted"],["terminal screen","256×320","QR pattern → green tick states"],["clock face","256²","ticks + numerals, hands are geometry"],["offer banner","1024×256","bold offer text, accent ground"],["sign letters","1024×256","business name, raised-look shading"],["floor path dashes","256²","accent dashes, alpha fade"],["avatar clothing","256²","two-tone staff/customer colours"],["window decals","512²","hours + services, transparent"],["proof wall stats","1024×512","rating, counts, badges"]];
+ tex.forEach((x,i)=>{
+  push(`Texture ${i+1} ${x[0]} — canvas ${x[1]}:`);
+  push(`   Draw for ${b.name}: ${x[2]}; seeded PRNG seed ${t.id*10+i}; fonts loaded first (2.5s cap).`);
+  push(`   ${b.name} colour: base cream/ink with ${t.c1} accents and ${t.c2} secondary; text contrast ≥4.5:1 at final size.`);
+  push(`   ${b.name} texture setup: CanvasTexture, colorSpace SRGB, anisotropy 8, generateMipmaps true, repeat only if tiling.`);
+  push(`   ${b.name} fallback: if canvas 2D fails, flat material colour ${t.c1} — scene must still read.`);
+ });
+ push(``,`────────────────────────────────────────`,`STEP 17 — Markers, form, dock (exact data)`,`────────────────────────────────────────`);
+ svc.forEach((s,i)=>{
+  push(`Marker ${i+1}: "${s[0]} — ${money(s[1])}" anchor (${(-3+i*1.5).toFixed(1)}, ${(1.1+i*.18).toFixed(2)}, ${(2+i*2.4).toFixed(1)}), zone ${3+Math.min(i,4)}, tap → scroll p=${(0.34+i*0.11).toFixed(2)} + object glow 1.8s.`);
+ });
+ push(`Marker 6: "Book in 30 seconds" anchor (2.6, 1.25, 14.6), tap → p=1, focus name field.`);
+ push(`Marker 7: "UPI & cards accepted" anchor (3.4, 1.05, 15.2), tap → payment row highlight.`);
+ push(`Marker 8: "Open today 9 AM–9 PM" anchor (-3.8, 2.2, 0.4), hero/entrance only.`);
+ push(`Safe area: desktop x>40% width, x<width-260, y 80..height-110;`);
+ push(`mobile y<40% height, dots only. Hide if projected z≥1 or zone inactive.`);
+ const fields=[["Your name","text","name","e.g. Priya Sharma","required, min 2 chars"],["Phone (WhatsApp)","tel","tel","10-digit mobile","required, /^[6-9]\\d{9}$/ after stripping +91"],["Service","chips","—",svc.map(s=>s[0]).join(" / "),"exactly one selected, first preselected"],["Preferred day","date","—","today .. +30 days","not in the past"],["Preferred time","select","—","9 AM .. 8 PM hourly","disable past slots today"],["Notes (optional)","textarea","—","Anything we should know?","max 240 chars, counter shown"],["Submit","button","—","Confirm booking →","spinner 600ms, then success token"],["Success","panel","—","✓ Booked — token #A-1042","confetti burst, WhatsApp deep-link button, restore 4s"]];
+ fields.forEach((f,i)=>{
+  push(`Form field ${i+1} ${f[0]}: type ${f[1]}, autocomplete ${f[2]}, placeholder/options "${f[3]}".`);
+  push(`   Validation: ${f[4]}; error text inline #f87171, aria-describedby, never alert().`);
+ });
+ push(`Dock buttons: ${zones.map((z,i)=>"0"+i+" "+z[0].split(" ")[0]).join(" · ")}; click scrolls to p=${zones.map((z,i)=>(i/7).toFixed(2)).join(", ")} smooth.`);
+ push(`Rail: 8 bars, fill = clamp((p - zoneStart + .04)/zoneSpan) per zone, colour rotates ${t.c1}→${t.c2}.`);
+ push(``,`────────────────────────────────────────`,`STEP 18 — Responsive camera math + fallbacks`,`────────────────────────────────────────`);
+ [[1440,900],[1024,768],[768,1024],[540,1170],[390,844],[360,740]].forEach(([w,h])=>{
+  const a=w/h, fov=Math.min(85,Math.round(2*Math.atan(Math.tan(20*Math.PI/180)*Math.max(1,1.455/a))*180/Math.PI));
+  push(`Viewport ${w}×${h} aspect ${a.toFixed(2)}: fov ${fov}°, ${a<1?"portrait viewOffset height×1.45, y offset height×.45, subject top 42%":"no viewOffset, text left 470px"}, dock ${w<=900?"numbers only":"labelled"}, markers ${w<=900?"dots":"labelled"}.`);
+ });
+ push(`FOV rule: tan(fov/2)=tan(keyframeFov/2)×max(1,1.455/aspect), cap 85°.`);
+ push(`Sky cover-fit: aspect>1 repeat(1,1/aspect) offsetY (1-1/aspect)/2;`);
+ push(`else repeat(aspect,1) offsetX (1-aspect)/2. Recompute on resize (debounce 120ms).`);
+ push(`Pixel ratio min(dpr,1.5); if fps<30 for 3s: bloom off, particles`);
+ push(`halved, pixelRatio 1.25; if still <24: static poster + stacked page.`);
+ push(`No WebGL/context lost: gradient hero + all copy/prices/form stacked,`);
+ push(`same order as zones. Reduced motion: jump between keyframes, no idle`);
+ push(`motion/confetti. Save-data: poster image (canvas snapshot) + stacked.`);
+ push(`Touch: native scroll only, no scroll-jacking; tap targets ≥44px.`);
+ push(``,`────────────────────────────────────────`,`STEP 19 — Verification (all must pass)`,`────────────────────────────────────────`);
+ const checks=["scroll 0→100% slowly: no wall/furniture clipping at any K pose","scroll fast fling: damping settles, no overshoot past back wall","each zone section/dock/rail/markers agree at p midpoints","prices identical on board, markers, chips, copy: "+svc.map(s=>s[0]+" "+money(s[1])).join("; "),"door opens p .08–.14 and closes on scroll back","form: empty submit errors, bad phone error, valid success token","confetti fires once on success, not on re-render","marker tap scrolls + glows correct object","keyboard: dock, markers, form fully operable, focus visible","screen reader: inactive sections aria-hidden + inert","390×844: text sheet never covers hero object centre","360×740: no horizontal scroll, dock fits","1440×900: text column + scene balanced, markers in safe area","resize/rotate mid-scroll keeps p and framing","reduced motion: static composed scenes, form works","WebGL off: stacked fallback complete with prices + form","save-data: poster + stacked, no Three.js download","fps ≥50 desktop, ≥30 mid Android; bloom auto-off path tested","console clean; network only fonts + Three.js CDN","textures: no blurry text at final size, fonts loaded before draw","colours: AA contrast for all overlay copy over backdrop","no copied branding/copy/assets; names/prices are the owner's to edit","single index.html, commented by STEP, tokens at top for rebrand","owner edit test: change name/colour/price in tokens only, scene updates"];
+ checks.forEach(c=>push(`  □ ${c}`));
+ push(``,`End of bespoke blueprint for ${b.name}. Build exactly this;`);
+ push(`where a value is given, use it — do not substitute generic filler.`);
  return L.join("\n");
 }
+function deepRegular(t){
+ const cat=CAT[t.cat]||CAT.Hero,L=[],push=(...a)=>a.forEach(x=>L.push(x));
+ const head=(HEADS[t.cat]||HEADS.Hero)[t.id%3];
+ push(``,`────────────────────────────────────────`,`STEP 9 — Component inventory (build every piece)`,`────────────────────────────────────────`);
+ push(`Canvas/coordinate system: design at 1440×900, content max 1180px,`);
+ push(`12-col grid, 24px gutters, section padding 72px. ${t.layout} layout,`);
+ push(`${t.style} style (${t.c1} → ${t.c2}), ${t.anim} signature motion.`);
+ const comps=[];
+ cat[2].forEach(s=>{comps.push(s[0]+" — container");comps.push(s[0]+" — text stack");comps.push(s[0]+" — action/visual")});
+ ["sticky header","logo mark","nav links","primary CTA","ghost CTA","eyebrow badge","headline","subcopy","trust row","visual panel","floating chip A","floating chip B","card shell","icon disc","price/number block","tick list","form field","error text","success panel","footer bar","scroll cue","focus ring","skeleton state","empty state"].forEach(c=>comps.push(c));
+ comps.slice(0,42).forEach((c,i)=>{
+  const h=hashN(t.slug+c);
+  push(`${i+1}. ${c}:`);
+  push(`   Size/position: ${["full content width","span 6 cols","span 4 cols","span 3 cols","auto, min 44px tall"][h%5]}, radius ${[12,16,18,24,999][h%5]}px, padding ${[12,16,20,24][h%4]}px.`);
+  push(`   Style: ${t.style} tokens; ${i%4===0?"gradient "+t.c1+"→"+t.c2:i%4===1?"panel surface, hairline border":i%4===2?"ink text on bg, accent detail":"accent-tinted wash"}; shadow only on raised cards.`);
+  push(`   Motion/state: ${t.anim} entrance stagger ${(i%6)*90}ms; hover lift 2–4px where clickable; focus-visible ring; reduced-motion static.`);
+ });
+ push(``,`────────────────────────────────────────`,`STEP 10 — Exact layout grid per breakpoint`,`────────────────────────────────────────`);
+ [[1440,"12 cols, headline 72px, cards 3-across, visual right/centre per "+t.layout],[1180,"content max reached, side padding 48px, cards 3-across"],[1024,"8 cols, padding 40px, cards 2–3 across, headline 54px"],[768,"6 cols, padding 28px, cards 2-across, nav condensed"],[540,"4 cols, padding 20px, single column cards, CTA full-width"],[390,"4 cols, padding 18px, headline 38px, tap targets ≥44px"],[360,"padding 16px, no overflow, long words wrap, prices shrink"]].forEach(([w,note])=>{
+  push(`Width ${w}px: ${note}.`);
+  push(`   Header ${w<=900?"hamburger + CTA visible":"full nav"}; grid gap ${w<=640?16:24}px; section padding ${w<=640?44:w<=1024?56:72}px.`);
+  push(`   Visual aspect ${w<=640?"4:3":"16:10"} preserved; text max ${w<=640?"100%":"560px"}; buttons ${w<=640?"stacked full-width":"inline row"}.`);
+ });
+ push(``,`────────────────────────────────────────`,`STEP 11 — Animation timeline (${t.anim}, exact)`,`────────────────────────────────────────`);
+ for(let i=0;i<12;i++){
+  push(`t=${(i*0.18).toFixed(2)}s: ${["eyebrow fades in","headline line 1 rises 18px","headline line 2 (gradient) rises","subcopy fades","CTA row pops scale .96→1","visual panel reveals clip-path","floating chip A drifts in","floating chip B drifts in","first card staggers up","remaining cards stagger 90ms","trust row fades","scroll cue starts loop"][i]}; easing cubic-bezier(.2,.7,.2,1), transform/opacity only.`);
+ }
+ push(`Signature ${t.anim}: ${ANIM[t.anim]}`);
+ push(`Scroll reveal threshold 15%, once only, unobserve after .in.`);
+ push(`Parallax: pointer ±3° on visual (desktop), lerp .08, off on touch.`);
+ push(`Pause all loops off-screen (IntersectionObserver) and tab hidden.`);
+ push(`Reduced motion: final states immediately, no loops, no parallax.`);
+ push(``,`────────────────────────────────────────`,`STEP 12 — States, copy deck, edge cases`,`────────────────────────────────────────`);
+ push(`Headline exact: "${head}". Primary CTA exact: "${cat[1]}".`);
+ cat[2].forEach((s,i)=>{
+  push(`Block ${i+1} ${s[0]} — copy: ${s[1]}`);
+  push(`   Behaviour: ${s[2]} States: idle / hover / focus / active / disabled where relevant.`);
+ });
+ ["loading skeleton (shimmer, aria-busy)","empty state with next action","error state inline, retry button","success state replaces form","offline: cached copy still readable","long name/price overflow wraps, never clips","₹ formatting en-IN with commas","keyboard-only full pass, Esc closes overlays","screen-reader order = visual order","contrast AA on bg, panel and gradient (large text only)"].forEach((x,i)=>{
+  push(`Edge ${i+1}: ${x}.`);
+ });
+ push(``,`────────────────────────────────────────`,`STEP 13 — Verification (all must pass)`,`────────────────────────────────────────`);
+ ["1440/1024/768/540/390/360 screenshots, no overlap or clipping","headline + CTA exact copy, gradient final phrase","every STEP 4 block present in order","animation visible, pauses off-screen, reduced-motion safe","hover/focus/active states on every interactive element","form/toggle/accordion idle-error-success states","counters format ₹ en-IN and land on exact values","no lorem ipsum, no invented stats/testimonials","console clean, only Google Fonts external request","single index.html commented by STEP, tokens editable at top"].forEach(c=>push(`  □ ${c}`));
+ push(``,`End of deep blueprint for "${t.title}". Use given values exactly.`);
+ return L.join("\n");
+}
+
 function previewPrompt(t){
  const full=buildPrompt(t),lines=full.split("\n");
  /* deterministic structured preview: first 2 content lines per STEP */
