@@ -149,7 +149,6 @@ footer{text-align:center;color:#737373;padding:40px}
 <script src="data.js?v=prompt1"></script>
 <script src="business3d.js?v=biz3d1"></script>
 <script src="snapshot.js?v=biz3d1"></script>
-<script src="prompt.js?v=biz3d1"></script>
 <script src="live3d.js?v=live3d2"></script>
 <script>
 let shown=48,sort='latest',current=null,unlocked=false,user=null;
@@ -217,11 +216,38 @@ function closeM(){modal.classList.remove('open')}
 modal.onclick=e=>{if(e.target==modal)closeM()};
 unlockBtn.onclick=()=>{openM(TEMPLATES.find(t=>!t.free).id);paybox.style.display='block'};
 function canPrompt(){return !!current&&(current.free||unlocked)}
-function renderPrompt(){if(!current)return;let full=buildTemplatePrompt(current),lines=full.split('\n').length,ok=canPrompt();
+const WORKER='https://syedsubhani-razorpay.subhanisyed440.workers.dev';
+const promptCache={};
+async function fetchTemplate(kind){
+ const headers={'Content-Type':'application/json'};
+ try{let tok=window.getTemplateIdToken?await window.getTemplateIdToken():null;
+  if(tok)headers.Authorization='Bearer '+tok;}catch(e){}
+ let r=await fetch(WORKER+'/template-content',{method:'POST',headers,
+  body:JSON.stringify({id:current.id,kind})});
+ let d=await r.json().catch(()=>({}));
+ if(!r.ok){let e=new Error(d.error||'Download blocked.');e.status=r.status;e.code=d.code;throw e}
+ return d;
+}
+async function fullPrompt(){
+ if(promptCache[current.id])return promptCache[current.id];
+ let d=await fetchTemplate('prompt');promptCache[current.id]=d.content;return d.content;
+}
+function blocked(e){
+ paybox.style.display='block';
+ showToast(e.status===401?'Sign in with Google first, then unlock Premium ₹100.':
+  'Premium locked — unlock for ₹100 to download.');
+}
+async function renderPrompt(){if(!current)return;let ok=canPrompt(),id=current.id;
  pTitle.textContent=(ok?'Full build prompt — ':'Prompt preview — ')+current.title;
- pMeta.textContent=lines+' lines · '+full.length.toLocaleString('en-IN')+' characters'+(ok?'':' · preview only');
- pText.textContent=ok?full:buildTemplatePromptPreview(current);
- pCopy.disabled=pTxt.disabled=pMd.disabled=!ok;
+ pText.textContent='Loading…';pCopy.disabled=pTxt.disabled=pMd.disabled=true;
+ try{
+  if(ok){let txt=await fullPrompt();if(!current||current.id!==id)return;
+   pMeta.textContent=txt.split('\n').length+' lines · '+txt.length.toLocaleString('en-IN')+' characters';
+   pText.textContent=txt;pCopy.disabled=pTxt.disabled=pMd.disabled=false;}
+  else{let d=await fetchTemplate('preview');if(!current||current.id!==id)return;
+   pMeta.textContent=d.lines+' lines · '+d.chars.toLocaleString('en-IN')+' characters · preview only';
+   pText.textContent=d.preview;}
+ }catch(e){if(current&&current.id===id){pText.textContent='Preview unavailable — please retry.';if(ok)blocked(e)}}
  pCopy.textContent=ok?'Copy full prompt':'Unlock Premium to copy';
  pNote.textContent=ok?'Paste this into any AI builder, or download it as .txt / .md.':'This is a structured preview. The ₹100 Premium unlock opens the full prompt (view, copy, .txt/.md) for every premium template on your Google account.';
 }
@@ -235,13 +261,11 @@ function downloadText(name,txt,type){let a=document.createElement('a');
 let toastTimer;function showToast(msg){mStatus.textContent=msg;toast.textContent=msg;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),3400)}
 mView.onclick=()=>{promptbox.style.display='block';renderPrompt();promptbox.scrollIntoView({behavior:'smooth',block:'nearest'})};
 pClose.onclick=()=>{promptbox.style.display='none'};
-pCopy.onclick=async()=>{if(!canPrompt())return;let ok=await copyText(buildTemplatePrompt(current));
- showToast(ok?'Full prompt copied ✓':'Copy failed — select the text above and copy manually.')};
-pTxt.onclick=()=>{if(!canPrompt())return;downloadText(current.slug+'-prompt.txt',buildTemplatePrompt(current));showToast('Prompt .txt downloaded ✓')};
-pMd.onclick=()=>{if(!canPrompt())return;downloadText(current.slug+'-prompt.md','# '+current.title+' — build prompt\n\n```text\n'+buildTemplatePrompt(current)+'\n```\n','text/markdown');showToast('Prompt .md downloaded ✓')};
-function downloadHTML(t){let html=`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t.title}</title><style>body{margin:0;font-family:system-ui;background:#070707;color:#fff}.hero{min-height:92vh;display:grid;place-items:center;text-align:center;padding:40px;background:radial-gradient(circle at 20% 20%,${t.c1}66,transparent 45%),radial-gradient(circle at 80% 80%,${t.c2}66,transparent 45%),#070707}h1{font-size:clamp(40px,8vw,84px);letter-spacing:-.04em;line-height:1.02;max-width:900px}p{color:#a3a3a3;max-width:620px;margin:20px auto;line-height:1.6}a{display:inline-block;background:#fff;color:#000;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:700}.card{animation:up .8s both}@keyframes up{from{opacity:0;transform:translateY(24px)}}</style></head><body><section class="hero"><div class="card"><small>${t.cat.toUpperCase()} · ${t.style.toUpperCase()}</small><h1>Your headline here.</h1><p>${t.desc} Replace this text with your product story.</p><a href="#">Get started</a></div></section></body></html>`;
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=t.slug+'.html';a.click()}
-mDownload.onclick=()=>{if(current.free||unlocked){downloadHTML(current);showToast('Downloaded ✓')}else paybox.style.display='block'};
+pCopy.onclick=async()=>{try{let ok=await copyText(await fullPrompt());
+ showToast(ok?'Full prompt copied ✓':'Copy failed — select the text above and copy manually.')}catch(e){blocked(e)}};
+pTxt.onclick=async()=>{try{downloadText(current.slug+'-prompt.txt',await fullPrompt());showToast('Prompt .txt downloaded ✓')}catch(e){blocked(e)}};
+pMd.onclick=async()=>{try{downloadText(current.slug+'-prompt.md','# '+current.title+' — build prompt\n\n```text\n'+await fullPrompt()+'\n```\n','text/markdown');showToast('Prompt .md downloaded ✓')}catch(e){blocked(e)}};
+mDownload.onclick=async()=>{try{let d=await fetchTemplate('html');downloadText(d.filename,d.content,'text/html');showToast('Downloaded ✓')}catch(e){blocked(e)}};
 try{let qp=new URLSearchParams(location.search).get('q');if(qp){q.value=qp;if(/salon|gym|clinic|restaurant|kirana|tuition/i.test(qp))cat.value='Business 3D'}}catch(e){}
 render();
 </script>
@@ -252,7 +276,8 @@ import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged} from "htt
 import {getFirestore,doc,getDoc,setDoc,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
 const app=initializeApp(window.firebaseConfig||firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const OWNERS=["subhanisyed440@gmail.com","projectaclassification@gmail.com"];
-onAuthStateChanged(auth,async u=>{user=u;if(!u)return;
+window.getTemplateIdToken=async()=>user?await user.getIdToken():null;
+onAuthStateChanged(auth,async u=>{user=u;if(!u){unlocked=false;document.getElementById('qrbox').style.display='none';document.getElementById('authState').textContent='Free templates download instantly. Premium: sign in first, then pay.';if(window.refreshPromptAccess)refreshPromptAccess();return;}
  document.getElementById('qrbox').style.display='block';
  document.getElementById('authState').textContent='Signed in as '+u.email;
  try{let s=await getDoc(doc(db,"entitlements",u.uid));
@@ -266,7 +291,7 @@ signIn.onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>paySt
 razorpay.onclick=async()=>{if(!user){payStatus.textContent='Sign in first.';return}
  try{let m=await import("../payments/razorpay-checkout.js?v=3");
   await m.startRazorpayCheckout({user,product:"templates",onStatus:t=>payStatus.textContent=t});
-  unlocked=true;payStatus.textContent='Unlocked ✓ Download now.';mDownload.textContent='Download HTML';if(window.refreshPromptAccess)refreshPromptAccess();
+  let s2=await getDoc(doc(db,"entitlements",user.uid));unlocked=OWNERS.includes(user.email)||(s2.exists()&&s2.data().templatesPremium===true);payStatus.textContent=unlocked?'Unlocked ✓ Download now.':'Payment received — unlock is activating, please wait a minute and reopen.';if(window.refreshPromptAccess)refreshPromptAccess();
  }catch(e){payStatus.textContent=e.message+' Use UPI QR below.'}};
 submitUtr.onclick=async()=>{if(!user){payStatus.textContent='Sign in first.';return}
  let v=utr.value.trim();if(v.length<6){payStatus.textContent='Enter valid UTR.';return}
