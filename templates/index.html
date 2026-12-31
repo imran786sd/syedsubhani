@@ -146,6 +146,18 @@ h1{font-size:clamp(42px,6.4vw,76px);letter-spacing:-.045em}
  .card .scene{aspect-ratio:4/3}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* gallery flaw fixes: sticky toolbar, modal actions, single scroll */
+.toolbar{position:sticky;top:64px;z-index:4;background:rgba(5,5,5,.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.08);padding-top:14px;padding-bottom:14px;border-radius:0 0 18px 18px}
+.foot b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.foot small{white-space:normal;line-height:1.45}
+.modal{padding:12px}.panel{max-height:94dvh;overscroll-behavior:contain;scrollbar-gutter:stable}
+.m-actions{position:sticky;bottom:-22px;z-index:6;display:flex;gap:10px;flex-wrap:wrap;margin:16px -22px -22px;padding:14px 22px calc(14px + env(safe-area-inset-bottom));background:rgba(17,17,17,.94);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.12)}
+.m-actions .btn{flex:1 1 180px;padding:15px 20px;font-size:15px}
+#mDownload.locked{background:#fff;color:#000}
+#promptbox pre{max-height:none;overflow:visible}
+body.modal-open{overflow:hidden}
+@media(max-width:640px){.toolbar{top:64px;padding:10px 14px;gap:8px}.toolbar select{max-width:46vw}.seg{order:3}.panel{padding:18px 14px}.m-actions{bottom:-18px;margin:14px -14px -18px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}.m-actions .btn{flex:1 1 140px}}
 </style></head><body>
 <nav><b>Syed Subhani</b><a href="../">Home</a><a href="../tools/">Free Tools</a><a href="../premium/">Premium</a><a href="../deals/">Shopping</a><a href="../search/">Price Search</a><a href="./">Templates</a></nav>
 <header class="hero"><span class="badge">✦ 600 animated templates · 105 free</span>
@@ -155,10 +167,10 @@ h1{font-size:clamp(42px,6.4vw,76px);letter-spacing:-.045em}
 <div class="row" style="justify-content:center"><button class="btn" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Browse templates</button>
 <button class="btn dark" id="unlockBtn">Unlock Premium — ₹100</button></div>
 <p class="muted" id="authState">Free templates download instantly. Premium: sign in first, then pay.</p></header>
-<div class="toolbar"><select id="cat" aria-label="Category"><option>All styles</option></select>
+<div class="toolbar"><select id="cat" aria-label="Category"><option>All categories</option></select>
 <select id="tier" aria-label="Tier" style="display:none"><option value="all">Free + Premium</option><option value="free">Free only</option><option value="premium">Premium only</option></select>
 <div class="seg" role="tablist"><button data-seg="all" class="on">All</button><button data-seg="free">Free</button><button data-seg="premium">Premium</button><button data-seg="biz">Business 3D</button></div>
-<select id="sortSel" aria-label="Sort" style="margin-left:auto"><option value="latest">Latest</option><option value="popular">Popular</option></select></div>
+<select id="sortSel" aria-label="Sort" style="margin-left:auto"><option value="featured">Featured mix</option><option value="latest">Latest</option><option value="popular">Popular</option></select></div>
 <main class="grid" id="grid"></main>
 <p id="count"></p><div style="text-align:center;padding-bottom:56px"><button class="btn dark" id="more">Load more</button></div>
 <section class="faq"><h2>Questions, answered</h2>
@@ -174,7 +186,7 @@ h1{font-size:clamp(42px,6.4vw,76px);letter-spacing:-.045em}
 <button class="btn dark m-close" aria-label="Close" onclick="closeM()">✕</button>
 <h2 id="mTitle"></h2><p class="muted" id="mDesc"></p>
 <div class="scene" id="mScene"></div>
-<div class="row"><button class="btn" id="mDownload">Download HTML</button>
+<div class="m-actions"><button class="btn" id="mDownload">Download HTML</button>
 <button class="btn dark" id="mView">View Prompt</button></div>
 <div id="promptbox"><div class="p-head"><b id="pTitle">Build prompt</b><span class="muted" id="pMeta"></span></div>
 <pre id="pText" tabindex="0"></pre>
@@ -198,10 +210,10 @@ h1{font-size:clamp(42px,6.4vw,76px);letter-spacing:-.045em}
 <script src="data.js?v=prompt1"></script>
 <script src="business3d.js?v=biz3d1"></script>
 <script src="snapshot.js?v=biz3d1"></script>
-<script src="live3d.js?v=live3d2"></script>
+<script src="live3d.js?v=live3d3"></script>
 <script>
-let shown=24,sort='latest',current=null,unlocked=false,user=null;
-const cats=[...new Set(TEMPLATES.map(t=>t.cat))];
+let shown=24,sort='featured',current=null,unlocked=false,user=null;
+const cats=[...new Set(TEMPLATES.map(t=>t.cat))].filter(c=>c!=='Business 3D');
 cats.forEach(c=>{let o=document.createElement('option');o.textContent=c;cat.appendChild(o)});
 
 /* ---- layout-accurate animated renders per category + layout ---- */
@@ -243,24 +255,36 @@ function tplRender(t,large){
  return `<div class="tpl ${cls} layout-${t.layout.toLowerCase()} anim-${t.anim}"><div class="t-top"><i></i><i></i><i></i><b>${t.title}</b><span class="chip">${t.free?"FREE":"PREMIUM ₹100"}</span><span>${t.layout}</span></div><div class="tpl-inner" style="height:calc(100% - 20px)">${inner}</div></div>`;
 }
 
+function diversify(a){let buckets={},order=[];a.forEach(x=>{let k=x.cat;if(!buckets[k]){buckets[k]=[];order.push(k)}buckets[k].push(x)});
+ order.sort((x,y)=>(x==='Business 3D')-(y==='Business 3D'));
+ let out=[],lastCat='',lastStyle='';while(out.length<a.length){let progressed=false;
+  for(let k of order){let b=buckets[k];if(!b.length)continue;
+   let idx=b.findIndex(x=>x.cat!==lastCat&&x.style!==lastStyle);if(idx<0)idx=0;
+   let x=b.splice(idx,1)[0];out.push(x);lastCat=x.cat;lastStyle=x.style;progressed=true}
+  if(!progressed)break}return out}
 function filtered(){let q=document.getElementById('q').value.toLowerCase(),c=cat.value,t=tier.value;
- let a=TEMPLATES.filter(x=>(c=='All styles'||x.cat==c)&&(t=='all'||(t=='free')==x.free)&&(x.title+' '+x.cat+' '+x.style+' '+x.layout+' '+x.anim+' '+x.slug+' '+x.desc+' '+(x.biz?x.biz.name+' '+x.biz.category+' '+x.biz.services.map(s=>s[0]).join(' '):'')).toLowerCase().includes(q));
- return sort=='popular'?a.sort((x,y)=>y.pop-x.pop):a.sort((x,y)=>y.id-x.id)}
+ let bizOnly=document.querySelector('[data-seg="biz"]')?.classList.contains('on');
+ let a=TEMPLATES.filter(x=>(bizOnly?x.cat=='Business 3D':(c=='All categories'||x.cat==c))&&(t=='all'||(t=='free')==x.free)&&(x.title+' '+x.cat+' '+x.style+' '+x.layout+' '+x.anim+' '+x.slug+' '+x.desc+' '+(x.biz?x.biz.name+' '+x.biz.category+' '+x.biz.services.map(s=>s[0]).join(' '):'')).toLowerCase().includes(q));
+ if(sort=='popular')a.sort((x,y)=>y.pop-x.pop||y.id-x.id);
+ else if(sort=='latest')a.sort((x,y)=>y.id-x.id);
+ else a.sort((x,y)=>(y.pop+((y.id*37)%23))-(x.pop+((x.id*37)%23)));
+ return diversify(a)}
 function render(){let a=filtered();grid.innerHTML=a.slice(0,shown).map((t,i)=>`
 <article class="card" style="animation-delay:${(i%12)*50}ms" onclick="openM(${t.id})">
-<div class="scene" style="--c1:${t.c1};--c2:${t.c2}"><img class="snap" loading="lazy" decoding="async" alt="" aria-hidden="true" src="${templateSnapshotURI(t)}"><canvas class="live3d" data-live3d="${t.id}"></canvas><span class="tagchip ${t.free?'free':''}">${t.free?'FREE':'PREMIUM'}</span></div>
+<div class="scene" style="--c1:${t.c1};--c2:${t.c2}"><img class="snap" loading="lazy" decoding="async" alt="" aria-hidden="true" src="${templateSnapshotURI(t)}"><canvas class="live3d" data-live3d="${t.id}"></canvas><span class="tagchip ${t.free?'free':''}">${t.free?(t.cat==='Business 3D'?'FREE SAMPLE':'FREE'):'PREMIUM ₹100'}</span></div>
 <div class="foot"><div><b>${Live3D.concept(t).name} — ${t.title}</b><small>${t.cat} · ${t.cat==='Business 3D'?'400+ line 3D prompt':t.anim+' · '+t.layout}</small></div>
-<div class="price ${t.free?'free':''}">${t.free?'Free':'₹100'}</div></div></article>`).join('')||'<p class="muted">No templates match. Try another search.</p>';
+<div class="price ${t.free?'free':''}" aria-label="${t.free?'Free download':'Premium unlock 100 rupees'}">${t.free?'↓ Free':'🔒 ₹100'}</div></div></article>`).join('')||'<p class="muted">No templates match. Try another search.</p>';
  more.style.display=a.length>shown?'':'none';document.getElementById('count').textContent='Showing '+Math.min(shown,a.length)+' of '+a.length+' templates';if(window.Live3D)Live3D.refresh(grid)}
 q.oninput=()=>{shown=24;render()};cat.onchange=tier.onchange=()=>{shown=24;render()};
-document.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-seg]').forEach(x=>x.classList.toggle('on',x===b));let v=b.dataset.seg;if(v==='biz'){cat.value='Business 3D';tier.value='all'}else{tier.value=v;if(cat.value==='Business 3D')cat.value='All styles'}shown=24;render()});
+document.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-seg]').forEach(x=>x.classList.toggle('on',x===b));let v=b.dataset.seg;if(v==='biz'){cat.value='All categories';tier.value='all'}else{tier.value=v}shown=24;render()});
 sortSel.onchange=()=>{sort=sortSel.value;shown=24;render()};
 more.onclick=()=>{shown+=24;render()};
+function setDownloadBtn(){if(!current)return;let ok=current.free||unlocked;mDownload.textContent=ok?'⬇ Download HTML':'🔒 Download locked — Unlock ₹100';mDownload.classList.toggle('locked',!ok);mDownload.setAttribute('aria-label',ok?'Download HTML':'Download locked, unlock premium for 100 rupees')}window.setDownloadBtn=setDownloadBtn;
 function openM(id){current=TEMPLATES.find(t=>t.id==id);mTitle.textContent=Live3D.concept(current).name+' — '+current.title;mDesc.textContent=current.desc;
  mScene.style.setProperty('--c1',current.c1);mScene.style.setProperty('--c2',current.c2);mScene.innerHTML='<img class="snap" alt="" aria-hidden="true" src="'+templateSnapshotURI(current)+'"><canvas class="live3d" data-live3d="'+current.id+'" data-live3d-large></canvas><span class="live3d-hint">✦ '+Live3D.concept(current).name+' — move / touch for parallax · tap hotspots</span>';if(window.Live3D)Live3D.refresh(mScene);promptbox.style.display='none';renderPrompt();
- mDownload.textContent=current.free||unlocked?'Download HTML':'Unlock Premium — ₹100';
- paybox.style.display='none';mStatus.textContent='';modal.classList.add('open')}
-function closeM(){modal.classList.remove('open')}
+ setDownloadBtn();
+ paybox.style.display='none';mStatus.textContent='';modal.classList.add('open');document.body.classList.add('modal-open');document.querySelector('.panel').scrollTop=0}
+function closeM(){modal.classList.remove('open');document.body.classList.remove('open');document.body.classList.remove('modal-open')}
 modal.onclick=e=>{if(e.target==modal)closeM()};
 unlockBtn.onclick=()=>{openM(TEMPLATES.find(t=>!t.free).id);paybox.style.display='block'};
 function canPrompt(){return !!current&&(current.free||unlocked)}
@@ -299,7 +323,7 @@ async function renderPrompt(){if(!current)return;let ok=canPrompt(),id=current.i
  pCopy.textContent=ok?'Copy full prompt':'Unlock Premium to copy';
  pNote.textContent=ok?'Paste this into any AI builder, or download it as .txt / .md.':'This is a structured preview. The ₹100 Premium unlock opens the full prompt (view, copy, .txt/.md) for every premium template on your Google account.';
 }
-window.refreshPromptAccess=function(){if(current){mDownload.textContent=current.free||unlocked?'Download HTML':'Unlock Premium — ₹100';renderPrompt()}};
+window.refreshPromptAccess=function(){if(current){setDownloadBtn();renderPrompt()}};
 async function copyText(txt){try{await navigator.clipboard.writeText(txt);return true}catch(e){
  let ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);
  ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
@@ -314,7 +338,7 @@ pCopy.onclick=async()=>{try{let ok=await copyText(await fullPrompt());
 pTxt.onclick=async()=>{try{downloadText(current.slug+'-prompt.txt',await fullPrompt());showToast('Prompt .txt downloaded ✓')}catch(e){blocked(e)}};
 pMd.onclick=async()=>{try{downloadText(current.slug+'-prompt.md','# '+current.title+' — build prompt\n\n```text\n'+await fullPrompt()+'\n```\n','text/markdown');showToast('Prompt .md downloaded ✓')}catch(e){blocked(e)}};
 mDownload.onclick=async()=>{try{let d=await fetchTemplate('html');downloadText(d.filename,d.content,'text/html');showToast('Downloaded ✓')}catch(e){blocked(e)}};
-try{let qp=new URLSearchParams(location.search).get('q');if(qp){q.value=qp;if(/salon|gym|clinic|restaurant|kirana|tuition/i.test(qp)){cat.value='Business 3D';document.querySelectorAll('[data-seg]').forEach(x=>x.classList.toggle('on',x.dataset.seg==='biz'))}}}catch(e){}
+try{let qp=new URLSearchParams(location.search).get('q');if(qp){q.value=qp;if(/salon|gym|clinic|restaurant|kirana|tuition/i.test(qp)){cat.value='All categories';document.querySelectorAll('[data-seg]').forEach(x=>x.classList.toggle('on',x.dataset.seg==='biz'))}}}catch(e){}
 render();
 </script>
 <script src="../tracker/config.js"></script>
@@ -331,7 +355,7 @@ onAuthStateChanged(auth,async u=>{user=u;if(!u){unlocked=false;document.getEleme
  try{let s=await getDoc(doc(db,"entitlements",u.uid));
   unlocked=OWNERS.includes(u.email)||(s.exists()&&s.data().templatesPremium===true);
   if(unlocked){document.getElementById('authState').textContent='Premium templates unlocked ✓';
-   document.getElementById('mDownload').textContent='Download HTML';if(window.refreshPromptAccess)refreshPromptAccess();}
+   if(window.setDownloadBtn)setDownloadBtn();if(window.refreshPromptAccess)refreshPromptAccess();}
   else{let r=doc(db,"activationRequests",u.uid+"_templates"),old=await getDoc(r);
    if(!old.exists())await setDoc(r,{uid:u.uid,email:u.email,product:"templates",status:"awaiting_utr",utr:"",createdAt:serverTimestamp()});}
  }catch(e){}});
