@@ -66,5 +66,12 @@
       "text": "#ffffff",
       "sub": "#ede9fe"
     }
-  ]
+  ],
+  "openverse": {
+    "enabled": true,
+    "maxSearchesPerRun": 6,
+    "pageSize": 20,
+    "cacheDays": 30,
+    "note": "Openverse CC0/PDM/BY/BY-SA real photos, per-topic cached pools; anonymous search is rate-limited so searches are capped per run with illustration fallback. Optional OPENVERSE_ACCESS_TOKEN env for registered limits."
+  }
 }

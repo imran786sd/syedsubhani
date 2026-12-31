@@ -17,6 +17,144 @@ function assertPinImage(url, id) {
     throw new Error(`${id}: pin image must be a generated /pins/img/ graphic, got ${url}`);
 }
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// --- Real photos via Openverse (openly licensed only) -----------------------
+// Syed asked for real images like his old news pins, but Google News photos/text
+// are copyrighted, so we use Openverse-indexed CC0 / Public Domain Mark /
+// CC BY / CC BY-SA photos only (commercial use + modification allowed).
+// Anonymous Openverse search is tightly rate-limited (about 10 searches/day
+// per IP), so searches are per TOPIC (cached pool in photo-cache.json), capped
+// per run, and any failure/429 falls back to the illustrated scene. Optional
+// registered access: set OPENVERSE_ACCESS_TOKEN in the workflow environment
+// (never commit it). Attribution/license/source are stored on the queue item
+// and appended to the RSS description; a short credit is printed on the pin.
+const OV = Object.assign({ enabled: true, maxSearchesPerRun: 6, pageSize: 20, cacheDays: 30 }, cfg.openverse || {});
+const OV_LICENSES = new Set(['cc0', 'pdm', 'by', 'by-sa']); // commercial + modification
+const photoCachePath = path.join(__dirname, 'photo-cache.json');
+// Cache + attribution also live in state.json, which the existing workflow
+// already commits (the GitHub integration cannot edit workflow files, so
+// queue.json/photo-cache.json write-backs alone would be lost each run).
+state.photoCache = state.photoCache || read(photoCachePath, { queries: {}, used: {} });
+state.photoMeta = state.photoMeta || {};
+const photoCache = state.photoCache;
+for (const pin of queue) if (!pin.photo && state.photoMeta[pin.id]) pin.photo = state.photoMeta[pin.id];
+let ovSearches = 0, ovThrottled = false, queueDirty = false;
+const FOCUS_BOARDS = ['beauty-nails', 'fitness', 'health-tips', 'stress-relief', 'habits', 'workout-log', 'gym-plans', 'motivation', 'free-tools', 'business-dashboards', 'deals'];
+
+function photoQueryFor(p) {
+  const h = (p.headline + ' ' + p.title).toLowerCase(), b = p.board;
+  if (b === 'beauty-nails') {
+    if (/nail|manicure|pedicure|polish|cuticle/.test(h)) return 'manicure nails polish';
+    if (/hair|scalp|beard|grooming|shave/.test(h)) return 'hair grooming salon';
+    if (/makeup|lip/.test(h)) return 'makeup beauty portrait';
+    return 'skincare face cream woman';
+  }
+  if (b === 'fitness' || b === 'workout-log' || b === 'gym-plans' || b === 'motivation') {
+    if (/leg|squat/.test(h)) return 'squat gym workout';
+    if (/chest|push|bench/.test(h)) return 'bench press gym';
+    if (/back|pull|deadlift/.test(h)) return 'deadlift gym workout';
+    if (/protein|recovery|food|eat/.test(h)) return 'healthy protein food';
+    if (/cardio|run|walk|step/.test(h)) return 'running fitness outdoors';
+    if (/yoga|stretch|mobility/.test(h)) return 'yoga stretching fitness';
+    return 'gym workout dumbbell';
+  }
+  if (b === 'health-tips' || b === 'habits') {
+    if (/sleep|night|rest/.test(h)) return 'sleeping bed rest';
+    if (/walk|step|morning|sunlight/.test(h)) return 'morning walk nature';
+    if (/water|drink|hydrat/.test(h)) return 'drinking water healthy';
+    if (/plate|protein|eat|food|breakfast|diet|vegetable|fruit/.test(h)) return 'healthy food vegetables plate';
+    if (/stretch|desk|posture/.test(h)) return 'stretching exercise home';
+    return 'healthy lifestyle wellness';
+  }
+  if (b === 'stress-relief') return /sleep|night/.test(h) ? 'calm night sleep' : 'meditation yoga calm';
+  if (b === 'free-tools') return 'computer calculator workspace';
+  if (b === 'business-dashboards') return 'small business shop owner';
+  if (b === 'deals') return 'online shopping smartphone';
+  return 'healthy lifestyle';
+}
+
+async function ovSearch(query) {
+  const hit = photoCache.queries[query];
+  const fresh = hit && (Date.now() - Date.parse(hit.fetchedAt || 0)) < OV.cacheDays * 864e5 && hit.results && hit.results.length;
+  if (fresh) return hit.results;
+  if (!OV.enabled || ovThrottled || ovSearches >= OV.maxSearchesPerRun) return (hit && hit.results) || [];
+  ovSearches++;
+  const u = new URL('https://api.openverse.org/v1/images/');
+  u.searchParams.set('q', query);
+  u.searchParams.set('license', 'cc0,pdm,by,by-sa');
+  u.searchParams.set('license_type', 'commercial');
+  u.searchParams.set('mature', 'false');
+  u.searchParams.set('page_size', String(Math.min(20, OV.pageSize)));
+  u.searchParams.set('fields', 'id,title,url,thumbnail,foreign_landing_url,license,license_version,license_url,creator,creator_url,attribution,width,height,source,provider,filetype');
+  try {
+    const headers = { 'User-Agent': 'syedsubhani-pin-bot/1.0 (+https://syedsubhani.in)', Accept: 'application/json' };
+    if (process.env.OPENVERSE_ACCESS_TOKEN) headers.Authorization = 'Bearer ' + process.env.OPENVERSE_ACCESS_TOKEN;
+    const res = await fetch(u, { headers, signal: AbortSignal.timeout(20000) });
+    if (res.status === 429) { ovThrottled = true; console.log('openverse: rate limited (429), using cache/illustration fallback'); return (hit && hit.results) || []; }
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const results = (data.results || []).filter(r => r && r.url && OV_LICENSES.has(String(r.license || '').toLowerCase())
+      && /^https:\/\//.test(r.url) && (r.width || 0) >= 700 && (r.height || 0) >= 500
+      && !BANNED_PIN_IMAGE.test(r.url + ' ' + (r.title || '')))
+      .map(r => ({ id: r.id, title: r.title || query, url: r.url, thumbnail: r.thumbnail || '', sourceUrl: r.foreign_landing_url || '', license: String(r.license).toLowerCase(), licenseVersion: r.license_version || '', licenseUrl: r.license_url || '', creator: r.creator || '', creatorUrl: r.creator_url || '', attribution: r.attribution || '', width: r.width, height: r.height, source: r.source || r.provider || '' }));
+    photoCache.queries[query] = { fetchedAt: new Date().toISOString(), results };
+    fs.writeFileSync(photoCachePath, JSON.stringify(photoCache, null, 2));
+    console.log(`openverse: "${query}" -> ${results.length} usable photos`);
+    await sleep(1200); // polite pacing between searches
+    return results;
+  } catch (e) { console.log('openverse search failed for "' + query + '":', e.message); return (hit && hit.results) || []; }
+}
+
+async function downloadPhoto(meta) {
+  for (const url of [meta.url, meta.thumbnail].filter(Boolean)) {
+    try {
+      const res = await fetch(url, { headers: { 'User-Agent': 'syedsubhani-pin-bot/1.0 (+https://syedsubhani.in)' }, signal: AbortSignal.timeout(25000) });
+      if (!res.ok) continue;
+      const type = (res.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+      if (!['image/jpeg', 'image/png'].includes(type)) continue; // resvg-safe formats only
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length < 20000 || buf.length > 8 * 1024 * 1024) continue;
+      await sleep(250);
+      return `data:${type};base64,${buf.toString('base64')}`;
+    } catch (e) { /* try thumbnail / fall back */ }
+  }
+  return null;
+}
+
+// Assign (and remember) a photo for a pin; returns data-URI or null.
+async function photoFor(p) {
+  if (!OV.enabled) return null;
+  const query = photoQueryFor(p);
+  let meta = p.photo && p.photo.url ? p.photo : null;
+  if (!meta) {
+    const pool = await ovSearch(query);
+    if (!pool.length) return null;
+    const sorted = [...pool].sort((a, b) => ((photoCache.used[a.id] || 0) - (photoCache.used[b.id] || 0)) || String(a.id).localeCompare(String(b.id)));
+    // deterministic pick among least-used so repeats spread across the pool
+    const least = sorted.filter(r => (photoCache.used[r.id] || 0) === (photoCache.used[sorted[0].id] || 0));
+    let h = 0; for (const c of p.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    meta = Object.assign({ query, via: 'Openverse' }, least[h % least.length]);
+    p.photo = meta; queueDirty = true; state.photoMeta[p.id] = meta;
+    photoCache.used[meta.id] = (photoCache.used[meta.id] || 0) + 1;
+    fs.writeFileSync(photoCachePath, JSON.stringify(photoCache, null, 2));
+  }
+  const data = await downloadPhoto(meta);
+  if (!data) { console.log(p.id + ': photo download failed, illustration fallback'); return null; }
+  return data;
+}
+function photoCredit(p) {
+  if (!p.photo) return '';
+  const lic = (p.photo.license || '').toUpperCase() + (p.photo.licenseVersion ? ' ' + p.photo.licenseVersion : '');
+  return `Photo: ${p.photo.creator || 'Openverse'} · ${lic} · via Openverse`;
+}
+function feedDescription(p) {
+  if (!p.photo) return p.description;
+  const credit = p.photo.attribution || photoCredit(p);
+  const extra = ` ${credit}${p.photo.sourceUrl ? ' Source: ' + p.photo.sourceUrl : ''}`;
+  const base = p.description.length + extra.length > 500 ? p.description.slice(0, Math.max(0, 500 - extra.length - 1)).trimEnd() + '…' : p.description;
+  return base + extra;
+}
 
 const ids = new Set();
 for (const p of queue) {
@@ -82,7 +220,7 @@ function sceneFor(p,t){
   return `<g transform="translate(80 650)"><clipPath id="sceneClip"><rect width="840" height="560" rx="44"/></clipPath><g clip-path="url(#sceneClip)">${g}</g><rect width="840" height="560" rx="44" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3"/></g>`;
 }
 
-function svgFor(p, i) {
+function svgFor(p, i, photoData) {
   const t = cfg.themes[i % cfg.themes.length];
   const n = p.headline.length, size = n <= 24 ? 92 : n <= 44 ? 76 : 62;
   const lines = wrap(p.headline, Math.floor(840 / (size * 0.60))).slice(0, 4);
@@ -93,6 +231,28 @@ function svgFor(p, i) {
   body += `<text x="80" y="${Math.min(612,y+28)}" font-size="40" fill="${t.sub}">${esc(sub)}</text>`;
   const badge = String(p.badge || 'FREE TOOL');
   const bw = Math.min(520, 90 + badge.length * 24);
+  if (photoData) {
+    // Real-photo pin: photo fills the top, headline panel below (1000x1500).
+    const plines = wrap(p.headline, 21).slice(0, 3);
+    const psize = plines.some(l => l.length > 18) ? 66 : 76;
+    let py = 1010, pbody = '';
+    for (const l of plines) { pbody += `<text x="80" y="${py}" font-size="${psize}" font-weight="800" fill="${t.text}">${esc(l)}</text>`; py += Math.round(psize * 1.1); }
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.bg1}"/><stop offset="1" stop-color="${t.bg2}"/></linearGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+<clipPath id="photoClip"><rect width="1000" height="860"/></clipPath></defs>
+<rect width="1000" height="1500" fill="url(#g)"/>
+<g clip-path="url(#photoClip)"><image href="${photoData}" x="0" y="0" width="1000" height="860" preserveAspectRatio="xMidYMid slice"/><rect width="1000" height="860" fill="url(#fade)"/></g>
+<rect x="80" y="64" width="${bw}" height="72" rx="36" fill="${t.accent}"/>
+<text x="${80+bw/2}" y="112" font-size="32" font-weight="800" text-anchor="middle" fill="${t.bg1}">${esc(badge)}</text>
+<text x="920" y="828" font-size="24" text-anchor="end" fill="#ffffff" opacity=".92">${esc(photoCredit(p))}</text>
+${pbody}
+<text x="80" y="${Math.min(1265, py + 26)}" font-size="40" fill="${t.sub}">${esc(sub)}</text>
+<rect x="80" y="1310" width="840" height="4" rx="2" fill="${t.accent}"/>
+<text x="80" y="1390" font-size="44" font-weight="800" fill="${t.text}">${esc(cfg.siteName)}</text>
+<text x="920" y="1390" font-size="34" font-weight="700" text-anchor="end" fill="${t.sub}">Save ↗</text>
+</svg>`;
+  }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif">
 <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.bg1}"/><stop offset="1" stop-color="${t.bg2}"/></linearGradient></defs>
 <rect width="1000" height="1500" fill="url(#g)"/>
@@ -107,29 +267,39 @@ ${sceneFor(p,t)}
 </svg>`;
 }
 
-// 1. release the next pins
+// 1. release the next pins (focus boards first so the limited Openverse
+// search budget is spent on gym/fitness/beauty/health before other boards)
+async function main() {
 const done = new Set(state.released.map(r => r.id));
+const focusRank = b => { const i = FOCUS_BOARDS.indexOf(b); return i < 0 ? 99 : i; };
 const batch = queue.filter(p => !done.has(p.id)).slice(0, cfg.pinsPerRun);
 const imgDir = path.join(ROOT, 'pins', 'img');
 fs.mkdirSync(imgDir, { recursive: true });
-function renderPin(p) {
-  const svg = svgFor(p, queue.indexOf(p));
+async function renderPin(p) {
+  const photoData = await photoFor(p).catch(() => null);
+  const svg = svgFor(p, queue.indexOf(p), photoData);
   const file = path.join(imgDir, `${p.id}.${ext}`);
   if (SVG_ONLY) fs.writeFileSync(file, svg);
   else {
     const { Resvg } = require('@resvg/resvg-js');
     fs.writeFileSync(file, new Resvg(svg, { fitTo: { mode: 'width', value: 1000 }, font: { loadSystemFonts: true, defaultFontFamily: 'DejaVu Sans' } }).render().asPng());
   }
+  return !!photoData;
 }
 // Re-render already-released pins too, so feed images pick up renderer upgrades
-// (illustrated scenes) instead of staying text-only forever.
-for (const r of state.released) { const p = queue.find(q => q.id === r.id); if (p) renderPin(p); }
-for (const p of batch) {
-  renderPin(p);
+// (real photos / illustrated scenes) instead of staying text-only forever.
+const releasedPins = state.released.map(r => queue.find(q => q.id === r.id)).filter(Boolean)
+  .sort((a, b) => focusRank(a.board) - focusRank(b.board));
+let photoCount = 0;
+for (const p of releasedPins) if (await renderPin(p)) photoCount++;
+for (const p of [...batch].sort((a, b) => focusRank(a.board) - focusRank(b.board))) {
+  if (await renderPin(p)) photoCount++;
   state.released.push({ id: p.id, date: new Date().toISOString() });
   console.log('released', p.id);
 }
+console.log(`pin images: ${photoCount} with real Openverse photos, rest illustrated fallback`);
 if (!batch.length) console.log('Queue empty: add more pins to pin-bot/queue.json');
+if (queueDirty) fs.writeFileSync(path.join(__dirname, 'queue.json'), JSON.stringify(queue, null, 2));
 
 // 2. rebuild one RSS feed per board
 const byId = Object.fromEntries(queue.map(p => [p.id, p]));
@@ -145,7 +315,7 @@ for (const board of Object.keys(cfg.boards)) {
     const len = fs.existsSync(f) ? fs.statSync(f).size : 0;
     const link = `${cfg.siteUrl}${p.path}${p.path.includes('?') ? '&' : '?'}utm_source=pinterest&utm_medium=rss&utm_campaign=${p.id}`;
     const mime = ext === 'png' ? 'image/png' : 'image/svg+xml';
-    return `<item><title>${esc(p.title)}</title><link>${esc(link)}</link><guid isPermaLink="false">pin-${esc(p.id)}</guid><pubDate>${new Date(r.date).toUTCString()}</pubDate><description>${esc(p.description)}</description><enclosure url="${esc(img)}" length="${len}" type="${mime}"/><media:content url="${esc(img)}" medium="image" type="${mime}" width="1000" height="1500"/></item>`;
+    return `<item><title>${esc(p.title)}</title><link>${esc(link)}</link><guid isPermaLink="false">pin-${esc(p.id)}</guid><pubDate>${new Date(r.date).toUTCString()}</pubDate><description>${esc(feedDescription(p))}</description><enclosure url="${esc(img)}" length="${len}" type="${mime}"/><media:content url="${esc(img)}" medium="image" type="${mime}" width="1000" height="1500"/></item>`;
   });
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>${esc(cfg.boards[board])}</title><link>${esc(cfg.siteUrl)}</link><description>${esc(cfg.boards[board])}</description><lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n${items.join('\n')}\n</channel></rss>\n`;
   if (BANNED_PIN_IMAGE.test(xml)) throw new Error(`${board}: feed contains a banned profile/OG/welcome image`);
@@ -153,3 +323,6 @@ for (const board of Object.keys(cfg.boards)) {
   console.log(`feed: ${cfg.siteUrl}/feed/${board}.xml (${rel.length} items)`);
 }
 fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
+}
+if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
+module.exports = { svgFor, photoQueryFor, feedDescription, photoCredit };
