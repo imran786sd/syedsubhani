@@ -174,7 +174,7 @@ body.modal-open{overflow:hidden}
 <main class="grid" id="grid"></main>
 <p id="count"></p><div style="text-align:center;padding-bottom:56px"><button class="btn dark" id="more">Load more</button></div>
 <section class="faq"><h2>Questions, answered</h2>
-<details open><summary>What do I get with a template?</summary><p>A live animated preview, a detailed original build prompt (170+ lines; 400+ for Business 3D) to copy or download as .txt/.md for any AI builder, plus a standalone HTML download.</p></details>
+<details open><summary>What do I get with a template?</summary><p>A live animated preview, a detailed original build prompt (350+ lines; 900+ for Business 3D) to copy or download as .txt/.md for any AI builder, plus a standalone HTML download.</p></details>
 <details><summary>What is free, what is Premium?</summary><p>105 templates are free instantly — 100 templates plus 5 Business 3D samples (salon, gym, clinic, restaurant, kirana). One ₹100 Premium unlock opens every premium prompt and download on your Google account.</p></details>
 <details><summary>How does Premium unlock work?</summary><p>Sign in with Google first so payment links to your account, then pay ₹100 with Razorpay or scan the PhonePe/UPI QR and submit your UTR for approval. Premium downloads are verified on our server — guests only see a preview.</p></details>
 <details><summary>Can I use templates for clients?</summary><p>Yes — for your own and client projects. Replace the sample text, colours and prices with your business details.</p></details>
@@ -187,7 +187,11 @@ body.modal-open{overflow:hidden}
 <h2 id="mTitle"></h2><p class="muted" id="mDesc"></p>
 <div class="scene" id="mScene"></div>
 <div class="m-actions"><button class="btn" id="mDownload">Download HTML</button>
-<button class="btn dark" id="mView">View Prompt</button></div>
+<button class="btn dark" id="mView">View Prompt</button>
+<button class="btn dark" id="mCopy" style="display:none">Copy Prompt</button>
+<button class="btn dark" id="mTxt" style="display:none">Download .txt</button>
+<button class="btn dark" id="mMd" style="display:none">Download .md</button></div>
+<p class="muted" id="ownerNote" style="display:none">👑 Owner access — you are signed in as the owner, so every premium prompt and download is open without payment. Buyers see the ₹100 lock.</p>
 <div id="promptbox"><div class="p-head"><b id="pTitle">Build prompt</b><span class="muted" id="pMeta"></span></div>
 <pre id="pText" tabindex="0"></pre>
 <div class="row"><button class="btn" id="pCopy">Copy full prompt</button>
@@ -272,16 +276,19 @@ function filtered(){let q=document.getElementById('q').value.toLowerCase(),c=cat
 function render(){let a=filtered();grid.innerHTML=a.slice(0,shown).map((t,i)=>`
 <article class="card" style="animation-delay:${(i%12)*50}ms" onclick="openM(${t.id})">
 <div class="scene" style="--c1:${t.c1};--c2:${t.c2}"><img class="snap" loading="lazy" decoding="async" alt="" aria-hidden="true" src="${templateSnapshotURI(t)}"><canvas class="live3d" data-live3d="${t.id}"></canvas><span class="tagchip ${t.free?'free':''}">${t.free?(t.cat==='Business 3D'?'FREE SAMPLE':'FREE'):'PREMIUM ₹100'}</span></div>
-<div class="foot"><div><b>${Live3D.concept(t).name} — ${t.title}</b><small>${t.cat} · ${t.cat==='Business 3D'?'400+ line 3D prompt':t.anim+' · '+t.layout}</small></div>
+<div class="foot"><div><b>${Live3D.concept(t).name} — ${t.title}</b><small>${t.cat} · ${t.cat==='Business 3D'?'900+ line 3D prompt':t.anim+' · '+t.layout}</small></div>
 <div class="price ${t.free?'free':''}" aria-label="${t.free?'Free download':'Premium unlock 100 rupees'}">${t.free?'↓ Free':'🔒 ₹100'}</div></div></article>`).join('')||'<p class="muted">No templates match. Try another search.</p>';
  more.style.display=a.length>shown?'':'none';document.getElementById('count').textContent='Showing '+Math.min(shown,a.length)+' of '+a.length+' templates';if(window.Live3D)Live3D.refresh(grid)}
 q.oninput=()=>{shown=24;render()};cat.onchange=tier.onchange=()=>{shown=24;render()};
 document.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-seg]').forEach(x=>x.classList.toggle('on',x===b));let v=b.dataset.seg;if(v==='biz'){cat.value='All categories';tier.value='all'}else{tier.value=v}shown=24;render()});
 sortSel.onchange=()=>{sort=sortSel.value;shown=24;render()};
 more.onclick=()=>{shown+=24;render()};
-function setDownloadBtn(){if(!current)return;let ok=current.free||unlocked;mDownload.textContent=ok?'⬇ Download HTML':'🔒 Download locked — Unlock ₹100';mDownload.classList.toggle('locked',!ok);mDownload.setAttribute('aria-label',ok?'Download HTML':'Download locked, unlock premium for 100 rupees')}window.setDownloadBtn=setDownloadBtn;
+function setDownloadBtn(){if(!current)return;let ok=current.free||unlocked;mDownload.textContent=ok?'⬇ Download HTML':'🔒 Download locked — Unlock ₹100';mDownload.classList.toggle('locked',!ok);mDownload.setAttribute('aria-label',ok?'Download HTML':'Download locked, unlock premium for 100 rupees');
+['mCopy','mTxt','mMd'].forEach(id=>document.getElementById(id).style.display=ok?'':'none');
+mView.textContent=ok?'Prompt below ↓':'View Prompt Preview';
+document.getElementById('ownerNote').style.display=(window.isTemplateOwner&&!current.free)?'block':'none'}window.setDownloadBtn=setDownloadBtn;
 function openM(id){current=TEMPLATES.find(t=>t.id==id);mTitle.textContent=Live3D.concept(current).name+' — '+current.title;mDesc.textContent=current.desc;
- mScene.style.setProperty('--c1',current.c1);mScene.style.setProperty('--c2',current.c2);mScene.innerHTML='<img class="snap" alt="" aria-hidden="true" src="'+templateSnapshotURI(current)+'"><canvas class="live3d" data-live3d="'+current.id+'" data-live3d-large></canvas><span class="live3d-hint">✦ '+Live3D.concept(current).name+' — move / touch for parallax · tap hotspots</span>';if(window.Live3D)Live3D.refresh(mScene);promptbox.style.display='none';renderPrompt();
+ mScene.style.setProperty('--c1',current.c1);mScene.style.setProperty('--c2',current.c2);mScene.innerHTML='<img class="snap" alt="" aria-hidden="true" src="'+templateSnapshotURI(current)+'"><canvas class="live3d" data-live3d="'+current.id+'" data-live3d-large></canvas><span class="live3d-hint">✦ '+Live3D.concept(current).name+' — move / touch for parallax · tap hotspots</span>';if(window.Live3D)Live3D.refresh(mScene);promptbox.style.display=(current.free||unlocked)?'block':'none';renderPrompt();
  setDownloadBtn();
  paybox.style.display='none';mStatus.textContent='';modal.classList.add('open');document.body.classList.add('modal-open');document.querySelector('.panel').scrollTop=0}
 function closeM(){modal.classList.remove('open');document.body.classList.remove('open');document.body.classList.remove('modal-open')}
@@ -323,7 +330,7 @@ async function renderPrompt(){if(!current)return;let ok=canPrompt(),id=current.i
  pCopy.textContent=ok?'Copy full prompt':'Unlock Premium to copy';
  pNote.textContent=ok?'Paste this into any AI builder, or download it as .txt / .md.':'This is a structured preview. The ₹100 Premium unlock opens the full prompt (view, copy, .txt/.md) for every premium template on your Google account.';
 }
-window.refreshPromptAccess=function(){if(current){setDownloadBtn();renderPrompt()}};
+window.refreshPromptAccess=function(){if(current){setDownloadBtn();if(current.free||unlocked)promptbox.style.display='block';renderPrompt()}};
 async function copyText(txt){try{await navigator.clipboard.writeText(txt);return true}catch(e){
  let ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);
  ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
@@ -338,6 +345,7 @@ pCopy.onclick=async()=>{try{let ok=await copyText(await fullPrompt());
 pTxt.onclick=async()=>{try{downloadText(current.slug+'-prompt.txt',await fullPrompt());showToast('Prompt .txt downloaded ✓')}catch(e){blocked(e)}};
 pMd.onclick=async()=>{try{downloadText(current.slug+'-prompt.md','# '+current.title+' — build prompt\n\n```text\n'+await fullPrompt()+'\n```\n','text/markdown');showToast('Prompt .md downloaded ✓')}catch(e){blocked(e)}};
 mDownload.onclick=async()=>{try{let d=await fetchTemplate('html');downloadText(d.filename,d.content,'text/html');showToast('Downloaded ✓')}catch(e){blocked(e)}};
+mCopy.onclick=()=>pCopy.onclick();mTxt.onclick=()=>pTxt.onclick();mMd.onclick=()=>pMd.onclick();
 try{let qp=new URLSearchParams(location.search).get('q');if(qp){q.value=qp;if(/salon|gym|clinic|restaurant|kirana|tuition/i.test(qp)){cat.value='All categories';document.querySelectorAll('[data-seg]').forEach(x=>x.classList.toggle('on',x.dataset.seg==='biz'))}}}catch(e){}
 render();
 </script>
@@ -349,12 +357,12 @@ import {getFirestore,doc,getDoc,setDoc,serverTimestamp} from "https://www.gstati
 const app=initializeApp(window.firebaseConfig||firebaseConfig),auth=getAuth(app),db=getFirestore(app);
 const OWNERS=["subhanisyed440@gmail.com","projectaclassification@gmail.com"];
 window.getTemplateIdToken=async()=>user?await user.getIdToken():null;
-onAuthStateChanged(auth,async u=>{user=u;if(!u){unlocked=false;document.getElementById('qrbox').style.display='none';document.getElementById('authState').textContent='Free templates download instantly. Premium: sign in first, then pay.';if(window.refreshPromptAccess)refreshPromptAccess();return;}
+onAuthStateChanged(auth,async u=>{user=u;if(!u){unlocked=false;window.isTemplateOwner=false;document.getElementById('qrbox').style.display='none';document.getElementById('authState').textContent='Free templates download instantly. Premium: sign in first, then pay.';if(window.refreshPromptAccess)refreshPromptAccess();return;}
  document.getElementById('qrbox').style.display='block';
  document.getElementById('authState').textContent='Signed in as '+u.email;
  try{let s=await getDoc(doc(db,"entitlements",u.uid));
-  unlocked=OWNERS.includes(u.email)||(s.exists()&&s.data().templatesPremium===true);
-  if(unlocked){document.getElementById('authState').textContent='Premium templates unlocked ✓';
+  window.isTemplateOwner=OWNERS.includes(u.email);unlocked=window.isTemplateOwner||(s.exists()&&s.data().templatesPremium===true);
+  if(unlocked){document.getElementById('authState').textContent=window.isTemplateOwner?'👑 Owner access — all premium templates open, no payment needed.':'Premium templates unlocked ✓';
    if(window.setDownloadBtn)setDownloadBtn();if(window.refreshPromptAccess)refreshPromptAccess();}
   else{let r=doc(db,"activationRequests",u.uid+"_templates"),old=await getDoc(r);
    if(!old.exists())await setDoc(r,{uid:u.uid,email:u.email,product:"templates",status:"awaiting_utr",utr:"",createdAt:serverTimestamp()});}
