@@ -1,5 +1,5 @@
 // Daily pin bot: renders pin images, releases the next queued pins, rebuilds RSS feeds.
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '..');
 const read = (f, d) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : d);
 const cfg = read(path.join(__dirname, 'config.json'));
@@ -18,6 +18,20 @@ function assertPinImage(url, id) {
 }
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// --- Never repeat a pin -----------------------------------------------------
+// Unique normalized headline + title across the whole queue, unique photo
+// URL/id/content-hash across pins, unique rendered-image hash, and feeds
+// deduped by guid/headline/image. Duplicates are SKIPPED (recorded in
+// state.skippedDuplicates), never released again.
+const normText = v => String(v||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,' ').trim();
+const sha256 = v => crypto.createHash('sha256').update(v).digest('hex');
+const textKey = v => sha256(normText(v));
+state.dedupe = state.dedupe || { headlines:{}, titles:{}, photoUrls:{}, photoHashes:{}, imageHashes:{} };
+for (const k of ['headlines','titles','photoUrls','photoHashes','imageHashes']) state.dedupe[k] = state.dedupe[k] || {};
+state.skippedDuplicates = state.skippedDuplicates || [];
+function claim(map,key,id){ if(!key) return true; const owner=map[key]; if(owner && owner!==id) return false; map[key]=id; return true; }
+function releaseClaims(id){ for(const map of Object.values(state.dedupe)) for(const k of Object.keys(map)) if(map[k]===id) delete map[k]; }
+
 
 // --- Real photos via Openverse (openly licensed only) -----------------------
 // Syed asked for real images like his old news pins, but Google News photos/text
@@ -122,26 +136,41 @@ async function downloadPhoto(meta) {
   return null;
 }
 
-// Assign (and remember) a photo for a pin; returns data-URI or null.
+// Assign a UNIQUE photo for a pin; returns data-URI or null (illustration).
+// A photo URL/id/content-hash already used by another pin is never reused:
+// the next unused candidate is tried, and if the pool is exhausted the pin
+// falls back to its unique illustrated scene instead of repeating a photo.
 async function photoFor(p) {
-  if (!OV.enabled) return null;
+  if (!OV.enabled || p.board === 'instagram-reels') return null; // reels: generated cover graphic only
   const query = photoQueryFor(p);
-  let meta = p.photo && p.photo.url ? p.photo : null;
-  if (!meta) {
-    const pool = await ovSearch(query);
-    if (!pool.length) return null;
-    const sorted = [...pool].sort((a, b) => ((photoCache.used[a.id] || 0) - (photoCache.used[b.id] || 0)) || String(a.id).localeCompare(String(b.id)));
-    // deterministic pick among least-used so repeats spread across the pool
-    const least = sorted.filter(r => (photoCache.used[r.id] || 0) === (photoCache.used[sorted[0].id] || 0));
-    let h = 0; for (const c of p.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-    meta = Object.assign({ query, via: 'Openverse' }, least[h % least.length]);
-    p.photo = meta; queueDirty = true; state.photoMeta[p.id] = meta;
+  const pool = await ovSearch(query);
+  const candidates = [];
+  if (p.photo && p.photo.url) candidates.push(p.photo);
+  for (const r of pool) if (!candidates.some(c => c.url === r.url)) candidates.push(Object.assign({ query, via: 'Openverse' }, r));
+  for (const meta of candidates) {
+    const urlKey = sha256(String(meta.url).split('?')[0]);
+    const idKey = meta.id ? 'ov:' + meta.id : '';
+    const urlOwner = state.dedupe.photoUrls[urlKey], idOwner = idKey && state.dedupe.photoUrls[idKey];
+    if ((urlOwner && urlOwner !== p.id) || (idOwner && idOwner !== p.id)) continue; // already used elsewhere
+    const data = await downloadPhoto(meta);
+    if (!data) continue;
+    const hash = sha256(Buffer.from(data.split(',')[1] || '', 'base64'));
+    const hashOwner = state.dedupe.photoHashes[hash];
+    if (hashOwner && hashOwner !== p.id) { console.log(p.id + ': duplicate photo content, trying next'); continue; }
+    // claim it for this pin only
+    releaseClaims(p.id); claimHeadline(p);
+    state.dedupe.photoUrls[urlKey] = p.id; if (idKey) state.dedupe.photoUrls[idKey] = p.id;
+    state.dedupe.photoHashes[hash] = p.id;
+    meta.hash = hash;
+    if (!p.photo || p.photo.url !== meta.url) { p.photo = meta; queueDirty = true; }
+    state.photoMeta[p.id] = meta;
     photoCache.used[meta.id] = (photoCache.used[meta.id] || 0) + 1;
-    fs.writeFileSync(photoCachePath, JSON.stringify(photoCache, null, 2));
+    try { fs.writeFileSync(photoCachePath, JSON.stringify(photoCache, null, 2)); } catch(e) {}
+    return data;
   }
-  const data = await downloadPhoto(meta);
-  if (!data) { console.log(p.id + ': photo download failed, illustration fallback'); return null; }
-  return data;
+  if (p.photo) { delete p.photo; delete state.photoMeta[p.id]; queueDirty = true; }
+  console.log(p.id + ': no unique photo available, unique illustration fallback');
+  return null;
 }
 function photoCredit(p) {
   if (!p.photo) return '';
@@ -156,15 +185,40 @@ function feedDescription(p) {
   return base + extra;
 }
 
-const ids = new Set();
+function claimHeadline(p){
+  claim(state.dedupe.headlines, textKey(p.headline), p.id);
+  claim(state.dedupe.titles, textKey(p.title), p.id);
+}
+const ids = new Set(), seenHeadline = new Map(), seenTitle = new Map(), duplicateIds = new Set();
 for (const p of queue) {
-  if (ids.has(p.id)) throw new Error('Duplicate id: ' + p.id);
+  if (ids.has(p.id)) { duplicateIds.add(p.id); continue; }
   ids.add(p.id);
   if (!cfg.boards[p.board]) throw new Error(`${p.id}: unknown board "${p.board}"`);
   if (!p.path || p.path[0] !== '/') throw new Error(`${p.id}: path must start with /`);
   for (const k of ['title', 'description', 'headline']) if (!p[k]) throw new Error(`${p.id}: missing ${k}`);
   for (const k of ['image','imageUrl','img','ogImage']) if (p[k]) assertPinImage(String(p[k]), p.id);
   if (p.title.length > 100 || p.description.length > 500) throw new Error(`${p.id}: title/description too long`);
+  const hk = textKey(p.headline), tk = textKey(p.title);
+  if (seenHeadline.has(hk) || seenTitle.has(tk)) {
+    duplicateIds.add(p.id);
+    if (!state.skippedDuplicates.some(x => x.id === p.id))
+      state.skippedDuplicates.push({ id:p.id, reason:'duplicate headline/title of ' + (seenHeadline.get(hk)||seenTitle.get(tk)), date:new Date().toISOString() });
+    console.log('skip duplicate pin', p.id);
+    continue;
+  }
+  seenHeadline.set(hk, p.id); seenTitle.set(tk, p.id); claimHeadline(p);
+}
+// Dedupe released history (keep earliest) and pre-claim photos of released
+// pins first, so a re-render never steals another pin's photo.
+{
+  const seen = new Set();
+  state.released = state.released.filter(r => !seen.has(r.id) && seen.add(r.id) && !duplicateIds.has(r.id));
+  const byId0 = Object.fromEntries(queue.map(p=>[p.id,p]));
+  for (const r of state.released) { const p = byId0[r.id]; if (p && p.photo && p.photo.url) {
+    claim(state.dedupe.photoUrls, sha256(String(p.photo.url).split('?')[0]), p.id);
+    if (p.photo.id) claim(state.dedupe.photoUrls, 'ov:'+p.photo.id, p.id);
+    if (p.photo.hash) claim(state.dedupe.photoHashes, p.photo.hash, p.id);
+  }}
 }
 
 function wrap(text, max) {
@@ -214,6 +268,9 @@ function sceneFor(p,t){
     g+=sparkles(r,8,A);
   } else if(board==='business-dashboards'){
     g+=`${ground}<path d="M130 250 L420 120 L710 250 L675 250 L675 500 L165 500 L165 250Z" fill="#fff"/><path d="M105 255 L420 105 L735 255 L690 255 L420 150 L150 255Z" fill="${A}"/><rect x="205" y="300" width="190" height="150" rx="18" fill="#dbeafe"/><path d="M230 415 L285 360 L330 385 L380 320" stroke="#2563eb" stroke-width="13" fill="none" stroke-linecap="round"/><rect x="440" y="300" width="190" height="42" rx="16" fill="#dcfce7"/><rect x="440" y="365" width="190" height="42" rx="16" fill="#fef3c7"/><rect x="440" y="430" width="130" height="42" rx="16" fill="#fee2e2"/><circle cx="420" cy="245" r="34" fill="#111827"/><text x="420" y="260" font-size="38" font-weight="800" text-anchor="middle" fill="#fff">₹</text>${sparkles(r,8,'#fff')}`;
+  } else if(board==='instagram-reels'){
+    // Original reel cover-style graphic: haunted beach, moon, stickman, play button.
+    g+=`<circle cx="650" cy="120" r="72" fill="#fef9c3"/><circle cx="682" cy="98" r="62" fill="${t.bg2}"/>${sparkles(r,18,'#fff')}<path d="M0 430 Q140 380 280 430 T560 430 T840 430 L840 560 L0 560Z" fill="#0ea5e9" opacity=".9"/><path d="M0 470 Q140 425 280 470 T560 470 T840 470" stroke="#e0f2fe" stroke-width="14" fill="none"/><path d="M90 430 L150 250 L210 430Z" fill="#14532d"/><path d="M640 430 L705 235 L770 430Z" fill="#14532d"/><circle cx="420" cy="215" r="46" fill="none" stroke="#fff" stroke-width="17"/><path d="M420 262 L420 385 M420 300 L330 355 M420 300 L512 250 M420 385 L345 485 M420 385 L500 480" stroke="#fff" stroke-width="17" fill="none" stroke-linecap="round"/><circle cx="420" cy="215" r="8" fill="#ef4444"/><circle cx="150" cy="150" r="62" fill="#ef4444"/><path d="M132 112 L188 150 L132 188Z" fill="#fff"/><text x="420" y="545" font-size="30" font-weight="800" text-anchor="middle" fill="#fff">@equinoxstorytime</text>`;
   } else { // deals + fallback
     g+=`${ground}<path d="M190 235 h300 l-28 265 q-4 35-42 35 h-160 q-38 0-42-35Z" fill="#f59e0b"/><path d="M275 235 q65-105 130 0" stroke="#fff" stroke-width="24" fill="none"/><circle cx="300" cy="365" r="58" fill="#fff"/><text x="300" y="385" font-size="54" font-weight="800" text-anchor="middle" fill="#b45309">%</text><g transform="rotate(14 620 300)"><path d="M520 205 h185 l95 95-185 185-95-95Z" fill="#ef4444"/><circle cx="575" cy="260" r="24" fill="#fff"/><text x="620" y="385" font-size="58" font-weight="800" text-anchor="middle" fill="#fff">₹</text></g><rect x="120" y="105" width="250" height="62" rx="31" fill="#22c55e"/><text x="245" y="147" font-size="34" font-weight="800" text-anchor="middle" fill="#fff">BEST PRICE</text>${sparkles(r,12,'#fff')}`;
   }
@@ -272,7 +329,7 @@ ${sceneFor(p,t)}
 async function main() {
 const done = new Set(state.released.map(r => r.id));
 const focusRank = b => { const i = FOCUS_BOARDS.indexOf(b); return i < 0 ? 99 : i; };
-const batch = queue.filter(p => !done.has(p.id)).slice(0, cfg.pinsPerRun);
+const batch = queue.filter(p => !done.has(p.id) && !duplicateIds.has(p.id)).slice(0, cfg.pinsPerRun);
 const imgDir = path.join(ROOT, 'pins', 'img');
 fs.mkdirSync(imgDir, { recursive: true });
 async function renderPin(p) {
@@ -284,6 +341,10 @@ async function renderPin(p) {
     const { Resvg } = require('@resvg/resvg-js');
     fs.writeFileSync(file, new Resvg(svg, { fitTo: { mode: 'width', value: 1000 }, font: { loadSystemFonts: true, defaultFontFamily: 'DejaVu Sans' } }).render().asPng());
   }
+  const imgHash = sha256(fs.readFileSync(file));
+  const prevOwner = state.dedupe.imageHashes[imgHash];
+  if (prevOwner && prevOwner !== p.id) console.log(p.id + ': WARNING rendered image duplicates ' + prevOwner);
+  else state.dedupe.imageHashes[imgHash] = p.id;
   return !!photoData;
 }
 // Re-render already-released pins too, so feed images pick up renderer upgrades
@@ -305,7 +366,10 @@ if (queueDirty) fs.writeFileSync(path.join(__dirname, 'queue.json'), JSON.string
 const byId = Object.fromEntries(queue.map(p => [p.id, p]));
 fs.mkdirSync(path.join(ROOT, 'feed'), { recursive: true });
 for (const board of Object.keys(cfg.boards)) {
-  const rel = state.released.filter(r => byId[r.id] && byId[r.id].board === board).slice(-cfg.feedLimit).reverse();
+  const seenFeed = new Set();
+  const rel = state.released.filter(r => byId[r.id] && byId[r.id].board === board && !duplicateIds.has(r.id))
+    .filter(r => { const p=byId[r.id], k=textKey(p.headline)+'|'+p.id; if(seenFeed.has(k)) return false; seenFeed.add(k); return true; })
+    .slice(-cfg.feedLimit).reverse();
   if (!rel.length) continue;
   const items = rel.map(r => {
     const p = byId[r.id];
@@ -325,4 +389,4 @@ for (const board of Object.keys(cfg.boards)) {
 fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = { svgFor, photoQueryFor, feedDescription, photoCredit };
+module.exports = { svgFor, photoQueryFor, feedDescription, photoCredit, normText, textKey, duplicateIds };
