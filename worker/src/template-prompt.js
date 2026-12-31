@@ -1,6 +1,5 @@
 /* Detailed original build-prompt generator for every template.
    Deterministic per category / layout / style / animation / colours. */
-(function(){
 "use strict";
 const HEADS={Hero:["Build something people remember","Your product, beautifully first","Launch louder. Look sharper."],
 Landing:["Everything you need, one page","Turn visitors into customers","The simple way to grow"],
@@ -761,6 +760,8 @@ function previewPrompt(t){
   "Unlock Premium (₹100 one-time) to view, copy and download the complete prompt for this and every premium template.");
  return res.join("\n");
 }
-window.buildTemplatePrompt=buildPrompt;
-window.buildTemplatePromptPreview=previewPrompt;
-})();
+export {buildPrompt,previewPrompt};
+
+export function buildTemplateHTML(t){
+ return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t.title}</title><style>body{margin:0;font-family:system-ui;background:#070707;color:#fff}.hero{min-height:92vh;display:grid;place-items:center;text-align:center;padding:40px;background:radial-gradient(circle at 20% 20%,${t.c1}66,transparent 45%),radial-gradient(circle at 80% 80%,${t.c2}66,transparent 45%),#070707}h1{font-size:clamp(40px,8vw,84px);letter-spacing:-.04em;line-height:1.02;max-width:900px}p{color:#a3a3a3;max-width:620px;margin:20px auto;line-height:1.6}a{display:inline-block;background:#fff;color:#000;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:700}.card{animation:up .8s both}@keyframes up{from{opacity:0;transform:translateY(24px)}}</style></head><body><section class="hero"><div class="card"><small>${t.cat.toUpperCase()} · ${t.style.toUpperCase()}</small><h1>Your headline here.</h1><p>${t.desc} Replace this text with your product story.</p><a href="#">Get started</a></div></section></body></html>`;
+}

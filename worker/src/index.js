@@ -6,6 +6,9 @@
 //   RAZORPAY_KEY_SECRET, RAZORPAY_WEBHOOK_SECRET,
 //   FIREBASE_SERVICE_ACCOUNT_JSON  (whole service-account JSON, one line)
 // Public Key ID below is safe in code/browser.
+import { TEMPLATES } from "./template-data.js";
+import { buildPrompt, previewPrompt, buildTemplateHTML } from "./template-prompt.js";
+const TEMPLATE_OWNERS = ["subhanisyed440@gmail.com", "projectaclassification@gmail.com"];
 const RAZORPAY_KEY_ID = "rzp_live_UIC9pvGsiFMmFs";
 const FIREBASE_PROJECT = "mahira-d7381";
 const PRODUCTS = {
@@ -151,7 +154,7 @@ const json = (req, obj, status = 200) => new Response(JSON.stringify(obj),
   { status, headers: { "Content-Type": "application/json", ...cors(req) } });
 // Every upstream call gets a hard timeout so a slow dependency surfaces as a
 // clear error instead of hanging the buyer on "Preparing secure payment…".
-function stageError(code, message) { const e = new Error(message); e.code = code; return e; }
+function stageError(code, message, status) { const e = new Error(message); e.code = code; e.status = status || 500; return e; }
 async function fetchTimeout(url, options = {}, ms = 12000, label = "upstream") {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), ms);
@@ -190,9 +193,9 @@ async function verifyFirebaseToken(token) {
 }
 async function requireUser(req) {
   const m = (req.headers.get("Authorization") || "").match(/^Bearer (.+)$/);
-  if (!m) throw stageError("auth_missing", "Sign in with Google first.");
+  if (!m) throw stageError("auth_missing", "Sign in with Google first.", 401);
   try { return await verifyFirebaseToken(m[1]); }
-  catch (e) { if (e.code) throw e; throw stageError("auth_verify", "Sign-in verification failed: " + e.message); }
+  catch (e) { if (e.code) throw e; throw stageError("auth_verify", "Sign-in verification failed: " + e.message, 401); }
 }
 
 // ---- Firestore REST via service-account OAuth (JWT -> access token) ----
@@ -300,7 +303,39 @@ export default {
           has_key_id: !!(env.RAZORPAY_KEY_ID || RAZORPAY_KEY_ID),
           has_key_secret: !!env.RAZORPAY_KEY_SECRET,
           has_webhook_secret: !!env.RAZORPAY_WEBHOOK_SECRET,
-          has_firebase_json: !!env.FIREBASE_SERVICE_ACCOUNT_JSON });
+          has_firebase_json: !!env.FIREBASE_SERVICE_ACCOUNT_JSON, template_gate: true });
+
+      // ---- Template downloads: premium content is served ONLY here, after
+      // Firebase sign-in + templatesPremium entitlement (or owner email).
+      // Free templates (100 + 5 Business 3D samples) need no sign-in.
+      // The prompt generator no longer ships to the browser.
+      if (url.pathname === "/template-content" && req.method === "POST") {
+        const { id, kind } = await req.json().catch(() => ({}));
+        const t = TEMPLATES.find((x) => x.id === Number(id));
+        if (!t) return json(req, { error: "Template not found." }, 404);
+        if (!["preview", "prompt", "html"].includes(kind))
+          return json(req, { error: "Unknown kind." }, 400);
+        const full = buildPrompt(t);
+        if (kind === "preview")
+          return json(req, { preview: previewPrompt(t), lines: full.split("\n").length,
+            chars: full.length, free: !!t.free });
+        if (!t.free) {
+          const user = await requireUser(req); // 401 for guests
+          if (!TEMPLATE_OWNERS.includes((user.email || "").toLowerCase())) {
+            const ent = await fs(env, "GET", "/entitlements/" + encodeURIComponent(user.uid));
+            const f = (ent && ent.fields) || {};
+            if (!(f.templatesPremium && f.templatesPremium.booleanValue === true))
+              throw stageError("premium_required",
+                "Premium unlock required — sign in and unlock for ₹100.", 403);
+          }
+        }
+        if (kind === "html")
+          return json(req, { content: buildTemplateHTML(t), filename: t.slug + ".html",
+            contentType: "text/html", free: !!t.free });
+        return json(req, { content: full, filename: t.slug + "-prompt.txt",
+          contentType: "text/plain", lines: full.split("\n").length,
+          chars: full.length, free: !!t.free });
+      }
 
       if (url.pathname === "/create-order" && req.method === "POST") {
         const user = await requireUser(req);
@@ -367,7 +402,7 @@ export default {
       return json(req, { error: "not found" }, 404);
     } catch (e) {
       console.error(e);
-      return json(req, { error: e.message || "error", code: e.code || "worker_error" }, 500);
+      return json(req, { error: e.message || "error", code: e.code || "worker_error" }, e.status || 500);
     }
   },
 };
