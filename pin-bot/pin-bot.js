@@ -32,7 +32,13 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const OV = Object.assign({ enabled: true, maxSearchesPerRun: 6, pageSize: 20, cacheDays: 30 }, cfg.openverse || {});
 const OV_LICENSES = new Set(['cc0', 'pdm', 'by', 'by-sa']); // commercial + modification
 const photoCachePath = path.join(__dirname, 'photo-cache.json');
-const photoCache = read(photoCachePath, { queries: {}, used: {} });
+// Cache + attribution also live in state.json, which the existing workflow
+// already commits (the GitHub integration cannot edit workflow files, so
+// queue.json/photo-cache.json write-backs alone would be lost each run).
+state.photoCache = state.photoCache || read(photoCachePath, { queries: {}, used: {} });
+state.photoMeta = state.photoMeta || {};
+const photoCache = state.photoCache;
+for (const pin of queue) if (!pin.photo && state.photoMeta[pin.id]) pin.photo = state.photoMeta[pin.id];
 let ovSearches = 0, ovThrottled = false, queueDirty = false;
 const FOCUS_BOARDS = ['beauty-nails', 'fitness', 'health-tips', 'stress-relief', 'habits', 'workout-log', 'gym-plans', 'motivation', 'free-tools', 'business-dashboards', 'deals'];
 
@@ -129,7 +135,7 @@ async function photoFor(p) {
     const least = sorted.filter(r => (photoCache.used[r.id] || 0) === (photoCache.used[sorted[0].id] || 0));
     let h = 0; for (const c of p.id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     meta = Object.assign({ query, via: 'Openverse' }, least[h % least.length]);
-    p.photo = meta; queueDirty = true;
+    p.photo = meta; queueDirty = true; state.photoMeta[p.id] = meta;
     photoCache.used[meta.id] = (photoCache.used[meta.id] || 0) + 1;
     fs.writeFileSync(photoCachePath, JSON.stringify(photoCache, null, 2));
   }
