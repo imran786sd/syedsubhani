@@ -8,6 +8,14 @@ const statePath = path.join(__dirname, 'state.json');
 const state = read(statePath, { released: [] });
 const SVG_ONLY = process.argv.includes('--svg'); // test mode: skip PNG rendering
 const ext = SVG_ONLY ? 'svg' : 'png';
+// Never use Syed's personal/profile or OG image in a pin. Pinterest once imported
+// welcome items that used the site profile image; every pin image must be a
+// generated graphic under /pins/img/ only.
+const BANNED_PIN_IMAGE = /(syed-profile|og-image|profile-images|user-profile|welcome)/i;
+function assertPinImage(url, id) {
+  if (BANNED_PIN_IMAGE.test(url) || !url.startsWith(cfg.siteUrl + '/pins/img/'))
+    throw new Error(`${id}: pin image must be a generated /pins/img/ graphic, got ${url}`);
+}
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const ids = new Set();
@@ -17,6 +25,7 @@ for (const p of queue) {
   if (!cfg.boards[p.board]) throw new Error(`${p.id}: unknown board "${p.board}"`);
   if (!p.path || p.path[0] !== '/') throw new Error(`${p.id}: path must start with /`);
   for (const k of ['title', 'description', 'headline']) if (!p[k]) throw new Error(`${p.id}: missing ${k}`);
+  for (const k of ['image','imageUrl','img','ogImage']) if (p[k]) assertPinImage(String(p[k]), p.id);
   if (p.title.length > 100 || p.description.length > 500) throw new Error(`${p.id}: title/description too long`);
 }
 
@@ -76,6 +85,7 @@ for (const board of Object.keys(cfg.boards)) {
   const items = rel.map(r => {
     const p = byId[r.id];
     const img = `${cfg.siteUrl}/pins/img/${p.id}.${ext}`;
+    assertPinImage(img, p.id);
     const f = path.join(imgDir, `${p.id}.${ext}`);
     const len = fs.existsSync(f) ? fs.statSync(f).size : 0;
     const link = `${cfg.siteUrl}${p.path}${p.path.includes('?') ? '&' : '?'}utm_source=pinterest&utm_medium=rss&utm_campaign=${p.id}`;
@@ -83,6 +93,7 @@ for (const board of Object.keys(cfg.boards)) {
     return `<item><title>${esc(p.title)}</title><link>${esc(link)}</link><guid isPermaLink="false">pin-${esc(p.id)}</guid><pubDate>${new Date(r.date).toUTCString()}</pubDate><description>${esc(p.description)}</description><enclosure url="${esc(img)}" length="${len}" type="${mime}"/><media:content url="${esc(img)}" medium="image" type="${mime}" width="1000" height="1500"/></item>`;
   });
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>${esc(cfg.boards[board])}</title><link>${esc(cfg.siteUrl)}</link><description>${esc(cfg.boards[board])}</description><lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n${items.join('\n')}\n</channel></rss>\n`;
+  if (BANNED_PIN_IMAGE.test(xml)) throw new Error(`${board}: feed contains a banned profile/OG/welcome image`);
   fs.writeFileSync(path.join(ROOT, 'feed', `${board}.xml`), xml);
   console.log(`feed: ${cfg.siteUrl}/feed/${board}.xml (${rel.length} items)`);
 }
