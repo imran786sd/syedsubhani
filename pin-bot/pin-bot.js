@@ -179,12 +179,73 @@ function photoCredit(p) {
   const lic = (p.photo.license || '').toUpperCase() + (p.photo.licenseVersion ? ' ' + p.photo.licenseVersion : '');
   return `Photo: ${p.photo.creator || 'Openverse'} · ${lic} · via Openverse`;
 }
+
+// --- 3 readable tips on every pin (Syed's example pin) ----------------------
+// Full photo + huge headline stays; below it a glass strip carries 3 short
+// numbered tips, and the same tips + guide link go in the RSS description.
+// Tips are original, gentle and safe: no cures, no fairness/whitening
+// promises, no guaranteed results. A queue item may override with p.tips.
+const TIP_POOLS = {
+  nails: ['Moisturise cuticles every night','File nails in one direction','Wear gloves for wet work','Do not use nails as tools','Take polish-free breaks weekly','Trim straight, soften corners','Clean under nails gently','Eat protein-rich meals daily','Avoid biting or picking cuticles'],
+  skin: ['Cleanse gently, do not scrub hard','Moisturise on slightly damp skin','Use sunscreen every morning','Patch-test new products first','Remove makeup before bed','Do not layer too many actives','Wash pillowcases weekly','Keep hands off your face','Go fragrance-free if sensitive'],
+  hair: ['Wash scalp, not just hair','Condition ends, not roots','Use heat protection always','Trim split ends regularly','Do not brush wet hair hard','Massage scalp with fingertips','Rinse with lukewarm water','Clean your brush weekly','Sleep on a smooth pillowcase'],
+  beauty: ['Start with clean, dry skin','Blend in thin layers','Match shade to your jawline','Clean brushes every week','Remove makeup before bed','Moisturise before makeup','Patch-test new products first','Less product, better finish','Check expiry dates monthly'],
+  gym: ['Warm up for 5 minutes first','Add weight only with good form','Track every workout and reps','Rest 48 hours after hard days','Eat protein after training','Sleep 7-9 hours for recovery','Stop if sharp pain starts','Progress a little each week','Brace your core on big lifts'],
+  fitness: ['Start easy, build up slowly','Warm up for 5 minutes first','Move a little every day','Stretch after your workout','Track steps or minutes daily','Wear shoes that fit well','Drink water before you thirst','Rest when your body asks','Make it fun, keep it regular'],
+  healthy: ['Fill half your plate with veg','Walk 10 minutes after meals','Keep water where you see it','Sleep and wake at fixed times','Add protein to every meal','Take stairs when you can','Eat slowly, stop when full','Plan tomorrow meals tonight','Get morning daylight daily'],
+  stress: ['Breathe out slower than in','Put phone away 10 minutes','Write worries on paper first','Walk outside in daylight','Stretch neck and shoulders','Keep caffeine earlier in day','Dim lights before bedtime','Talk to someone you trust','Do one small task at a time'],
+  sleep: ['Dim lights one hour before bed','Keep phone outside reach','Same wake time every day','Cool, dark, quiet room','No heavy meals late night','Write tomorrow list early','Warm shower before bed','Caffeine only in morning','Wind down, do not scroll'],
+  tools: ['Bookmark it for daily use','Try the free tool first','Check result before sharing','Save your work as PDF','Share with someone who needs it','Use on phone or computer','No sign-up needed to try','Double-check important numbers','Explore 122+ free tools'],
+  business: ['Track dues every single day','Send reminders before due date','Record every payment same day','Review reports every week','Keep customer list updated','Back up your data weekly','Follow up enquiries fast','Know your best services','Try the free demo first'],
+  deals: ['Compare price before buying','Check rating and reviews','Look for bank offers too','Confirm delivery charges','Check return policy first','Compare new vs refurbished','Watch price for a few days','Buy from trusted stores','Save this for sale days'],
+  reels: ['Watch parts in order 1 to 5','Use headphones for full effect','Watch at night for best feel','Follow for the next part','Share with a horror fan','Comment your prediction','Save to watch again later','New parts coming soon','Follow @equinoxstorytime']
+};
+function tipTopicFor(p) {
+  const h = (p.headline + ' ' + p.title).toLowerCase(), b = p.board;
+  if (b === 'instagram-reels') return 'reels';
+  if (b === 'free-tools') return 'tools';
+  if (b === 'business-dashboards') return 'business';
+  if (b === 'deals') return 'deals';
+  if (/sleep|night|insomnia|wake/.test(h) && (b === 'stress-relief' || b === 'health-tips' || b === 'habits')) return 'sleep';
+  if (b === 'beauty-nails') {
+    if (/nail|manicure|pedicure|polish|cuticle/.test(h)) return 'nails';
+    if (/hair|scalp|beard|grooming|shave/.test(h)) return 'hair';
+    if (/makeup|lip|foundation|brush/.test(h)) return 'beauty';
+    return 'skin'; // clean / glowing skin, no fairness claims
+  }
+  if (b === 'fitness' || b === 'workout-log' || b === 'gym-plans' || b === 'motivation')
+    return /gym|muscle|bench|deadlift|squat|protein|lift|weight|strength/.test(h) ? 'gym' : 'fitness';
+  if (b === 'stress-relief') return 'stress';
+  return 'healthy';
+}
+function tipsFor(p) {
+  const own = Array.isArray(p.tips) ? p.tips.map(t => String(t).trim()).filter(Boolean).slice(0, 3) : [];
+  if (own.length === 3) return own;
+  const pool = TIP_POOLS[tipTopicFor(p)] || TIP_POOLS.healthy;
+  // Deterministic rotation per pin so neighbouring pins do not repeat tips.
+  const off = parseInt(sha256(String(p.id)).slice(0, 8), 16) % pool.length;
+  const picked = [pool[off], pool[(off + 3) % pool.length], pool[(off + 6) % pool.length]];
+  return [...own, ...picked.filter(t => !own.includes(t))].slice(0, 3);
+}
+function tipsStrip(p, y) {
+  const tips = tipsFor(p), H = 218;
+  let out = `<rect x="48" y="${y}" width="904" height="${H}" rx="30" fill="#000000" opacity="0.58"/><rect x="48" y="${y}" width="904" height="${H}" rx="30" fill="none" stroke="#ffffff" stroke-opacity="0.38" stroke-width="2"/><rect x="72" y="${y + 8}" width="856" height="3" rx="2" fill="#ffffff" opacity="0.35"/>`;
+  tips.forEach((tip, i) => {
+    const cy = y + 52 + i * 62;
+    const size = tip.length > 36 ? 32 : 36;
+    out += `<circle cx="104" cy="${cy - 12}" r="24" fill="#fde047"/><text x="104" y="${cy - 2}" font-size="30" font-weight="900" text-anchor="middle" fill="#111827">${i + 1}</text><text x="150" y="${cy}" font-size="${size}" font-weight="700" fill="#ffffff" filter="url(#hshadow)">${esc(tip)}</text>`;
+  });
+  return out;
+}
+
 function feedDescription(p) {
-  if (!p.photo) return p.description;
-  const credit = p.photo.attribution || photoCredit(p);
-  const extra = ` ${credit}${p.photo.sourceUrl ? ' Source: ' + p.photo.sourceUrl : ''}`;
-  const base = p.description.length + extra.length > 500 ? p.description.slice(0, Math.max(0, 500 - extra.length - 1)).trimEnd() + '…' : p.description;
-  return base + extra;
+  // Tips first (never truncated), then guide link, description, photo credit.
+  const tips = tipsFor(p);
+  const core = `3 quick tips: 1) ${tips[0]} 2) ${tips[1]} 3) ${tips[2]} Full guide: ${cfg.siteUrl}${p.path}`;
+  const credit = p.photo ? ` ${p.photo.attribution || photoCredit(p)}${p.photo.sourceUrl ? ' Source: ' + p.photo.sourceUrl : ''}` : '';
+  const room = 500 - core.length - credit.length;
+  const desc = room > 24 ? ' ' + (p.description.length > room - 1 ? p.description.slice(0, room - 2).trimEnd() + '…' : p.description) : '';
+  return core + desc + credit;
 }
 
 function claimHeadline(p){
@@ -281,8 +342,8 @@ function sceneFor(p,t){
 
 // Viral news-pin style (Syed's example pin): the REAL PHOTO is the pin —
 // full-bleed 1000x1500, huge bold headline over a dark gradient with heavy
-// shadow, one small badge, tiny credit. No split panel, no illustration look,
-// no small text blocks. Headline sits bottom (news style) or top, alternating
+// shadow, one small badge, a glass strip with 3 numbered tips, tiny credit.
+// No split panel, no illustration look. Headline sits bottom (news style) or top, alternating
 // deterministically so the feed does not look stamped out.
 const HOOK_WORDS = /\b(stop|never|secret|mistake|mistakes|why|how|best|easy|simple|daily|morning|night|before|after|without|free|save|glow|strong|healthy|clean|fast|quick|\d+)\b/i;
 function viralLines(headline) {
@@ -291,20 +352,22 @@ function viralLines(headline) {
   let words = String(headline || '').replace(/\s+/g, ' ').trim().split(' ');
   if (words.length > 8) words = words.slice(0, 8);
   const text = words.join(' ').toUpperCase();
-  // Wrap to max 4 lines, balancing line lengths for a big block look.
-  for (const per of [11, 13, 15, 17, 19]) {
+  // Wrap to max 3 lines so the huge headline + 3-tip glass strip both fit.
+  for (const per of [11, 13, 15, 17, 19, 21]) {
     const lines = wrap(text, per);
-    if (lines.length <= 4) return lines;
+    if (lines.length <= 3) return lines;
   }
-  return wrap(text, 19).slice(0, 4);
+  return wrap(text, 21).slice(0, 3);
 }
-function headlineBlock(p, top) {
+function headlineLayout(p, top) {
   const lines = viralLines(p.headline);
   const longest = Math.max(...lines.map(l => l.length), 1);
-  const size = longest <= 11 ? 118 : longest <= 13 ? 104 : longest <= 15 ? 92 : longest <= 17 ? 82 : 74;
+  const size = longest <= 11 ? 112 : longest <= 13 ? 100 : longest <= 15 ? 90 : longest <= 17 ? 80 : longest <= 19 ? 72 : 66;
   const lh = Math.round(size * 1.04);
   const blockH = lines.length * lh;
-  const startY = top ? 210 + size : 1500 - 150 - blockH + size;
+  // Bottom headline sits above the tip strip (1162-1380); top headline
+  // starts under the badge and the tip strip follows it.
+  const startY = top ? 185 + size : 1135 - blockH + size;
   let out = '';
   lines.forEach((line, idx) => {
     const y = startY + idx * lh;
@@ -313,8 +376,9 @@ function headlineBlock(p, top) {
       `<tspan fill="${HOOK_WORDS.test(w) ? '#fde047' : '#ffffff'}">${esc(w)}</tspan>`).join('<tspan> </tspan>');
     out += `<text x="56" y="${y}" font-size="${size}" font-weight="900" letter-spacing="-1" filter="url(#hshadow)">${tspans}</text>`;
   });
-  return out;
+  return { svg: out, bottom: startY + (lines.length - 1) * lh + Math.round(size * 0.28) };
 }
+function headlineBlock(p, top) { return headlineLayout(p, top).svg; }
 function svgFor(p, i, photoData) {
   const t = cfg.themes[i % cfg.themes.length];
   const badge = String(p.badge || 'SAVE THIS').toUpperCase().slice(0, 22);
@@ -327,17 +391,20 @@ function svgFor(p, i, photoData) {
 <linearGradient id="shadeT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".9"/><stop offset=".55" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
 <filter id="hshadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000000" flood-opacity="0.85"/></filter>
 </defs>`;
-  const foot = `<text x="56" y="1452" font-size="30" font-weight="800" fill="#ffffff" opacity=".95" filter="url(#hshadow)">${esc(cfg.siteName)}</text><text x="944" y="1452" font-size="28" font-weight="800" text-anchor="end" fill="#fde047" filter="url(#hshadow)">SAVE THIS ↗</text>`;
+  const head = headlineLayout(p, topHeadline);
+  const tipsY = topHeadline ? Math.min(head.bottom + 30, 1162) : 1162;
+  const foot = `<text x="56" y="1462" font-size="30" font-weight="800" fill="#ffffff" opacity=".95" filter="url(#hshadow)">${esc(cfg.siteName)}</text><text x="944" y="1452" font-size="28" font-weight="800" text-anchor="end" fill="#fde047" filter="url(#hshadow)">SAVE THIS ↗</text>`;
   if (photoData) {
     const credit = photoCredit(p);
     return `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif">
 ${defs}
 <image href="${photoData}" x="0" y="0" width="1000" height="1500" preserveAspectRatio="xMidYMid slice"/>
 <rect width="1000" height="1500" fill="url(#${topHeadline ? 'shadeT' : 'shadeB'})"/>
-${topHeadline ? '<rect y="1180" width="1000" height="320" fill="url(#shadeB)"/>' : ''}
+<rect y="700" width="1000" height="800" fill="url(#shadeB)"/>
 ${badgeSvg}
-${headlineBlock(p, topHeadline)}
-${credit ? `<text x="944" y="1408" font-size="17" text-anchor="end" fill="#ffffff" opacity=".72">${esc(credit.slice(0, 72))}</text>` : ''}
+${head.svg}
+${tipsStrip(p, tipsY)}
+${credit ? `<text x="944" y="1422" font-size="17" text-anchor="end" fill="#ffffff" opacity=".72">${esc(credit.slice(0, 72))}</text>` : ''}
 ${foot}
 </svg>`;
   }
@@ -349,7 +416,8 @@ ${defs}
 <g transform="translate(-260 330) scale(1.82)">${sceneFor(p, t).replace('translate(80 650)', 'translate(0 0)')}</g>
 <rect width="1000" height="1500" fill="url(#${topHeadline ? 'shadeT' : 'shadeB'})"/>
 ${badgeSvg}
-${headlineBlock(p, topHeadline)}
+${head.svg}
+${tipsStrip(p, tipsY)}
 ${foot}
 </svg>`;
 }
@@ -424,4 +492,4 @@ for (const board of Object.keys(cfg.boards)) {
 fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = { svgFor, viralLines, headlineBlock, photoQueryFor, feedDescription, photoCredit, normText, textKey, duplicateIds };
+module.exports = { svgFor, viralLines, headlineBlock, headlineLayout, tipsFor, tipTopicFor, tipsStrip, photoQueryFor, feedDescription, photoCredit, normText, textKey, duplicateIds };
