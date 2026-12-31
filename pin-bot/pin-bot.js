@@ -109,9 +109,11 @@ async function ovSearch(query) {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     const results = (data.results || []).filter(r => r && r.url && OV_LICENSES.has(String(r.license || '').toLowerCase())
-      && /^https:\/\//.test(r.url) && (r.width || 0) >= 700 && (r.height || 0) >= 500
-      && !BANNED_PIN_IMAGE.test(r.url + ' ' + (r.title || '')))
+      && /^https:\/\//.test(r.url) && (r.width || 0) >= 600 && (r.height || 0) >= 800
+      && !BANNED_PIN_IMAGE.test(r.url + ' ' + (r.title || ''))
+      && !/whitening|logo|advert|packaging|product box|gate|signage/i.test(r.title || ''))
       .map(r => ({ id: r.id, title: r.title || query, url: r.url, thumbnail: r.thumbnail || '', sourceUrl: r.foreign_landing_url || '', license: String(r.license).toLowerCase(), licenseVersion: r.license_version || '', licenseUrl: r.license_url || '', creator: r.creator || '', creatorUrl: r.creator_url || '', attribution: r.attribution || '', width: r.width, height: r.height, source: r.source || r.provider || '' }));
+    results.sort((a, b) => ((b.height / Math.max(1, b.width)) - (a.height / Math.max(1, a.width)))); // portrait first: full-bleed 2:3 crop
     photoCache.queries[query] = { fetchedAt: new Date().toISOString(), results };
     fs.writeFileSync(photoCachePath, JSON.stringify(photoCache, null, 2));
     console.log(`openverse: "${query}" -> ${results.length} usable photos`);
@@ -277,50 +279,78 @@ function sceneFor(p,t){
   return `<g transform="translate(80 650)"><clipPath id="sceneClip"><rect width="840" height="560" rx="44"/></clipPath><g clip-path="url(#sceneClip)">${g}</g><rect width="840" height="560" rx="44" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3"/></g>`;
 }
 
+// Viral news-pin style (Syed's example pin): the REAL PHOTO is the pin —
+// full-bleed 1000x1500, huge bold headline over a dark gradient with heavy
+// shadow, one small badge, tiny credit. No split panel, no illustration look,
+// no small text blocks. Headline sits bottom (news style) or top, alternating
+// deterministically so the feed does not look stamped out.
+const HOOK_WORDS = /\b(stop|never|secret|mistake|mistakes|why|how|best|easy|simple|daily|morning|night|before|after|without|free|save|glow|strong|healthy|clean|fast|quick|\d+)\b/i;
+function viralLines(headline) {
+  // Short, punchy, curiosity-first: cap at ~7 words on the image (full
+  // headline stays in the pin title/description), uppercase for news impact.
+  let words = String(headline || '').replace(/\s+/g, ' ').trim().split(' ');
+  if (words.length > 8) words = words.slice(0, 8);
+  const text = words.join(' ').toUpperCase();
+  // Wrap to max 4 lines, balancing line lengths for a big block look.
+  for (const per of [11, 13, 15, 17, 19]) {
+    const lines = wrap(text, per);
+    if (lines.length <= 4) return lines;
+  }
+  return wrap(text, 19).slice(0, 4);
+}
+function headlineBlock(p, top) {
+  const lines = viralLines(p.headline);
+  const longest = Math.max(...lines.map(l => l.length), 1);
+  const size = longest <= 11 ? 118 : longest <= 13 ? 104 : longest <= 15 ? 92 : longest <= 17 ? 82 : 74;
+  const lh = Math.round(size * 1.04);
+  const blockH = lines.length * lh;
+  const startY = top ? 210 + size : 1500 - 150 - blockH + size;
+  let out = '';
+  lines.forEach((line, idx) => {
+    const y = startY + idx * lh;
+    // Highlight hook/number words in yellow, rest white — classic news pin.
+    const tspans = line.split(' ').map(w =>
+      `<tspan fill="${HOOK_WORDS.test(w) ? '#fde047' : '#ffffff'}">${esc(w)}</tspan>`).join('<tspan> </tspan>');
+    out += `<text x="56" y="${y}" font-size="${size}" font-weight="900" letter-spacing="-1" filter="url(#hshadow)">${tspans}</text>`;
+  });
+  return out;
+}
 function svgFor(p, i, photoData) {
   const t = cfg.themes[i % cfg.themes.length];
-  const n = p.headline.length, size = n <= 24 ? 92 : n <= 44 ? 76 : 62;
-  const lines = wrap(p.headline, Math.floor(840 / (size * 0.60))).slice(0, 4);
-  const lh = Math.round(size * 1.08);
-  let y = 285, body = '';
-  for (const l of lines) { body += `<text x="80" y="${y}" font-size="${size}" font-weight="800" fill="${t.text}">${esc(l)}</text>`; y += lh; }
-  const sub = wrap(p.subline || 'Save this for later', 34).slice(0,1)[0] || '';
-  body += `<text x="80" y="${Math.min(612,y+28)}" font-size="40" fill="${t.sub}">${esc(sub)}</text>`;
-  const badge = String(p.badge || 'FREE TOOL');
-  const bw = Math.min(520, 90 + badge.length * 24);
+  const badge = String(p.badge || 'SAVE THIS').toUpperCase().slice(0, 22);
+  const bw = Math.min(460, 64 + badge.length * 21);
+  const topHeadline = (seedOf(p.id)() > 0.72); // mostly bottom, sometimes top
+  const badgeSvg = `<rect x="48" y="48" width="${bw}" height="64" rx="14" fill="#dc2626"/><text x="${48 + bw / 2}" y="92" font-size="30" font-weight="900" letter-spacing="1" text-anchor="middle" fill="#ffffff">${esc(badge)}</text>`;
+  const defs = `<defs>
+<linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.bg1}"/><stop offset="1" stop-color="${t.bg2}"/></linearGradient>
+<linearGradient id="shadeB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".45" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity=".92"/></linearGradient>
+<linearGradient id="shadeT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".9"/><stop offset=".55" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+<filter id="hshadow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000000" flood-opacity="0.85"/></filter>
+</defs>`;
+  const foot = `<text x="56" y="1452" font-size="30" font-weight="800" fill="#ffffff" opacity=".95" filter="url(#hshadow)">${esc(cfg.siteName)}</text><text x="944" y="1452" font-size="28" font-weight="800" text-anchor="end" fill="#fde047" filter="url(#hshadow)">SAVE THIS ↗</text>`;
   if (photoData) {
-    // Real-photo pin: photo fills the top, headline panel below (1000x1500).
-    const plines = wrap(p.headline, 21).slice(0, 3);
-    const psize = plines.some(l => l.length > 18) ? 66 : 76;
-    let py = 1010, pbody = '';
-    for (const l of plines) { pbody += `<text x="80" y="${py}" font-size="${psize}" font-weight="800" fill="${t.text}">${esc(l)}</text>`; py += Math.round(psize * 1.1); }
+    const credit = photoCredit(p);
     return `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.bg1}"/><stop offset="1" stop-color="${t.bg2}"/></linearGradient>
-<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
-<clipPath id="photoClip"><rect width="1000" height="860"/></clipPath></defs>
-<rect width="1000" height="1500" fill="url(#g)"/>
-<g clip-path="url(#photoClip)"><image href="${photoData}" x="0" y="0" width="1000" height="860" preserveAspectRatio="xMidYMid slice"/><rect width="1000" height="860" fill="url(#fade)"/></g>
-<rect x="80" y="64" width="${bw}" height="72" rx="36" fill="${t.accent}"/>
-<text x="${80+bw/2}" y="112" font-size="32" font-weight="800" text-anchor="middle" fill="${t.bg1}">${esc(badge)}</text>
-<text x="920" y="828" font-size="24" text-anchor="end" fill="#ffffff" opacity=".92">${esc(photoCredit(p))}</text>
-${pbody}
-<text x="80" y="${Math.min(1265, py + 26)}" font-size="40" fill="${t.sub}">${esc(sub)}</text>
-<rect x="80" y="1310" width="840" height="4" rx="2" fill="${t.accent}"/>
-<text x="80" y="1390" font-size="44" font-weight="800" fill="${t.text}">${esc(cfg.siteName)}</text>
-<text x="920" y="1390" font-size="34" font-weight="700" text-anchor="end" fill="${t.sub}">Save ↗</text>
+${defs}
+<image href="${photoData}" x="0" y="0" width="1000" height="1500" preserveAspectRatio="xMidYMid slice"/>
+<rect width="1000" height="1500" fill="url(#${topHeadline ? 'shadeT' : 'shadeB'})"/>
+${topHeadline ? '<rect y="1180" width="1000" height="320" fill="url(#shadeB)"/>' : ''}
+${badgeSvg}
+${headlineBlock(p, topHeadline)}
+${credit ? `<text x="944" y="1408" font-size="17" text-anchor="end" fill="#ffffff" opacity=".72">${esc(credit.slice(0, 72))}</text>` : ''}
+${foot}
 </svg>`;
   }
+  // Emergency fallback only (photo fetch/rate-limit failed): same viral layout,
+  // scene scaled to fill the whole canvas under the shade — never a split panel.
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1500" viewBox="0 0 1000 1500" font-family="DejaVu Sans, Liberation Sans, Arial, sans-serif">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${t.bg1}"/><stop offset="1" stop-color="${t.bg2}"/></linearGradient></defs>
+${defs}
 <rect width="1000" height="1500" fill="url(#g)"/>
-<circle cx="930" cy="60" r="260" fill="#ffffff" opacity="0.08"/><circle cx="20" cy="620" r="180" fill="#ffffff" opacity="0.06"/>
-<rect x="80" y="92" width="${bw}" height="72" rx="36" fill="${t.accent}"/>
-<text x="${80+bw/2}" y="140" font-size="32" font-weight="800" text-anchor="middle" fill="${t.bg1}">${esc(badge)}</text>
-${body}
-${sceneFor(p,t)}
-<rect x="80" y="1290" width="840" height="4" rx="2" fill="${t.accent}"/>
-<text x="80" y="1370" font-size="44" font-weight="800" fill="${t.text}">${esc(cfg.siteName)}</text>
-<text x="920" y="1370" font-size="34" font-weight="700" text-anchor="end" fill="${t.sub}">Save ↗</text>
+<g transform="translate(-260 330) scale(1.82)">${sceneFor(p, t).replace('translate(80 650)', 'translate(0 0)')}</g>
+<rect width="1000" height="1500" fill="url(#${topHeadline ? 'shadeT' : 'shadeB'})"/>
+${badgeSvg}
+${headlineBlock(p, topHeadline)}
+${foot}
 </svg>`;
 }
 
@@ -394,4 +424,4 @@ for (const board of Object.keys(cfg.boards)) {
 fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
 }
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = { svgFor, photoQueryFor, feedDescription, photoCredit, normText, textKey, duplicateIds };
+module.exports = { svgFor, viralLines, headlineBlock, photoQueryFor, feedDescription, photoCredit, normText, textKey, duplicateIds };
