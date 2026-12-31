@@ -103,8 +103,8 @@ footer{text-align:center;color:#737373;padding:40px}
 </style></head><body>
 <nav><b>Syed Subhani</b><a href="../">Home</a><a href="../tools/">Free Tools</a><a href="../premium/">Premium</a><a href="../deals/">Shopping</a><a href="../search/">Price Search</a><a href="./">Templates</a></nav>
 <header class="hero"><span class="badge">✦ 600 templates · 100 Business 3D Animated Prompts · Free + Premium</span>
-<h1>Templates that make websites look expensive.</h1>
-<p class="sub">500 animated templates plus 100 Business 3D Animated Prompts — one huge 400+ line scroll-driven 3D website prompt for every business sector (salon, gym, clinic, restaurant, kirana, tuition + 94 more). See the animated snapshot, copy the prompt, download HTML. Premium unlocks everything for ₹100 one-time.</p>
+<h1>Step inside worlds that sell.</h1>
+<p class="sub">500 animated templates plus 100 Business 3D Animated Prompts — one huge 400+ line scroll-driven 3D website prompt for every business sector (salon, gym, clinic, restaurant, kirana, tuition + 94 more). Every card is a live animated mini-3D world — Mirror Galaxy salons, Gravity Playground gyms, Steam Theatre restaurants. Tap the glowing hotspots, copy the prompt, download HTML. Premium unlocks everything for ₹100 one-time.</p>
 <div class="search"><input id="q" placeholder="Search hero, pricing, dashboard…"><button class="btn" onclick="render()">Search</button></div>
 <div class="row" style="justify-content:center"><button class="btn" onclick="document.getElementById('grid').scrollIntoView({behavior:'smooth'})">Browse templates</button>
 <button class="btn dark" id="unlockBtn">Unlock Premium — ₹100</button></div>
@@ -115,7 +115,7 @@ footer{text-align:center;color:#737373;padding:40px}
 <main class="grid" id="grid"></main>
 <div style="text-align:center;padding-bottom:50px"><button class="btn dark" id="more">Load more</button></div>
 <section style="max-width:900px;margin:auto;padding:20px 5vw 60px"><h2>How it works</h2>
-<div class="panel" style="margin:12px 0"><b>1. Snapshot preview</b><p class="muted">Every card shows a snapshot of the website that template builds — real headline, layout, cards, charts and forms, not skeleton lines. Tap for the large view.</p></div>
+<div class="panel" style="margin:12px 0"><b>1. Snapshot preview</b><p class="muted">Every card is a live animated mini-3D world with its own concept — perspective room, floating objects, cinematic camera path, service hotspots with prices. Only visible cards animate, so your phone stays smooth. Tap for the large parallax view.</p></div>
 <div class="panel" style="margin:12px 0"><b>2. Detailed prompt or download</b><p class="muted">Every template has an original detailed build prompt — 170+ lines for the 500 templates (now with a 3D/animated scene step) and 400+ lines for Business 3D (Three.js scene objects, camera journey, markers, dock, booking form, lighting, procedural textures, fallback, verification) to copy or download as .txt/.md for any AI builder — plus a standalone HTML download. Free templates include the full prompt; premium prompts unlock with the ₹100 pack.</p></div>
 <div class="panel" style="margin:12px 0"><b>3. Premium ₹100</b><p class="muted">One ₹100 unlock opens all premium template downloads on your Google account. Sign in first so payment links to you.</p></div></section>
 <footer>© Syed Subhani · Original templates · <a href="../privacy.html">Privacy</a></footer>
@@ -150,6 +150,7 @@ footer{text-align:center;color:#737373;padding:40px}
 <script src="business3d.js?v=biz3d1"></script>
 <script src="snapshot.js?v=biz3d1"></script>
 <script src="prompt.js?v=biz3d1"></script>
+<script src="live3d.js?v=live3d1"></script>
 <script>
 let shown=48,sort='latest',current=null,unlocked=false,user=null;
 const cats=[...new Set(TEMPLATES.map(t=>t.cat))];
@@ -199,17 +200,17 @@ function filtered(){let q=document.getElementById('q').value.toLowerCase(),c=cat
  return sort=='popular'?a.sort((x,y)=>y.pop-x.pop):a.sort((x,y)=>y.id-x.id)}
 function render(){let a=filtered();grid.innerHTML=a.slice(0,shown).map((t,i)=>`
 <article class="card" style="animation-delay:${(i%12)*50}ms" onclick="openM(${t.id})">
-<div class="scene" style="--c1:${t.c1};--c2:${t.c2}"><img class="snap" loading="lazy" decoding="async" alt="${t.title} website snapshot preview" src="${templateSnapshotURI(t)}"></div>
-<div class="foot"><div><b>${t.title}</b><small>${t.cat==='Business 3D'?'🎬 Animated 3D snapshot · 400+ line prompt':t.anim+' animation · '+t.layout+' layout · detailed prompt'}</small></div>
+<div class="scene" style="--c1:${t.c1};--c2:${t.c2}"><img class="snap" loading="lazy" decoding="async" alt="" aria-hidden="true" src="${templateSnapshotURI(t)}"><canvas class="live3d" data-live3d="${t.id}"></canvas><span class="live3d-hint">✦ ${Live3D.concept(t).name} · tap ①②③</span></div>
+<div class="foot"><div><b>${t.title}</b><small>${Live3D.concept(t).tag} ${t.cat==='Business 3D'?'· 400+ line prompt':'· '+t.anim+' · '+t.layout}</small></div>
 <div class="price ${t.free?'free':''}">${t.free?'Free':'₹100'}</div></div></article>`).join('')||'<p class="muted">No templates match. Try another search.</p>';
- more.style.display=a.length>shown?'':'none'}
+ more.style.display=a.length>shown?'':'none';if(window.Live3D)Live3D.refresh(grid)}
 bizBtn.onclick=()=>{cat.value='Business 3D';shown=48;render();document.getElementById('grid').scrollIntoView({behavior:'smooth'})};
 q.oninput=()=>{shown=48;render()};cat.onchange=tier.onchange=()=>{shown=48;render()};
 more.onclick=()=>{shown+=48;render()};
 latest.onclick=()=>{sort='latest';latest.classList.add('on');popular.classList.remove('on');render()};
 popular.onclick=()=>{sort='popular';popular.classList.add('on');latest.classList.remove('on');render()};
-function openM(id){current=TEMPLATES.find(t=>t.id==id);mTitle.textContent=current.title;mDesc.textContent=current.desc;
- mScene.style.setProperty('--c1',current.c1);mScene.style.setProperty('--c2',current.c2);mScene.innerHTML='<img class="snap" alt="'+current.title+' website snapshot preview" src="'+templateSnapshotURI(current)+'">';promptbox.style.display='none';renderPrompt();
+function openM(id){current=TEMPLATES.find(t=>t.id==id);mTitle.textContent=Live3D.concept(current).name+' — '+current.title;mDesc.textContent=current.desc;
+ mScene.style.setProperty('--c1',current.c1);mScene.style.setProperty('--c2',current.c2);mScene.innerHTML='<img class="snap" alt="" aria-hidden="true" src="'+templateSnapshotURI(current)+'"><canvas class="live3d" data-live3d="'+current.id+'" data-live3d-large></canvas><span class="live3d-hint">✦ '+Live3D.concept(current).name+' — move / touch for parallax · tap hotspots</span>';if(window.Live3D)Live3D.refresh(mScene);promptbox.style.display='none';renderPrompt();
  mDownload.textContent=current.free||unlocked?'Download HTML':'Unlock Premium — ₹100';
  paybox.style.display='none';mStatus.textContent='';modal.classList.add('open')}
 function closeM(){modal.classList.remove('open')}
@@ -241,6 +242,7 @@ pMd.onclick=()=>{if(!canPrompt())return;downloadText(current.slug+'-prompt.md','
 function downloadHTML(t){let html=`<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${t.title}</title><style>body{margin:0;font-family:system-ui;background:#070707;color:#fff}.hero{min-height:92vh;display:grid;place-items:center;text-align:center;padding:40px;background:radial-gradient(circle at 20% 20%,${t.c1}66,transparent 45%),radial-gradient(circle at 80% 80%,${t.c2}66,transparent 45%),#070707}h1{font-size:clamp(40px,8vw,84px);letter-spacing:-.04em;line-height:1.02;max-width:900px}p{color:#a3a3a3;max-width:620px;margin:20px auto;line-height:1.6}a{display:inline-block;background:#fff;color:#000;padding:14px 28px;border-radius:999px;text-decoration:none;font-weight:700}.card{animation:up .8s both}@keyframes up{from{opacity:0;transform:translateY(24px)}}</style></head><body><section class="hero"><div class="card"><small>${t.cat.toUpperCase()} · ${t.style.toUpperCase()}</small><h1>Your headline here.</h1><p>${t.desc} Replace this text with your product story.</p><a href="#">Get started</a></div></section></body></html>`;
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=t.slug+'.html';a.click()}
 mDownload.onclick=()=>{if(current.free||unlocked){downloadHTML(current);showToast('Downloaded ✓')}else paybox.style.display='block'};
+try{let qp=new URLSearchParams(location.search).get('q');if(qp){q.value=qp;if(/salon|gym|clinic|restaurant|kirana|tuition/i.test(qp))cat.value='Business 3D'}}catch(e){}
 render();
 </script>
 <script src="../tracker/config.js"></script>
