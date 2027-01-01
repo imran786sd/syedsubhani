@@ -62,7 +62,7 @@ function photoQueryFor(p) {
     if (/nail|manicure|pedicure|polish|cuticle/.test(h)) return 'manicure nails polish';
     if (/hair|scalp|beard|grooming|shave/.test(h)) return 'hair grooming salon';
     if (/makeup|lip/.test(h)) return 'makeup beauty portrait';
-    return 'skincare face cream woman';
+    return 'woman skincare face cream';
   }
   if (b === 'fitness' || b === 'workout-log' || b === 'gym-plans' || b === 'motivation') {
     if (/leg|squat/.test(h)) return 'squat gym workout';
@@ -71,12 +71,12 @@ function photoQueryFor(p) {
     if (/protein|recovery|food|eat/.test(h)) return 'healthy protein food';
     if (/cardio|run|walk|step/.test(h)) return 'running fitness outdoors';
     if (/yoga|stretch|mobility/.test(h)) return 'yoga stretching fitness';
-    return 'gym workout dumbbell';
+    return 'man gym dumbbell workout';
   }
   if (b === 'health-tips' || b === 'habits') {
-    if (/sleep|night|rest/.test(h)) return 'sleeping bed rest';
-    if (/walk|step|morning|sunlight/.test(h)) return 'morning walk nature';
-    if (/water|drink|hydrat/.test(h)) return 'drinking water healthy';
+    if (/sleep|night|rest/.test(h)) return 'woman sleeping bed';
+    if (/walk|step|morning|sunlight/.test(h)) return 'people morning walk park';
+    if (/water|drink|hydrat/.test(h)) return 'woman drinking water bottle';
     if (/plate|protein|eat|food|breakfast|diet|vegetable|fruit/.test(h)) return 'healthy food vegetables plate';
     if (/stretch|desk|posture/.test(h)) return 'stretching exercise home';
     return 'healthy lifestyle wellness';
@@ -88,8 +88,9 @@ function photoQueryFor(p) {
   return 'healthy lifestyle';
 }
 
-async function ovSearch(query) {
-  const hit = photoCache.queries[query];
+async function ovSearch(query, page = 1) {
+  const cacheKey = page > 1 ? query + '#p' + page : query;
+  const hit = photoCache.queries[cacheKey];
   const fresh = hit && (Date.now() - Date.parse(hit.fetchedAt || 0)) < OV.cacheDays * 864e5 && hit.results && hit.results.length;
   if (fresh) return hit.results;
   if (!OV.enabled || ovThrottled || ovSearches >= OV.maxSearchesPerRun) return (hit && hit.results) || [];
@@ -99,7 +100,8 @@ async function ovSearch(query) {
   u.searchParams.set('license', 'cc0,pdm,by,by-sa');
   u.searchParams.set('license_type', 'commercial');
   u.searchParams.set('mature', 'false');
-  u.searchParams.set('page_size', String(Math.min(20, OV.pageSize)));
+  u.searchParams.set('page_size', String(Math.min(50, Math.max(20, OV.pageSize))));
+  if (page > 1) u.searchParams.set('page', String(page));
   u.searchParams.set('fields', 'id,title,url,thumbnail,foreign_landing_url,license,license_version,license_url,creator,creator_url,attribution,width,height,source,provider,filetype');
   try {
     const headers = { 'User-Agent': 'syedsubhani-pin-bot/1.0 (+https://syedsubhani.in)', Accept: 'application/json' };
@@ -109,14 +111,14 @@ async function ovSearch(query) {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     const results = (data.results || []).filter(r => r && r.url && OV_LICENSES.has(String(r.license || '').toLowerCase())
-      && /^https:\/\//.test(r.url) && (r.width || 0) >= 600 && (r.height || 0) >= 800
+      && /^https:\/\//.test(r.url) && (r.width || 0) >= 500 && (r.height || 0) >= 600
       && !BANNED_PIN_IMAGE.test(r.url + ' ' + (r.title || ''))
       && !/whitening|logo|advert|packaging|product box|gate|signage/i.test(r.title || ''))
       .map(r => ({ id: r.id, title: r.title || query, url: r.url, thumbnail: r.thumbnail || '', sourceUrl: r.foreign_landing_url || '', license: String(r.license).toLowerCase(), licenseVersion: r.license_version || '', licenseUrl: r.license_url || '', creator: r.creator || '', creatorUrl: r.creator_url || '', attribution: r.attribution || '', width: r.width, height: r.height, source: r.source || r.provider || '' }));
     results.sort((a, b) => ((b.height / Math.max(1, b.width)) - (a.height / Math.max(1, a.width)))); // portrait first: full-bleed 2:3 crop
-    photoCache.queries[query] = { fetchedAt: new Date().toISOString(), results };
+    photoCache.queries[cacheKey] = { fetchedAt: new Date().toISOString(), results };
     fs.writeFileSync(photoCachePath, JSON.stringify(photoCache, null, 2));
-    console.log(`openverse: "${query}" -> ${results.length} usable photos`);
+    console.log(`openverse: "${query}" p${page} -> ${results.length} usable photos`);
     await sleep(1200); // polite pacing between searches
     return results;
   } catch (e) { console.log('openverse search failed for "' + query + '":', e.message); return (hit && hit.results) || []; }
@@ -144,31 +146,48 @@ async function downloadPhoto(meta) {
 // falls back to its unique illustrated scene instead of repeating a photo.
 async function photoFor(p) {
   if (!OV.enabled || p.board === 'instagram-reels') return null; // reels: generated cover graphic only
-  const query = photoQueryFor(p);
-  const pool = await ovSearch(query);
-  const candidates = [];
-  if (p.photo && p.photo.url) candidates.push(p.photo);
-  for (const r of pool) if (!candidates.some(c => c.url === r.url)) candidates.push(Object.assign({ query, via: 'Openverse' }, r));
-  for (const meta of candidates) {
-    const urlKey = sha256(String(meta.url).split('?')[0]);
-    const idKey = meta.id ? 'ov:' + meta.id : '';
-    const urlOwner = state.dedupe.photoUrls[urlKey], idOwner = idKey && state.dedupe.photoUrls[idKey];
-    if ((urlOwner && urlOwner !== p.id) || (idOwner && idOwner !== p.id)) continue; // already used elsewhere
-    const data = await downloadPhoto(meta);
-    if (!data) continue;
-    const hash = sha256(Buffer.from(data.split(',')[1] || '', 'base64'));
-    const hashOwner = state.dedupe.photoHashes[hash];
-    if (hashOwner && hashOwner !== p.id) { console.log(p.id + ': duplicate photo content, trying next'); continue; }
-    // claim it for this pin only
-    releaseClaims(p.id); claimHeadline(p);
-    state.dedupe.photoUrls[urlKey] = p.id; if (idKey) state.dedupe.photoUrls[idKey] = p.id;
-    state.dedupe.photoHashes[hash] = p.id;
-    meta.hash = hash;
-    if (!p.photo || p.photo.url !== meta.url) { p.photo = meta; queueDirty = true; }
-    state.photoMeta[p.id] = meta;
-    photoCache.used[meta.id] = (photoCache.used[meta.id] || 0) + 1;
-    try { fs.writeFileSync(photoCachePath, JSON.stringify(photoCache, null, 2)); } catch(e) {}
-    return data;
+  const primary = photoQueryFor(p);
+  const alternates = {
+    'beauty-nails': ['woman beauty skincare portrait', 'manicure nail polish hands'],
+    'fitness': ['gym exercise workout', 'weightlifting gym man'],
+    'health-tips': ['healthy lifestyle woman', 'healthy food plate vegetables'],
+    'stress-relief': ['meditation calm woman'],
+    'free-tools': ['person computer workspace'],
+    'business-dashboards': ['small shop owner counter'],
+    'deals': ['woman online shopping phone']
+  }[p.board] || ['healthy lifestyle woman'];
+  // Try primary query pages 1-2, then alternate queries: a cached pool that
+  // is exhausted (all photos already used by other pins) must not condemn
+  // this pin to an illustration when more licensed photos exist.
+  const sources = [[primary, 1], [primary, 2], ...alternates.map(q => [q, 1])];
+  const tried = new Set();
+  for (const [query, page] of sources) {
+    const pool = await ovSearch(query, page);
+    const candidates = [];
+    if (p.photo && p.photo.url && !tried.has(p.photo.url)) candidates.push(p.photo);
+    for (const r of pool) if (!tried.has(r.url) && !candidates.some(c => c.url === r.url)) candidates.push(Object.assign({ query, via: 'Openverse' }, r));
+    for (const meta of candidates) {
+      tried.add(meta.url);
+      const urlKey = sha256(String(meta.url).split('?')[0]);
+      const idKey = meta.id ? 'ov:' + meta.id : '';
+      const urlOwner = state.dedupe.photoUrls[urlKey], idOwner = idKey && state.dedupe.photoUrls[idKey];
+      if ((urlOwner && urlOwner !== p.id) || (idOwner && idOwner !== p.id)) continue;
+      const data = await downloadPhoto(meta);
+      if (!data) continue;
+      const hash = sha256(Buffer.from(data.split(',')[1] || '', 'base64'));
+      const hashOwner = state.dedupe.photoHashes[hash];
+      if (hashOwner && hashOwner !== p.id) { console.log(p.id + ': duplicate photo content, trying next'); continue; }
+      releaseClaims(p.id); claimHeadline(p);
+      state.dedupe.photoUrls[urlKey] = p.id; if (idKey) state.dedupe.photoUrls[idKey] = p.id;
+      state.dedupe.photoHashes[hash] = p.id;
+      meta.hash = hash;
+      if (!p.photo || p.photo.url !== meta.url) { p.photo = meta; queueDirty = true; }
+      state.photoMeta[p.id] = meta;
+      photoCache.used[meta.id] = (photoCache.used[meta.id] || 0) + 1;
+      try { fs.writeFileSync(photoCachePath, JSON.stringify(photoCache, null, 2)); } catch(e) {}
+      return data;
+    }
+    if (ovThrottled) break;
   }
   if (p.photo) { delete p.photo; delete state.photoMeta[p.id]; queueDirty = true; }
   console.log(p.id + ': no unique photo available, unique illustration fallback');
@@ -422,6 +441,13 @@ ${foot}
 </svg>`;
 }
 
+// Pins Pinterest already ingested in the OLD style (or as illustrations)
+// are reissued once with a -v2 image file + GUID, because Pinterest never
+// updates an existing pin when the feed image changes in place.
+const REISSUE = new Set(state.reissueIds || []);
+const imgNameFor = p => `${p.id}${REISSUE.has(p.id) ? '-v2' : ''}.${ext}`;
+const guidFor = p => `pin-${p.id}${REISSUE.has(p.id) ? '-v2' : ''}`;
+
 // 1. release the next pins (focus boards first so the limited Openverse
 // search budget is spent on gym/fitness/beauty/health before other boards)
 async function main() {
@@ -437,7 +463,7 @@ fs.mkdirSync(imgDir, { recursive: true });
 async function renderPin(p) {
   const photoData = await photoFor(p).catch(() => null);
   const svg = svgFor(p, queue.indexOf(p), photoData);
-  const file = path.join(imgDir, `${p.id}.${ext}`);
+  const file = path.join(imgDir, imgNameFor(p));
   if (SVG_ONLY) fs.writeFileSync(file, svg);
   else {
     const { Resvg } = require('@resvg/resvg-js');
@@ -451,15 +477,22 @@ async function renderPin(p) {
 }
 // Re-render already-released pins too, so feed images pick up renderer upgrades
 // (real photos / illustrated scenes) instead of staying text-only forever.
-const releasedPins = state.released.map(r => queue.find(q => q.id === r.id)).filter(Boolean)
-  .sort((a, b) => focusRank(a.board) - focusRank(b.board));
 let photoCount = 0;
-for (const p of releasedPins) if (await renderPin(p)) photoCount++;
+// NEW pins first: re-rendering every old pin first used to exhaust the
+// Openverse search budget, leaving the new batch as illustrations.
 for (const p of [...batch].sort((a, b) => focusRank(a.board) - focusRank(b.board))) {
   if (await renderPin(p)) photoCount++;
   state.released.push({ id: p.id, date: new Date().toISOString() });
   console.log('released', p.id);
 }
+// Then re-render only reissue pins (new -v2 file/GUID for Pinterest) and
+// released pins whose image file is missing. Other old pins are already
+// ingested; re-rendering them in place changes nothing on Pinterest.
+const batchIds = new Set(batch.map(p => p.id));
+const releasedPins = state.released.map(r => queue.find(q => q.id === r.id)).filter(Boolean)
+  .filter(p => !batchIds.has(p.id) && (REISSUE.has(p.id) || !fs.existsSync(path.join(imgDir, imgNameFor(p)))))
+  .sort((a, b) => focusRank(a.board) - focusRank(b.board));
+for (const p of releasedPins) if (await renderPin(p)) photoCount++;
 console.log(`pin images: ${photoCount} with real Openverse photos, rest illustrated fallback`);
 if (!batch.length) console.log('Queue empty: add more pins to pin-bot/queue.json');
 if (queueDirty) fs.writeFileSync(path.join(__dirname, 'queue.json'), JSON.stringify(queue, null, 2));
@@ -476,13 +509,13 @@ for (const board of Object.keys(cfg.boards)) {
   // first release) so Pinterest can connect it; empty channel is valid RSS.
   const items = rel.map(r => {
     const p = byId[r.id];
-    const img = `${cfg.siteUrl}/pins/img/${p.id}.${ext}`;
+    const img = `${cfg.siteUrl}/pins/img/${imgNameFor(p)}`;
     assertPinImage(img, p.id);
-    const f = path.join(imgDir, `${p.id}.${ext}`);
+    const f = path.join(imgDir, imgNameFor(p));
     const len = fs.existsSync(f) ? fs.statSync(f).size : 0;
     const link = `${cfg.siteUrl}${p.path}${p.path.includes('?') ? '&' : '?'}utm_source=pinterest&utm_medium=rss&utm_campaign=${p.id}`;
     const mime = ext === 'png' ? 'image/png' : 'image/svg+xml';
-    return `<item><title>${esc(p.title)}</title><link>${esc(link)}</link><guid isPermaLink="false">pin-${esc(p.id)}</guid><pubDate>${new Date(r.date).toUTCString()}</pubDate><description>${esc(feedDescription(p))}</description><enclosure url="${esc(img)}" length="${len}" type="${mime}"/><media:content url="${esc(img)}" medium="image" type="${mime}" width="1000" height="1500"/></item>`;
+    return `<item><title>${esc(p.title)}</title><link>${esc(link)}</link><guid isPermaLink="false">${esc(guidFor(p))}</guid><pubDate>${new Date(r.date).toUTCString()}</pubDate><description>${esc(feedDescription(p))}</description><enclosure url="${esc(img)}" length="${len}" type="${mime}"/><media:content url="${esc(img)}" medium="image" type="${mime}" width="1000" height="1500"/></item>`;
   });
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>${esc(cfg.boards[board])}</title><link>${esc(cfg.siteUrl)}</link><description>${esc(cfg.boards[board])}</description><lastBuildDate>${new Date().toUTCString()}</lastBuildDate>\n${items.join('\n')}\n</channel></rss>\n`;
   if (BANNED_PIN_IMAGE.test(xml)) throw new Error(`${board}: feed contains a banned profile/OG/welcome image`);
