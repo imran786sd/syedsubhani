@@ -1,0 +1,22 @@
+name: Tech Help daily Q&A
+on:
+  schedule:
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tech-help/bot.js
+      - run: |
+          git config user.name "tech-help-bot"
+          git config user.email "actions@github.com"
+          git add tech-help sitemap.xml
+          git diff --cached --quiet || git commit -m "Tech Help: daily 10 Q&A"
+          git push
